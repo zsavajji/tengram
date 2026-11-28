@@ -832,3 +832,34 @@ whether `setBitrate` is accepted mid-encode.
   `callDiscardReasonDisconnected`. Not ours; worth a softer word if it confuses.
 - **V4 (next):** place a video call from the chat's title bar and the Calls list; the ringing Hub item says "Incoming
   video call"; a video mark on video calls in the Calls list (`calls.list` has `video`), its tap calling back with video.
+
+## Opening and scrolling a chat: the profile of 2026-11-28 (1.0.5.204 to 1.0.6.208, the Classic)
+
+The user: "the chats are a bit slow to load", then "scrolling lag a bit". Five rounds on the Classic with timing buckets
+on the UI thread (a `Prof.h` of scopes and laps, dumped to ui.log at a chat's first page and every 5 s while it was open;
+out again after the last round), and `dbq` on the phone for the queries' plans and times. What was found, by cost:
+
+| Cause | Measured | Fix |
+|---|---|---|
+| The UI's SQLite had no `HAVE_USLEEP` (TDLib's CMake sets it; app/tengram.pro copied its flags without it), so every wait on the engine's write slept whole seconds | `ui: stalled` 1.0 to 1.25 s as chats opened; a 3-row query took 931 ms, 20 ms in `dbq` | `HAVE_USLEEP=1`: no stall line in the rounds after |
+| Re-reading rows by id (`id IN (...)`, each preview made, reaction, read mark) walked the chat's time index: SQLite chose `messages_by_time` to have the order, every cached row for a few ids | 3 rows of a 3154-row channel: 0.3 to 1.3 s cold, 70 to 190 ms warm; 10 ms by the key | `INDEXED BY sqlite_autoindex_messages_1` for those reads (select's byId); the full row query's plan is key lookups only |
+| File checks (`QFile::exists`) of each row's file, preview and sender picture on the UI thread | 1 to 4 ms a file; 74 ms while TDLib was writing: 4.4 s for 60 rows, a 4.7 s freeze | Looked for by a worker (MessageModel::fileThere), taken as there until it answers |
+| A card's background image (`card.amd`) set in the constructor and replaced at the first filling | 16 ms of a card's 20 to 25 ms making | Set once, by fillFoot |
+| Round mode's run shapes swapped the background's nine-slice on most fillings | 3 to 9 ms a swap | One background view per shape a card has had, shown or hidden (4 to 14 ms the first time per card and shape) |
+| A card's whole restyle when it moved between ours and theirs | 2 to 6 ms | Only the quiet colours on a side change |
+| The sender's tile set again when it showed the same (a run's spacers) | 3 to 5 ms | Nothing set when it shows what it showed |
+| A row read again unchanged filled its card anew; colours and the time's text set again unchanged | HyperBerry's 26ce2e1 and 30a2a23 | Ported (sameCard, the paint and time keys) |
+| The page's day cut was a query of its own before each page | 30 to 120 ms a page | Found while the page's rows are stepped over (select's dayCut) |
+
+Where it ended (1.0.6.208): a chat's rows 60 to 230 ms to read; a card 5 to 9 ms to make and 8 to 14 ms to fill while
+scrolling (13 to 28 in 1.0.5.206). A photo preview's cache name is by the file now (`ph-<md5 of the path>`), so a
+post's copy in its comment thread reuses the channel's preview; every preview was made again once after 1.0.5.204, which
+lagged scrolling in photo chats until done. A comment thread's first open waits on Telegram: `msg.thread` 1.1 to 1.5 s,
+then its history about 1.8 s; the comments line shows a spinner, and the empty page keeps EmptyNote's spinner until the
+history is in.
+
+Left, measured but not done: the first background view of each shape per card (4 to 14 ms); a sender's tile the first
+time a sender shows (up to 5 ms: the round copy's two file checks and the picture's load); the preview cache file and
+sticker picture checks in MediaData (about 1 ms each, on the UI thread); window mode's `CAST(id) BETWEEN` reads, which
+walk the chat's time index once per opening at a far unread; a `ui: stalled` 1.2 to 1.3 s about 4 s after a start, before
+any chat opens, as in older logs (the address book read, not proven).
