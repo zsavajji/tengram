@@ -38,6 +38,18 @@ static bool make(int job, const QString &source, const QString &target)
     return true;
 }
 
+// The photo previews made before 1.0.5.204 were named by the message's id (MediaData's preview): nothing reads them now,
+// and a chat's photos are tens of megabytes of them. On a worker, once the first chat's rows are read.
+// ponytail: every start lists the folder for them (a worker's tens of ms); out after a few releases.
+static void sweepOld()
+{
+    QDir dir(QDir::homePath() + "/cache/previews");
+    foreach (const QString &name, dir.entryList(QStringList() << "*-640.jpg" << "*-p640.jpg", QDir::Files)) {
+        if (!name.startsWith("ph-"))
+            dir.remove(name);
+    }
+}
+
 PreviewMaker *PreviewMaker::instance()
 {
     static PreviewMaker *maker = 0;
@@ -53,6 +65,7 @@ PreviewMaker::PreviewMaker()
     m_flush.setSingleShot(true);
     m_flush.setInterval(kBatchMs);
     connect(&m_flush, SIGNAL(timeout()), this, SLOT(flush()));
+    QtConcurrent::run(sweepOld);
 }
 
 void PreviewMaker::want(const QString &id, Job job, const QString &source, const QString &target)

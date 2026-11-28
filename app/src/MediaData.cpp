@@ -6,6 +6,7 @@
 #include <bb/cascades/Image>
 #include <QBuffer>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QImage>
@@ -20,7 +21,10 @@ QString MediaData::clock(int seconds)
 
 // The bubble's picture for a downloaded photo (step 6.3): a JPEG whose short side is at most 640 px
 // (long side 1280), made the first time from the file and kept in data/cache/previews/ as
-// <id><suffix> (the engine wipes data/cache/ on unlink). The suffix tells the picture's source apart: "-640.jpg"
+// ph-<hash of the file's path><suffix> (the engine wipes data/cache/ on unlink). By the file and not the message: a
+// channel's post and its copy in the discussion group are two messages of one photo, and the copy made its preview again
+// when the comments opened (the user, 2026-11-28); and a message's id is its chat's own, so two chats' photos could
+// share a name. id is only the row PreviewMaker tells when the file is made. The suffix tells the picture's source apart: "-640.jpg"
 // for the photo itself, "-p640.jpg" for the display-size file the engine fetches before the photo is opened, so
 // the photo's own, sharper preview is made when it arrives instead of reusing the small one. The
 // engine decodes no picture, and Qt's reader decodes straight to the smaller size. Fills width and
@@ -34,7 +38,9 @@ QString MediaData::clock(int seconds)
 static const int PreviewSide = 640; // the knob: the preview's short side, in px
 static QString preview(const QString &id, const QString &path, const char *suffix, int &width, int &height)
 {
-    const QString file = QDir::homePath() + "/cache/previews/" + id + suffix;
+    const QString file = QDir::homePath() + "/cache/previews/ph-"
+                         + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Md5).toHex().left(16))
+                         + suffix;
     const bool have = QFile::exists(file);
     if (width <= 0 || height <= 0) {
         const QSize size = QImageReader(path).size(); // from the header
