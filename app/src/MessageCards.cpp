@@ -146,8 +146,10 @@ void ServiceCard::showText(const QString &text)
     m_text->setText(text);
 }
 
-// A list item is as wide as its content unless it fills, so the root fills the row and the spinner is centred in it. No
-// background: the page's colour shows. The spinner runs for as long as the row exists (the model drops the row when the wait ends).
+// A list item is as wide as its content: Fill alone left the row the spinner's width, at the screen's left edge (the user's
+// screenshot, 2026-11-28). So the spinner is between two spacers whose quotas stretch the row across the list, as the day
+// header's pill is (ServiceCard). No background: the page's colour shows. The spinner runs for as long as the row exists
+// (the model drops the row when the wait ends).
 LoadingCard::LoadingCard(ListView *list)
 {
     UIConfig *ui = list->ui();
@@ -157,13 +159,20 @@ LoadingCard::LoadingCard(ListView *list)
     root->setHorizontalAlignment(HorizontalAlignment::Fill);
     root->setTopPadding(ui->du(2));
     root->setBottomPadding(ui->du(2));
+    root->setLayout(Card::across());
 
+    Container *left = new Container();
+    Card::quota(left, 1);
     ActivityIndicator *spin = new ActivityIndicator();
-    spin->setHorizontalAlignment(HorizontalAlignment::Center);
+    spin->setVerticalAlignment(VerticalAlignment::Center);
     spin->setPreferredWidth(ui->du(6));
     spin->setPreferredHeight(ui->du(6));
     spin->setRunning(true);
+    Container *right = new Container();
+    Card::quota(right, 1);
 
+    root->add(left);
     root->add(spin);
+    root->add(right);
     setRoot(root);
 }
