@@ -11,6 +11,9 @@ ImageView.filterColor, as the cards' and the call screen's are.
   card_round_l.png, card_round_r.png, and their .amd   a 60 x 60 white card with a CARD_R px radius on three corners and
                 none on the fourth, the one at the tail (l: bottom left, theirs; r: bottom right, ours), sliceMargins CARD_R.
                 MessageCard puts them in place of card.png in Round mode.
+  card_round_{l,r}_{first,mid,last}.png, and their .amd   the same card for a run of one person's cards, JOIN_R px on the
+                tail's side where a neighbour of the run is: first (the run's oldest: the tail's bottom corner), mid (both) and
+                last (the newest: the top one, over the tail's square corner). MessageCard::fillFoot picks them.
   quote.png, quote_bar.png, and their .amd   the reply box in a card (MessageCard::makeQuote; the user, 2026-11-20: 4 px
                 round edges): a 12 x 12 white rounded square, radius QUOTE_R, sliceMargins QUOTE_R, tinted with the list's quoteTint;
                 and its accent bar, 6 x 12 white with the left corners rounded the same, sliceMargins QUOTE_R 1 QUOTE_R QUOTE_R (left
@@ -28,12 +31,14 @@ in the image fetch-emoji.sh builds:
 """
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 S = 4  # supersampling
 # The cards' corner (20 until the user asked for rounder, 2026-11-19). A one-line card is ~56 px tall on the Classic and a
 # nine-slice can't be shorter than its two margins: 28 at most. MessageCard::kRoundCardR is the same number.
 CARD_R = 28
+# The corners on the tail's side inside a run of one person's cards, which share a tail (MessageCard::kJoinR is the same number).
+JOIN_R = 8
 QUOTE_R = 4  # the reply box's corners (MessageCard::makeQuote)
 
 
@@ -98,6 +103,20 @@ def main(out):
     amd(out, "card_round_l", m)
     save(rounded(2 * CARD_R + 4, CARD_R, (True, True, False, True)), out, "card_round_r")
     amd(out, "card_round_r", m)
+    # A run's cards: first (the oldest: the tail's bottom corner small), mid (both small), last (the newest: the top one
+    # small over the tail's square corner). Each is two masks' overlap: the big corners and the small ones.
+    runs = {
+        "card_round_r_first": ((True, True, False, True), (False, False, True, False)),
+        "card_round_r_mid": ((True, False, False, True), (False, True, True, False)),
+        "card_round_r_last": ((True, False, False, True), (False, True, False, False)),
+        "card_round_l_first": ((True, True, True, False), (False, False, False, True)),
+        "card_round_l_mid": ((False, True, True, False), (True, False, False, True)),
+        "card_round_l_last": ((False, True, True, False), (True, False, False, False)),
+    }
+    for name, (big, small) in runs.items():
+        size = 2 * CARD_R + 4
+        save(ImageChops.darker(rounded(size, CARD_R, big), rounded(size, JOIN_R, small)), out, name)
+        amd(out, name, m)
 
     save(corner(), out, "corner")
     quote(out)

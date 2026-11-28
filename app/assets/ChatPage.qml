@@ -118,6 +118,7 @@ Page {
         if (chat.kind == 3) discussInfo.ask(chat.jid)
         ctl.threadFound.connect(page.commentsFound)
         ctl.threadFailed.connect(commentsFailed.show)
+        ctl.threadFailed.connect(page.commentsOver)
         media.ready.connect(page.mediaReady)
         media.openFailed.connect(mediaFailed.show)
         media.saved.connect(savedToast.show)
@@ -468,7 +469,12 @@ Page {
     // The comments of a channel's post (ctl.openThread's answer): the discussion group's chat page over this one, showing
     // only that thread (main.qml's openGroup).
     function commentsFound(group, root, name) {
+        commentsOver()
         nav.openGroup(group, name, root, qsTr("Comments"))
+    }
+    // The wait for a post's thread is over: its line's spinner goes (the list's openingId).
+    function commentsOver() {
+        list.openingId = ""
     }
     function player() {
         if (!playerObj) {
@@ -1134,9 +1140,20 @@ Page {
                     }
                     // A channel post's Comments (its line under the card, or the menu's): the page asks which thread they are. Not
                     // sent (the engine is down): nothing will answer, so the toast says it now.
+                    // openingId: the post whose thread is being asked for, which shows a spinner beside its line
+                    // (MessageCard::fillComments) until the answer opens the page or fails (page.commentsOver): Telegram
+                    // takes a second or two to say which thread it is (the user, 2026-11-28).
+                    property string openingId: ""
                     function openComments(id) {
+                        // Already asked for: a second tap while the first waits sent a second request (three in 0.4 s,
+                        // the Classic's log, 1.0.5.207).
+                        if (openingId == id) {
+                            return
+                        }
                         if (!ctl.openThread(id)) {
                             commentsFailed.show()
+                        } else {
+                            openingId = id
                         }
                     }
                     function toggleReaction(id, emoji, mine) {
@@ -1266,10 +1283,22 @@ Page {
                         slideSettle.start()
                         return true
                     }
+                    // What the slide's row doesn't push the rows up by: the foot of the card above it, which drops its
+                    // tail as the slide starts (Round mode's shared tail: MessageCard::show and onSlide). slideTail:
+                    // that tail hung right above the new row, which rises over it (MessageCard::joinIn). Summed until
+                    // a slide uses it.
+                    property real slideLoss: 0
+                    property bool slideTail: false
+                    function slideLost(h, tail) {
+                        slideLoss += h
+                        slideTail = tail
+                        return true
+                    }
                     function slideIn(h) {
                         slideGuard.stop()
                         list.scrollToPosition(ScrollPosition.Beginning, ScrollAnimation.None)
-                        list.translationY = h + ui.du(1)
+                        list.translationY = h + ui.du(1) - slideLoss
+                        slideLoss = 0
                         slideAnim.fromY = list.translationY
                         slideAnim.play()
                         return true
@@ -1330,6 +1359,7 @@ Page {
                             singleShot: true
                             onTimeout: {
                                 list.slideId = ""
+                                list.slideLoss = 0
                                 list.scrollToPosition(ScrollPosition.Beginning, ScrollAnimation.None)
                                 page.slidePin = false
                             }

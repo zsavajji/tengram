@@ -12,7 +12,9 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QTimer>
+#include <QtConcurrentRun>
 #include <QHash>
 #include <QLocale>
 #include <QSet>
@@ -102,6 +104,11 @@ MessageModel::MessageModel(EngineLink *engine, const QString &chat, bool group, 
     connect(&m_retry, SIGNAL(timeout()), this, SLOT(retryTranslate()));
     m_trSoon.setSingleShot(true);
     connect(&m_trSoon, SIGNAL(timeout()), this, SLOT(askTranslate()));
+    m_checker = new QFutureWatcher<QHash<QString, bool> >(this);
+    connect(m_checker, SIGNAL(finished()), this, SLOT(onFilesChecked()));
+    m_checkSoon.setSingleShot(true);
+    m_checkSoon.setInterval(0);
+    connect(&m_checkSoon, SIGNAL(timeout()), this, SLOT(checkFiles()));
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPreviews(QStringList)));
     m_historyAt.invalidate(); // QElapsedTimer has no constructor
     m_bridgeAt.invalidate();
@@ -237,6 +244,9 @@ QVariant MessageModel::data(const QVariantList &indexPath)
         d["label"] = liveLabel(d, m_locale);
         d["liveOn"] = ends <= 0 || QDateTime::currentMSecsSinceEpoch() / 1000 < ends;
     }
+    // Every chat's runs (markRuns), for Round mode's shared tail.
+    d["joined"] = e.joined;
+    d["showTail"] = e.showTail;
     if (!m_group)
         return d;
     // A group's cards: the runs' flags, and what the engine said of the sender. Set on every row that has a sender id,
@@ -244,6 +254,10 @@ QVariant MessageModel::data(const QVariantList &indexPath)
     d["showName"] = e.showName;
     d["showTile"] = e.showTile;
     const QString who = d.value("senderId").toString();
+    // Round mode's name and picture, which follow the tails' runs: a pause starts a new run, with its own name and
+    // picture.
+    d["roundName"] = e.showName || !e.joined;
+    d["roundTile"] = !who.isEmpty() && e.showTail;
     if (!who.isEmpty()) {
         const QHash<QString, Sender>::const_iterator it = m_senders.constFind(who);
         if (it != m_senders.constEnd() && it->color >= 0 && it->color < kSenderCount)
@@ -428,7 +442,7 @@ void MessageModel::olderWhere(QString &where, QVariantList &args) const
 
 // The newest page, or the page older than the oldest loaded message. A row is dear to read, about
 // 3 ms with its JSON and pictures (Q10, 0.0.1.156: 123 rows, 416 ms, for 13 cards), so a page stops at
-// the first day's end with kPageMin rows in it, found from the rows' times alone. With no day's end in
+// the first day's end with kPageMin rows in it, found from the rows' times alone (select's dayCut). With no day's end in
 // kPage rows it takes kPage. Pages no longer hold whole days (a busy group has more than a page a day):
 // the header rule in rebuild keeps their rows at the model's end.
 void MessageModel::loadPage(int budget)
@@ -436,13 +450,7 @@ void MessageModel::loadPage(int budget)
     QString where;
     QVariantList args;
     olderWhere(where, args);
-    const QList<qint64> times = pageTimes(where, args, kPage);
-    int cut = -1;
-    for (int i = kPageMin; i < times.size() && cut < 0; ++i) {
-        if (QDateTime::fromTime_t(times[i]).date() != QDateTime::fromTime_t(times[i - 1]).date())
-            cut = i;
-    }
-    const QList<Msg> rows = select(where, args, cut >= 0 ? cut : kPage, false, budget);
+    const QList<Msg> rows = select(where, args, kPage, false, budget, kPageMin);
     m_starved = rows.isEmpty(); // before merge: its rebuild asks atStart()
     merge(QStringList(), rows, true);
     askOlder();
@@ -655,7 +663,9 @@ void MessageModel::updateSenders(const QSet<QString> &senders, bool tilesOnly)
         return;
     for (int i = 0; i < m_entries.size(); ++i) {
         const Entry &e = m_entries[i];
-        if (e.msg < 0 || !(e.showTile || (e.showName && !tilesOnly)))
+        // Round mode shows a name or a picture on more cards (data's roundName and roundTile): those are drawn again
+        // too.
+        if (e.msg < 0 || !(e.showTile || e.showTail || (!tilesOnly && (e.showName || !e.joined))))
             continue;
         if (senders.contains(m_all[e.msg].data.value("senderId").toString())) {
             emit itemUpdated(QVariantList() << i);
@@ -1145,7 +1155,7 @@ void MessageModel::onPreviews(const QStringList &ids)
         roundForget(path);
         for (int i = 0; i < m_entries.size(); ++i) {
             const Entry &e = m_entries[i];
-            if (e.msg < 0 || !e.showTile)
+            if (e.msg < 0 || !(e.showTile || e.showTail)) // showTail: Round mode's picture (roundTile)
                 continue;
             const QVariantMap &d = m_all[e.msg].data;
             const QHash<QString, Sender>::const_iterator it = m_senders.constFind(d.value("senderId").toString());
@@ -1170,7 +1180,74 @@ void MessageModel::onMsgs(const QString &chat, const QStringList &ids)
 {
     if (chat != m_chat || m_loading) // the first page reads it anyway
         return;
+    // The engine rewrote these rows: a file one was missing may be there again (downloaded once more), so it is looked for
+    // again (fileThere).
+    foreach (const QString &id, ids) {
+        foreach (const QString &path, m_goneOf.take(id))
+            m_there.remove(path);
+    }
     reread(ids);
+}
+
+// On a worker (QtConcurrent): whether each file is there. QFile only.
+static QHash<QString, bool> filesThere(const QStringList &paths)
+{
+    QHash<QString, bool> there;
+    foreach (const QString &path, paths)
+        there.insert(path, QFile::exists(path));
+    return there;
+}
+
+// Whether the file at path is there, for row id (read): as the worker found it, or, not known yet, taken as there and
+// queued for the worker, which has the row read again if it isn't (onFilesChecked). A missing file is rare (the cap on the
+// media kept, Clear media), and the check is off the UI thread.
+bool MessageModel::fileThere(const QString &path, const QString &id)
+{
+    const QHash<QString, bool>::const_iterator known = m_there.constFind(path);
+    if (known != m_there.constEnd()) {
+        if (!known.value() && !m_goneOf.value(id).contains(path))
+            m_goneOf[id] << path;
+        return known.value();
+    }
+    QStringList &rows = m_checking.contains(path) ? m_checking[path] : m_toCheck[path];
+    if (!rows.contains(id))
+        rows << id;
+    if (!m_checkSoon.isActive() && m_checker->isFinished())
+        m_checkSoon.start();
+    return true;
+}
+
+// The queued paths go to the worker, one batch at a time; what is queued meanwhile goes when it is done.
+void MessageModel::checkFiles()
+{
+    if (m_toCheck.isEmpty() || !m_checker->isFinished())
+        return;
+    m_checking = m_toCheck;
+    m_toCheck.clear();
+    m_checker->setFuture(QtConcurrent::run(filesThere, QStringList(m_checking.keys())));
+}
+
+// The worker's answer: kept, and the rows that named a missing file are read again (read takes it as missing now).
+void MessageModel::onFilesChecked()
+{
+    const QHash<QString, bool> there = m_checker->result();
+    QStringList again;
+    for (QHash<QString, bool>::const_iterator i = there.constBegin(); i != there.constEnd(); ++i) {
+        m_there.insert(i.key(), i.value());
+        if (i.value())
+            continue;
+        foreach (const QString &id, m_checking.value(i.key())) {
+            if (!m_goneOf.value(id).contains(i.key()))
+                m_goneOf[id] << i.key();
+            if (!again.contains(id))
+                again << id;
+        }
+    }
+    m_checking.clear();
+    if (!m_toCheck.isEmpty())
+        m_checkSoon.start();
+    if (!again.isEmpty())
+        reread(again);
 }
 
 void MessageModel::reread(const QStringList &ids)
@@ -1196,7 +1273,7 @@ void MessageModel::reread(const QStringList &ids)
             args << id;
             marks << "?";
         }
-        fresh += select(QString("AND id IN (%1)").arg(marks.join(",")), args, part.size());
+        fresh += select(QString("AND id IN (%1)").arg(marks.join(",")), args, part.size(), false, 0, 0, true);
     }
     merge(want, fresh, false); // not ids: a loaded row that wasn't read again would count as gone
 }
@@ -1331,6 +1408,27 @@ void MessageModel::reload()
     merge(asked, fresh, false);
 }
 
+// Whether two readings of a row draw the same card: every value the same. An Image can't be compared, so a row with a
+// picture (its thumbnail, a link's, a quoted story's) never is the same; the others' empty Images are skipped, and a voice
+// note's wave, which waveData tells of. HyperBerry's (26ce2e1).
+static bool sameCard(const QVariantMap &a, const QVariantMap &b)
+{
+    if (a.size() != b.size() || a.value("hasThumb").toBool() || a.value("hasLinkThumb").toBool()
+        || a.value("hasQuoteThumb").toBool())
+        return false;
+    QVariantMap::const_iterator i = a.constBegin(), j = b.constBegin();
+    for (; i != a.constEnd(); ++i, ++j) {
+        const QString &key = i.key();
+        if (key != j.key())
+            return false;
+        if (key == "thumb" || key == "linkThumb" || key == "quoteThumb" || key == "wave")
+            continue;
+        if (i.value() != j.value())
+            return false;
+    }
+    return true;
+}
+
 // Puts rows into m_all and tells the list. asked: the ids that were read again; fresh: the
 // rows that came back. A loaded asked id that isn't in fresh is gone.
 // m takes old's place in the list (a local row's, or a temporary id's): it sorts where old did, and keeps that from now on.
@@ -1370,7 +1468,13 @@ void MessageModel::merge(const QStringList &asked, const QList<Msg> &fresh, bool
             Msg again = back.value(m.id);
             placed(again);
             all.append(again);
-            updated.insert(m.id);
+            // Only a row that changed fills its card again: one read again as it was (a msgs event that names it for a
+            // column no card shows, a preview's answer that changed nothing drawn) cost a card's whole filling, and the
+            // list made cards for rows off the screen (HyperBerry's 26ce2e1: on the Q20 a chat of 23 messages, 283 ms to
+            // 146). A run's flags are told apart by refresh, which compares them itself.
+            if (again.kind != m.kind || again.service != m.service || again.ts != m.ts || again.who != m.who
+                || !sameCard(again.data, m.data))
+                updated.insert(m.id);
         } else if (m.data["out"].toBool() && m.data["state"].toInt() == 0)
             sending << m.id;
     }
@@ -1610,6 +1714,12 @@ static bool isSubsequence(const QStringList &a, const QStringList &b)
     return i == a.size();
 }
 
+// How an entry's runs were drawn, to tell when a neighbour changed them (refresh).
+static int runBits(bool name, bool tile, bool joined, bool tail)
+{
+    return (name ? 1 : 0) | (tile ? 2 : 0) | (joined ? 4 : 0) | (tail ? 8 : 0);
+}
+
 // Rebuilds the entries from m_all and tells the list how they changed from old (the keys before).
 // itemAdded and itemRemoved never move the rows on screen; an AddRemove did (Q10, 3.1). So when the
 // rows both lists hold keep their order, the change is told one by one: the removals (a hidden or
@@ -1620,12 +1730,11 @@ static bool isSubsequence(const QStringList &a, const QStringList &b)
 void MessageModel::refresh(const QStringList &old, const QSet<QString> &updated)
 {
     QHash<QString, QString> sigs; // the albums as they were: m_entries is still the old list
-    QHash<QString, int> drawn;    // and how a group's entries were drawn: showName and showTile
+    QHash<QString, int> drawn;    // and how the entries' runs were drawn: showName, showTile, joined and showTail
     foreach (const Entry &e, m_entries) {
         if (!e.sig.isEmpty())
             sigs.insert(e.key, e.sig);
-        if (m_group)
-            drawn.insert(e.key, (e.showName ? 1 : 0) | (e.showTile ? 2 : 0));
+        drawn.insert(e.key, runBits(e.showName, e.showTile, e.joined, e.showTail));
     }
     rebuild();
     const QStringList now = keys();
@@ -1673,9 +1782,10 @@ void MessageModel::refresh(const QStringList &old, const QSet<QString> &updated)
         if (!e.sig.isEmpty() && sigs.contains(e.key) && sigs.value(e.key) != e.sig)
             touched.insert(j);
         // A new message from the same person ended the run the entry above it was the newest of: it loses its picture
-        // (and an older page can take the name off the oldest one).
+        // (and an older page can take the name off the oldest one). In Round mode it also loses its tail, in every
+        // chat.
         const QHash<QString, int>::const_iterator was = drawn.constFind(e.key);
-        if (was != drawn.constEnd() && was.value() != ((e.showName ? 1 : 0) | (e.showTile ? 2 : 0)))
+        if (was != drawn.constEnd() && was.value() != runBits(e.showName, e.showTile, e.joined, e.showTail))
             touched.insert(j);
     }
     touched.remove(-1);
@@ -1806,8 +1916,7 @@ void MessageModel::rebuild()
         l.msg = -1;
         m_entries.append(l);
     }
-    if (m_group)
-        markRuns();
+    markRuns();
     // m_entries changes only here, so this is the one place that tells `empty` changed.
     if (wasEmpty != m_entries.isEmpty())
         emit emptyChanged();
@@ -1823,14 +1932,49 @@ QString MessageModel::runOf(int i) const
     return m_all[m_entries[i].msg].data.value("senderId").toString(); // an album's is its first member's
 }
 
+// Whose card entry i is, for the tails: "o" for ours, "i" and the sender's id for theirs. "" for what stands apart: a
+// header, the divider, the loading row, a service line, a group's incoming message with no sender id, and what is past
+// either end of the list. A sticker is in its person's run, as in Telegram: the card above it has no tail.
+QString MessageModel::tailOf(int i) const
+{
+    if (i < 0 || i >= m_entries.size() || m_entries[i].msg < 0)
+        return QString();
+    const Msg &m = m_all[m_entries[i].msg];
+    if (m.service)
+        return QString();
+    if (m.data.value("out").toBool())
+        return QString::fromLatin1("o");
+    const QString who = m.data.value("senderId").toString();
+    return m_group && who.isEmpty() ? QString() : QString::fromLatin1("i") + who;
+}
+
+// A pause of more than five minutes starts a new run of tails, as in Telegram's apps (Msg::ts is in seconds).
+static const int kRunPause = 5 * 60;
+
 // A group's runs, as Telegram draws them: one person's consecutive messages share a single name, above the oldest, and a
 // single picture, beside the newest. The list is newest first, so the older neighbour is the next index. A message with
-// no sender id (nothing to tell it apart by) keeps its name and takes no picture.
+// no sender id (nothing to tell it apart by) keeps its name and takes no picture. In every chat, one side's consecutive
+// cards are a run too (tailOf): Round mode's cards share one tail, under the newest (MessageCard::fillFoot). A pause
+// of more than kRunPause starts a new one.
 void MessageModel::markRuns()
 {
+    QStringList sides; // one tailOf per entry, not three
+    for (int i = 0; i < m_entries.size(); ++i)
+        sides << tailOf(i);
     for (int i = 0; i < m_entries.size(); ++i) {
+        Entry &e = m_entries[i];
+        const QString side = sides[i];
+        // A neighbour on the same side is of this entry's run when no more than kRunPause is between the two.
+        const bool older = !side.isEmpty() && sides.value(i + 1) == side
+                           && qAbs(m_all[e.msg].ts - m_all[m_entries[i + 1].msg].ts) <= kRunPause;
+        const bool newer = !side.isEmpty() && sides.value(i - 1) == side
+                           && qAbs(m_all[e.msg].ts - m_all[m_entries[i - 1].msg].ts) <= kRunPause;
+        e.joined = older;
+        e.showTail = !newer;
+        if (!m_group)
+            continue;
         const QString who = runOf(i);
-        m_entries[i].showName = who.isEmpty() || runOf(i + 1) != who;
-        m_entries[i].showTile = !who.isEmpty() && runOf(i - 1) != who;
+        e.showName = who.isEmpty() || runOf(i + 1) != who;
+        e.showTile = !who.isEmpty() && runOf(i - 1) != who;
     }
 }

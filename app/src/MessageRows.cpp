@@ -70,16 +70,17 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     // The cap on the media kept and "Clear media" delete TDLib's files without rewriting the row (docs/protocol.md,
     // "Missing files"): a file that is not there is not downloaded, so the row is read as on the server and the next tap
     // asks media.get for it; a preview that is gone is asked for again below. Stickers are never pruned.
+    // Looked for by a worker (fileThere): until it has, the file is taken as there, and the row is read again if it isn't.
     bool gone = false;
     int mediaState = q.value(17).toInt();
     QString path = q.value(23).toString();
-    if (mediaState == 2 && !QFile::exists(path)) {
+    if (mediaState == 2 && !fileThere(path, m.id)) {
         mediaState = 1;
         path.clear();
         gone = true;
     }
     QString previewPath = extra.value("preview").toString();
-    if (!previewPath.isEmpty() && !QFile::exists(previewPath)) {
+    if (!previewPath.isEmpty() && !fileThere(previewPath, m.id)) {
         previewPath.clear();
         gone = true;
     }
@@ -302,15 +303,9 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     m.data["senderColor"] = color;
     // A file TDLib has since deleted is no picture (Clear media); the initials show until senders.get asks for it again.
     QString photo = senderId.isEmpty() ? QString() : q.value(28).toString();
-    // Looked for once per path in a select(), not once per row: a group's rows repeat a few senders, and a file check costs
-    // about 1 ms on the phone (m_photoThere).
-    if (!photo.isEmpty()) {
-        QHash<QString, bool>::const_iterator there = m_photoThere.constFind(photo);
-        if (there == m_photoThere.constEnd())
-            there = m_photoThere.insert(photo, QFile::exists(photo));
-        if (!there.value())
-            photo.clear();
-    }
+    // Looked for by the worker, as the row's own files (fileThere).
+    if (!photo.isEmpty() && !fileThere(photo, m.id))
+        photo.clear();
     if (!senderId.isEmpty())
         m.data["senderPhoto"] = photo; // data() keeps it unless senders.get has a picture of its own
     // A positive id is a user, which is all senders.get knows: a chat that posts as itself has a negative one.
@@ -531,7 +526,7 @@ void MessageModel::findUnread()
     m_openLimit = qMax(50, count.value(0).toInt() + 10);
 }
 
-// The times select would read, with no row built: what deciding a page's size needs.
+// The times select would read, with no row built: whether chats.db holds a page more (askOlder).
 QList<qint64> MessageModel::pageTimes(const QString &where, const QVariantList &args, int limit)
 {
     QList<qint64> times;
@@ -558,8 +553,15 @@ QList<qint64> MessageModel::pageTimes(const QString &where, const QVariantList &
 // (one message: its members after the budget is spent are still kept, and only the first one read is charged). The row that
 // ends the page is not read at all (read() asks the engine for senders and previews), so the next page, older than the oldest
 // kept row, starts with it.
+// dayCut (not 0, rows newest first only): past that many rows, the first row of another day ends the page, told from the
+// row's time before it is read (loadPage). It was a query of its own before the page's, one more read of the same index.
+// byId: `where` names the rows by id (reread's "id IN (...)"), so they are looked up by the primary key. Left to itself
+// SQLite walked the chat's time index to have them in order, every cached row of the chat for a few ids: re-reading 3
+// rows of a channel of 3154 took 0.3 to 1.3 s on the Classic, 10 ms by the key (dbq, 2026-11-28), and a page re-read
+// its rows each time a preview was made, a reaction or a read mark came: the lag while scrolling (the user, 2026-11-28).
+// sqlite_autoindex_messages_1 is SQLite's name for the PRIMARY KEY(chat, id) of engine/db.cpp's schema, its only key.
 QList<MessageModel::Msg> MessageModel::select(const QString &where, const QVariantList &args,
-                                              int limit, bool oldestFirst, int budget)
+                                              int limit, bool oldestFirst, int budget, int dayCut, bool byId)
 {
     QList<Msg> rows;
     QSqlDatabase db = database();
@@ -568,11 +570,11 @@ QList<MessageModel::Msg> MessageModel::select(const QString &where, const QVaria
     m_locale = m_region.locale();
     m_clock = timeFormat(m_locale, DateFormat::Short);
     m_now = QDateTime::currentDateTime().toTime_t();
-    m_photoThere.clear(); // a sender's picture file is looked for once in a select()
     QSqlQuery q(db);
-    q.prepare(QString("SELECT %1 FROM messages LEFT JOIN people ON people.user = messages.sender "
+    q.prepare(QString("SELECT %1 FROM messages%6 LEFT JOIN people ON people.user = messages.sender "
                       "WHERE chat = ?%5 %2 ORDER BY ts %3, CAST(id AS INTEGER) %3 "
-                      "LIMIT %4").arg(kColumns, where, oldestFirst ? "ASC" : "DESC").arg(limit).arg(topicSql()));
+                      "LIMIT %4").arg(kColumns, where, oldestFirst ? "ASC" : "DESC").arg(limit).arg(topicSql())
+                  .arg(byId ? " INDEXED BY sqlite_autoindex_messages_1" : ""));
     bindChat(q);
     foreach (const QVariant &a, args)
         q.addBindValue(a);
@@ -582,10 +584,19 @@ QList<MessageModel::Msg> MessageModel::select(const QString &where, const QVaria
     }
     int spent = 0;
     QString lastAlbum; // the album of the last row kept, "" for none
+    int stepped = 0;   // the rows stepped over, kept or not (the day cut counts them all, as albums' members)
+    int lastDay = 0;   // the julian day of the row before
     for (;;) {
         const bool more = q.next();
         if (!more)
             break;
+        if (dayCut > 0 && !oldestFirst) {
+            const int day = QDateTime::fromTime_t(q.value(2).toLongLong()).date().toJulianDay();
+            if (stepped >= dayCut && day != lastDay)
+                break;
+            lastDay = day;
+        }
+        ++stepped;
         // Spent: the page is over unless this row is a further member of the last one's album. Known from extra's text
         // (engine/messages.cpp append_extra writes "album":"<id>") without read(), which has side effects.
         if (budget > 0 && !oldestFirst && spent >= budget
@@ -626,7 +637,6 @@ MessageModel::Msg MessageModel::localRow(const QString &id, const QString &text,
     m_locale = m_region.locale();
     m_clock = timeFormat(m_locale, DateFormat::Short);
     m_now = QDateTime::currentDateTime().toTime_t();
-    m_photoThere.clear();
     QSqlQuery q(db);
     q.prepare(QString("SELECT %1 FROM (SELECT ? AS chat, ? AS id, ? AS ts, 1 AS out, 0 AS state, NULL AS sender, "
                       "NULL AS sender_name, ? AS kind, ? AS text, "

@@ -3,12 +3,14 @@
 #include <QtCore/qmath.h>
 
 #include <bb/cascades/ActionSet>
+#include <bb/cascades/ActivityIndicator>
 #include <bb/cascades/ActiveTextHandler>
 #include <bb/cascades/ActiveTextTriggeredEvent>
 #include <bb/cascades/Button>
 #include <bb/cascades/Container>
 #include <bb/cascades/DockLayout>
 #include <bb/cascades/ContextMenuHandler>
+#include <bb/cascades/FadeTransition>
 #include <bb/cascades/FontStyle>
 #include <bb/cascades/FontWeight>
 #include <bb/cascades/HorizontalAlignment>
@@ -19,12 +21,14 @@
 #include <bb/cascades/LayoutUpdateHandler>
 #include <bb/cascades/ListView>
 #include <bb/cascades/ScalingMethod>
+#include <bb/cascades/StockCurve>
 #include <bb/cascades/SystemDefaults>
 #include <bb/cascades/TapHandler>
 #include <bb/cascades/TextContentFlag>
 #include <bb/cascades/TextContentProperties>
 #include <bb/cascades/TextFormat>
 #include <bb/cascades/TextStyleDefinition>
+#include <bb/cascades/TranslateTransition>
 #include <bb/cascades/UIConfig>
 #include <bb/cascades/UIPalette>
 #include <bb/cascades/VerticalAlignment>
@@ -61,6 +65,12 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     , m_timeTop(-1)
     , m_colMax(-1)
     , m_tick(-1)
+    , m_timeTinted(false)
+    , m_tickTinted(false)
+    , m_shape(-1)
+    , m_gap(-1)
+    , m_holdTail(false)
+    , m_sliding(false)
     , m_downX(0)
     , m_downY(0)
     , m_swipe(0)
@@ -70,6 +80,8 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     , m_scale(0)
     , m_body(0)
     , m_small(0)
+    , m_ghostBox(0)
+    , m_ghost(0)
     , m_row(0)
     , m_avatar(0)
     , m_photo(0)
@@ -106,6 +118,7 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     , m_chipSpare(0)
     , m_comments(0)
     , m_commentsLabel(0)
+    , m_commentsSpin(0)
     , m_edited(Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "edited")) + " ")
     , m_starMark(QString::fromUtf8("\xE2\x98\x85 "))
     , m_trMark(QString::fromUtf8("\xE2\x87\x84 "))
@@ -129,6 +142,8 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     m_root->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_root->setLeftPadding(m_ui->du(1.5));
     m_root->setRightPadding(m_ui->du(1.5));
+    // The gap above the card (fillFoot) differs between the cards a recycled one shows: set at once, not animated.
+    m_root->setImplicitLayoutAnimationsEnabled(false);
 
     // The card: the text column, and the time and ticks where placeTime() puts them, never on a row
     // of their own, so a one-line message is one line tall (Q10, 2026-10-31: a row of its own made
@@ -204,8 +219,12 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     Container *body = new Container();
     body->setHorizontalAlignment(HorizontalAlignment::Fill);
     body->setLayout(new DockLayout());
+    m_bgBox = body;
+    for (int i = 0; i < 9; ++i)
+        m_bgs[i] = 0;
+    // Its image is the shape's, set by fillFoot at the first filling (m_shape -1): one set here was loaded for nothing,
+    // replaced before the card first showed.
     m_bg = new ImageView();
-    m_bg->setImageSource(Card::url("asset:///images/card.amd"));
     m_bg->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_bg->setVerticalAlignment(VerticalAlignment::Fill);
     body->add(m_bg);
@@ -247,7 +266,11 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     m_row->add(box);
     m_row->add(m_gapR);
     m_root->add(m_row);
-    setRoot(m_root);
+    m_shell = new Container();
+    m_shell->setHorizontalAlignment(HorizontalAlignment::Fill);
+    m_shell->setLayout(new DockLayout());
+    m_shell->add(m_root);
+    setRoot(m_shell);
     // The new message's slide (ChatPage's added and slideIn): the card of the row the list's slideId names tells the page how
     // tall it came out, which is how far the list slides.
     m_laidHeight = 0;
@@ -270,9 +293,36 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     // The search match is tinted: the page sets foundId.
     if (!connect(list, SIGNAL(foundIdChanged()), this, SLOT(paintBackground())))
         qWarning("cards: the list has no foundIdChanged");
+    // A post's thread is being asked for, or no longer: its comments line shows a spinner meanwhile (fillComments).
+    if (!connect(list, SIGNAL(openingIdChanged()), this, SLOT(onOpening())))
+        qWarning("cards: the list has no openingIdChanged");
+    // The page's slide starts when it clears slideId (onSlide).
+    if (!connect(list, SIGNAL(slideIdChanged()), this, SLOT(onSlide())))
+        qWarning("cards: the list has no slideIdChanged");
     // The picture's corners are masks in the page's colour (paintCorners): a theme or Dark background change paints them again.
     if (!connect(list, SIGNAL(pageColorChanged()), this, SLOT(paintBackground())))
         qWarning("cards: the list has no pageColorChanged");
+}
+
+bool MessageCard::named() const
+{
+    return !str("sender").isEmpty() && flag(Card::isRound(m_list) ? "roundName" : "showName");
+}
+
+bool MessageCard::pictured() const
+{
+    return flag(Card::isRound(m_list) ? "roundTile" : "showTile");
+}
+
+// One more of m_bgs (fillFoot), first under the frame, hidden until paintBackground shows it.
+ImageView *MessageCard::newBackground()
+{
+    ImageView *view = new ImageView();
+    view->setHorizontalAlignment(HorizontalAlignment::Fill);
+    view->setVerticalAlignment(VerticalAlignment::Fill);
+    view->setVisible(false);
+    m_bgBox->insert(0, view);
+    return view;
 }
 
 ImageView *MessageCard::makeTail(const char *source)
@@ -288,6 +338,21 @@ ImageView *MessageCard::makeTail(const char *source)
 
 void MessageCard::show(const QVariantMap &msg)
 {
+    // Round mode: this card shows the message whose tail a new one of the run takes, while the page's slide is on its
+    // way (the list has a slideId). It keeps the tail and its foot until the slide starts (onSlide) and tells the page
+    // how much shorter it will be (slideLost), so nothing moves before the slide, and the slide is by what the rows
+    // really move. bare: nothing hangs under the card, so the tail is right above the new row. `local`: our row as it
+    // takes its final id.
+    const QString was = str("id");
+    const bool same = !was.isEmpty() && (msg.value("id").toString() == was || msg.value("local").toString() == was);
+    const bool losing = same && m_round && m_foot->isVisible() && m_msg.value("showTail", true).toBool()
+                        && !msg.value("showTail", true).toBool();
+    const bool held = same && (m_holdTail || losing) && !m_list->property("slideId").toString().isEmpty();
+    if (held && !m_holdTail) {
+        const bool bare = !(m_chip && m_chip->isVisible()) && !(m_comments && m_comments->isVisible());
+        Card::call(m_list, "slideLost", m_ui->du(2), bare);
+    }
+    m_holdTail = held;
     m_msg = msg;
     reportSlide(m_list->property("slideId").toString()); // a reused card that won't be laid out again (reportSlide)
     const bool out = flag("out");
@@ -345,24 +410,37 @@ void MessageCard::paintBackground()
     const Color c = m_pressed ? Card::color(Card::pressColor(m_list))
                   : match ? Card::color("#3324a1de")
                   : flag("out") ? Card::color(Card::outColor(m_list)) : Card::color(Card::inColor(m_list));
-    m_bg->setVisible(m_pressed || match || str("media") != "sticker");
-    m_bg->setFilterColor(c);
-    m_tailL->setFilterColor(c);
-    m_tailR->setFilterColor(c);
+    // Set only when what decides it changed (HyperBerry's 30a2a23): a filling with the colour of the last one set it
+    // again, and every card paints when the search's match moves. The picture's corners are painted whatever: they follow
+    // the run (fillFoot) and the page's colour (pageColorChanged), which the key doesn't hold.
+    const bool shown = m_pressed || match || str("media") != "sticker";
+    const QString key = (m_pressed ? "p" + Card::pressColor(m_list) : match ? QString::fromLatin1("m")
+                         : flag("out") ? "o" + Card::outColor(m_list) : "i" + Card::inColor(m_list))
+                        + (shown ? "1" : "0");
+    if (key != m_bgKey) {
+        m_bgKey = key;
+        m_bg->setVisible(shown);
+        m_bg->setFilterColor(c);
+        m_tailL->setFilterColor(c);
+        m_tailR->setFilterColor(c);
+    }
     if (m_media)
         paintCorners(c);
 }
 
-// The picture's rounded corners (the user, 2026-11-19: they were square in both shapes), as masks in what is behind each
-// (MediaBubble::setCorner); `card` is the card's colour as painted. A picture that is not wide (not in the picture card) has
-// the card's padding around it: all four corners are in the card's colour, 4 px in Square mode and 12 in Round. A wide picture
-// spans the card's width, so a corner of it is the card's own where the head isn't above it (top) or the caption isn't under it
-// (bottom; the time sits on the picture then): in the page's colour, with the radius the card's corner has there. That is, in
-// Square mode, card.png's 7 px at the top and none at the bottom, where the foot's bar goes on; in Round mode kRoundCardR, but none at
-// the tail's corner (the bottom one on the card's side). With the head above or the caption under it a corner is on the card's
-// straight side: square.
-// The Round cards' corner, card_round_*.png's (scripts/gen-round.py's CARD_R).
+// The picture's rounded corners (the user, 2026-11-19: they were square in both shapes), as masks in what is behind
+// each (MediaBubble::setCorner); `card` is the card's colour as painted. A picture that is not wide (not in the picture
+// card) has the card's padding around it: all four corners are in the card's colour, 4 px in Square mode and 12 in
+// Round. A wide picture spans the card's width, so a corner of it is the card's own where the head isn't above it (top)
+// or the caption isn't under it (bottom; the time sits on the picture then): in the page's colour, with the radius the
+// card's corner has there. That is, in Square mode, card.png's 7 px at the top and none at the bottom, where the foot's
+// bar goes on; in Round mode kRoundCardR, but none at the tail's corner (the bottom one on the card's side). With the
+// head above or the caption under it a corner is on the card's straight side: square. In a run of one person's cards
+// the tail's side follows the card's image: kJoinR where a neighbour of the run is. The Round cards' corner,
+// card_round_*.png's (scripts/gen-round.py's CARD_R).
 static const int kRoundCardR = 28;
+// The corners on the tail's side inside a run of one person's cards (gen-round.py's JOIN_R).
+static const int kJoinR = 8;
 
 void MessageCard::paintCorners(const Color &card)
 {
@@ -373,9 +451,14 @@ void MessageCard::paintCorners(const Color &card)
         const int top = m_head->isVisible() ? 0 : m_round ? kRoundCardR : 7;
         const int bottom = m_card->isVisible() || !m_round ? 0 : kRoundCardR;
         const bool out = flag("out");
-        radii[0] = radii[1] = top;
-        radii[2] = out ? 0 : bottom; // bottom right: ours has the tail there
-        radii[3] = out ? bottom : 0;
+        // The tail's side, ours right and theirs left: in a run (fillFoot) the top corner is the small one under an
+        // older card of the run, and the bottom one is square over the tail, small when a newer card has it.
+        const int topTail = top && m_round && flag("joined") ? kJoinR : top;
+        const int bottomTail = bottom && !tailed() ? kJoinR : 0;
+        radii[0] = out ? top : topTail;
+        radii[1] = out ? topTail : top;
+        radii[2] = out ? bottomTail : bottom;
+        radii[3] = out ? bottom : bottomTail;
     }
     const Color behind = m_head ? Card::color(Card::pageColor(m_list)) : card;
     for (int i = 0; i < 4; i++)
@@ -411,21 +494,27 @@ void MessageCard::restyle(bool out)
     const int small = Card::smallSize(m_list);
     const Color plain = m_ui->palette()->plain();
     const bool round = Card::isRound(m_list);
-    if (m_styled && scale == m_scale && body == m_body && small == m_small && plain == m_plain && out == m_restyledOut
-        && round == m_round)
+    const bool same = m_styled && scale == m_scale && body == m_body && small == m_small && plain == m_plain
+                      && round == m_round;
+    if (same && out == m_restyledOut)
         return;
-    m_styled = true;
     m_restyledOut = out;
+    // Only the side changed (a recycled card often moves between ours and theirs): what depends on it is the quiet
+    // colour, not the sizes and fonts below, which were about 5 ms of a filling while scrolling (1.0.5.206's profile).
+    if (same) {
+        paintQuiet(out ? Card::color(Card::outMeta(m_list)) : m_ui->palette()->secondaryTextOnPlain());
+        return;
+    }
+    m_styled = true;
     m_round = round;
     m_scale = scale;
     m_body = body;
     m_small = small;
     m_plain = plain;
 
-    // Round mode (the user's ask, 2026-11-19): kRoundCardR corners on the card, but not the one at the tail, which is the side's
-    // (theirs left, ours right); the tail stays and the accent bar goes (fillFoot), a 1 du bar can't carry a 20 px corner.
-    m_bg->setImageSource(Card::url(!round ? "asset:///images/card.amd"
-                                   : out ? "asset:///images/card_round_r.amd" : "asset:///images/card_round_l.amd"));
+    // Round mode (the user's ask, 2026-11-19): kRoundCardR corners on the card, but not the one at the tail, which is
+    // the side's (theirs left, ours right); the tail stays and the accent bar goes (fillFoot, which also picks the
+    // card's image), a 1 du bar can't carry a 20 px corner.
     const Color quiet = out ? Card::color(Card::outMeta(m_list)) : m_ui->palette()->secondaryTextOnPlain();
     if (m_barL) // else makeBars() tints them
         m_barL->setFilterColor(m_ui->palette()->secondaryTextOnPlain());
@@ -433,8 +522,6 @@ void MessageCard::restyle(bool out)
     if (m_barR)
         m_barR->setFilterColor(Card::color("#1D81B2"));
     const float side = Card::side(m_ui, scale, round);
-    // The gap above the card: less in Round mode, its cards sat too far apart (the user, 2026-11-19).
-    m_root->setTopPadding(m_ui->du((round ? 1 : 1.5) * scale));
     m_card->setLeftPadding(side);
     m_card->setRightPadding(side);
     m_card->setTopPadding(m_ui->du(1 * scale)); // 2 px less: the name and time a little higher (Q10, 0.0.1.212)
@@ -458,7 +545,6 @@ void MessageCard::restyle(bool out)
         // The tag is text a person chose, so the emoji style as the name's, but regular and quiet. Its copy takes the
         // same room and no colour.
         Card::style(m_tag, m_list, small);
-        m_tag->textStyle()->setColor(quiet);
         Card::style(m_tagRoom, m_list, small);
         m_tagRoom->textStyle()->setColor(Color::Transparent);
     }
@@ -471,20 +557,15 @@ void MessageCard::restyle(bool out)
     if (m_fwd) {
         Card::style(m_fwdText, m_list, small);
         m_fwdText->textStyle()->setFontStyle(FontStyle::Italic);
-        m_fwdText->textStyle()->setColor(quiet);
-        m_fwdIcon->setFilterColor(quiet);
         m_fwdIcon->setPreferredSize(m_ui->du(2.2 * scale), m_ui->du(2.2 * scale));
     }
     if (m_quote) {
         m_bar->setFilterColor(m_ui->palette()->primary());
         Card::style(m_quoteName, m_list, small);
         Card::style(m_quoteText, m_list, small);
-        m_quoteText->textStyle()->setColor(quiet);
     }
-    if (m_label) {
+    if (m_label)
         Card::style(m_label, m_list, body);
-        m_label->textStyle()->setColor(quiet);
-    }
     if (m_chip) {
         foreach (Label *label, m_chipLabels)
             Card::style(label, m_list, body); // the text's size, not the small one (the user, 2026-11-08)
@@ -493,6 +574,22 @@ void MessageCard::restyle(bool out)
         Card::style(m_commentsLabel, m_list, body);
         m_commentsLabel->textStyle()->setColor(m_ui->palette()->primary());
     }
+    paintQuiet(quiet); // after the styles: a base set resets a colour
+}
+
+// The side's quiet colour, on the parts that have it (restyle): the tag, the forward's line, the quote's text, the label.
+void MessageCard::paintQuiet(const Color &quiet)
+{
+    if (m_tag)
+        m_tag->textStyle()->setColor(quiet);
+    if (m_fwd) {
+        m_fwdText->textStyle()->setColor(quiet);
+        m_fwdIcon->setFilterColor(quiet);
+    }
+    if (m_quote)
+        m_quoteText->textStyle()->setColor(quiet);
+    if (m_label)
+        m_label->textStyle()->setColor(quiet);
 }
 
 // The name line, first in the column (or the picture card's head), where the name alone was. The labels have no quota:
@@ -579,8 +676,7 @@ void MessageCard::fillTile(bool on)
 {
     if (!m_avatar)
         return;
-    m_avatar->setVisible(on);
-    const bool tile = on && flag("showTile");
+    const bool tile = on && pictured();
     const QString photo = tile ? str("senderPhoto") : QString();
     // Round mode: a disc, and the picture's round copy (roundPhotoSoon: made on a worker, "" until it is there). Until then
     // the tile shows as a sender with no picture does, the coloured disc and the initials, not the square picture: the
@@ -589,6 +685,15 @@ void MessageCard::fillTile(bool on)
     const bool round = Card::isRound(m_list);
     const QString disc = round && !photo.isEmpty() ? roundPhotoSoon(photo) : QString();
     const QString shownPhoto = round ? disc : photo;
+    // What it shows, to set nothing when that is what it showed: a run's other messages all show the same empty spacer,
+    // and the tile's setters were about 4 ms a filling while scrolling (1.0.5.206's profile).
+    const QString key = QString::fromLatin1(on ? "1" : "0") + (tile ? "1" : "0") + (round ? "1" : "0")
+                        + QString::number(m_scale) + '|' + shownPhoto + '|'
+                        + (tile ? str("senderInitials") + '|' + str("senderColor") : QString());
+    if (key == m_tileKey)
+        return;
+    m_tileKey = key;
+    m_avatar->setVisible(on);
     if (shownPhoto != m_photoPath) {
         m_photoPath = shownPhoto;
         m_photo->setImageSource(shownPhoto.isEmpty() ? QUrl() : QUrl(QString::fromLatin1("file://") + shownPhoto));
@@ -756,10 +861,17 @@ void MessageCard::makeChip()
 // opens them (onComments), and so does the menu's Comments, which the trackpad can reach.
 void MessageCard::makeComments()
 {
+    // Padded inside, so the tap's area is taller than the line and reaches past its end: with a run's cards 0.5 du apart,
+    // a tap on it found the card (the user, 2026-11-28: "pad a bit the x comments ... it's hard to click it").
     m_comments = new Container();
     m_comments->setHorizontalAlignment(HorizontalAlignment::Left);
-    m_comments->setTopMargin(m_ui->du(0.5));
+    m_comments->setTopMargin(0);
+    m_comments->setTopPadding(m_ui->du(1));
+    m_comments->setBottomPadding(m_ui->du(1));
+    m_comments->setRightPadding(m_ui->du(3));
+    m_comments->setLayout(Card::across()); // the line, and the spinner after it (fillComments)
     m_commentsLabel = new Label();
+    m_commentsLabel->setVerticalAlignment(VerticalAlignment::Center);
     m_commentsLabel->setTopMargin(0);
     m_commentsLabel->setBottomMargin(0);
     m_commentsLabel->setLeftMargin(0);
@@ -784,6 +896,26 @@ void MessageCard::fillComments()
     m_comments->setHorizontalAlignment(flag("out") ? HorizontalAlignment::Right : HorizontalAlignment::Left);
     m_comments->setLeftPadding(Card::side(m_ui, m_scale, m_round) + (tile ? tileSpace() : 0));
     m_commentsLabel->setText(QString::fromUtf8("\xF0\x9F\x92\xAC ") + text); // U+1F4AC, a speech balloon
+    // A spinner after the line while the page waits to hear which thread the post's comments are (the list's openingId,
+    // ChatPage's openComments): Telegram takes a second or two, and the tap showed nothing (the user, 2026-11-28).
+    const bool opening = m_list->property("openingId").toString() == str("id");
+    if (opening && !m_commentsSpin) {
+        m_commentsSpin = new ActivityIndicator();
+        m_commentsSpin->setVerticalAlignment(VerticalAlignment::Center);
+        m_commentsSpin->setPreferredSize(m_ui->du(3), m_ui->du(3));
+        m_commentsSpin->setLeftMargin(m_ui->du(1));
+        m_comments->add(m_commentsSpin);
+    }
+    if (m_commentsSpin) {
+        m_commentsSpin->setVisible(opening);
+        m_commentsSpin->setRunning(opening);
+    }
+}
+
+void MessageCard::onOpening()
+{
+    if (m_comments)
+        fillComments();
 }
 
 // Makes chips until the pool holds n; a tap on one is onChip(). Before restyle(), which sets the labels' size.
@@ -1066,7 +1198,11 @@ void MessageCard::fillFoot()
 {
     const bool out = flag("out");
     const int state = m_msg.value("state").toInt();
-    m_time->setText(timeLead() + str("time"));
+    const QString timeText = timeLead() + str("time");
+    if (timeText != m_timeText) {
+        m_timeText = timeText;
+        m_time->setText(timeText);
+    }
     const bool timed = !str("ttlText").isEmpty();
     if (timed && !m_timer)
         makeTimer();
@@ -1105,8 +1241,13 @@ void MessageCard::fillFoot()
     // White on the picture's dark chip.
     const Color quiet = chip ? Color::White
                       : out ? Card::color(Card::outMeta(m_list)) : m_ui->palette()->secondaryTextOnPlain();
-    m_time->textStyle()->setColor(quiet);
-    if (m_timer)
+    // Set when it changed (the place, the side, the theme), as the ticks' below.
+    if (!m_timeTinted || quiet != m_timeTint) {
+        m_timeTinted = true;
+        m_timeTint = quiet;
+        m_time->textStyle()->setColor(quiet);
+    }
+    if (m_timer && timed)
         m_timer->setFilterColor(quiet);
 
     const bool ticked = out && state < 4;
@@ -1123,7 +1264,11 @@ void MessageCard::fillFoot()
         }
         // One tick sent, two read: Telegram tells them by the count, so the colour is the time's (the engine never
         // sends "delivered").
-        m_ticks->setFilterColor(quiet);
+        if (!m_tickTinted || quiet != m_tickTint) {
+            m_tickTinted = true;
+            m_tickTint = quiet;
+            m_ticks->setFilterColor(quiet);
+        }
     }
     if (m_bang)
         m_bang->setVisible(out && state == 4);
@@ -1140,14 +1285,49 @@ void MessageCard::fillFoot()
         }
     }
 
-    // No bar in Round mode: the tail alone hangs under the card's square corner (restyle).
+    // Round mode: one person's consecutive cards share a tail, as in Telegram (the user's screenshot, 2026-11-28): only
+    // the run's newest keeps it (MessageModel's showTail), and a card under an older one of the run (joined) sits close
+    // to it. The corners on the tail's side are small where a neighbour of the run is (gen-round.py's
+    // card_round_*_first, _mid and _last). Square mode has no runs: every card keeps its bar and tail.
+    const bool joined = m_round && flag("joined");
+    const bool tail = !m_round || tailed();
+    static const char *const kRun[] = { "", "_first", "_last", "_mid" }; // by joined * 2 + !tail
+    const int shape = !m_round ? 0 : 1 + (out ? 4 : 0) + (joined ? 2 : 0) + (tail ? 0 : 1);
+    if (shape != m_shape) {
+        ImageView *view = m_bgs[shape];
+        if (!view) {
+            // The first shape takes the constructor's view; every other one a view of its own, made once (m_bgs).
+            view = m_shape < 0 ? m_bg : newBackground();
+            const QString image = !m_round ? QString::fromLatin1("asset:///images/card.amd")
+                                : QString::fromLatin1("asset:///images/card_round_%1%2.amd")
+                                      .arg(QString::fromLatin1(out ? "r" : "l"),
+                                           QString::fromLatin1(kRun[(shape - 1) & 3]));
+            view->setImageSource(Card::url(image.toLatin1().constData()));
+            m_bgs[shape] = view;
+        }
+        if (view != m_bg) {
+            m_bg->setVisible(false);
+            m_bg = view;
+            m_bgKey.clear(); // paintBackground, which follows every fillFoot, shows it in the card's colour
+        }
+        m_shape = shape;
+    }
+    // The gap above the card: less in Round mode, its cards sat too far apart (the user, 2026-11-19), and half of that
+    // inside a run.
+    const float gap = m_ui->du((joined ? 0.5 : m_round ? 1 : 1.5) * m_scale);
+    if (gap != m_gap) {
+        m_gap = gap;
+        m_root->setTopPadding(gap);
+    }
+
+    // No bar in Round mode: the tail alone hangs under the card's square corner, so with no tail there is no foot.
     if (!m_round && !m_barL)
         makeBars();
     if (m_barL) {
         m_barL->setVisible(!out && !m_round);
         m_barR->setVisible(out && !m_round);
     }
-    m_foot->setVisible(str("media") != "sticker");
+    m_foot->setVisible(str("media") != "sticker" && tail);
     m_tailL->setVisible(!out);
     m_tailR->setVisible(out);
 
@@ -1219,7 +1399,74 @@ void MessageCard::onLaidOut(const QRectF &frame)
 // own id, possibly before this card has been measured: the row carries the local id as `local`, so the card is still the one.
 void MessageCard::reportSlide(const QString &id)
 {
-    if (id.isEmpty() || (id != str("id") && id != str("local")) || m_laidHeight <= 0)
+    m_sliding = !id.isEmpty() && (id == str("id") || id == str("local"));
+    if (!m_sliding || m_laidHeight <= 0)
         return;
     Card::call(m_list, "slideMeasured", m_laidHeight);
+}
+
+// The page's slide starts: it clears slideId, then jumps the list to the bottom and moves it back by the row's height
+// less what the cards said they lose (ChatPage's slideIn), all in one turn. The card that held its tail (show) drops it
+// now, so its foot goes in the same frame as the jump and nothing is seen to move. The row going in has that much more
+// to rise.
+void MessageCard::onSlide()
+{
+    if (!m_list->property("slideId").toString().isEmpty())
+        return;
+    if (m_holdTail) {
+        m_holdTail = false;
+        fillFoot();
+        paintBackground();
+    }
+    if (m_sliding) {
+        m_sliding = false;
+        const float loss = m_list->property("slideLoss").toFloat();
+        if (loss > 0)
+            joinIn(loss, m_list->property("slideTail").toBool());
+    }
+}
+
+// The tail of the card above, as this card rises over it: at the card's top, under m_root.
+void MessageCard::makeGhost()
+{
+    m_ghostBox = new Container();
+    m_ghostBox->setHorizontalAlignment(HorizontalAlignment::Fill);
+    m_ghostBox->setVerticalAlignment(VerticalAlignment::Top);
+    m_ghostBox->setLayout(new DockLayout());
+    m_ghostBox->setImplicitLayoutAnimationsEnabled(false);
+    m_ghost = makeTail("asset:///images/tail_l.png");
+    // Its side changes between the cards a recycled one shows: put there at once, not moved across the card.
+    m_ghost->setImplicitLayoutAnimationsEnabled(false);
+    m_ghost->setOpacity(0);
+    m_ghostBox->add(m_ghost);
+    m_shell->insert(0, m_ghostBox);
+}
+
+// The card above dropped its tail's foot as this one went in under it, so this card has `loss` more to rise than the
+// list slides: it starts that much lower, under the screen's edge, and comes up with the slide (ChatPage's slideAnim:
+// the same 110 ms and curve). tail: that tail hung where this card's top now is. Its copy stays there, under this card,
+// and fades as the card covers it (the user, 2026-11-28: "animate the tails disappear, do not make the list jump");
+// without it the tail would be gone at once.
+void MessageCard::joinIn(float loss, bool tail)
+{
+    TranslateTransition *rise = TranslateTransition::create(m_root).toY(0).duration(110)
+                                    .easingCurve(StockCurve::CubicOut).autoDeleted(true);
+    rise->setFromY(loss);
+    rise->play();
+    if (!tail)
+        return;
+    if (!m_ghost)
+        makeGhost();
+    const bool out = flag("out");
+    m_ghost->setImageSource(Card::url(out ? "asset:///images/tail_r.png" : "asset:///images/tail_l.png"));
+    m_ghost->setHorizontalAlignment(out ? HorizontalAlignment::Right : HorizontalAlignment::Left);
+    m_ghost->setFilterColor(Card::color(out ? Card::outColor(m_list) : Card::inColor(m_list)));
+    // Where the cards' tails are: the root's padding in from the edge, and past the tile's column.
+    m_ghostBox->setLeftPadding(m_ui->du(1.5) + (m_avatar && m_avatar->isVisible() ? tileSpace() : 0));
+    m_ghostBox->setRightPadding(m_ui->du(1.5));
+    FadeTransition *fade = FadeTransition::create(m_ghost).duration(110).easingCurve(StockCurve::CubicOut)
+                               .autoDeleted(true);
+    fade->setFromOpacity(1);
+    fade->setToOpacity(0);
+    fade->play();
 }

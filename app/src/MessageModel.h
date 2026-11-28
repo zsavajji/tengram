@@ -6,6 +6,7 @@
 #include <bb/utility/i18n/RelativeDateFormatter>
 #include <QDate>
 #include <QElapsedTimer>
+#include <QFutureWatcher>
 #include <QHash>
 #include <QList>
 #include <QLocale>
@@ -33,17 +34,18 @@ static const int kCostText = 1;     // any other row
 // then the next older day, and so on. The list is bottom to top, so index 0 is at the bottom,
 // it opens at the newest message with no scroll call, each header shows above its day, and an
 // older page is appended at the model's end (the visual top) without moving the rows on
-// screen. itemType: "header" (data: the title), "msg", or "service" for kinds 6 and 13 (MessageKinds
-// words it). A "msg" is a map of id, out, state, edited, starred, deleted, revocable, time, label, text, quote,
-// sender (the name), senderId, senderColor, senderTag, senderPhoto, senderInitials, showName, showTile (see "Group
-// chats" below), and media ("photo", "video", "doc", "sticker", "audio" or "") with the keys
-// MediaData.h lists. A live location's label is worded by data() as of the moment it is drawn (liveLabel), with liveOn true
-// while it runs (false on every other row), and m_liveTick draws those cards again every 30 s. Reading a location row
-// asks the engine for its map once per point (m_askedMaps). Reading a sticker row that is still on the server asks the engine for its file,
-// once per page. Every "msg" has album, a list: empty, or for an album (step 6.5g, Albums.h's rule) the
-// members' maps oldest first. An album is ONE entry, keyed "album:" and its first member's id, whose
-// map is that first member's plus album, albumCount, media "" (so MediaBubble isn't built) and the
-// last member's time and state, since the card shows when it ended.
+// screen. itemType: "header" (data: the title), "msg", or "service" for kinds 6 and 13 (MessageKinds words it). A "msg"
+// is a map of id, out, state, edited, starred, deleted, revocable, time, label, text, quote, sender (the name),
+// senderId, senderColor, senderTag, senderPhoto, senderInitials, showName, showTile (see "Group chats" below),
+// roundName, roundTile (Round mode's, which follow the tails' runs), joined, showTail (every chat's runs, for Round
+// mode's shared tail: markRuns), and media ("photo", "video", "doc", "sticker", "audio" or "") with the keys
+// MediaData.h lists. A live location's label is worded by data() as of the moment it is drawn (liveLabel), with liveOn
+// true while it runs (false on every other row), and m_liveTick draws those cards again every 30 s. Reading a location
+// row asks the engine for its map once per point (m_askedMaps). Reading a sticker row that is still on the server asks
+// the engine for its file, once per page. Every "msg" has album, a list: empty, or for an album (step 6.5g, Albums.h's
+// rule) the members' maps oldest first. An album is ONE entry, keyed "album:" and its first member's id, whose map is
+// that first member's plus album, albumCount, media "" (so MediaBubble isn't built) and the last member's time and
+// state, since the card shows when it ended.
 // Group chats show each sender's square picture beside their messages, in Telegram's colours, with an admin's tag
 // after the name. A row starts with the colour and picture chats.db's `people` table has for its sender (the query joins
 // it, MessageRows.cpp), so a chat opens with the colours it keeps; only a sender the engine has not written yet has the
@@ -211,6 +213,8 @@ signals:
     void newestComing();
 
 private slots:
+    void checkFiles();
+    void onFilesChecked();
     void loadFirst();
     void loadRest(); // the rest of a budgeted first page, once the list is in view
     void onMsgs(const QString &chat, const QStringList &ids);
@@ -260,7 +264,11 @@ private:
         // on its newest. Both are for the card to read; a header has no use for them.
         bool showName;
         bool showTile;
-        Entry() : msg(-1), showName(true), showTile(false) {}
+        // Every chat's runs of one side's cards (markRuns, tailOf), for Round mode's shared tail: joined when the older
+        // neighbour is of the same run, showTail on the run's newest card. A pause of five minutes starts a new run.
+        bool joined;
+        bool showTail;
+        Entry() : msg(-1), showName(true), showTile(false), joined(false), showTail(true) {}
     };
     // What the engine said of a sender (senders.get, then a photo event).
     struct Sender
@@ -290,7 +298,8 @@ private:
     // The Msg of a local row: read() of a one-row table with messages' columns (MessageRows.cpp). id "" in the result: no chats.db.
     Msg localRow(const QString &id, const QString &text, const QString &quoteId, qint64 ts, bool sticker);
     // oldestFirst: the oldest `limit` rows that match instead of the newest (still returned oldest first).
-    QList<Msg> select(const QString &where, const QVariantList &args, int limit, bool oldestFirst = false, int budget = 0);
+    QList<Msg> select(const QString &where, const QVariantList &args, int limit, bool oldestFirst = false, int budget = 0,
+                      int dayCut = 0, bool byId = false);
     QList<qint64> pageTimes(const QString &where, const QVariantList &args, int limit);
     void findUnread();
     // budget: the first page's early stop (select); 0 reads the whole page.
@@ -326,6 +335,7 @@ private:
     void fillShort();
     void pageIfNearTop();
     QString runOf(int entry) const;
+    QString tailOf(int entry) const;
     void markRuns();
     void askSenders();
     void takeSenders(const QString &id, const QVariantMap &r);
@@ -369,9 +379,19 @@ private:
     bool m_more; // older verified pages can still come (chat.history)
     bool m_starved; // the last loadPage found no row
     bool m_loading;
-    // Whether a sender's small picture file is there, by path, for the rows of one select(): cleared at each, so a file
-    // TDLib deleted since is seen at the next read.
-    QHash<QString, bool> m_photoThere;
+    // Whether the files the rows name are there (fileThere), as a worker found them: a check on the UI thread was 1 to 4
+    // ms a file, and 74 when TDLib was writing (4.4 s for 60 rows, the Classic, 1.0.5.207). m_there: what the worker
+    // found, kept while the chat is open; m_toCheck and m_checking: the paths not known yet, with the rows that name each,
+    // waiting for the worker and on it; m_goneOf: by row, the paths found missing, looked for again when the engine
+    // rewrites the row (onMsgs: a file downloaded again).
+    // ponytail: a file the engine deletes while the chat is open (its cache cap) is taken as there until the chat opens again.
+    QHash<QString, bool> m_there;
+    QHash<QString, QStringList> m_toCheck;
+    QHash<QString, QStringList> m_checking;
+    QHash<QString, QStringList> m_goneOf;
+    QFutureWatcher<QHash<QString, bool> > *m_checker;
+    QTimer m_checkSoon; // single shot, 0 ms: the paths a select() queued go to the worker together
+    bool fileThere(const QString &path, const QString &id);
     int m_openLimit; // openLimit()
     QString m_unreadId; // the first unread message, "" for none: the chat opens at it (findUnread)
     QString m_openId; // the chat.open request the reply of which sets the floor

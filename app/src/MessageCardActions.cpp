@@ -224,7 +224,7 @@ void MessageCard::onChip()
 void MessageCard::onTile()
 {
     const QString id = str("senderId");
-    if (flag("showTile") && !id.isEmpty() && !id.startsWith('-'))
+    if (pictured() && !id.isEmpty() && !id.startsWith('-'))
         Card::call(m_list, "openPerson", id, str("sender"));
 }
 
