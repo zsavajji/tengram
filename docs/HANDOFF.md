@@ -397,6 +397,16 @@ only; WhatsApp's rules still in the UI's logic (`grep -rn WhatsApp app/`, `docs/
 `chat.newer` could in theory hit TDLib's `CHECK(!have_a_gap)` if the last message is deleted in the instant
 before a window's first request (commit `52c5ca3`).
 
+**TODO: a live location stop asked offline is lost if the engine restarts before it goes out** (2026-11-28, commit
+`74bff05`; the user: "just save it in docs as a TODO"). Stop takes the live location out of the engine's list at once
+(`engine/location.cpp`, `stopping`) and leaves the edit to TDLib, which holds it until the network is back. Neither
+survives a restart: TDLib sends `editMessageLiveLocation` as a plain `EditMessageQuery`, with no binlog log event
+(`third_party/td/td/telegram/MessagesManager.cpp`, `edit_message_live_location`), and `stopping` is only in memory.
+At the next start TDLib's database still lists it as active: the bar comes back, positions go out again, and one shared
+"until I turn it off" never ends for the other side. The fix, about 30 lines in `location.cpp`: keep `stopping` (chat,
+message, the tap's time) in a small file in the data folder; at start, when `updateActiveLiveLocationMessages` lists
+one of them, keep it out of `lives` and send the stop again; drop the entry when TDLib's list no longer has it.
+
 ## 8. Decisions on record
 
 - Always encrypted; one key made on the phone; no toggle; no passcode.
