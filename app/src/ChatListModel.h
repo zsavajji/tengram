@@ -140,6 +140,7 @@ private slots:
     void reload();
     void updateFrame();
     void onRead(const ChatListRead &read);
+    void onPictures(const QStringList &ids);
 
 private:
     bool matches(const QString &name) const;

@@ -5,6 +5,8 @@
 #include "Moves.h"
 #include "colors.h"
 #include "Pins.h"
+#include "PreviewMaker.h"
+#include "Settings.h"
 #include "dates.h"
 
 #include <bb/utility/i18n/Formatting>
@@ -190,6 +192,8 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     // Nobody sees the frame while the app is fullscreen: it's computed when the app leaves it. And
     // the list is read only in front: coming back reads it if anything changed meanwhile.
     connect(engine, SIGNAL(fullscreenChanged()), this, SLOT(onFullscreenChanged()));
+    // A chat's round picture made on a worker (ChatRow's roundPhotoSoon): the rows that show it are drawn again.
+    connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPictures(QStringList)));
     qRegisterMetaType<ChatListRequest>("ChatListRequest");
     qRegisterMetaType<ChatListRead>("ChatListRead");
     ChatListReader *reader = new ChatListReader(m_dbName + "-reader");
@@ -227,6 +231,26 @@ bool ChatListModel::hasChildren(const QVariantList &indexPath)
 QString ChatListModel::itemType(const QVariantList &indexPath)
 {
     return indexPath.size() == 1 ? "header" : "item";
+}
+
+// PreviewMaker made these files (any of its jobs, for any page): for a chat's round picture ("round:<path>"), the next
+// roundPhotoSoon looks at the file again (roundForget; MessageModel does it too, which is harmless), and the rows of the
+// chats with that picture are drawn again. itemUpdated doesn't move the list.
+void ChatListModel::onPictures(const QStringList &ids)
+{
+    foreach (const QString &id, ids) {
+        if (!id.startsWith("round:"))
+            continue;
+        const QString path = id.mid(6);
+        roundForget(path);
+        for (int g = 0; g < m_groups.size(); ++g) {
+            const QList<QVariantMap> &rows = m_groups[g].rows;
+            for (int i = 0; i < rows.size(); ++i) {
+                if (rows[i].value("photo").toString() == path)
+                    emit itemUpdated(QVariantList() << g << i);
+            }
+        }
+    }
 }
 
 QVariant ChatListModel::data(const QVariantList &indexPath)

@@ -330,19 +330,20 @@ void ChatRow::show(const QVariantMap &chat)
     } else {
         m_tile->setBackground(tint);
     }
-    m_disc->setVisible(round && photo.isEmpty());
-    QString shown = photo;
-    if (round && !photo.isEmpty()) {
-        const QString disc = roundPhoto(photo);
-        if (!disc.isEmpty())
-            shown = disc;
-    }
+    // The round copy is made on a worker (roundPhotoSoon, "" until it is there, then ChatListModel::onPictures draws the
+    // row again); meanwhile the tile shows as a chat with no picture does, the disc and the initials, as the chat's cards
+    // do (MessageCard::fillTile). roundPhoto made it here, on the UI thread, about 0.3 s a picture: scrolling down to
+    // chats not seen before held the list 8 s, empty below, while the copies were made (the user, 2026-11-28: "i was
+    // scrolling chat, list emptied then refilled").
+    const QString shown = !round ? photo : photo.isEmpty() ? QString() : roundPhotoSoon(photo);
+    const bool pictured = !shown.isEmpty();
+    m_disc->setVisible(round && !pictured);
     if (shown != m_photoPath) {
         m_photoPath = shown;
         m_photo->setImageSource(shown.isEmpty() ? QUrl() : QUrl(QString::fromLatin1("file://") + shown));
     }
-    m_photo->setVisible(!photo.isEmpty());
-    m_initials->setVisible(photo.isEmpty());
+    m_photo->setVisible(pictured);
+    m_initials->setVisible(!pictured);
     m_initials->setText(str("initials"));
 
     m_name->setText(str("name"));
