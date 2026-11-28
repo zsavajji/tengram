@@ -31,6 +31,8 @@ class Settings : public QObject
     Q_PROPERTY(int keepMB READ keepMB WRITE setKeepMB NOTIFY keepMBChanged)
     // Off for a phone whose proximity sensor misreads: voice notes stay on the speaker, the call screen never blanks.
     Q_PROPERTY(bool earSensor READ earSensor WRITE setEarSensor NOTIFY earSensorChanged)
+    // The Passport, on: an opened chat leaves its composer unfocused, so the keyboard scrolls the messages (ChatPage.qml).
+    Q_PROPERTY(bool keyboardScroll READ keyboardScroll WRITE setKeyboardScroll NOTIFY keyboardScrollChanged)
     Q_PROPERTY(int cacheLimit READ cacheLimit WRITE setCacheLimit NOTIFY cacheLimitChanged)         // MB
     // "auto", "instant" or "batched" (every 5 minutes): the engine's prefs.set mode.
     Q_PROPERTY(QString deliveryMode READ deliveryMode WRITE setDeliveryMode NOTIFY deliveryModeChanged)
@@ -75,6 +77,7 @@ public:
     bool galleryChannels() const;
     int keepMB() const;
     bool earSensor() const;
+    bool keyboardScroll() const;
     int cacheLimit() const;
     QString deliveryMode() const;
     int textSize() const;
@@ -101,6 +104,7 @@ public:
     void setGalleryChannels(bool on);
     void setKeepMB(int mb);
     void setEarSensor(bool on);
+    void setKeyboardScroll(bool on);
     void setCacheLimit(int mb);
     void setDeliveryMode(const QString &mode);
     void setTextSize(int size);
@@ -155,6 +159,7 @@ signals:
     void galleryChannelsChanged();
     void keepMBChanged();
     void earSensorChanged();
+    void keyboardScrollChanged();
     void cacheLimitChanged();
     void deliveryModeChanged();
     void textSizeChanged();

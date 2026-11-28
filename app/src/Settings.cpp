@@ -68,6 +68,7 @@ bool Settings::galleryGroups() const { return dataPrefs(m_file)["galleryGroups"]
 bool Settings::galleryChannels() const { return dataPrefs(m_file)["galleryChannels"].toBool(); }
 int Settings::keepMB() const { return dataPrefs(m_file)["keepMB"].toInt(); }
 bool Settings::earSensor() const { return m_file.value("earSensor", true).toBool(); }
+bool Settings::keyboardScroll() const { return m_file.value("keyboardScroll", false).toBool(); }
 int Settings::cacheLimit() const { return qBound(64, m_file.value("cacheLimit", 64).toInt(), 512); }
 QString Settings::deliveryMode() const { return m_file.value("deliveryMode", "auto").toString(); }
 // Larger (3, 140 %) went at the user's word (2026-11-01); a saved 3 reads as Large.
@@ -134,6 +135,14 @@ void Settings::setEarSensor(bool on)
         return;
     store("earSensor", on);
     emit earSensorChanged();
+}
+
+void Settings::setKeyboardScroll(bool on)
+{
+    if (on == keyboardScroll())
+        return;
+    store("keyboardScroll", on);
+    emit keyboardScrollChanged();
 }
 
 void Settings::setNotifyPreview(bool on)

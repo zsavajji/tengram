@@ -1007,8 +1007,14 @@ Page {
     }
     // Called by ChatsPage once the page is pushed: every key, the first included, goes through the
     // input method (auto-capitals, Alt and Shift), which a KeyListener bypasses (bb10-pitfalls).
+    // The Passport with Settings > Chats > Keyboard scrolls messages on (the user, 2026-11-28): the messages take it
+    // instead, so the keyboard scrolls them (the list's KeyboardScroll); a key typed still goes to the composer (typeKey).
     function focusComposer() {
-        if (!composerBar.readOnly) composer.requestFocus()
+        if (screenWidth >= 1440 && settings.keyboardScroll) {
+            list.requestFocus()
+        } else if (!composerBar.readOnly) {
+            composer.requestFocus()
+        }
     }
     // On the Q10, typing anywhere on the page goes to the field (step 3.2). A key reaches the page only
     // when the field doesn't have the focus: it goes in at the end, and the field takes over from the
@@ -1090,6 +1096,14 @@ Page {
                     // Filled: a DockLayout's child sits at its top left, at its own size, otherwise.
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
+                    // The Passport with Keyboard scrolls messages on: the list holds the focus, a touch on it too, and the
+                    // keyboard's swipes scroll it (ChatList.qml does the same for the chats).
+                    focusPolicy: screenWidth >= 1440 && settings.keyboardScroll ? FocusPolicy.KeyAndTouch : FocusPolicy.Default
+                    eventHandlers: KeyboardScroll {
+                        list: list
+                        bottomToTop: true
+                        on: screenWidth >= 1440 && settings.keyboardScroll
+                    }
                     // The C++ cards call these functions on the list: the long-press menu's actions, a mention's
                     // tap, the reactions' chips.
                     function reply(msg) {

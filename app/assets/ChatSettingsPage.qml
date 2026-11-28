@@ -46,6 +46,36 @@ Page {
                         onCheckedChanged: settings.enterSends = checked
                     }
                 }
+                // The Passport's keyboard only (ChatPage.qml's focusComposer).
+                Container {
+                    visible: screenWidth >= 1440
+                    topMargin: ui.du(3)
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    Container {
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                        verticalAlignment: VerticalAlignment.Center
+                        Label {
+                            text: qsTr("Keyboard scrolls messages")
+                            bottomMargin: 0
+                        }
+                        Label {
+                            text: qsTr("On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.")
+                            multiline: true
+                            topMargin: 0
+                            textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                            textStyle.color: ui.palette.secondaryTextOnPlain
+                        }
+                    }
+                    ToggleButton {
+                        verticalAlignment: VerticalAlignment.Center
+                        checked: settings.keyboardScroll
+                        onCheckedChanged: settings.keyboardScroll = checked
+                    }
+                }
                 Container {
                     topMargin: ui.du(3)
                     layout: StackLayout {
