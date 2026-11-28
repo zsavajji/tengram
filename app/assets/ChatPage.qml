@@ -1099,9 +1099,10 @@ Page {
                     // The Passport with Keyboard scrolls messages on: the list holds the focus, a touch on it too, and the
                     // keyboard's swipes scroll it (ChatList.qml does the same for the chats).
                     focusPolicy: screenWidth >= 1440 && settings.keyboardScroll ? FocusPolicy.KeyAndTouch : FocusPolicy.Default
+                    // No bottomToTop: list.scroll() moves the content the screen's way even in this bottom-to-top list (the
+                    // user, 2026-11-28, on 1.0.6.216: "direction is the opposite??").
                     eventHandlers: KeyboardScroll {
                         list: list
-                        bottomToTop: true
                         on: screenWidth >= 1440 && settings.keyboardScroll
                     }
                     // The C++ cards call these functions on the list: the long-press menu's actions, a mention's

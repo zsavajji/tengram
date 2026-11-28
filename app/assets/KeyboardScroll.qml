@@ -65,6 +65,7 @@ TouchKeyboardHandler {
         }
         lastY = event.screenY
         lastT = now
+        console.log("kbscroll: scroll " + dy * gain * (bottomToTop ? -1 : 1))
         list.scroll(dy * gain * (bottomToTop ? -1 : 1), ScrollAnimation.None)
     }
 }
