@@ -90,11 +90,13 @@ INCLUDEPATH += $$TD_SQLITE $$SQLCIPHER_DIR $$SPIKE_DIR $$PWD/../build/prefix/inc
 HEADERS += $$SQLCIPHER_DIR/qsql_sqlcipher.h $$SPIKE_DIR/tdsqlite_names.h
 SOURCES += $$SQLCIPHER_DIR/qsql_sqlcipher.cpp $$TD_SQLITE/sqlite/sqlite3.c $$SPIKE_DIR/aeabi_mem.c
 # TDLib's own flags for this file (third_party/td/sqlite/CMakeLists.txt), without SQLITE_OMIT_DECLTYPE:
-# Qt's driver asks for declared column types.
+# Qt's driver asks for declared column types. HAVE_USLEEP is TDLib's too (its non-Windows line): without it SQLite
+# sleeps in whole seconds, so every wait for the engine's write (a busy lock, a WAL read retry of a few microseconds)
+# held the UI thread a full second ("ui: stalled 1002 ms" while a chat opened, 1.0.5.204's profile, 2026-11-28).
 DEFINES += OMIT_MEMLOCK SQLITE_DEFAULT_MEMSTATUS=0 SQLITE_DEFAULT_RECURSIVE_TRIGGERS=1 \
     SQLITE_DEFAULT_SYNCHRONOUS=1 SQLITE_DISABLE_LFS SQLITE_HAS_CODEC SQLITE_OMIT_DEPRECATED \
     SQLITE_OMIT_DESERIALIZE SQLITE_OMIT_LOAD_EXTENSION SQLITE_OMIT_PROGRESS_CALLBACK SQLITE_TEMP_STORE=2 \
-    USE_PREAD=1
+    USE_PREAD=1 HAVE_USLEEP=1
 # The C libraries' warnings (libwebp, SQLite) are silenced; the C++ ones stay on.
 QMAKE_CFLAGS_WARN_ON = -w
 LIBS += $$PWD/../build/prefix/lib/libcrypto.a -lsocket
