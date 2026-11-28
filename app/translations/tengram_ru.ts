@@ -1073,6 +1073,14 @@
         <translation>Если выключено, Enter переносит строку; действие «Отправить» по-прежнему отправляет.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Клавиатура прокручивает сообщения</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Если включено, открытый чат не выбирает поле ввода, поэтому свайпы по клавиатуре прокручивают сообщения; набор текста по-прежнему работает.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Датчик приближения</translation>

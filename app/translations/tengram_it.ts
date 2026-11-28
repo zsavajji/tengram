@@ -1072,6 +1072,14 @@
         <translation>Se disattivato, Invio va a capo; l&apos;azione Invia continua a inviare.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>La tastiera scorre i messaggi</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Se attivo, aprendo una chat il campo di testo non viene selezionato, così uno swipe sulla tastiera scorre i messaggi; digitando si scrive comunque.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Sensore di prossimità</translation>

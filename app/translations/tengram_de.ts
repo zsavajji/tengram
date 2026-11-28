@@ -1072,6 +1072,14 @@
         <translation>Wenn aus, beginnt Enter eine neue Zeile; die Aktion Senden sendet weiterhin.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Tastatur scrollt Nachrichten</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Wenn an, lässt ein geöffneter Chat das Textfeld in Ruhe, sodass Wischen über die Tastatur die Nachrichten scrollt; Tippen schreibt weiterhin.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Näherungssensor</translation>

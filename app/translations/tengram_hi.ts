@@ -1072,6 +1072,14 @@
         <translation>बंद होने पर Enter नई लाइन शुरू करता है; भेजें एक्शन फिर भी भेजता है।</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>कीबोर्ड से संदेश स्क्रॉल करें</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>चालू होने पर, खुली चैट टेक्स्ट फ़ील्ड को नहीं चुनती, इसलिए कीबोर्ड पर स्वाइप करने से संदेश स्क्रॉल होते हैं; टाइप करना फिर भी लिखता है।</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>निकटता सेंसर</translation>

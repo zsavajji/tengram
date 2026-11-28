@@ -1072,6 +1072,14 @@
         <translation>Si está desactivado, Intro inserta un salto de línea; la acción Enviar sigue enviando.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>El teclado desplaza los mensajes</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Si está activado, un chat abierto deja el campo de texto sin seleccionar, así que deslizar sobre el teclado desplaza los mensajes; escribir sigue funcionando.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Sensor de proximidad</translation>

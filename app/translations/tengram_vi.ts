@@ -1071,6 +1071,14 @@
         <translation>Khi tắt, Enter xuống dòng mới; hành động Gửi vẫn gửi tin nhắn.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Bàn phím cuộn tin nhắn</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Khi bật, cuộc trò chuyện mở ra không chọn ô nhập, nên vuốt trên bàn phím sẽ cuộn tin nhắn; gõ phím vẫn viết như thường.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Cảm biến tiệm cận</translation>

@@ -1071,6 +1071,14 @@
         <translation>Jika nonaktif, Enter membuat baris baru; tindakan Kirim tetap mengirim.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Keyboard menggulir pesan</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Jika aktif, obrolan yang dibuka tidak memilih kolom teks, sehingga usapan di keyboard menggulir pesan; mengetik tetap menulis.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Sensor jarak</translation>

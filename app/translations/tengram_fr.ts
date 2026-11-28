@@ -1072,6 +1072,14 @@
         <translation>Si désactivé, Entrée passe à la ligne ; l&apos;action Envoyer envoie quand même.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Le clavier fait défiler les messages</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Si activé, une discussion ouverte laisse le champ de texte de côté : glisser sur le clavier fait défiler les messages ; la saisie écrit toujours.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Capteur de proximité</translation>

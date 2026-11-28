@@ -1073,6 +1073,14 @@
         <translation>Gdy wyłączone, Enter przechodzi do nowego wiersza; działanie Wyślij nadal wysyła.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Klawiatura przewija wiadomości</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Po włączeniu otwarty czat nie zaznacza pola tekstowego, więc przesunięcia po klawiaturze przewijają wiadomości; pisanie nadal działa.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Czujnik zbliżeniowy</translation>

@@ -1073,6 +1073,14 @@
         <translation>Якщо вимкнено, Enter переносить рядок; дія «Надіслати» все одно надсилає.</translation>
     </message>
     <message>
+        <source>Keyboard scrolls messages</source>
+        <translation>Клавіатура прокручує повідомлення</translation>
+    </message>
+    <message>
+        <source>On, an opened chat leaves the text field alone, so swipes on the keyboard scroll the messages; typing still writes.</source>
+        <translation>Якщо увімкнено, відкритий чат не вибирає поле введення, тому свайпи по клавіатурі прокручують повідомлення; набір тексту й далі працює.</translation>
+    </message>
+    <message>
         <location filename="../assets/ChatSettingsPage.qml" line="53"/>
         <source>Proximity sensor</source>
         <translation>Датчик наближення</translation>
