@@ -2271,8 +2271,12 @@
         <translation>Primero comparte tu ubicación en tiempo real en este chat</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>No se pudo cambiar la ubicación en tiempo real</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>No se pudo cambiar la ubicación en tiempo real: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Tu ubicación en tiempo real se detendrá cuando vuelvas a estar en línea</translation>
     </message>
 </context>
 <context>

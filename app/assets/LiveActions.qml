@@ -57,9 +57,17 @@ Container {
         }
         distances.show()
     }
+    // The bar's Stop and the menu's. The engine ends it here at once (the bar goes, the card says ended); without a
+    // connection Telegram hears of it later, which the toast says (the user, 2026-11-28).
+    function stop(id) {
+        engine.request("location.stop", {"chat": chat.jid, "id": id})
+        if (engine.conn != "ready") {
+            stopLater.show()
+        }
+    }
     function pick(what) {
         if (what == 0) {
-            engine.request("location.stop", {"chat": chat.jid, "id": msgId})
+            stop(msgId)
         } else if (what > 0) {
             engine.request("location.extend", {"chat": chat.jid, "id": msgId, "add": what})
         } else {
@@ -67,11 +75,13 @@ Container {
         }
     }
     // A refusal of ours: not_sharing says what to do; any other is one toast.
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "location.alert" && engine.failure.code == "not_sharing") {
             notSharing.show()
         } else if (failedCmd == "location.stop" || failedCmd == "location.extend" || failedCmd == "location.alert") {
+            // With the engine's words for it, as Telegram or the engine refused it (the user, 2026-11-28).
+            changeFailed.body = qsTr("Couldn't change the live location: %1").arg(engine.failure.message)
             changeFailed.show()
         }
     }
@@ -109,7 +119,10 @@ Container {
         },
         SystemToast {
             id: changeFailed
-            body: qsTr("Couldn't change the live location")
+        },
+        SystemToast {
+            id: stopLater
+            body: qsTr("Your live location stops when you're back online")
         }
     ]
 }

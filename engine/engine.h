@@ -344,6 +344,8 @@ bool location_handle(std::uint64_t conn, const std::string &id, const std::strin
 void location_reset();                         // a new client after a logout: nothing is shared, nobody waits
 void location_hello();                         // a connection said hello: it gets the `live` event when we share any
 bool location_live();                          // we share a live location: the network must stay on
+// Our live location whose location.stop waits for Telegram: at is when it was asked, the end its row shows meanwhile.
+bool location_stopping(std::int64_t chat, std::int64_t id, std::int64_t &at);
 // Where a bubble's map picture of this point is kept, <data>/cache/maps/<lat>_<lon>.png (micro-degrees): there once
 // media.get with preview has fetched it. Only the engine words this name.
 std::string map_path(double lat, double lon);

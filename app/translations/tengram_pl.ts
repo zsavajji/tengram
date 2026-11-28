@@ -2274,8 +2274,12 @@
         <translation>Najpierw udostępnij swoją lokalizację na żywo w tym czacie</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>Nie udało się zmienić lokalizacji na żywo</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>Nie udało się zmienić lokalizacji na żywo: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Twoja lokalizacja na żywo przestanie być udostępniana, gdy wrócisz do sieci</translation>
     </message>
 </context>
 <context>

@@ -110,7 +110,7 @@ Container {
         whoToast.body = text
         whoToast.show()
     }
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "msg.react") {
             say(qsTr("Reaction not sent"))

@@ -17,7 +17,7 @@ ActionItem {
     // Not a Connections: Cascades' QML has none.
     onCreationCompleted: chatCtl.pinsReady.connect(action.listed)
     onTriggered: chatCtl.askPins()
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "chat.pins") {
             pinsFailed.show()

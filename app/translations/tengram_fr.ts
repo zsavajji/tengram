@@ -2271,8 +2271,12 @@
         <translation>Partagez d&apos;abord votre position en direct dans cette discussion</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>Impossible de modifier la position en direct</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>Impossible de modifier la position en direct : %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Votre position en direct s&apos;arrêtera dès que vous serez de nouveau en ligne</translation>
     </message>
 </context>
 <context>

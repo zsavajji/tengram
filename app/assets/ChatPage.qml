@@ -53,7 +53,7 @@ Page {
     // A secret chat's state, read from the chat list as it changes (the chat keeps the row it opened with): 0 not a secret
     // chat, 1 pending (the other side isn't online yet), 2 ready, 3 closed (docs/protocol.md, Secret chats).
     property int secret: page.chat ? (chats.revision >= 0 && chats.chat(page.chat.jid).secret) || page.chat.secret || 0 : 0
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "msg.delete") {
             deleteFailed.show()
@@ -1064,6 +1064,7 @@ Page {
             // While we share our live location in this chat: Stop.
             LiveBar {
                 jid: page.chat ? page.chat.jid : ""
+                onStopTapped: liveActions.stop(id)
             }
             // Holds the player's and the recorder's containers, and the live location's menu; nothing in it shows.
             Container {

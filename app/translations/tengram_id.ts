@@ -2268,8 +2268,12 @@
         <translation>Bagikan lokasi real-time Anda di obrolan ini terlebih dahulu</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>Gagal mengubah lokasi real-time</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>Gagal mengubah lokasi real-time: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Lokasi real-time Anda berhenti saat Anda kembali online</translation>
     </message>
 </context>
 <context>

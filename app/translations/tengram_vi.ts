@@ -2268,8 +2268,12 @@
         <translation>Hãy chia sẻ vị trí trực tiếp của bạn trong cuộc trò chuyện này trước</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>Không thể thay đổi vị trí trực tiếp</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>Không thể thay đổi vị trí trực tiếp: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Vị trí trực tiếp của bạn sẽ dừng khi bạn trực tuyến trở lại</translation>
     </message>
 </context>
 <context>

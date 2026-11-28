@@ -32,6 +32,10 @@ class EngineLink : public QObject
     // property so that pages bind to it and nothing stays connected to a destroyed page. Empty
     // until a failure; request() of the same cmd clears it.
     Q_PROPERTY(QVariantMap failure READ failure NOTIFY failureChanged)
+    // failure only while its change is delivered, then empty again: what a page's onFailedCmdChanged toast binds to.
+    // Cascades runs a handler for a binding's first value, so a page made after a failure, bound to failure, toasted it
+    // again with a body not yet set (the user, 2026-11-28: an empty toast on every screen after a failed location.stop).
+    Q_PROPERTY(QVariantMap freshFailure READ freshFailure NOTIFY freshFailureChanged)
     // The live call, the last `call` event's {id, chat, out, state, reason, since} (docs/plan/phase7.md);
     // empty until the first call. After state "ended" it stays until the next call.
     Q_PROPERTY(QVariantMap call READ call NOTIFY callChanged)
@@ -53,6 +57,7 @@ public:
     QString conn() const;
     bool linked() const;
     QVariantMap failure() const;
+    QVariantMap freshFailure() const { return m_fresh ? m_failure : QVariantMap(); }
     QVariantMap call() const;
     int sharingRevision() const { return m_sharingRevision; }
     // Our live location in that chat, {chat, id, until, alert} as the `live` event has it; an empty map when we share none
@@ -116,6 +121,7 @@ signals:
     void failed(const QString &id, const QString &cmd, const QString &code);
     void linkedChanged();
     void failureChanged();
+    void freshFailureChanged();
     void callChanged();
     void sharingChanged();
     // Emitted after ui.state went out, so it reaches the engine before a chat.close/chat.open.
@@ -160,6 +166,7 @@ private:
     QString m_conn;
     bool m_linked;
     QVariantMap m_failure;
+    bool m_fresh; // freshFailure is m_failure, while fail() emits its change
     QVariantMap m_call;
     QVariantList m_sharing; // the last `live` event's items; emptied when the link goes and when it comes back
     int m_sharingRevision;

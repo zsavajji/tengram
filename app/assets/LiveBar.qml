@@ -1,12 +1,13 @@
 import bb.cascades 1.4
 
 // At the chat page's top while we share our live location in this chat (the engine's `live` event, EngineLink.sharingIn):
-// a line that says so and Stop, which ends it (location.stop). A failure is LiveActions.qml's toast. No clock: the card's
+// a line that says so and Stop, which ends it (stopTapped: the page's LiveActions.stop, its toasts with it). No clock: the card's
 // label says how long it has left. The Classic's trackpad reaches Stop: FocusPolicy.Key, not KeyAndTouch, so a touch leaves
 // the composer's keyboard up; the focused pill is darker, and a click (Enter) taps it.
 Container {
     id: bar
     property string jid
+    signal stopTapped(string id)
     // {chat, id, until, alert}, empty when we share nothing here.
     property variant sharing: engine.sharingRevision >= 0 && bar.jid != "" ? engine.sharingIn(bar.jid) : ({})
     visible: !!sharing.id
@@ -39,7 +40,7 @@ Container {
         focusPolicy: FocusPolicy.Key
         background: settings.round ? Color.Transparent : Color.create(stopBtn.focused ? "#80808080" : "#33808080")
         layout: DockLayout {}
-        onClicked: engine.request("location.stop", {"chat": bar.jid, "id": bar.sharing.id})
+        onClicked: bar.stopTapped(bar.sharing.id)
         RoundFill {
             pill: true
             filterColor: Color.create(stopBtn.focused ? "#80808080" : "#33808080")

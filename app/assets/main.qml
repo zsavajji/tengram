@@ -311,7 +311,7 @@ NavigationPane {
         memAsked = false
     }
 
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "invite.info" || failedCmd == "invite.accept" || failedCmd == "group.join" || failedCmd == "link.open") {
             var code = engine.failure.code
@@ -325,7 +325,7 @@ NavigationPane {
     }
 
     // Not failedCmd: a call is started from a chat's title bar.
-    property string callFailure: engine.failure.cmd || ""
+    property string callFailure: engine.freshFailure.cmd || ""
     onCallFailureChanged: {
         if (callFailure == "call.start") {
             callFailed.body = Errors.callError(engine.failure)

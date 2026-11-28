@@ -41,7 +41,7 @@ ListView {
     property bool topicList: false
     signal chatTapped(variant chat)
     // A failed move of a pin shows as a toast, once per failure (request() of the same cmd clears failure).
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "chat.pinOrder" && !archivedList && !topicList) {
             moveFailed.show()

@@ -2271,8 +2271,12 @@
         <translation>पहले इस चैट में अपनी लाइव लोकेशन शेयर करें</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>लाइव लोकेशन बदली नहीं जा सकी</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>लाइव लोकेशन बदली नहीं जा सकी: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>आपकी लाइव लोकेशन ऑनलाइन वापस आते ही बंद हो जाएगी</translation>
     </message>
 </context>
 <context>

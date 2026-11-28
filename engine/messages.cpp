@@ -512,7 +512,10 @@ void content(Row &r, const td_api::message &m) {
           o("lon", where->longitude_);
           if (live) {
             o("live", td::JsonTrue());
-            o("until", live->live_period_ == INT32_MAX ? std::int64_t{0} : std::int64_t{m.date_} + live->live_period_);
+            std::int64_t stopped_at = 0;  // a stop of ours not carried out yet: ended as of the tap
+            o("until", location_stopping(m.chat_id_, m.id_, stopped_at) ? stopped_at
+                       : live->live_period_ == INT32_MAX                ? std::int64_t{0}
+                                                                        : std::int64_t{m.date_} + live->live_period_);
             o("at", m.edit_date_ > 0 ? m.edit_date_ : m.date_);  // when the position was last updated
             if (live->heading_ > 0) {
               o("heading", live->heading_);

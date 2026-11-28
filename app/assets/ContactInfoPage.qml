@@ -22,7 +22,7 @@ Page {
     // there is nothing to mute, export, clear or delete.
     property bool hasChat: false
     // As ChatPage: a failure of the page's own requests, once per failure.
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     // Start secret chat is asked once at a time: a second ask would make a second chat.
     property bool starting: false
     onFailedCmdChanged: {

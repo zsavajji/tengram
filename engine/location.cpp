@@ -21,6 +21,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <ctime>
 #include <functional>
 #include <mutex>
 #include <thread>
@@ -243,6 +244,33 @@ struct Live {
 };
 std::vector<Live> lives;
 
+// Ours that location.stop took out of lives, until TDLib's list no longer has them: Stop shows at once (the bar goes, the
+// card says ended), while the stop itself waits for the network (the user, 2026-11-28: Stop tapped ten times offline, as
+// nothing moved). stopped_at is when it was asked, the end the card shows meanwhile.
+struct Stopping {
+  Live live;
+  std::int64_t stopped_at;
+};
+std::vector<Stopping> stopping;
+
+Stopping *find_stopping(std::int64_t chat, std::int64_t id) {
+  for (Stopping &s : stopping) {
+    if (s.live.chat == chat && s.live.id == id) {
+      return &s;
+    }
+  }
+  return nullptr;
+}
+
+// The message's row again, from TDLib's copy: row_of words its end from `stopping` (location_stopping).
+void rewrite_row(std::int64_t chat, std::int64_t id) {
+  tdlib.send(make_object<td_api::getMessage>(chat, id), [](Obj o) {
+    if (!as_error(o)) {
+      messages_queue(static_cast<const td_api::message &>(*o));
+    }
+  });
+}
+
 Want wanted() {
   return !lives.empty() ? Want::Live : !waiters.empty() ? Want::Once : Want::Off;
 }
@@ -344,8 +372,13 @@ void fix_arrived(const Fix &f) {
 // list: TDLib keeps it in its database, and sends the update by itself at start when it is not empty.
 void set_lives(const std::vector<td_api::object_ptr<td_api::message>> &messages) {
   std::vector<Live> next;
+  std::vector<Stopping> still;  // the stops TDLib hasn't carried out yet: it lists them still
   for (const auto &m : messages) {
     if (!m || !m->content_ || m->content_->get_id() != td_api::messageLiveLocation::ID) {
+      continue;
+    }
+    if (const Stopping *s = find_stopping(m->chat_id_, m->id_)) {
+      still.push_back(*s);
       continue;
     }
     const auto &c = static_cast<const td_api::messageLiveLocation &>(*m->content_);
@@ -360,6 +393,7 @@ void set_lives(const std::vector<td_api::object_ptr<td_api::message>> &messages)
     }
     next.push_back(n);
   }
+  stopping.swap(still);
   const bool was = !lives.empty();
   lives.swap(next);
   broadcast_live();
@@ -602,9 +636,49 @@ void location_stop(std::uint64_t conn, const std::string &id, td::JsonObject &re
   if (!request_chat(conn, id, req, chat) || !message_id(conn, id, req, "id", message)) {
     return;
   }
-  // A null location stops it. TDLib then sends the new list of live locations.
-  tdlib.send(make_object<td_api::editMessageLiveLocation>(chat, message, nullptr, nullptr),
-             [conn, id](Obj o) { answer(conn, id, o); });
+  if (find_stopping(chat, message)) {
+    return server.reply_ok(conn, id);  // asked already: that stop goes out when it can
+  }
+  // Ended here at once: no more positions, the GPS off when it was the last, the `live` event without it and its row as
+  // ended. TDLib's new list, once Telegram has the stop, drops it from `stopping`.
+  for (auto it = lives.begin(); it != lives.end(); ++it) {
+    if (it->chat == chat && it->id == message) {
+      stopping.push_back({*it, static_cast<std::int64_t>(std::time(nullptr))});
+      lives.erase(it);
+      broadcast_live();
+      settle();
+      if (lives.empty()) {
+        say("live location: sharing in 0 chats (a stop waits for Telegram)");
+        mode_evaluate();
+      }
+      rewrite_row(chat, message);
+      break;
+    }
+  }
+  // A null location stops it. MESSAGE_EDIT_TIME_EXPIRED is a live location already over (an earlier stop, or its end):
+  // stopped, as asked. Any other refusal puts it back as it was, and the UI says it didn't stop.
+  tdlib.send(make_object<td_api::editMessageLiveLocation>(chat, message, nullptr, nullptr), [conn, id, chat, message](Obj o) {
+    const auto *e = as_error(o);
+    if (e && e->message_.find("MESSAGE_EDIT_TIME_EXPIRED") == std::string::npos) {
+      for (auto it = stopping.begin(); it != stopping.end(); ++it) {
+        if (it->live.chat == chat && it->live.id == message) {
+          const bool was = !lives.empty();
+          lives.push_back(it->live);
+          stopping.erase(it);
+          broadcast_live();
+          settle();
+          if (!was) {
+            say("live location: sharing in %zu chats (the stop was refused)", lives.size());
+            mode_evaluate();
+          }
+          rewrite_row(chat, message);
+          break;
+        }
+      }
+      return answer(conn, id, o);
+    }
+    server.reply_ok(conn, id);
+  });
 }
 
 void location_extend(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
@@ -857,8 +931,17 @@ bool location_handle(std::uint64_t conn, const std::string &id, const std::strin
   return true;
 }
 
+bool location_stopping(std::int64_t chat, std::int64_t id, std::int64_t &at) {
+  const Stopping *s = find_stopping(chat, id);
+  if (s) {
+    at = s->stopped_at;
+  }
+  return s != nullptr;
+}
+
 void location_reset() {
   lives.clear();
+  stopping.clear();
   have_last = false;
   answer_waiters("location_off", "location services are off, or Tengram may not use them");
   set_want(Want::Off);

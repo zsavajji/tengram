@@ -2271,8 +2271,12 @@
         <translation>Teile zuerst deinen Live-Standort in diesem Chat</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>Live-Standort konnte nicht geändert werden</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>Live-Standort konnte nicht geändert werden: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Dein Live-Standort endet, sobald du wieder online bist</translation>
     </message>
 </context>
 <context>

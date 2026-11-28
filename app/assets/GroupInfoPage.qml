@@ -33,7 +33,7 @@ Page {
         }
     }
     // As ChatPage: a failure of the page's own requests, once per failure.
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "group.participants") {
             changeFailed.body = refusal(engine.failure)

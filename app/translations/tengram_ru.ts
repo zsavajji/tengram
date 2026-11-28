@@ -2274,8 +2274,12 @@
         <translation>Сначала поделитесь геопозицией в реальном времени в этом чате</translation>
     </message>
     <message>
-        <source>Couldn&apos;t change the live location</source>
-        <translation>Не удалось изменить геопозицию в реальном времени</translation>
+        <source>Couldn&apos;t change the live location: %1</source>
+        <translation>Не удалось изменить геопозицию в реальном времени: %1</translation>
+    </message>
+    <message>
+        <source>Your live location stops when you&apos;re back online</source>
+        <translation>Геопозиция в реальном времени перестанет передаваться, когда вы снова будете в сети</translation>
     </message>
 </context>
 <context>

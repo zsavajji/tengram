@@ -875,7 +875,7 @@ period is not touched by these edits. The engine never ends a live location by i
 
 **The network stays on** while a live location of ours runs, whatever the delivery mode (see *Delivery mode*).
 
-**`location.stop`** ends one of ours. **`location.extend`** adds `add` seconds to its period (the period counts from the
+**`location.stop`** ends one of ours; one already over (stopped before, or its period ran out) answers ok too. **`location.extend`** adds `add` seconds to its period (the period counts from the
 message's date); a live location with no end can't be extended. **`location.alert`** sets the proximity alert of our live
 location in the chat: Telegram tells both sides when another member of the chat who shares theirs comes within `radius`
 metres. It is a property of our live location, so `not_sharing` when there is none in that chat. The radius is `alert` in

@@ -16,7 +16,7 @@ Page {
     property bool opened: false
     property bool atStep: linkState == "code" || linkState == "password" || linkState == "email" || linkState == "emailCode"
                           || linkState == "register" || linkState == "premium"
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     property string linkState: engine.link.state || ""
     // While a logout from "qr" runs, the state is "linking" or "qr": wait for the next one.
     property bool canAsk: linkState == "unlinked" || linkState == "code" || linkState == "password"

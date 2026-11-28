@@ -34,6 +34,7 @@ EngineLink::EngineLink(QObject *parent)
     , m_counter(0)
     , m_connected(false)
     , m_conn("offline")
+    , m_fresh(false)
     , m_sharingRevision(0)
     , m_fullscreen(true) // the app opens fullscreen
 {
@@ -425,6 +426,11 @@ void EngineLink::fail(const QString &cmd, const QString &code, const QString &me
     m_failure["code"] = code;
     m_failure["message"] = message;
     emit failureChanged();
+    // The pages bound to it act now (bindings follow a NOTIFY at once); the second change leaves nothing for a later page.
+    m_fresh = true;
+    emit freshFailureChanged();
+    m_fresh = false;
+    emit freshFailureChanged();
 }
 
 QString EngineLink::request(const QString &cmd, const QVariantMap &args)

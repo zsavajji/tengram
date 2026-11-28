@@ -29,7 +29,7 @@ ActionItem {
         }
         chooser.show()
     }
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "chat.ttl") {
             ttlFailed.show()

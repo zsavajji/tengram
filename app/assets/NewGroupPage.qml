@@ -8,7 +8,7 @@ Page {
     id: page
     signal created(string jid, int refused)
     property bool creating: false
-    property string failedCmd: engine.failure.cmd || ""
+    property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "group.create") {
             creating = false
