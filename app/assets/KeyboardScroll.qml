@@ -24,8 +24,6 @@ TouchKeyboardHandler {
     property bool moving: false
     onTouch: {
         var now = Date.now()
-        // ponytail: debug log for the up-and-down (the user, 2026-11-28); take it out once it scrolls right.
-        console.log("kbscroll: t " + event.touchType + " f " + event.fingerId + " y " + event.screenY + " x " + event.screenX + " at " + (now % 100000))
         if (event.touchType == TouchType.Down) {
             if (finger != -1 && now - lastT < 500) {
                 return // another finger while one is followed (one silent for 0.5 s lost its Up: let go)
@@ -65,7 +63,6 @@ TouchKeyboardHandler {
         }
         lastY = event.screenY
         lastT = now
-        console.log("kbscroll: scroll " + dy * gain * (bottomToTop ? -1 : 1))
         list.scroll(dy * gain * (bottomToTop ? -1 : 1), ScrollAnimation.None)
     }
 }
