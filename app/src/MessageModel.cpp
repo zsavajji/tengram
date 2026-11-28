@@ -1145,14 +1145,13 @@ void MessageModel::unspoil(const QString &id)
 // page reads them with the file there): these are read already.
 void MessageModel::onPreviews(const QStringList &ids)
 {
-    // A sender's round picture is made (roundPhotoSoon asked for it): let the next call look at the file again, and draw
-    // the cards that show that picture. The card gets the sender's photo from m_senders when it has one, else the row's own
-    // (data() above), so both are compared.
+    // A sender's round picture is made (roundPhotoSoon asked for it): the worker has told roundPhotoSoon the file
+    // (roundKnown): draw the cards that show that picture. The card gets the sender's photo from m_senders when it has
+    // one, else the row's own (data() above), so both are compared.
     foreach (const QString &id, ids) {
         if (!id.startsWith("round:"))
             continue;
         const QString path = id.mid(6);
-        roundForget(path);
         for (int i = 0; i < m_entries.size(); ++i) {
             const Entry &e = m_entries[i];
             if (e.msg < 0 || !(e.showTile || e.showTail)) // showTail: Round mode's picture (roundTile)

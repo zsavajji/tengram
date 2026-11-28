@@ -25,7 +25,8 @@ public:
     static PreviewMaker *instance();
 
     // Queues the making of the file target from source, for the row id: once per target (asking again for one queued, being
-    // made, or that failed does nothing; a failed one is not tried again until the app restarts, so a file that doesn't
+    // made, or that failed does nothing; a RoundPicture with no target is looked for on the worker (roundFileOf) and made if
+    // it isn't there, once per source; a failed one is not tried again until the app restarts, so a file that doesn't
     // decode doesn't loop). The jobs run in the order asked, two at a time.
     void want(const QString &id, Job job, const QString &source, const QString &target);
     // Whether target could not be made (until the app restarts): its row shows what it has for good, not a wait.
@@ -47,6 +48,7 @@ private:
         int job;
         QString source;
         QString target;
+        QString key; // what m_known and m_failed are keyed by: the target, or "src:<source>" with none
     };
     PreviewMaker();
     void pump();

@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QAtomicInt>
 #include <QFileInfo>
 #include <QHash>
 #include <QImage>
@@ -413,6 +414,8 @@ void Settings::setGoogleKey(const QString &key)
 static QHash<QString, QString> s_round;
 // roundPhotoSoon's: by the picture's path alone.
 static QHash<QString, QString> s_roundSoon;
+// roundGeneration's count: raised on the UI thread, read on the chat list's reader.
+static QAtomicInt s_roundGen(0);
 
 // The cache is data/cache/ except upload/, which holds an upload in progress. Everything else in
 // it is made again when needed (a voice note's WAV on its next play, a photo's preview on its next
@@ -474,6 +477,12 @@ void Settings::forgetRound()
 {
     s_roundSoon.clear();
     s_round.clear(); // the round pictures' names: their files are about to go
+    s_roundGen.ref(); // and the chat list's reader forgets the ones it found
+}
+
+int roundGeneration()
+{
+    return s_roundGen.fetchAndAddOrdered(0);
 }
 
 // Round mode's pictures (the user's ask, 2026-11-19): the file is read scaled to `size` px on its short side at most (160 for a
@@ -489,6 +498,14 @@ static QString roundFilePath(const QString &path, int size, uint modified)
     const QString key = path + QChar('@') + QString::number(size) + QChar('@') + QString::number(modified);
     const QByteArray name = QCryptographicHash::hash(key.toUtf8(), QCryptographicHash::Md5).toHex();
     return QDir::homePath() + "/cache/round/" + QString::fromLatin1(name) + ".png";
+}
+
+QString roundFileOf(const QString &path)
+{
+    const QFileInfo file(path);
+    if (!file.isFile())
+        return QString();
+    return roundFilePath(path, 160, file.lastModified().toTime_t());
 }
 
 // The disc itself: the picture read scaled and painted into a transparent image, null when it can't be read. It touches
@@ -542,23 +559,23 @@ QString roundPhoto(const QString &path, int size)
 }
 
 // roundPhotoSoon's memory (the header says what it is for): picture path -> its round file, "" while it is being made.
-// Emptied with the cache (forgetRound) and per picture when PreviewMaker has made it (roundForget).
+// Emptied with the cache (forgetRound), filled by roundKnown, and per picture when it isn't there (roundForget).
 QString roundPhotoSoon(const QString &path)
 {
     const QHash<QString, QString>::const_iterator known = s_roundSoon.constFind(path);
     if (known != s_roundSoon.constEnd())
         return known.value();
-    const QFileInfo file(path);
-    if (!file.isFile())
-        return QString(); // not remembered: the picture may arrive later
-    const QString out = roundFilePath(path, 160, file.lastModified().toTime_t());
-    if (QFile::exists(out)) {
-        s_roundSoon.insert(path, out);
-        return out;
-    }
-    PreviewMaker::instance()->want("round:" + path, PreviewMaker::RoundPicture, path, out);
+    // Not known yet: a worker looks for the copy and makes it if it isn't there (PreviewMaker's RoundPicture, with no
+    // target: it finds it, roundFileOf), and tells roundKnown. "" here meanwhile, and no file looked at on the UI thread:
+    // two checks for each picture scrolled to held the chat list 6 s on the Classic (1.0.6.210).
     s_roundSoon.insert(path, QString());
+    PreviewMaker::instance()->want("round:" + path, PreviewMaker::RoundPicture, path, QString());
     return QString();
+}
+
+void roundKnown(const QString &path, const QString &file)
+{
+    s_roundSoon.insert(path, file);
 }
 
 void roundForget(const QString &path)

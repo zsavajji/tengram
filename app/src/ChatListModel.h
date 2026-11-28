@@ -58,11 +58,15 @@ struct ChatListRequest
 // Its answer. ok is false when chats.db could not be read (the engine hasn't made it yet).
 struct ChatListRead
 {
-    ChatListRead() : ok(false), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
+    ChatListRead() : ok(false), roundGen(-1), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
     bool ok;
     QList<ChatListGroup> groups;
     QHash<QString, int> groupAt;              // new group index, by title (Moves::groups)
     QHash<QString, QPair<int, int> > itemAt;  // new [g, i], by jid (Moves::items)
+    // Pictures' round copies the reader found (path -> file, roundFileOf), for roundKnown before the rows are drawn, under
+    // roundGeneration's count roundGen: found before a cache clear, they are not used.
+    QHash<QString, QString> rounds;
+    int roundGen;
     int chats;
     int queryMs, fetchMs, rowsMs;
 };
@@ -79,8 +83,14 @@ public slots:
     void read(const ChatListRequest &request);
 signals:
     void done(const ChatListRead &read);
+    void rounds(const QHash<QString, QString> &found, int generation);
 private:
     QString m_dbName;
+    // The pictures looked at, path -> their round copy's file, "" for none there when looked (PreviewMaker makes it, asked
+    // by roundPhotoSoon): each is looked at once per run, on this thread.
+    QHash<QString, QString> m_rounds;
+    int m_roundGen; // roundGeneration's count m_rounds was found under
+    QString roundOf(const QString &path); // m_rounds, looked up once
 };
 
 // The chat list (PLAN.md §7, step 2.4): chats.db's chats that aren't archived (or, for the Archived page, only those), pinned first,
@@ -140,6 +150,7 @@ private slots:
     void reload();
     void updateFrame();
     void onRead(const ChatListRead &read);
+    void onRounds(const QHash<QString, QString> &found, int generation);
     void onPictures(const QStringList &ids);
 
 private:

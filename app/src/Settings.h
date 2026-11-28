@@ -195,13 +195,25 @@ QString roundPhoto(const QString &path, int size = 160);
 // QImage, so a worker thread may call it (PreviewMaker's RoundPicture job does).
 QImage roundImage(const QString &path, int size);
 
-// For the chat's cards: the round copy of a sender's picture (160 px) if it is made, else "" and it is asked of
-// PreviewMaker, which makes it on a worker and names "round:<path>" in ready(); roundForget(path) then lets the next
-// call find it. No file is touched for a picture already found or being made: fillTile runs at every fill of a card
-// (606 of 828 ms of one open's fills, the Classic, 1.0.0.99). A sender's picture has its own file name per picture,
-// so its path alone is the key here (roundPhoto's key has the file's time, for the profile's own, rewritten in place).
+// For the chat's cards and the chat list's rows: the round copy of a sender's or a chat's picture (160 px) if it is known,
+// else "" and the lookup or the making is asked of PreviewMaker, which looks for it on a worker and makes it if it isn't
+// there, then tells roundKnown and names "round:<path>" in ready(). No file is touched on the UI thread, nor for a
+// picture already found or being made: fillTile runs at every fill of a card (606 of 828 ms of one open's fills, the
+// Classic, 1.0.0.99), and the chat list fills a row for each chat scrolled to. A sender's picture has its own file name
+// per picture, so its path alone is the key here (roundPhoto's key has the file's time, for the profile's own, rewritten in place).
 QString roundPhotoSoon(const QString &path);
-// The picture at path is made, or its making should be looked at again: the next roundPhotoSoon(path) checks the file.
+// The file roundPhotoSoon's copy of the picture at path has (160 px, named by the picture's path and time), "" when the
+// picture isn't there. It looks at the picture's file and touches nothing else (QFileInfo, a hash), so a worker may call
+// it: PreviewMaker and the chat list's reader do, so the UI thread never does.
+QString roundFileOf(const QString &path);
+// The picture at path isn't there: the next roundPhotoSoon(path) asks again.
 void roundForget(const QString &path);
+// What a worker found for roundPhotoSoon(path): the copy's file. The next roundPhotoSoon(path) returns it, with no file
+// looked at. UI thread only, as roundPhotoSoon.
+void roundKnown(const QString &path, const QString &file);
+// How many times the round copies were cleared (Settings::forgetRound, with the cache): a worker that remembers copies it
+// found (the chat list's reader) forgets them when this changed, and what it found under an older count is not used.
+// Any thread may read it.
+int roundGeneration();
 
 #endif

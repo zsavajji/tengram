@@ -14,6 +14,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QHash>
 #include <QLocale>
 #include <QMetaType>
@@ -196,10 +197,12 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPictures(QStringList)));
     qRegisterMetaType<ChatListRequest>("ChatListRequest");
     qRegisterMetaType<ChatListRead>("ChatListRead");
+    qRegisterMetaType<QHash<QString, QString> >("QHash<QString,QString>");
     ChatListReader *reader = new ChatListReader(m_dbName + "-reader");
     reader->moveToThread(m_thread);
     connect(this, SIGNAL(readWanted(ChatListRequest)), reader, SLOT(read(ChatListRequest)));
     connect(reader, SIGNAL(done(ChatListRead)), this, SLOT(onRead(ChatListRead)));
+    connect(reader, SIGNAL(rounds(QHash<QString,QString>,int)), this, SLOT(onRounds(QHash<QString,QString>,int)));
     m_thread->start();
     // A cold start asks for what chats.db already has before the engine answers (PLAN.md §12); the rows are there
     // when the event loop first runs.
@@ -233,16 +236,15 @@ QString ChatListModel::itemType(const QVariantList &indexPath)
     return indexPath.size() == 1 ? "header" : "item";
 }
 
-// PreviewMaker made these files (any of its jobs, for any page): for a chat's round picture ("round:<path>"), the next
-// roundPhotoSoon looks at the file again (roundForget; MessageModel does it too, which is harmless), and the rows of the
-// chats with that picture are drawn again. itemUpdated doesn't move the list.
+// PreviewMaker made these files (any of its jobs, for any page): for a chat's round picture ("round:<path>"), the
+// worker has told roundPhotoSoon the file (roundKnown), and the rows of the chats with that picture are drawn again.
+// itemUpdated doesn't move the list.
 void ChatListModel::onPictures(const QStringList &ids)
 {
     foreach (const QString &id, ids) {
         if (!id.startsWith("round:"))
             continue;
         const QString path = id.mid(6);
-        roundForget(path);
         for (int g = 0; g < m_groups.size(); ++g) {
             const QList<QVariantMap> &rows = m_groups[g].rows;
             for (int i = 0; i < rows.size(); ++i) {
@@ -479,7 +481,23 @@ void ChatListModel::reload()
 
 ChatListReader::ChatListReader(const QString &connectionName)
     : m_dbName(connectionName)
+    , m_roundGen(-1)
 {
+}
+
+// The chats whose picture the reader looks up before handing the rows over: more than a screen holds, so the first screen
+// shows its pictures at once; the others follow at once after (rounds()).
+static const int kFirstRounds = 20;
+
+QString ChatListReader::roundOf(const QString &path)
+{
+    const QHash<QString, QString>::const_iterator known = m_rounds.constFind(path);
+    if (known != m_rounds.constEnd())
+        return known.value();
+    const QString file = roundFileOf(path);
+    const QString found = !file.isEmpty() && QFile::exists(file) ? file : QString();
+    m_rounds.insert(path, found);
+    return found;
 }
 
 // On the reader's thread.
@@ -533,7 +551,53 @@ void ChatListReader::read(const ChatListRequest &request)
     out.fetchMs = int(fetchNs / 1000000);
     out.rowsMs = int((builtNs - execNs - fetchNs) / 1000000);
     out.ok = true;
+    // The pictures' round copies: the paths not looked at yet, in the rows' order, once each. A cache clear since the last
+    // read took the files: what was found then is forgotten.
+    const int generation = roundGeneration();
+    if (generation != m_roundGen) {
+        m_rounds.clear();
+        m_roundGen = generation;
+    }
+    out.roundGen = generation;
+    QStringList rest;
+    QSet<QString> seen;
+    foreach (const ChatListGroup &g, out.groups) {
+        foreach (const QVariantMap &row, g.rows) {
+            const QString photo = row.value("photo").toString();
+            if (photo.isEmpty() || seen.contains(photo))
+                continue;
+            seen.insert(photo);
+            if (!m_rounds.contains(photo))
+                rest.append(photo);
+        }
+    }
+    const int first = qMin(kFirstRounds, rest.size());
+    for (int i = 0; i < first; ++i)
+        roundOf(rest.at(i));
+    foreach (const QString &photo, seen) {
+        const QString file = m_rounds.value(photo);
+        if (!file.isEmpty())
+            out.rounds.insert(photo, file);
+    }
     emit done(out);
+    QHash<QString, QString> found;
+    for (int i = first; i < rest.size(); ++i) {
+        const QString file = roundOf(rest.at(i));
+        if (!file.isEmpty())
+            found.insert(rest.at(i), file);
+    }
+    if (!found.isEmpty())
+        emit rounds(found, generation);
+}
+
+// On the UI thread: what the reader found after handing the rows over. No redraw: a row on screen without its picture has
+// asked PreviewMaker, which draws it when done; the others take it when they are drawn.
+void ChatListModel::onRounds(const QHash<QString, QString> &found, int generation)
+{
+    if (generation != roundGeneration())
+        return; // found before a cache clear: the files are gone
+    for (QHash<QString, QString>::const_iterator it = found.constBegin(); it != found.constEnd(); ++it)
+        roundKnown(it.key(), it.value());
 }
 
 // On the UI thread: swaps the rows in and tells the list.
@@ -545,6 +609,11 @@ void ChatListModel::onRead(const ChatListRead &read)
     const bool shownEmpty = empty();
     m_loaded = true;
     if (read.ok) {
+        // The reader's finds first, so the rows drawn now show their pictures with no file looked at here; not ones found
+        // before a cache clear, whose files are gone.
+        for (QHash<QString, QString>::const_iterator it = read.rounds.constBegin();
+             read.roundGen == roundGeneration() && it != read.rounds.constEnd(); ++it)
+            roundKnown(it.key(), it.value());
         const bool wasEmpty = m_groups.isEmpty();
         Moves *moves = 0;
         if (!wasEmpty) {
