@@ -12,6 +12,9 @@ Container {
     layout: StackLayout {
         orientation: LayoutOrientation.TopToBottom
     }
+    // The Passport (1440 px): nine 160 px cells showed small emoji, a row and a half (the user, 2026-12-01: "more columns
+    // + bigger emoji, like 150% on passport"). There 14 columns of 103 px, the emoji and strip at 150%, three rows still.
+    property real k: screenWidth >= 1440 ? 1.5 : 1
     // The strip's cells, to move the underline.
     property variant cells: []
     function go(k) {
@@ -48,8 +51,8 @@ Container {
             property alias image: icon.imageSource
             property alias marked: underline.visible
             signal tapped(int index)
-            preferredWidth: ui.px(64)
-            preferredHeight: ui.px(72)
+            preferredWidth: ui.px(64 * picker.k)
+            preferredHeight: ui.px(72 * picker.k)
             layout: DockLayout {}
             focusPolicy: FocusPolicy.Key
             background: cell.focused ? Color.create(nav.pressColor) : Color.Transparent
@@ -58,8 +61,8 @@ Container {
                 id: icon
                 horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
-                preferredWidth: ui.px(54)
-                preferredHeight: ui.px(54)
+                preferredWidth: ui.px(54 * picker.k)
+                preferredHeight: ui.px(54 * picker.k)
             }
             Container {
                 id: underline
@@ -89,15 +92,15 @@ Container {
         }
         Container {
             preferredWidth: ui.px(2)
-            preferredHeight: ui.px(48)
+            preferredHeight: ui.px(48 * picker.k)
             verticalAlignment: VerticalAlignment.Center
             background: ui.palette.secondaryTextOnPlain
             opacity: 0.4
         }
         TapArea {
             id: stickersBtn
-            preferredWidth: ui.px(72)
-            preferredHeight: ui.px(72)
+            preferredWidth: ui.px(72 * picker.k)
+            preferredHeight: ui.px(72 * picker.k)
             layout: DockLayout {}
             focusPolicy: FocusPolicy.Key
             background: stickersBtn.focused ? Color.create(nav.pressColor) : Color.Transparent
@@ -105,8 +108,8 @@ Container {
             ImageView {
                 horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
-                preferredWidth: ui.px(54)
-                preferredHeight: ui.px(54)
+                preferredWidth: ui.px(54 * picker.k)
+                preferredHeight: ui.px(54 * picker.k)
                 // Telegram's sticker mark, drawn by scripts/gen-sticker-icon.py: white, tinted as the theme's quiet text.
                 imageSource: "asset:///images/stickers.png"
                 filterColor: ui.palette.secondaryTextOnPlain
@@ -115,12 +118,13 @@ Container {
     }
     ListView {
         id: list
-        preferredHeight: ui.px(240)
+        // Three rows of square cells: 720 / 9 = 80 on the Q10, 1440 / 14 = 103 on the Passport.
+        preferredHeight: ui.px(screenWidth >= 1440 ? 308 : 240)
         dataModel: emojis
         // headerMode must be set: a grid's default (None) shows only the groups, as cells, and
         // never their emoji (Q10, 2026-10-31). StackListLayout's default is Standard.
         layout: GridListLayout {
-            columnCount: 9
+            columnCount: screenWidth >= 1440 ? 14 : 9
             cellAspectRatio: 1.0
             headerMode: ListHeaderMode.Standard
         }
@@ -148,8 +152,9 @@ Container {
                     ImageView {
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
-                        preferredWidth: ui.px(54)
-                        preferredHeight: ui.px(54)
+                        // 81 px on the Passport; picker.k isn't reachable from a list item.
+                        preferredWidth: ui.px(screenWidth >= 1440 ? 81 : 54)
+                        preferredHeight: ui.px(screenWidth >= 1440 ? 81 : 54)
                         imageSource: ListItemData.image
                     }
                 }
