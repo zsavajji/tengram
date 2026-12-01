@@ -1,6 +1,6 @@
 """Draws the chat list's small marks into app/assets/images/: ticks, clock, mute, lock, pin and mic,
 the action bar's record icon, the row menu's pin and mute, the voice bubble's play, pause and
-retry discs, and the Hub item menu's tick_action, unread_action and delete_action.
+retry discs, and the Hub item menu's tick_action, markread_action and markunread_action.
 The phone has only the trash can among the info page's and chat menu's icons (user's choice,
 2026-11-01), so these are drawn as action icons too: contacts_action (two people), save_action
 (a floppy disk), block_action (the "forbidden" sign), attach_action (a paperclip), plus_action
@@ -55,7 +55,7 @@ def main(out):
     img, d = canvas(H)
     d.line(pts((0.14, 0.52), (0.38, 0.76), (0.86, 0.26)), white, w, joint="curve")
     save(img, out, "tick")
-    action(img, out, "tick")  # the Hub item menu's Mark as read
+    action(img, out, "tick")
 
     # A question mark in a ring: the swipe-down menu's About (the user's choice, 2026-11-07).
     img, d = canvas(H)
@@ -107,20 +107,19 @@ def main(out):
     d.line(pts((0.7, 0.34), (0.7, 0.5)), white, round(0.09 * H * S))
     save(img, out, "lock")
 
-    # A filled disc: the Hub item menu's Mark as unread, as the unread dot of a chat.
+    # Two envelopes, the Hub item menu's Mark as unread (closed: the flap is a V from the top corners down to about
+    # the middle) and Mark as read (open: the flap stands up over the body as an inverted V, a shallow V inside).
+    # New names, as the Hub caches pictures by file name.
     img, d = canvas(H)
-    d.ellipse(pts((0.22, 0.22), (0.78, 0.78)), white)
-    action(img, out, "unread")
+    d.line(pts((0.10, 0.24), (0.90, 0.24), (0.90, 0.80), (0.10, 0.80), (0.10, 0.24)), white, w, joint="curve")
+    d.line(pts((0.10, 0.24), (0.5, 0.54), (0.90, 0.24)), white, w, joint="curve")
+    action(img, out, "markunread")
 
-    # A trash can: the Hub item menu's Delete. A lid line with a handle, a body that narrows
-    # toward the bottom, and three slits.
     img, d = canvas(H)
-    d.line(pts((0.14, 0.24), (0.86, 0.24)), white, round(0.08 * H * S))
-    d.rectangle(pts((0.38, 0.12), (0.62, 0.20)), white)
-    d.polygon(pts((0.22, 0.32), (0.78, 0.32), (0.72, 0.90), (0.28, 0.90)), white)
-    for x in (0.38, 0.5, 0.62):
-        d.line(pts((x, 0.42), (x, 0.80)), (0, 0, 0, 0), round(0.05 * H * S))
-    action(img, out, "delete")
+    d.line(pts((0.10, 0.40), (0.5, 0.08), (0.90, 0.40), (0.90, 0.88), (0.10, 0.88), (0.10, 0.40)), white, w,
+           joint="curve")
+    d.line(pts((0.10, 0.40), (0.5, 0.66), (0.90, 0.40)), white, w, joint="curve")
+    action(img, out, "markread")
 
     # Two people, outlines: a head and a dome of shoulders each, the back one up and to the right.
     # The front one's silhouette is cleared first, so the back one's lines stop at a gap.

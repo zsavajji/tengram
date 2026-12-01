@@ -702,6 +702,11 @@ bool chat_brief(std::int64_t chat_id, ChatBrief &out) {
   return true;
 }
 
+bool chat_marked_unread(std::int64_t chat_id) {
+  auto it = chats.find(chat_id);
+  return it != chats.end() && it->second.marked_unread;
+}
+
 void chats_last_message(const td_api::message &m) {
   auto it = chats.find(m.chat_id_);
   if (it != chats.end()) {

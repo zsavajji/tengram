@@ -83,6 +83,7 @@ struct ChatBrief {
   int secret;                // chats.secret: 0 not a secret chat, 1 pending, 2 ready, 3 closed
 };
 bool chat_brief(std::int64_t chat_id, ChatBrief &out);  // false when the chat is not mirrored
+bool chat_marked_unread(std::int64_t chat_id);          // the chat's "marked as unread" flag; false when not mirrored
 void chats_last_message(const td_api::message &m);      // m is the chat's newest message now: refresh its preview
 void chats_rewrite(std::int64_t chat, bool emptied);    // the row again; emptied: chat.clear took its history
 std::string message_preview(const td_api::message &m);  // the chat list's one line for a message, sender prefix and all
@@ -236,6 +237,9 @@ bool sessions_handle(std::uint64_t conn, const std::string &id, const std::strin
 // pages.cpp: contact.info, channel.info, group.info, contacts.list, senders.get, chat.clear, chat.delete and
 // channel.unfollow, the requests behind the info pages and the group chat's senders.
 bool pages_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// pages.cpp: deletes a chat as the chat list's Delete does: a secret chat is closed, a private chat's history goes, a
+// group is left. The notifier calls it with conn 0 and no id, so nothing is answered.
+void chat_delete(std::uint64_t conn, const std::string &id, std::int64_t chat);
 // pages.cpp, for the requests that name a chat: the user a private or secret chat is with, the basic group, the
 // supergroup (a channel when `channel`, else a group); 0 when the chat is not that.
 std::int64_t person_of(const td_api::chat &c);
@@ -300,7 +304,9 @@ void mode_connection(bool ready);           // TDLib's connection state changed:
 void mode_update(td_api::Object &update);   // updateUserStatus of our own account
 void mode_network(bool available, bool wifi);  // the system's network status: none, or Wi-Fi, or mobile data
 bool mode_notify_preview();                 // the preference notifyPreview
+bool mode_hub_delete_chat();                // the preference hubDeleteChat
 const std::string &mode_language();         // the `language` preference, as the UI sent it ("" until it did)
+std::string mode_base_language();           // mode_language() up to any '-' or '_', in lower case: "pt" for "pt-BR"
 const std::string &mode_google_key();       // the `googleKey` preference: "" for none. Never to a log
 const DataPrefs &mode_data_prefs();         // the preferences of data.cpp
 bool mode_auto_download_ok();               // the system's network is one that autoNet allows
@@ -314,6 +320,9 @@ bool notifier_active();                                // the Hub opened: TDLib 
 void notifier_update(td_api::Object &update);          // the notification updates; anything else is ignored
 void notifier_reset();                                 // a logout: the account goes, everything is forgotten
 void notifier_action(const std::string &action, std::int64_t chat);  // "read", "unread" or "delete", from a Hub item
+void notifier_prior_read(std::int64_t cutoff_ms);      // the Hub's Mark Prior Read: reads the chats up to that time
+bool notifier_deadline(std::chrono::steady_clock::time_point &due);  // while chats wait to be read: the next one
+void notifier_tick();                                  // that time has come: reads one
 void notifier_call(std::int64_t chat, bool ringing, bool video);  // the incoming call item: put in the Hub, or taken out
 
 // bb10.cpp (--service only): the navigator's and the network status's events, from a thread of its own.

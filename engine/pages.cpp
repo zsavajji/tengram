@@ -508,6 +508,17 @@ void chat_clear(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   });
 }
 
+void channel_unfollow(std::uint64_t conn, const std::string &id, std::int64_t chat) {
+  with_chat(conn, id, chat, [conn, id, chat](const td_api::chat &c) {
+    if (!supergroup_of(c, true)) {
+      return bad_chat(conn, id, "not a channel");
+    }
+    leave(conn, id, chat, false);
+  });
+}
+
+}  // namespace
+
 void chat_delete(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   with_chat(conn, id, chat, [conn, id, chat](const td_api::chat &c) {
     if (revoke_of(c)) {
@@ -524,17 +535,6 @@ void chat_delete(std::uint64_t conn, const std::string &id, std::int64_t chat) {
     }
   });
 }
-
-void channel_unfollow(std::uint64_t conn, const std::string &id, std::int64_t chat) {
-  with_chat(conn, id, chat, [conn, id, chat](const td_api::chat &c) {
-    if (!supergroup_of(c, true)) {
-      return bad_chat(conn, id, "not a channel");
-    }
-    leave(conn, id, chat, false);
-  });
-}
-
-}  // namespace
 
 bool pages_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
   static const char *const ours[] = {"contact.info", "channel.info", "channel.discuss", "group.info", "contacts.list",

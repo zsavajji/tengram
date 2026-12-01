@@ -286,6 +286,7 @@ void EngineLink::readLines()
                     QVariantMap prefs;
                     QSettings file(QDir::homePath() + "/settings.ini", QSettings::IniFormat);
                     prefs["notifyPreview"] = file.value("notifyPreview", true).toBool();
+                    prefs["hubDeleteChat"] = file.value("hubDeleteChat", false).toBool();
                     // Data and storage: automatic download, the gallery copy, the media kept (Settings::dataPrefs).
                     prefs.unite(Settings::dataPrefs(file));
                     prefs["language"] = m_language;

@@ -4,7 +4,7 @@
          data/ (db/ holds the Telegram session, which would have to be linked again). -->
     <id>com.zsavajji.tengram</id>
     <name>Tengram</name>
-    <versionNumber>1.0.6</versionNumber>
+    <versionNumber>1.0.7</versionNumber>
     <!-- Overwritten at packaging by -buildIdFile (scripts/build-ui.sh): the installer keeps
          the old app when Package-Version (versionNumber.buildId) didn't change. -->
     <buildId>1</buildId>
@@ -64,12 +64,19 @@
             <mime-type>*</mime-type>
             <property var="uris" value="data://local"/>
         </filter>
-        <!-- The Hub items' Mark as read, Mark as unread and Delete. -->
+        <!-- The Hub items' Mark as read and Mark as unread are our item actions. Delete is the Hub's own: it brokers
+             bb.action.DELETE by the item's MIME type, unbound (Classic log, 2026-12-01). -->
         <filter>
             <action>com.zsavajji.tengram.MARKREAD</action>
             <action>com.zsavajji.tengram.MARKUNREAD</action>
-            <action>com.zsavajji.tengram.DELETE</action>
+            <action>bb.action.DELETE</action>
             <mime-type>application/vnd.zsavajji.tengram.chat</mime-type>
+            <property var="uris" value="data://,pim:"/>
+        </filter>
+        <!-- The Hub's Mark Prior Read on a date divider: it invokes the account's target with the cut-off time. -->
+        <filter>
+            <action>bb.action.MARKPRIORREAD</action>
+            <mime-type>*</mime-type>
             <property var="uris" value="data://,pim:"/>
         </filter>
     </invoke-target>
@@ -138,8 +145,8 @@
     <asset path="assets/images/hub_read2.png" public="true">hub_read2.png</asset>
     <asset path="assets/images/hub_account2.png" public="true">hub_account2.png</asset>
     <asset path="assets/images/tick_action.png" public="true">tick_action.png</asset>
-    <asset path="assets/images/unread_action.png" public="true">unread_action.png</asset>
-    <asset path="assets/images/delete_action.png" public="true">delete_action.png</asset>
+    <asset path="assets/images/markread_action.png" public="true">markread_action.png</asset>
+    <asset path="assets/images/markunread_action.png" public="true">markunread_action.png</asset>
 
     <permission system="true">run_native</permission>
     <permission>access_internet</permission>

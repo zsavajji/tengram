@@ -2957,6 +2957,14 @@
         <translation>Se disattivato, la notifica mostra &quot;Nuovo messaggio&quot; invece del testo.</translation>
     </message>
     <message>
+        <source>Hub Delete deletes the chat</source>
+        <translation>Elimina nell’Hub elimina la chat</translation>
+    </message>
+    <message>
+        <source>Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.</source>
+        <translation>Se disattivato, Elimina su un elemento di Tengram nell’Hub rimuove solo l’elemento. Se attivato, elimina anche la conversazione, come Elimina nell’elenco delle chat.</translation>
+    </message>
+    <message>
         <location filename="../assets/NotificationSettingsPage.qml" line="46"/>
         <source>Background delivery</source>
         <translation>Consegna in background</translation>

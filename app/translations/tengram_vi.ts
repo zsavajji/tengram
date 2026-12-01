@@ -2952,6 +2952,14 @@
         <translation>Khi tắt, thông báo hiện &quot;Tin nhắn mới&quot; thay vì nội dung.</translation>
     </message>
     <message>
+        <source>Hub Delete deletes the chat</source>
+        <translation>Xóa trong Hub xóa đoạn chat</translation>
+    </message>
+    <message>
+        <source>Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.</source>
+        <translation>Khi tắt, Xóa trên mục Tengram trong Hub chỉ gỡ mục đó. Khi bật, cuộc trò chuyện cũng bị xóa, giống như Xóa trong danh sách chat.</translation>
+    </message>
+    <message>
         <location filename="../assets/NotificationSettingsPage.qml" line="46"/>
         <source>Background delivery</source>
         <translation>Nhận ở chế độ nền</translation>

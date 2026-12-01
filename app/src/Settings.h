@@ -17,6 +17,7 @@ class Settings : public QObject
     Q_PROPERTY(int theme READ theme WRITE setTheme NOTIFY themeChanged)             // 0 Dark, 1 Bright
     Q_PROPERTY(bool enterSends READ enterSends WRITE setEnterSends NOTIFY enterSendsChanged)
     Q_PROPERTY(bool notifyPreview READ notifyPreview WRITE setNotifyPreview NOTIFY notifyPreviewChanged)
+    Q_PROPERTY(bool hubDeleteChat READ hubDeleteChat WRITE setHubDeleteChat NOTIFY hubDeleteChatChanged)
     Q_PROPERTY(bool startAtBoot READ startAtBoot WRITE setStartAtBoot NOTIFY startAtBootChanged)
     // Data and storage (docs/protocol.md): each is the engine's prefs.set field of the same name, sent as it changes and
     // at every connect. autoNet is "none", "wifi" or "all"; the MB values are sizes (0: never, for the auto-download
@@ -67,6 +68,7 @@ public:
     int theme() const;
     bool enterSends() const;
     bool notifyPreview() const;
+    bool hubDeleteChat() const;
     bool startAtBoot() const;
     QString autoNet() const;
     bool autoPhotos() const;
@@ -94,6 +96,7 @@ public:
     void setTheme(int theme);
     void setEnterSends(bool on);
     void setNotifyPreview(bool on);
+    void setHubDeleteChat(bool on);
     void setStartAtBoot(bool on);
     void setAutoNet(const QString &net);
     void setAutoPhotos(bool on);
@@ -149,6 +152,7 @@ signals:
     void themeChanged();
     void enterSendsChanged();
     void notifyPreviewChanged();
+    void hubDeleteChatChanged();
     void startAtBootChanged();
     void autoNetChanged();
     void autoPhotosChanged();

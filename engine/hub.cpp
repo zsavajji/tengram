@@ -3,6 +3,8 @@
 #include "engine.h"
 #include "hub.h"
 
+#include <cstdlib>
+
 bool hub_open() {
   return service ? hubuds_open() : hublog_open();
 }
@@ -64,12 +66,21 @@ void hub_invoked(const std::string &action, const std::string &mime, const std::
   };
   say("invoke: %s mime %s uri %s data %s", plain(action).c_str(), plain(mime).c_str(), plain(uri).c_str(),
       plain(data).c_str());
+  if (action == "bb.action.MARKPRIORREAD") {  // the data is the cut-off time in ms, as text
+    const long long cutoff = std::strtoll(data.c_str(), nullptr, 10);
+    if (cutoff > 0) {
+      notifier_prior_read(cutoff);
+    } else {
+      say("invoke: no cut-off in it");
+    }
+    return;
+  }
   const char *what = nullptr;
   if (action == "com.zsavajji.tengram.MARKREAD") {
     what = "read";
   } else if (action == "com.zsavajji.tengram.MARKUNREAD") {
     what = "unread";
-  } else if (action == "com.zsavajji.tengram.DELETE") {
+  } else if (action == "bb.action.DELETE") {  // the Hub's own Delete, unbound
     what = "delete";
   }
   if (!what) {  // START, TIMER_FIRED and the like need nothing
@@ -78,6 +89,11 @@ void hub_invoked(const std::string &action, const std::string &mime, const std::
   std::int64_t chat = 0;
   if (!hub_chat_from(uri + " " + data, chat)) {
     say("invoke: no chat in it");
+    return;
+  }
+  // A ringing call's item is "call_chat_<id>": its Delete takes that item away and leaves the chat alone.
+  if (std::string(what) == "delete" && (uri + " " + data).find("call_chat_") != std::string::npos) {
+    hub_remove(chat, true);
     return;
   }
   notifier_action(what, chat);

@@ -58,6 +58,7 @@ Settings::Settings(EngineLink *engine, QObject *parent)
 int Settings::theme() const { return m_file.value("theme", 0).toInt() == 1 ? 1 : 0; }
 bool Settings::enterSends() const { return m_file.value("enterSends", true).toBool(); }
 bool Settings::notifyPreview() const { return m_file.value("notifyPreview", true).toBool(); }
+bool Settings::hubDeleteChat() const { return m_file.value("hubDeleteChat", false).toBool(); }
 bool Settings::startAtBoot() const { return m_file.value("startAtBoot", false).toBool(); }
 QString Settings::autoNet() const { return dataPrefs(m_file)["autoNet"].toString(); }
 bool Settings::autoPhotos() const { return dataPrefs(m_file)["autoPhotos"].toBool(); }
@@ -157,6 +158,20 @@ void Settings::setNotifyPreview(bool on)
         m_engine->request("prefs.set", prefs);
     }
     emit notifyPreviewChanged();
+}
+
+void Settings::setHubDeleteChat(bool on)
+{
+    if (on == hubDeleteChat())
+        return;
+    store("hubDeleteChat", on);
+    // Not connected: the hello path sends it on the next connect.
+    if (m_engine->connected()) {
+        QVariantMap prefs;
+        prefs["hubDeleteChat"] = on;
+        m_engine->request("prefs.set", prefs);
+    }
+    emit hubDeleteChatChanged();
 }
 
 void Settings::setStartAtBoot(bool on)

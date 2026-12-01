@@ -381,6 +381,10 @@ int main(int argc, char **argv) {
     if (data_deadline(data_due)) {
       due = std::min(due, data_due);
     }
+    Clock::time_point notifier_due;
+    if (notifier_deadline(notifier_due)) {
+      due = std::min(due, notifier_due);
+    }
     if (due != Clock::time_point::max()) {
       const auto us = std::chrono::duration_cast<std::chrono::microseconds>(due - Clock::now()).count();
       timeout = us <= 0 ? 0 : static_cast<int>((us + 999) / 1000);  // rounded up: no early wake-up to spin on
@@ -421,6 +425,10 @@ int main(int argc, char **argv) {
     Clock::time_point data_now_due;
     if (data_deadline(data_now_due) && Clock::now() >= data_now_due) {
       data_tick();
+    }
+    Clock::time_point notifier_now_due;
+    if (notifier_deadline(notifier_now_due) && Clock::now() >= notifier_now_due) {
+      notifier_tick();
     }
     if (flush_pending && Clock::now() >= flush_at) {
       flush();

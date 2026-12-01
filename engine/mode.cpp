@@ -9,6 +9,7 @@
 #include "engine.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -39,6 +40,7 @@ struct Prefs {
   std::string mode = "auto";  // auto, instant or batched
   int batch_secs = 300;
   bool notify_preview = true;  // the Hub's items say what the message says
+  bool hub_delete_chat = false;  // the Hub's Delete on an item also deletes the conversation (else the item only)
   // HyperBerry's two, which the UI sends on every connect. The engine keeps them and does nothing with them yet:
   // previews are worded in English (language), and TDLib's file cache is not pruned by it (cacheMB; the pruning is
   // data.keepMB).
@@ -197,6 +199,7 @@ void save_prefs() {
     o("mode", prefs.mode);
     o("batchSecs", prefs.batch_secs);
     o("notifyPreview", td::JsonBool(prefs.notify_preview));
+    o("hubDeleteChat", td::JsonBool(prefs.hub_delete_chat));
     o("language", prefs.language);
     o("googleKey", prefs.google_key);
     o("cacheMB", prefs.cache_mb);
@@ -301,10 +304,11 @@ void ui_state(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
 }
 
 void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
-  td::JsonValue mode, secs, preview, language, cache, google;
+  td::JsonValue mode, secs, preview, hub_delete, language, cache, google;
   const int has_mode = optional_field(req, "mode", td::JsonValue::Type::String, mode);
   const int has_secs = optional_field(req, "batchSecs", td::JsonValue::Type::Number, secs);
   const int has_preview = optional_field(req, "notifyPreview", td::JsonValue::Type::Boolean, preview);
+  const int has_hub_delete = optional_field(req, "hubDeleteChat", td::JsonValue::Type::Boolean, hub_delete);
   const int has_language = optional_field(req, "language", td::JsonValue::Type::String, language);
   const int has_cache = optional_field(req, "cacheMB", td::JsonValue::Type::Number, cache);
   const int has_google = optional_field(req, "googleKey", td::JsonValue::Type::String, google);
@@ -312,8 +316,9 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   const int has_data = data_prefs_read(req, data);
   int batch = 0, cache_mb = 0;
   std::string lang, key;
-  if (has_mode < 0 || has_secs < 0 || has_preview < 0 || has_language < 0 || has_cache < 0 || has_google < 0 ||
-      has_data < 0 || has_mode + has_secs + has_preview + has_language + has_cache + has_google + has_data == 0 ||
+  if (has_mode < 0 || has_secs < 0 || has_preview < 0 || has_hub_delete < 0 || has_language < 0 || has_cache < 0 ||
+      has_google < 0 || has_data < 0 ||
+      has_mode + has_secs + has_preview + has_hub_delete + has_language + has_cache + has_google + has_data == 0 ||
       (has_mode == 1 && !valid_mode(mode.get_string().str())) ||
       (has_secs == 1 && !whole_in(secs, kBatchMin, kBatchMax, batch)) ||
       (has_language == 1 && !valid_language(language, lang)) ||
@@ -321,8 +326,9 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
       (has_cache == 1 && !whole_in(cache, 64, 512, cache_mb))) {
     server.reply_error(conn, id, "bad_request",
                        "mode is auto, instant or batched, batchSecs a whole number from " + std::to_string(kBatchMin) +
-                           " to " + std::to_string(kBatchMax) + ", notifyPreview, autoPhotos, galleryPrivate, " +
-                           "galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, " +
+                           " to " + std::to_string(kBatchMax) + ", notifyPreview, hubDeleteChat, autoPhotos, " +
+                           "galleryPrivate, galleryGroups and galleryChannels true or false, " +
+                           "language a string of at most 16 bytes, " +
                            "googleKey \"\" or 1 to 256 printable ASCII characters with no space, " +
                            "cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and " +
                            "autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; " +
@@ -340,6 +346,9 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   }
   if (has_preview == 1) {
     prefs.notify_preview = preview.get_boolean();
+  }
+  if (has_hub_delete == 1) {
+    prefs.hub_delete_chat = hub_delete.get_boolean();
   }
   if (has_language == 1) {
     prefs.language = lang;
@@ -370,7 +379,7 @@ void mode_init() {
   if (parsed.is_error() || parsed.ok_ref().type() != td::JsonValue::Type::Object) {
     return;  // missing or unreadable: the defaults
   }
-  td::JsonValue mode, secs, preview, language, cache, google;
+  td::JsonValue mode, secs, preview, hub_delete, language, cache, google;
   auto &obj = parsed.ok_ref().get_object();
   int batch = 0, cache_mb = 0;
   std::string lang, key;
@@ -383,6 +392,9 @@ void mode_init() {
   }
   if (optional_field(obj, "notifyPreview", td::JsonValue::Type::Boolean, preview) == 1) {
     prefs.notify_preview = preview.get_boolean();
+  }
+  if (optional_field(obj, "hubDeleteChat", td::JsonValue::Type::Boolean, hub_delete) == 1) {
+    prefs.hub_delete_chat = hub_delete.get_boolean();
   }
   if (optional_field(obj, "language", td::JsonValue::Type::String, language) == 1 && valid_language(language, lang)) {
     prefs.language = lang;
@@ -416,12 +428,23 @@ const std::string &mode_language() {
   return prefs.language;
 }
 
+std::string mode_base_language() {
+  std::string base = prefs.language.substr(0, prefs.language.find_first_of("-_"));
+  std::transform(base.begin(), base.end(), base.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return base;
+}
+
 const std::string &mode_google_key() {
   return prefs.google_key;
 }
 
 bool mode_notify_preview() {
   return prefs.notify_preview;
+}
+
+bool mode_hub_delete_chat() {
+  return prefs.hub_delete_chat;
 }
 
 const DataPrefs &mode_data_prefs() {

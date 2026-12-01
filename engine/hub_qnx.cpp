@@ -84,17 +84,47 @@ int register_action(const char *action, const char *title, const char *image, un
   return rc;
 }
 
-// Adds the account with its three item actions. An account that is already there is updated, and its actions are
+// The two action titles, as the UI's translations have them; English for a language it has none of.
+void action_titles(const char *&read, const char *&unread) {
+  static const struct {
+    const char *lang, *read, *unread;
+  } titles[] = {
+      {"de", "Als gelesen markieren", "Als ungelesen markieren"},
+      {"es", "Marcar como leído", "Marcar como no leído"},
+      {"fr", "Marquer comme lue", "Marquer comme non lue"},
+      {"hi", "पढ़ा हुआ मार्क करें", "बिना पढ़ा मार्क करें"},
+      {"id", "Tandai sudah dibaca", "Tandai belum dibaca"},
+      {"it", "Segna come letta", "Segna come da leggere"},
+      {"pl", "Oznacz jako przeczytane", "Oznacz jako nieprzeczytane"},
+      {"ru", "Отметить как прочитанное", "Отметить как непрочитанное"},
+      {"uk", "Позначити як прочитане", "Позначити як непрочитане"},
+      {"vi", "Đánh dấu đã đọc", "Đánh dấu chưa đọc"},
+  };
+  read = "Mark as read";
+  unread = "Mark as unread";
+  const std::string lang = mode_base_language();
+  for (const auto &t : titles) {
+    if (lang == t.lang) {
+      read = t.read;
+      unread = t.unread;
+      return;
+    }
+  }
+}
+
+// Adds the account with its two item actions. An account that is already there is updated, and its actions are
 // left as they are (the Hub refuses to change them: uds 501 on the Q10).
-// ponytail: the action titles are English; HyperBerry follows the phone's language (locale_get) when the account is
-// added. Do that here when Tengram is translated.
+// The titles are in the phone's language as of now; the Hub keeps them, so notifier.cpp re-adds the account when the
+// language changes.
 int add_account() {
   uds_account_data_t *a = uds.account_data_create();
   uds.account_data_set_id(a, kAccount);
   uds.account_data_set_name(a, "Tengram");
   uds.account_data_set_description(a, "Telegram");
   uds.account_data_set_icon(a, "hub_account2.png");  // white: the lock screen and the instant preview draw it
-  uds.account_data_set_target_name(a, "com.zsavajji.tengram");
+  // The Hub's Mark Prior Read invokes the account's target; an application target opens a window, so it is the
+  // headless service. Item taps are unaffected (found by unbound brokering on action + MIME).
+  uds.account_data_set_target_name(a, "com.zsavajji.tengram.service");
   uds.account_data_set_supports_compose(a, false);
   uds.account_data_set_type(a, UDS_ACCOUNT_TYPE_IM);
   int rc = uds.account_added(context, a);
@@ -104,16 +134,16 @@ int add_account() {
     return rc;
   }
   uds.account_data_destroy(a);
-  if ((rc = register_action("com.zsavajji.tengram.MARKREAD", "Mark as read", "tick_action.png", 1,
+  const char *read_title, *unread_title;
+  action_titles(read_title, unread_title);
+  if ((rc = register_action("com.zsavajji.tengram.MARKREAD", read_title, "markread_action.png", 1,
                             UDS_PLACEMENT_DEFAULT)) != 0) {
     return rc;
   }
-  if ((rc = register_action("com.zsavajji.tengram.MARKUNREAD", "Mark as unread", "unread_action.png", 2,
-                            UDS_PLACEMENT_DEFAULT)) != 0) {
-    return rc;
-  }
-  // FIXED is the placement for a delete: without this action the Hub's Delete does nothing.
-  return register_action("com.zsavajji.tengram.DELETE", "Delete", "delete_action.png", 3, UDS_PLACEMENT_FIXED);
+  // No Delete of ours: the Hub always shows its own, which invokes bb.action.DELETE (app/bar-descriptor.xml); a
+  // registered one showed beside it as a second Delete (the user, 2026-12-01).
+  return register_action("com.zsavajji.tengram.MARKUNREAD", unread_title, "markunread_action.png", 2,
+                         UDS_PLACEMENT_DEFAULT);
 }
 
 }  // namespace

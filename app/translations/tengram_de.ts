@@ -2957,6 +2957,14 @@
         <translation>Wenn aus, zeigt eine Benachrichtigung „Neue Nachricht“ statt des Textes.</translation>
     </message>
     <message>
+        <source>Hub Delete deletes the chat</source>
+        <translation>Hub: Löschen löscht den Chat</translation>
+    </message>
+    <message>
+        <source>Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.</source>
+        <translation>Wenn aus, entfernt Löschen bei einem Tengram-Eintrag im Hub nur den Eintrag. Wenn an, löscht es auch die Unterhaltung, wie Löschen in der Chatliste.</translation>
+    </message>
+    <message>
         <location filename="../assets/NotificationSettingsPage.qml" line="46"/>
         <source>Background delivery</source>
         <translation>Zustellung im Hintergrund</translation>

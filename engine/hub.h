@@ -27,7 +27,8 @@ void hub_remove(std::int64_t chat, bool call = false);  // takes the chat's item
 std::string hub_item_id(std::int64_t chat, bool call = false);
 bool hub_chat_from(const std::string &text, std::int64_t &chat);
 
-// A Hub item's action reached the engine (bb10.cpp): the three that are ours become notifier_action().
+// A Hub item's action reached the engine (bb10.cpp): Mark as read, Mark as unread and the Hub's own Delete become
+// notifier_action().
 void hub_invoked(const std::string &action, const std::string &mime, const std::string &uri, const std::string &data);
 
 // The backends.

@@ -6,8 +6,11 @@
 #include "engine.h"
 #include "hub.h"
 
+#include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <ctime>
+#include <deque>
 #include <fstream>
 #include <map>
 #include <set>
@@ -31,9 +34,18 @@ bool account = false;
 // Re-adding isn't enough: the Hub caches the picture by file name (the old grey one stayed, the lock screen showed
 // the new), so a new glyph also needs a new file name (hub_account2.png, glyph 3; 2026-11-18).
 // The items' glyphs too: they kept the old plane (hub_read2.png, hub_unread2.png, glyph 4; 2026-11-18).
-constexpr int kGlyph = 4;
+// The Hub also keeps the account's target name from its first registration, so glyph 5 re-adds the account for its new
+// target name (the service, for Mark Prior Read; 2026-12-01). It also drops our own Delete action, which the Hub
+// shows as a second Delete: item actions are fixed when the account is added (2026-12-01).
+// The same re-add brings the envelope icons of Mark as read and Mark as unread (markread_action.png; 2026-12-01).
+// Those actions' titles are in the phone's language when the account is added, and the Hub keeps them: hub.json also
+// says which base language they are in, and another language re-adds the account too.
+constexpr int kGlyph = 5;
 int glyph = 0;
+std::string lang;  // the base language of the account's action titles (mode_base_language() when it was added)
 std::set<std::string> other_types;  // group types we have logged and ignore
+std::deque<std::int64_t> prior;     // chats a Mark Prior Read still has to read, one Hub call each
+std::chrono::steady_clock::time_point next_prior;
 
 std::string path() {
   return data_dir + "/hub.json";
@@ -52,6 +64,7 @@ void save() {
   const std::string json = td::json_encode<std::string>(td::json_object([&](auto &o) {
     o("account", td::JsonBool(account));
     o("glyph", glyph);
+    o("lang", lang);
     o("chats", td::json_array(with_item, [](std::int64_t id) { return std::to_string(id); }));
     o("read", td::json_array(read, [](std::int64_t id) { return std::to_string(id); }));  // their items show read
   }));
@@ -78,6 +91,8 @@ void load() {
   glyph = optional_field(obj, "glyph", td::JsonValue::Type::Number, has_glyph) == 1
               ? std::atoi(has_glyph.get_number().str().c_str())
               : 0;
+  td::JsonValue has_lang;
+  lang = optional_field(obj, "lang", td::JsonValue::Type::String, has_lang) == 1 ? has_lang.get_string().str() : "";
   // An item not in "read" (any item, in a hub.json older than "read") may show unread: 1 until the start says.
   if (optional_field(obj, "chats", td::JsonValue::Type::Array, list) == 1) {
     for (const td::JsonValue &item : list.get_array()) {
@@ -191,6 +206,7 @@ void put_item(std::int64_t chat, ChatState &s, const std::string &title, const s
     hub_account(true);
     account = changed = true;
     glyph = kGlyph;
+    lang = mode_base_language();
   }
   const bool is_new = !s.has_item;
   changed = changed || (s.unread == 0) != (unread == 0);
@@ -202,6 +218,27 @@ void put_item(std::int64_t chat, ChatState &s, const std::string &title, const s
   s.ts_ms = ts_ms;
   if (is_new || changed) {
     save();
+  }
+}
+
+// What an item says: the notifications TDLib counts, else 1 for a chat marked as unread, else 0. TDLib sends no
+// notification update for Mark as unread, so the flag is what turns the item unread (the user, 2026-12-01).
+int shown_count(std::int64_t chat, const ChatState &s) {
+  const int sum = s.total[0] + s.total[1];
+  return sum > 0 ? sum : chat_marked_unread(chat) ? 1 : 0;
+}
+
+// A chat's marked-as-unread flag changed (or the chat came in with it): its item follows, if it has one.
+void flag_update(std::int64_t chat) {
+  auto it = chats.find(chat);
+  if (it == chats.end() || !it->second.has_item) {
+    return;
+  }
+  ChatState &s = it->second;
+  const int shown = shown_count(chat, s);
+  if ((shown == 0) != (s.unread == 0)) {
+    put_item(chat, s, s.title.empty() ? title_of(chat) : s.title, last_body(chat, s), shown,
+             s.ts_ms ? s.ts_ms : std::int64_t{std::time(nullptr)} * 1000, false);
   }
 }
 
@@ -220,9 +257,10 @@ void group_update(const td_api::updateNotificationGroup &u) {
     }
     const bool alert = u.notification_sound_id_ != 0 && audible && !mode_ui_shows(u.chat_id_);
     put_item(u.chat_id_, s, title_of(u.chat_id_), body_of(n), std::max(1, sum), std::int64_t{n->date_} * 1000, alert);
-  } else if (s.has_item && sum != s.unread) {
-    // Read (sum 0) or partly read somewhere else: the item says so, with what it showed before.
-    put_item(u.chat_id_, s, s.title, s.body, sum, s.ts_ms, false);
+  } else if (s.has_item && shown_count(u.chat_id_, s) != s.unread) {
+    // Read (sum 0) or partly read somewhere else: the item says so, with what it showed before. A chat still marked
+    // as unread stays unread.
+    put_item(u.chat_id_, s, s.title, s.body, shown_count(u.chat_id_, s), s.ts_ms, false);
   }
 }
 
@@ -254,7 +292,8 @@ void active_update(const td_api::updateActiveNotifications &u) {
   // Items the last run left unread in the Hub, for chats with nothing to show any more, are read now; hub.json then
   // says they are, so the next start leaves them (each is a Hub call of about 100 ms on this thread, 2026-11-20).
   for (auto &entry : chats) {
-    if (entry.second.has_item && entry.second.unread != 0 && !with_group.count(entry.first)) {
+    if (entry.second.has_item && entry.second.unread != 0 && !with_group.count(entry.first) &&
+        !chat_marked_unread(entry.first)) {
       ChatState &s = entry.second;
       put_item(entry.first, s, title_of(entry.first), last_body(entry.first, s), 0,
                s.ts_ms ? s.ts_ms : now_ms, false);
@@ -276,8 +315,13 @@ void notifier_init() {
     account = false;
     chats.clear();
     save();
-  } else if (account && glyph != kGlyph) {  // its items go with it; the unread ones come back below
-    say("hub: the account has glyph %d, re-added with %d", glyph, kGlyph);
+  } else if (account && (glyph != kGlyph || lang != mode_base_language())) {
+    // its items go with it; the unread ones come back below
+    if (glyph != kGlyph) {
+      say("hub: the account has glyph %d, re-added with %d", glyph, kGlyph);
+    } else {
+      say("hub: the account's titles are in \"%s\", re-added in \"%s\"", lang.c_str(), mode_base_language().c_str());
+    }
     hub_account(false);
     account = false;
     chats.clear();
@@ -297,6 +341,13 @@ void notifier_update(td_api::Object &update) {
     group_update(static_cast<td_api::updateNotificationGroup &>(update));
   } else if (update.get_id() == td_api::updateActiveNotifications::ID) {
     active_update(static_cast<td_api::updateActiveNotifications &>(update));
+  } else if (update.get_id() == td_api::updateChatIsMarkedAsUnread::ID) {
+    flag_update(static_cast<td_api::updateChatIsMarkedAsUnread &>(update).chat_id_);
+  } else if (update.get_id() == td_api::updateNewChat::ID) {
+    const auto &c = static_cast<td_api::updateNewChat &>(update).chat_;
+    if (c) {
+      flag_update(c->id_);
+    }
   }
 }
 
@@ -309,7 +360,60 @@ void notifier_reset() {
   }
   account = false;
   chats.clear();
+  prior.clear();
   save();
+}
+
+// The Hub's Mark Prior Read on a date divider: every chat whose item is unread and no newer than the cut-off. The Hub
+// hangs on a burst of a few dozen calls, so notifier_tick reads them one per 250 ms.
+void notifier_prior_read(std::int64_t cutoff_ms) {
+  if (!usable) {
+    return;
+  }
+  const bool idle = prior.empty();
+  for (const auto &entry : chats) {
+    const ChatState &s = entry.second;
+    if (s.has_item && s.unread != 0 && s.ts_ms <= cutoff_ms &&
+        std::find(prior.begin(), prior.end(), entry.first) == prior.end()) {
+      prior.push_back(entry.first);
+    }
+  }
+  say("hub: mark prior read up to %lld: %zu chats", static_cast<long long>(cutoff_ms), prior.size());
+  if (idle) {
+    next_prior = std::chrono::steady_clock::now();
+  }
+}
+
+bool notifier_deadline(std::chrono::steady_clock::time_point &due) {
+  if (prior.empty()) {
+    return false;
+  }
+  due = next_prior;
+  return true;
+}
+
+void notifier_tick() {
+  if (prior.empty()) {
+    return;
+  }
+  const std::int64_t chat = prior.front();
+  prior.pop_front();
+  next_prior = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+  auto it = chats.find(chat);
+  if (it == chats.end() || !it->second.has_item || it->second.unread == 0) {
+    return;
+  }
+  ChatState &s = it->second;
+  put_item(chat, s, s.title.empty() ? title_of(chat) : s.title, last_body(chat, s), 0,
+           s.ts_ms ? s.ts_ms : std::int64_t{std::time(nullptr)} * 1000, false);
+  chats_read(chat, [](const td_api::error *e) {
+    if (e) {
+      say("hub: prior read: %d %s", e->code_, e->message_.c_str());
+    }
+  });
+  if (chat_marked_unread(chat)) {  // as Mark as read: else the flag's next update turns the item unread again
+    tdlib.send(td_api::make_object<td_api::toggleChatIsMarkedAsUnread>(chat, false));
+  }
 }
 
 // A ringing call's item, apart from the chat's own. It lasts as long as the ringing and isn't kept in hub.json, so an
@@ -327,6 +431,7 @@ void notifier_call(std::int64_t chat, bool ringing, bool video) {
     hub_account(true);
     account = true;
     glyph = kGlyph;
+    lang = mode_base_language();
     save();
   }
   hub_item(HubItem{chat, title_of(chat), video ? "Incoming video call" : "Incoming voice call", 1,
@@ -345,6 +450,9 @@ void notifier_action(const std::string &action, std::int64_t chat) {
         say("hub: read: %d %s", e->code_, e->message_.c_str());
       }
     });
+    if (chat_marked_unread(chat)) {  // viewMessages doesn't clear the flag, and is skipped for a chat with no message
+      tdlib.send(td_api::make_object<td_api::toggleChatIsMarkedAsUnread>(chat, false));
+    }
   } else if (action == "unread") {
     tdlib.send(td_api::make_object<td_api::toggleChatIsMarkedAsUnread>(chat, true));
   } else if (action == "delete") {
@@ -353,6 +461,10 @@ void notifier_action(const std::string &action, std::int64_t chat) {
     if (it != chats.end() && it->second.has_item) {
       it->second.has_item = false;
       save();
+    }
+    if (mode_hub_delete_chat()) {  // connection ids start at 1: the answer to 0 goes nowhere
+      say("hub: delete chat %lld too", static_cast<long long>(chat));
+      chat_delete(0, "", chat);
     }
   }
 }

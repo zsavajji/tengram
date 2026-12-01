@@ -2952,6 +2952,14 @@
         <translation>Jika nonaktif, notifikasi menampilkan &quot;Pesan baru&quot;, bukan teksnya.</translation>
     </message>
     <message>
+        <source>Hub Delete deletes the chat</source>
+        <translation>Hapus di Hub menghapus chat</translation>
+    </message>
+    <message>
+        <source>Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.</source>
+        <translation>Jika mati, Hapus pada item Tengram di Hub hanya menghapus item. Jika hidup, percakapan juga ikut dihapus, seperti Hapus di daftar chat.</translation>
+    </message>
+    <message>
         <location filename="../assets/NotificationSettingsPage.qml" line="46"/>
         <source>Background delivery</source>
         <translation>Pengiriman di latar belakang</translation>

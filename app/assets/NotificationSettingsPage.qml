@@ -46,6 +46,35 @@ Page {
                         onCheckedChanged: settings.notifyPreview = checked
                     }
                 }
+                // What the Hub's own Delete on a Tengram item does (prefs.set hubDeleteChat, docs/protocol.md).
+                Container {
+                    topMargin: ui.du(3)
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    Container {
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                        verticalAlignment: VerticalAlignment.Center
+                        Label {
+                            text: qsTr("Hub Delete deletes the chat")
+                            bottomMargin: 0
+                        }
+                        Label {
+                            text: qsTr("Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.")
+                            multiline: true
+                            topMargin: 0
+                            textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                            textStyle.color: ui.palette.secondaryTextOnPlain
+                        }
+                    }
+                    ToggleButton {
+                        verticalAlignment: VerticalAlignment.Center
+                        checked: settings.hubDeleteChat
+                        onCheckedChanged: settings.hubDeleteChat = checked
+                    }
+                }
                 // The engine's delivery mode while the app is closed (prefs.set mode, docs/protocol.md): with the app in
                 // front it is always instant.
                 DropDown {

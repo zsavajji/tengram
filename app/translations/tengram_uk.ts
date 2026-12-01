@@ -2962,6 +2962,14 @@
         <translation>Якщо вимкнено, у сповіщенні замість тексту буде «Нове повідомлення».</translation>
     </message>
     <message>
+        <source>Hub Delete deletes the chat</source>
+        <translation>Видалення в Hub видаляє чат</translation>
+    </message>
+    <message>
+        <source>Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.</source>
+        <translation>Якщо вимкнено, «Видалити» на елементі Tengram у Hub прибирає лише сам елемент. Якщо ввімкнено, також видаляється розмова, як при «Видалити» у списку чатів.</translation>
+    </message>
+    <message>
         <location filename="../assets/NotificationSettingsPage.qml" line="46"/>
         <source>Background delivery</source>
         <translation>Фонова доставка</translation>

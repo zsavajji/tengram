@@ -2957,6 +2957,14 @@
         <translation>बंद होने पर सूचना में टेक्स्ट की जगह &quot;नया मैसेज&quot; दिखता है।</translation>
     </message>
     <message>
+        <source>Hub Delete deletes the chat</source>
+        <translation>Hub में डिलीट करने पर चैट भी डिलीट हो</translation>
+    </message>
+    <message>
+        <source>Off, Delete on a Tengram item in the Hub removes only the item. On, it also deletes the conversation, as Delete in the chat list does.</source>
+        <translation>बंद होने पर, Hub में Tengram आइटम पर डिलीट करने से केवल आइटम हटता है। चालू होने पर, बातचीत भी डिलीट हो जाती है, जैसे चैट सूची में डिलीट करने पर होती है।</translation>
+    </message>
+    <message>
         <location filename="../assets/NotificationSettingsPage.qml" line="46"/>
         <source>Background delivery</source>
         <translation>बैकग्राउंड डिलीवरी</translation>
