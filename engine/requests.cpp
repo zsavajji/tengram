@@ -758,8 +758,8 @@ std::string extension(const std::string &path) {
 constexpr std::int64_t kMaxFile = std::int64_t{2000} << 20;
 
 // The content of a message for the file at `path`: its kind comes from the extension, `document` (a picture as it is,
-// not as a compressed photo) makes it a document whatever it is. Only a photo or a video carries `text`, a caption;
-// "" is none. `thumb` (a base64 JPEG HyperBerry needed for WhatsApp) is not read: TDLib makes its own thumbnails.
+// not as a compressed photo) makes it a document whatever it is. `text` is its caption, "" for none: any kind carries
+// one (a document's and an audio file's since 2026-12-02, the user: "yes", to the caption riding on the files). `thumb` (a base64 JPEG HyperBerry needed for WhatsApp) is not read: TDLib makes its own thumbnails.
 td_api::object_ptr<td_api::InputMessageContent> file_content(const std::string &path, bool document, std::int32_t width,
                                                              std::int32_t height, const std::string &text) {
   auto caption = [&]() -> td_api::object_ptr<td_api::formattedText> {
@@ -771,7 +771,7 @@ td_api::object_ptr<td_api::InputMessageContent> file_content(const std::string &
   const std::string ext = extension(path);
   if (document) {
     return make_object<td_api::inputMessageDocument>(make_object<td_api::inputDocument>(file(), nullptr, false),
-                                                     nullptr);
+                                                     caption());
   }
   if (ext == ".jpg" || ext == ".jpeg") {
     return make_object<td_api::inputMessagePhoto>(
@@ -786,14 +786,19 @@ td_api::object_ptr<td_api::InputMessageContent> file_content(const std::string &
   }
   if (std::find(std::begin(audio), std::end(audio), ext) != std::end(audio)) {
     return make_object<td_api::inputMessageAudio>(make_object<td_api::inputAudio>(file(), nullptr, 0, "", ""),
-                                                  nullptr);
+                                                  caption());
   }
   return make_object<td_api::inputMessageDocument>(make_object<td_api::inputDocument>(file(), nullptr, false),
-                                                   nullptr);
+                                                   caption());
 }
 
-// media.send: one file, by file_content. Only a photo or a video carries a caption: the UI sends the text of any other
-// kind as a msg.send of its own.
+// Whether file_content makes a photo or a video of it (else a document or an audio file).
+bool picture_content(const std::string &path, bool document) {
+  const std::string ext = extension(path);
+  return !document && (ext == ".jpg" || ext == ".jpeg" || ext == ".mp4" || ext == ".3gp" || ext == ".mov");
+}
+
+// media.send: one file, by file_content, with its caption.
 void media_send(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   auto path = string_field(req, "path");
   std::int64_t bytes = 0;
@@ -827,7 +832,8 @@ void media_send(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
 
 // media.album: 2 to 10 files (`items`, each {path, width, height, file} as media.send's) sent as one album. TDLib's
 // rules decide what can go together (photos and videos mix, documents only with documents, audio only with audio): what
-// it refuses comes back as the td error. The caption is the first item's, and only a photo or a video carries it. The
+// it refuses comes back as the td error. The caption is the first item's in an album of photos and videos, the last
+// one's in an album of files, as Telegram's apps place it (the caption shows under the album, or under its last file). The
 // rows are queued as send_content's are, and `{ids}` are theirs, in order.
 void media_album(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   td::JsonValue list;
@@ -847,6 +853,7 @@ void media_album(std::uint64_t conn, const std::string &id, td::JsonObject &req,
     return bad_request(conn, id, "caption is a string");
   }
   std::vector<td_api::object_ptr<td_api::InputMessageContent>> contents;
+  const std::size_t count = list.get_array().size();
   for (td::JsonValue &item : list.get_array()) {
     if (item.type() != td::JsonValue::Type::Object) {
       return bad_request(conn, id, "items are objects with a path, and optionally width, height and file");
@@ -867,9 +874,10 @@ void media_album(std::uint64_t conn, const std::string &id, td::JsonObject &req,
       return bad_request(conn, id, "file is true or false");
     }
     const bool document = has_file == 1 && as_file.get_boolean();
-    const bool first = contents.empty();
+    // An album is all pictures or all files (TDLib refuses a mix), so the item decides for the album.
+    const std::size_t at = picture_content(path.ok(), document) ? 0 : count - 1;
     contents.push_back(file_content(path.ok(), document, width, height,
-                                    first && has_caption == 1 ? v.get_string().str() : ""));
+                                    contents.size() == at && has_caption == 1 ? v.get_string().str() : ""));
   }
   tdlib.send(make_object<td_api::sendMessageAlbum>(chat, topic_object(topic, thread), std::move(reply), nullptr,
                                                    std::move(contents)),

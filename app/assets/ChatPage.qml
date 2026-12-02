@@ -590,15 +590,14 @@ Page {
         }
         return args
     }
-    // A photo's or a video's caption rides in the message; the other kinds' text follows as a message.
+    // The text rides in the file's message as its caption, whatever the file (the user, 2026-12-02).
     function sendStaged(text) {
         // From a window of history around the first unread message our row would be dropped (it is beyond the
         // loaded ones): the newest first, as ctl.send does for a text.
         ctl.messages.toLiveEnd()
         // Send as file: the PNG itself, which the engine sends as a document by its extension, or the JPEG with `file`
-        // (the user's ask, 2026-11-17); the text follows it.
+        // (the user's ask, 2026-11-17).
         var asFile = page.stagedBar().asFile && (stagedPng != "" || stagedJpeg)
-        var picture = stagedInfo.picture && !asFile
         var args = fileArgs(staged, stagedPng, asFile)
         args.chat = chat.jid
         if (topic) {
@@ -610,24 +609,16 @@ Page {
         if (ctl.quoteId()) {
             args.quote = ctl.quoteId()
         }
-        if (picture && text) {
+        if (text) {
             args.caption = text
         }
-        if (!engine.request("media.send", args)) {
-            return false
-        }
-        if (!picture && text) {
-            // The file carries the reply; the text after it is plain.
-            ctl.cancelReply()
-            ctl.send(text)
-        }
-        return true
+        return engine.request("media.send", args)
     }
     // Several files, from the send-files page (the user's ask, 2026-11-18): items are its {path, png, info}. Each is a
     // photo or video (class 0), an audio file (1) or a document (2); with group, each class goes as albums of at most
     // 10 (Telegram's own rule: photos and videos mix, documents and audio only with their own kind), the classes in
     // the order they first appear; without it, one message each, in order. A lone file of a class goes as media.send.
-    // The first request carries the topic and the quote, and the caption when its first file is a photo or video.
+    // The first request carries the topic, the quote and the caption (the engine puts it on an album of files' last one).
     function sendFiles(items, group, asFile, caption) {
         if (items.length == 0) {
             return
@@ -666,7 +657,6 @@ Page {
             }
         }
         var quote = ctl.quoteId()
-        var captioned = sends[0].kind == 0 && caption != ""
         for (var r = 0; r < chunks.length; r++) {
             var req
             if (chunks[r].length == 1) {
@@ -688,7 +678,7 @@ Page {
                 if (quote) {
                     req.quote = quote
                 }
-                if (captioned) {
+                if (caption != "") {
                     req.caption = caption
                 }
             }
@@ -696,11 +686,6 @@ Page {
                 notSent.show()
                 return
             }
-        }
-        if (!captioned && caption != "") {
-            // The files carry the reply; the text after them is plain.
-            ctl.cancelReply()
-            ctl.send(caption)
         }
         composer.text = ""
         ctl.cancelReply()

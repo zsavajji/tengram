@@ -66,7 +66,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `chat.pinOrder` | `ids` (the main list's pinned chats, as strings, in their new order, top first; at least one; no `chat`) | — | |
 | `msg.send` | `chat`, `text`, `quote` (a message id, optional), `mentions` ([{`jid`, `name`}], optional), `topic` or `thread` (optional), `local` (the UI's name for the row it shows already, `[a-z0-9-]`, at most 32; optional) | `{id}` | |
 | `media.send` | `chat`, `path` (absolute path of a file), `quote` (a message id), `caption`, `width`, `height` (whole numbers), `thumb` (ignored), `topic`, `thread`, `file` (true: a document whatever the extension, e.g. a JPEG as it is); all but `chat` and `path` optional | `{id}` | |
-| `media.album` | `chat`, `items` (2 to 10 objects `{path, width, height, file}`, each as `media.send`'s of those names; `path` required), `caption` (on the first item), `quote` (a message id), `topic`, `thread`; all but `chat` and `items` optional | `{ids}`, the rows' temporary ids in order | |
+| `media.album` | `chat`, `items` (2 to 10 objects `{path, width, height, file}`, each as `media.send`'s of those names; `path` required), `caption` (on the first item, or a file album's last), `quote` (a message id), `topic`, `thread`; all but `chat` and `items` optional | `{ids}`, the rows' temporary ids in order | |
 | `msg.delete` | `chat`, `ids` [message ids], `everyone` (bool) | — | |
 | `msg.edit` | `chat`, `id`, `text` (non-empty: the new text, or the new caption of a photo or video) | — | `not_found` |
 | `msg.forward` | `chat` (the message's chat), `id` (the message's id), `to` (the chat it goes to); optional `topic` (a topic of `to`) | `{id}`, the new message's id | |
@@ -262,16 +262,15 @@ whole numbers from 0 (a photo's or video's size in pixels; 0 when not given). A 
 such a file, or a field of the wrong kind, is `bad_request` and nothing is sent. The extension, in any case, decides
 the kind: `.jpg` and `.jpeg` a photo; `.mp4`, `.3gp` and `.mov` a video (streamable, its duration 0: the request has
 none); `.mp3`, `.m4a`, `.aac`, `.amr`, `.ogg` and `.wav` an audio file; anything else a document, PNG, GIF and PDF
-included. Only a photo or a video carries `caption`: for the other kinds it is not used, and the UI sends the text
-as a `msg.send` of its own. `thumb`, a base64 JPEG that HyperBerry needed, is accepted and ignored: TDLib makes its
+included. Every kind carries `caption` (a document's and an audio file's since 2026-12-02). `thumb`, a base64 JPEG that HyperBerry needed, is accepted and ignored: TDLib makes its
 own thumbnails. What TDLib refuses (a photo whose `width` and `height` add up to more than 10000, say) is the `td`
 error.
 
 **`media.album`:** 2 to 10 files sent as one album: `items` are objects with the fields of `media.send` of the same
 names (`path`, `width`, `height`, `file`), the kind of each decided by its extension as there. TDLib's own album rules
 apply: photos and videos may mix; documents go only with documents and audio only with audio; what it refuses (a mix
-it does not take, say) is the `td` error and nothing is sent. `caption` is put on the first item only, and takes effect
-only if that item is a photo or a video, as in `media.send`. An `items` that is not an array of 2 to 10 objects, a `path`
+it does not take, say) is the `td` error and nothing is sent. `caption` is put on one item only: the first in an album
+of photos and videos, the last in an album of documents or audio files, as Telegram's apps place it. An `items` that is not an array of 2 to 10 objects, a `path`
 that is missing or is not a regular file of at most 2000 MB, or a field of the wrong kind is `bad_request`. The rows are
 in `chats.db` as *sending* (state 0) under temporary ids before the reply comes, and `{ids}` are those ids, as strings,
 in the order of `items`; each is replaced by one with the final id as `msg.send`'s is. `quote` and `topic` are as in
