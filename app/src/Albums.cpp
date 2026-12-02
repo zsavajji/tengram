@@ -2,14 +2,20 @@
 
 static const int kMin = 2;
 
+// 1 a picture (photo or video), 2 a file (document or audio file), 0 neither. Telegram never mixes the two in an album.
+static int family(int kind)
+{
+    return kind == 1 || kind == 2 ? 1 : kind == 4 || kind == 8 ? 2 : 0;
+}
+
 static bool fits(const Albums::Row &r)
 {
-    return (r.kind == 1 || r.kind == 2) && !r.deleted && !r.spoiler && !r.album.empty();
+    return family(r.kind) != 0 && !r.deleted && !r.spoiler && !r.album.empty();
 }
 
 static bool follows(const Albums::Row &p, const Albums::Row &r)
 {
-    return r.album == p.album;
+    return r.album == p.album && family(r.kind) == family(p.kind);
 }
 
 std::vector<Albums::Run> Albums::find(const std::vector<Row> &rows)

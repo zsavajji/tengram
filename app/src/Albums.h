@@ -22,8 +22,9 @@ struct Run
     int count;
 };
 // The albums among rows (shown messages, oldest first): runs of 2 or more consecutive rows of one album id that are
-// each a photo or a video (kind 1 or 2), not deleted, not under a spoiler. Anything else breaks the run (an album of
-// documents stays one row each). The runs come oldest first and don't overlap.
+// all pictures (a photo or a video, kind 1 or 2) or all files (a document or an audio file, kind 4 or 8), not deleted,
+// not under a spoiler. Anything else breaks the run. The runs come oldest first and don't overlap. Files were left out
+// until 2026-12-02 (the user: "the files should share a bubble").
 std::vector<Run> find(const std::vector<Row> &rows);
 }
 

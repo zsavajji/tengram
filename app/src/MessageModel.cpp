@@ -374,12 +374,21 @@ void MessageModel::onFullscreen()
 // An album's card: the first member's map (so its menu, reactions and search tint are the first
 // member's), the members' maps, and the last one's time and ticks, since the card shows when it ended. The caption
 // is the first member's that has one: Telegram's apps put it on any one of them, and the card shows it under the tiles.
+// An album of files (albumFiles) has a caption for each file: the card's text is the last one's, and AlbumBubble shows
+// the others under their files.
 QVariantMap MessageModel::albumData(const Entry &e) const
 {
     QVariantMap d = m_all[e.members.first()].data;
     const QVariantMap last = m_all[e.members.last()].data;
+    const int kind = m_all[e.members.first()].kind;
+    const bool files = kind == 4 || kind == 8;
     QVariantList members;
-    bool captioned = !d["text"].toString().isEmpty();
+    bool captioned = files || !d["text"].toString().isEmpty();
+    if (files) {
+        const char *const keys[] = { "text", "html", "ent", "parts", "tailText", "veiled" };
+        for (int k = 0; k < 6; ++k)
+            d[keys[k]] = last[keys[k]];
+    }
     foreach (int i, e.members) {
         members << m_all[i].data;
         if (!captioned && !m_all[i].data["text"].toString().isEmpty()) {
@@ -394,6 +403,7 @@ QVariantMap MessageModel::albumData(const Entry &e) const
     }
     d["album"] = members;
     d["albumCount"] = members.size();
+    d["albumFiles"] = files;
     d["media"] = QString(); // MediaBubble isn't built for it
     d["time"] = last["time"];
     d["stamp"] = last["stamp"];

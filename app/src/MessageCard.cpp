@@ -1228,7 +1228,8 @@ void MessageCard::fillFoot()
     const bool onSticker = m_media && str("media") == "sticker" && (flag("hasThumb") || !flag("stickerFailed"));
     // An album with no caption: on its last tile, as on a photo (beside it, it took the time's width from the tiles,
     // cut at the left, the user's screenshot 2026-11-21).
-    const bool onAlbum = m_album && !m_msg.value("album").toList().isEmpty();
+    // An album of files has no picture: its time goes as a file's does.
+    const bool onAlbum = m_album && !m_msg.value("album").toList().isEmpty() && !flag("albumFiles");
     const int place = onPicture ? 2 : onSticker ? 4 : m_words->isVisible() ? 1 : onAlbum ? 5 : m_voice && flag("voice") ? 3 : 0;
     placeTime(place);
     const bool chip = place == 2 || place == 4 || place == 5;

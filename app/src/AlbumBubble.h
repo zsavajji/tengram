@@ -2,18 +2,21 @@
 #define ALBUMBUBBLE_H
 
 #include <bb/cascades/CustomControl>
+#include <QList>
 #include <QString>
 #include <QVariantMap>
 
 namespace bb {
 namespace cascades {
 class Container;
+class Label;
 class ListView;
 class UIConfig;
 }
 }
 
 class AlbumTile;
+class MediaBubble;
 
 // An album in a card (step 6.5g), mirroring AlbumBubble.qml (gone since step 8.6): Telegram's album of photos and
 // videos (MessageModel makes the entry; Albums.h has the rule) as square tiles, two by two, across the card's width
@@ -22,7 +25,9 @@ class AlbumTile;
 // showAlbum); the others open their member as its own row would (the list's openMedia). The four
 // tiles are fixed and each takes its picture from the current msg, so a recycled row never keeps
 // the previous row's. msg is the album's map: the first member's plus album (the members' maps,
-// oldest first) and albumCount.
+// oldest first) and albumCount. An album of files (albumFiles) is a column instead: each file as its own row would
+// show it (a MediaBubble, so a tap opens that file), and under it its caption, but for the last one's, which is the card's
+// text, where the time is. Its bubbles are made for the largest album the card has shown, and kept.
 // ponytail: the long-press menu, the reactions and the search tint are the first photo's (msg is
 // its map), so Delete and Reply act on that one only; per-member menus if that is missed.
 class AlbumBubble : public bb::cascades::CustomControl
@@ -41,6 +46,7 @@ private slots:
 
 private:
     QVariantMap memberAt(int i) const;
+    void showFiles();
 
     bb::cascades::ListView *m_list;
     bb::cascades::UIConfig *m_ui;
@@ -48,6 +54,10 @@ private:
     AlbumTile *m_tiles[4];
     bb::cascades::Container *m_second; // the second row of tiles: an album of two has none
     bb::cascades::Container *m_stamp;
+    bb::cascades::Container *m_pictures; // the tiles and the stamp
+    bb::cascades::Container *m_column;   // the files
+    QList<MediaBubble *> m_files;
+    QList<bb::cascades::Label *> m_captions;
     float m_size; // a tile's side, set by show()
     bool m_wide;  // the third tile spans the row (an album of three)
 };

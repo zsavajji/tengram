@@ -22,11 +22,17 @@ int main()
     rows.push_back(row(1, "9"));   // 5: album 9
     rows.push_back(row(1, "9", true)); // 6: deleted breaks it
     rows.push_back(row(1, "9"));   // 7
-    rows.push_back(row(5, "10"));  // 8: documents never group
+    rows.push_back(row(5, "10"));  // 8: stickers never group
     rows.push_back(row(5, "10"));  // 9
+    rows.push_back(row(4, "11"));  // 10: an album of files
+    rows.push_back(row(8, "11"));  // 11: an audio file in it
+    rows.push_back(row(4, "11"));  // 12
+    rows.push_back(row(4, "12"));  // 13: a file and a photo don't share a run
+    rows.push_back(row(1, "12"));  // 14
     std::vector<Albums::Run> runs = Albums::find(rows);
-    assert(runs.size() == 1);
+    assert(runs.size() == 2);
     assert(runs[0].start == 0 && runs[0].count == 3);
+    assert(runs[1].start == 10 && runs[1].count == 3);
     rows.clear();
     rows.push_back(row(1, "3"));
     rows.push_back(row(1, "3"));

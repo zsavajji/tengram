@@ -13,6 +13,8 @@
 #include <bb/cascades/ListView>
 #include <bb/cascades/ScalingMethod>
 #include <bb/cascades/TapHandler>
+#include <bb/cascades/TextContentFlag>
+#include <bb/cascades/TextContentProperties>
 #include <bb/cascades/TextFormat>
 #include <bb/cascades/TextStyleDefinition>
 #include <bb/cascades/UIConfig>
@@ -22,6 +24,7 @@
 #include <QVariantList>
 
 #include "CardStyle.h"
+#include "MediaBubble.h"
 
 using namespace bb::cascades;
 
@@ -141,6 +144,9 @@ AlbumBubble::AlbumBubble(ListView *list)
     m_stamp->setBottomPadding(m_ui->du(1));
     dock->add(m_stamp);
     root->add(dock);
+    m_pictures = dock;
+    m_column = new Container();
+    root->add(m_column);
 
     // Two rows of two tiles, a gap apart; show() sizes them.
     const float gap = m_ui->du(0.5);
@@ -177,6 +183,13 @@ QVariantMap AlbumBubble::memberAt(int i) const
 void AlbumBubble::show(const QVariantMap &msg)
 {
     m_msg = msg;
+    const bool files = m_msg.value("albumFiles").toBool();
+    m_pictures->setVisible(!files);
+    m_column->setVisible(files);
+    if (files) {
+        showFiles();
+        return;
+    }
     // Across the card inside its side padding (the user, 2026-11-08), which grows with the text size.
     const float gap = m_ui->du(0.5);
     const float size = (Card::width(m_ui) - 2 * Card::side(m_ui, Card::textScale(m_list), Card::isRound(m_list)) - gap) / 2;
@@ -196,6 +209,41 @@ void AlbumBubble::show(const QVariantMap &msg)
     for (int i = 0; i < 4; ++i)
         m_tiles[i]->show(memberAt(i), i == 3 && count > 4 ? "+" + QString::number(count - 3) : QString());
     refresh();
+}
+
+void AlbumBubble::showFiles()
+{
+    const QVariantList album = m_msg.value("album").toList();
+    while (m_files.size() < album.size()) {
+        MediaBubble *file = new MediaBubble(m_list);
+        Label *caption = new Label();
+        caption->setMultiline(true);
+        caption->setTopMargin(0);
+        m_column->add(file);
+        m_column->add(caption);
+        m_files << file;
+        m_captions << caption;
+    }
+    const int body = Card::bodySize(m_list);
+    for (int i = 0; i < m_files.size(); ++i) {
+        const bool on = i < album.size();
+        const QVariantMap member = on ? album.at(i).toMap() : QVariantMap();
+        m_files[i]->setVisible(on);
+        if (on)
+            m_files[i]->show(member);
+        const QString text = i < album.size() - 1 ? member.value("text").toString() : QString();
+        Label *caption = m_captions[i];
+        caption->setVisible(!text.isEmpty());
+        if (text.isEmpty())
+            continue;
+        // A caption cut at a code block (parts) shows as plain text: its html is only the part after the last block.
+        const QString html = member.value("parts").toList().isEmpty() ? member.value("html").toString() : QString();
+        Card::style(caption, m_list, body);
+        caption->textStyle()->setColor(m_ui->palette()->textOnPlain());
+        caption->setTextFormat(html.isEmpty() ? TextFormat::Plain : TextFormat::Html);
+        caption->setText(html.isEmpty() ? Card::noKeycaps(text) : html);
+        caption->content()->setFlags(TextContentFlag::ActiveText);
+    }
 }
 
 void AlbumBubble::refresh()

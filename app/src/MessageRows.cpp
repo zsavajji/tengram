@@ -152,8 +152,10 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     const bool filled = MediaData::fill(m.data, m.id, deleted ? 0 : kind, text, q.value(19).toByteArray(),
                         q.value(20).toInt(), q.value(21).toInt(), q.value(22).toLongLong(),
                         q.value(15).toInt(), mediaState, path, previewPath, locale, covered);
-    if (filled && (kind == 4 || kind == 8))
-        shown = QString();
+    // A document's text is its name, which the bubble shows; the card's text is its caption (extra.caption), as an audio
+    // file's text is (the user, 2026-12-02: a file's caption was in the chat list's preview but not in the chat).
+    if (filled && kind == 4)
+        shown = extra.value("caption").toString();
     if (deleted) {
         label = QString();
         shown = tr("This message was deleted");
@@ -251,11 +253,11 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     m.data["text"] = shown;
     m.data["bigEmoji"] = kind == 0 && !deleted ? bigEmoji(shown) : 0; // 1 to 3 emoji alone: MessageCard draws them big
     // The same text with Telegram's formatting (extra.ent, Markup.h) as rich text, "" for none. The formatting is the
-    // text's own: not a translation's, nor the note over a deleted message, nor a document's caption's (extra.caption,
-    // which MediaBubble draws). A spoiler in it is covered until tapped (unspoil, as a picture's). ent goes along for
+    // text's own: not a translation's, nor the note over a deleted message; a document's are its caption's (extra.caption,
+    // the engine's shown_text). A spoiler in it is covered until tapped (unspoil, as a picture's). ent goes along for
     // ChatController::edit.
-    const QVariantList ents = !deleted && shown == text && !extra.contains("caption") ? extra.value("ent").toList()
-                                                                                     : QVariantList();
+    const QString formatted = kind == 4 ? extra.value("caption").toString() : text;
+    const QVariantList ents = !deleted && shown == formatted ? extra.value("ent").toList() : QVariantList();
     // A code block is a box of its own in the card (MessageCard::fillBlocks): parts is the text cut at its blocks, but for
     // what follows the last one, which stays the card's text (tailText, and html), where the time is. veiled: a spoiler
     // of it is covered, which a tap on the card takes off.
