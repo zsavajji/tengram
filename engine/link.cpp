@@ -1,6 +1,7 @@
 // The login: the link body the UI shows, TDLib's authorization states behind it, and the link.* commands.
 
 #include "engine.h"
+#include "hub.h"
 
 #include <ctime>
 #include <fstream>
@@ -37,11 +38,17 @@ struct Link {
 
 bool logging_out = false;  // authorizationStateLoggingOut came: the Closed after it is a logout's
 bool tdlib_ready = false;  // authorizationStateReady is TDLib's current state
+// UI runs told that the Hub lost us (hubLost): the toast shows in the first three (the user, 2026-12-03). A UI counts
+// once, at its hello, or at the link event that brought the news while it was open.
+int hub_told = 0;
 
 void fields(td::JsonObjectScope &o) {
   o("state", kStates[static_cast<int>(cur.state)]);
   o("conn", cur.conn);
   o("memMB", mem_mb);
+  if (hub_lost() && hub_told < 3) {
+    o("hubLost", td::JsonBool(true));
+  }
   if (!cur.country.empty() && cur.state != State::Ready) {
     o("country", cur.country);
   }
@@ -347,8 +354,19 @@ bool link_ready() {
   return cur.state == State::Ready;
 }
 
-std::string link_body() {
-  return td::json_encode<std::string>(td::json_object([](auto &o) { fields(o); }));
+std::string link_body() {  // a hello's
+  std::string body = td::json_encode<std::string>(td::json_object([](auto &o) { fields(o); }));
+  if (hub_lost() && hub_told < 3) {
+    ++hub_told;
+  }
+  return body;
+}
+
+void link_hub_lost() {
+  hub_told += server.broadcast(td::json_encode<std::string>(td::json_object([](auto &o) {
+    o("ev", "link");
+    fields(o);
+  })));
 }
 
 void link_auth(const td_api::AuthorizationState &s) {

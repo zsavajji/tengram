@@ -53,6 +53,7 @@ void link_conn(const td_api::ConnectionState &s);
 bool link_request(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 bool link_ready();  // the account is logged in: the requests that need it answer `unlinked` otherwise
 std::int64_t link_me_id();  // our own user id, 0 until known
+void link_hub_lost();  // the Hub restarted without our account: `hubLost` in the link body, for the next 3 UI runs
 void link_syncing(bool on);  // the first full chat list load is running: `syncing` in the link body (while ready)
 
 // td.cpp: the reply for a TDLib error. Every command that hands TDLib's answer to the UI uses this.

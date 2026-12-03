@@ -242,6 +242,10 @@ NavigationPane {
         },
         SystemToast {
             id: memToast
+        },
+        SystemToast {
+            id: hubToast
+            body: qsTr("The Hub crashed: you may need to restart your phone to see notifications.")
         }
     ]
     onPopTransitionEnded: {
@@ -272,11 +276,23 @@ NavigationPane {
         invites.joined.connect(nav.openRequested)
         invites.person.connect(nav.showPerson)
         engine.linkChanged.connect(nav.checkMemory)
+        engine.linkChanged.connect(nav.checkHub)
         memPatch.finished.connect(nav.memFinished)
         // setCover, as the skills have it: cover belongs to Application, not to a page.
         Application.setCover(coverDef.createObject())
         show()
         checkMemory()
+        checkHub()
+    }
+
+    // The Hub restarted and came back without Tengram's account (hubLost in the link body): the engine stops writing to
+    // it until its next start, so the user is asked for a restart. Once a run; the engine says it to three runs.
+    property bool hubTold: false
+    function checkHub() {
+        if (engine.link.hubLost && !hubTold) {
+            hubTold = true
+            hubToast.show()
+        }
     }
 
     // The memory dialog and the no-root one are each shown once per run (a failed or dismissed memDialog is asked again).

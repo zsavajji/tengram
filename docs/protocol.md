@@ -933,6 +933,11 @@ its soft limit to the hard one (0 for none, or when it could not be read). **30 
 (`../rlimit-patch`) has not patched authman since boot**: the engine runs under the stock headless cap and
 cannot get through a first sync. The UI offers the addon when it sees less than 128.
 
+`hubLost: true` goes with every state when the BlackBerry Hub restarted and came back without Tengram's account (its
+re-registration said new): the engine writes nothing more to the Hub until its next start, and hub.json is written as
+forgotten, so that start adds the account again. It goes to the first three UI runs that say `hello` (or that are
+connected when it happens); the UI shows a toast once a run asking for a restart of the phone.
+
 `syncing: true` goes with `ready` from a login until the whole chat list is in `chats.db` for
 the first time (a `link` event without it follows). The UI waits on the linking page meanwhile.
 

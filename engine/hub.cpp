@@ -13,6 +13,10 @@ bool hub_new() {
   return service && hubuds_new();
 }
 
+bool hub_lost() {
+  return service && hubuds_lost();
+}
+
 void hub_account(bool add) {
   service ? hubuds_account(add) : hublog_account(add);
 }

@@ -4851,6 +4851,10 @@
 <context>
     <name>main</name>
     <message>
+        <source>The Hub crashed: you may need to restart your phone to see notifications.</source>
+        <translation>Hub đã gặp sự cố: có thể bạn cần khởi động lại điện thoại để xem thông báo.</translation>
+    </message>
+    <message>
         <location filename="../assets/main.qml" line="16"/>
         <source>Profile</source>
         <translation>Hồ sơ</translation>

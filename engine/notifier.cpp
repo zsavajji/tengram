@@ -51,9 +51,12 @@ std::string path() {
   return data_dir + "/hub.json";
 }
 
+// A lost Hub (hub_lost) is written as forgotten: no account, no items, so the next start adds the account again.
 void save() {
+  static const std::map<std::int64_t, ChatState> none;
+  const bool lost = hub_lost();
   std::vector<std::int64_t> with_item, read;
-  for (const auto &entry : chats) {
+  for (const auto &entry : lost ? none : chats) {  // two lvalues: no copy
     if (entry.second.has_item) {
       with_item.push_back(entry.first);
       if (entry.second.unread == 0) {
@@ -62,7 +65,7 @@ void save() {
     }
   }
   const std::string json = td::json_encode<std::string>(td::json_object([&](auto &o) {
-    o("account", td::JsonBool(account));
+    o("account", td::JsonBool(account && !lost));
     o("glyph", glyph);
     o("lang", lang);
     o("chats", td::json_array(with_item, [](std::int64_t id) { return std::to_string(id); }));
@@ -327,6 +330,13 @@ void notifier_init() {
     chats.clear();
     save();
   }
+}
+
+// Called from inside a Hub call (hub_qnx.cpp), so it changes nothing of the state here: the items it would forget may
+// be the ones being written.
+void notifier_hub_lost() {
+  save();
+  link_hub_lost();
 }
 
 bool notifier_active() {

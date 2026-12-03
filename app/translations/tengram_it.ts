@@ -4857,6 +4857,10 @@
 <context>
     <name>main</name>
     <message>
+        <source>The Hub crashed: you may need to restart your phone to see notifications.</source>
+        <translation>L’Hub si è bloccato: potrebbe essere necessario riavviare il telefono per vedere le notifiche.</translation>
+    </message>
+    <message>
         <location filename="../assets/main.qml" line="16"/>
         <source>Profile</source>
         <translation>Profilo</translation>

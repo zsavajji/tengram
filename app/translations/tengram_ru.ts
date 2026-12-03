@@ -4863,6 +4863,10 @@
 <context>
     <name>main</name>
     <message>
+        <source>The Hub crashed: you may need to restart your phone to see notifications.</source>
+        <translation>Hub аварийно завершился: чтобы видеть уведомления, возможно, потребуется перезапустить телефон.</translation>
+    </message>
+    <message>
         <location filename="../assets/main.qml" line="16"/>
         <source>Profile</source>
         <translation>Профиль</translation>

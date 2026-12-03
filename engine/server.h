@@ -27,7 +27,7 @@ class Server {
   void reply_error(std::uint64_t conn, const std::string &id, const std::string &code, const std::string &message);
   bool alive(std::uint64_t conn);  // the connection is still open
   // One event line, as JSON, to every authenticated connection.
-  void broadcast(const std::string &event_json);
+  int broadcast(const std::string &event_json);  // how many connections it went to
 
  private:
   struct Conn {

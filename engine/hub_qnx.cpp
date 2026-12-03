@@ -40,6 +40,7 @@ struct Uds {
 
 uds_context_t context = nullptr;
 bool fresh = false;
+bool lost = false;  // the Hub came back without our account: nothing more goes to it this run (hub.h, hub_lost)
 
 bool load() {
   void *lib = dlopen("libunifieddatasourcec.so.1", RTLD_NOW);
@@ -146,12 +147,8 @@ int add_account() {
                          UDS_PLACEMENT_DEFAULT);
 }
 
-}  // namespace
-
-bool hubuds_open() {
-  if (!load()) {
-    return false;
-  }
+// uds_init and uds_register_client: at the start, and again when the Hub has restarted under us.
+bool connect() {
   int rc = 0;
   if (!context && (rc = uds.init(&context, false)) != 0) {
     context = nullptr;
@@ -169,16 +166,63 @@ bool hubuds_open() {
   return true;
 }
 
+// The Hub (sys.pim.messages) restarts now and then, and UDS is a PPS object it serves: every call after that fails
+// with errno 6 (ENXIO) and the library never reconnects. The Classic's engine sent nothing to the Hub for two days
+// after the Hub restarted on 2026-12-01 at 10:28 (the user, 2026-12-03: "on my Q20 i don't get all the notifications in
+// hub"). An errno (below UDS's own codes, which start at 501) or UDS_ERROR_DISCONNECTED means the connection is gone.
+bool dead(int rc) {
+  return rc == UDS_ERROR_DISCONNECTED || (rc > 0 && rc < 500);
+}
+
+// Registers again and runs `call` once more. A Hub that comes back without our data (registration new) is not
+// filled again (the user, 2026-12-03: a restart of the phone does it, and the UI says so): the Hub is lost.
+template <class F>
+int with_reconnect(F call) {
+  int rc = call();
+  if (!dead(rc)) {
+    return rc;
+  }
+  say("hub: uds %d, the Hub is gone: registering again", rc);
+  uds.close(&context);
+  context = nullptr;
+  if (!connect()) {
+    return rc;
+  }
+  if (fresh) {
+    say("hub: the Hub came back without our account: no more Hub calls until the next start");
+    lost = true;
+    notifier_hub_lost();
+    return rc;
+  }
+  return call();
+}
+
+}  // namespace
+
+bool hubuds_open() {
+  return load() && connect();
+}
+
 bool hubuds_new() {
   return fresh;
 }
 
+bool hubuds_lost() {
+  return lost;
+}
+
 void hubuds_account(bool add) {
-  const int rc = add ? add_account() : uds.account_removed(context, kAccount);
+  if (lost) {
+    return;
+  }
+  const int rc = with_reconnect([add] { return add ? add_account() : uds.account_removed(context, kAccount); });
   say("hub: account %s: uds %d", add ? "add" : "remove", rc);
 }
 
 void hubuds_item(const HubItem &item, bool is_new) {
+  if (lost) {
+    return;
+  }
   // The source id rides in the user data too.
   const std::string source = hub_item_id(item.chat, item.call);
   uds_inbox_item_data_t *i = uds.inbox_item_data_create();
@@ -197,14 +241,19 @@ void hubuds_item(const HubItem &item, bool is_new) {
   uds.inbox_item_data_set_timestamp(i, item.ts_ms);
   uds.inbox_item_data_set_context_state(i, item.unread > 0 ? 1 : 2);
   uds.inbox_item_data_set_notification_state(i, item.alert);  // true: the Hub banners and flashes the LED
-  const int rc = is_new ? uds.item_added(context, i) : uds.item_updated(context, i);
+  const int rc =
+      with_reconnect([i, is_new] { return is_new ? uds.item_added(context, i) : uds.item_updated(context, i); });
   uds.inbox_item_data_destroy(i);
   say("hub: %sitem %lld unread=%d alert=%d new=%d uds %d", item.call ? "call " : "", static_cast<long long>(item.chat),
       item.unread, item.alert ? 1 : 0, is_new ? 1 : 0, rc);
 }
 
 void hubuds_remove(std::int64_t chat, bool call) {
+  if (lost) {
+    return;
+  }
   const std::string source = hub_item_id(chat, call);
-  const int rc = uds.item_removed(context, kAccount, const_cast<char *>(source.c_str()));
+  auto remove = [&source] { return uds.item_removed(context, kAccount, const_cast<char *>(source.c_str())); };
+  const int rc = with_reconnect(remove);
   say("hub: remove %s%lld: uds %d", call ? "call " : "", static_cast<long long>(chat), rc);
 }

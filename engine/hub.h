@@ -17,6 +17,10 @@ struct HubItem {
 
 bool hub_open();                                    // false: there is no Hub, and the notifier does nothing more
 bool hub_new();                                     // the Hub had never seen this app: it holds nothing of ours
+// The Hub restarted and came back without our account and items. Nothing more goes to it this run; hub.json is written
+// as forgotten (notifier_hub_lost), so the next start adds the account again, and the UI asks for a restart (hubLost).
+bool hub_lost();
+void notifier_hub_lost();                           // notifier.cpp: the backend found the Hub lost
 void hub_account(bool add);                         // the app's account in the Hub: added once, removed at logout
 void hub_item(const HubItem &item, bool is_new);    // adds or updates the chat's item
 void hub_remove(std::int64_t chat, bool call = false);  // takes the chat's item (or its ringing call's) away
@@ -38,6 +42,7 @@ void hublog_item(const HubItem &item, bool is_new);
 void hublog_remove(std::int64_t chat, bool call);
 bool hubuds_open();
 bool hubuds_new();
+bool hubuds_lost();
 void hubuds_account(bool add);
 void hubuds_item(const HubItem &item, bool is_new);
 void hubuds_remove(std::int64_t chat, bool call);

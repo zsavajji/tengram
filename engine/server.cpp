@@ -347,10 +347,13 @@ void Server::reply_error(std::uint64_t conn, const std::string &id, const std::s
   }
 }
 
-void Server::broadcast(const std::string &event_json) {
+int Server::broadcast(const std::string &event_json) {
+  int sent = 0;
   for (Conn &c : conns_) {
     if (c.fd >= 0 && c.authed) {
       send_line(c, event_json);
+      ++sent;
     }
   }
+  return sent;
 }
