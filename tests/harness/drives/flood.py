@@ -1,6 +1,5 @@
-"""Idle and slow-reader behaviour of the socket server: an idle engine uses (almost) no CPU; a client that never reads is cut once
-1 MiB of its output is unsent (server.cpp kLimit) and the others are served; a client with output pending under the limit costs no CPU
-(no POLLOUT spin). CHANGED: the 17 November script printed these; they are asserts now, with bounds a busy Mac can meet."""
+"""Idle and slow-reader behaviour of the socket server: an idle engine uses (almost) no CPU; a client that never reads is cut once 1 MiB of its
+output is unsent and the others are served; a client with output pending under the limit costs no CPU (no POLLOUT spin)."""
 from harness import *
 
 DATA = data_dir("data")

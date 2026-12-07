@@ -47,7 +47,7 @@ try:
     r, _ = e.req("msg.delete", chat="1", ids=["5"] * 100, everyone=False); assert r["ok"], r          # 100 is allowed
     print("unlinked, bad requests ok")
 
-    # ---- msg.delete: TDLib's answer, then the rows go with the updates that exist
+    # msg.delete: TDLib's answer, then the rows go with the updates that exist
     for i in (5001, 5002, 5003):
         e.cmd("newmsg 1 %d 11 0 0 text t%d" % (i, i))
     e.events()
@@ -62,7 +62,7 @@ try:
     assert r["ok"] is False and r["error"] == {"code": "td", "message": "400 MESSAGE_DELETE_FORBIDDEN"}, r
     print("msg.delete ok")
 
-    # ---- msg.edit: the row's kind decides
+    # msg.edit: the row's kind decides
     e.cmd("newmsg 1 5100 11 0 0 text original"); e.cmd("newmsg 1 5101 11 0 0 photo first caption")
     e.cmd("newmsg 1 5102 11 0 0 video"); e.cmd("newmsg 1 5103 11 0 0 wave"); e.cmd("newmsg 1 5104 11 0 0 loc"); e.events()
     r, evs = e.req("msg.edit", chat="1", id="5100", text="new text"); assert r["ok"], r
@@ -86,7 +86,6 @@ try:
     assert r["ok"] is False and r["error"] == {"code": "td", "message": "400 MESSAGE_EDIT_FORBIDDEN"}, r
     print("msg.edit ok")
 
-    # ---- media.get
     def get(mid, chat="1"):
         return e.req("media.get", chat=chat, id=str(mid))
     e.cmd("newmsg 1 6001 11 0 0 text plain"); e.cmd("newmsg 1 6002 11 0 0 photolater"); e.cmd("newmsg 1 6003 11 0 0 photolater2")

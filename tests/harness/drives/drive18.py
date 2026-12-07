@@ -1,7 +1,6 @@
-"""Voice notes (engine/voice.cpp, opus_ogg.cpp, docs/protocol.md "voice.*"): voice.start (the recording action, again every 4 s, a new start
-cancels the old one), voice.send (the recorder's WAV, with the sizes of an unfinished one, at every rate and channel count; what it refuses),
-voice.cancel, voice.play (a note that is here, one to download, ours, theirs, the cached WAV, files that cannot be decoded). The WAVs are made
-here; the OGG a note plays is one voice.send made. The engine's file names hold the clock: the transcript masks them."""
+"""Voice notes: voice.start (the recording action, again every 4 s, a new start cancels the old one), voice.send (the recorder's WAV, with the sizes of an
+unfinished one, at every rate and channel count; what it refuses), voice.cancel, voice.play (a note that is here, one to download, ours, theirs, the cached WAV,
+files that cannot be decoded). The WAVs are made here; the OGG a note plays is one voice.send made. The engine's file names hold the clock: the transcript masks them."""
 from harness import *
 import math, struct
 

@@ -16,7 +16,7 @@ DATA = data_dir("data")
 shutil.rmtree(DATA, ignore_errors=True)
 RI = "select jid, read_inbox from chats order by cast(jid as integer)"
 os.environ["FAKE_READ_INBOX"] = "7"
-# 1. new database: the current version (was 3: CHANGED, schema SCHEMA = 11 now, db.cpp), read_inbox from the chat object
+# 1. new database: the current version, read_inbox from the chat object
 e = Eng("12a", DATA, ready=True); time.sleep(0.5)
 assert e.q("pragma user_version") == [[str(SCHEMA)]]
 assert [r[1] for r in e.q(RI)] == ["7"] * 4, e.q(RI)
@@ -36,9 +36,7 @@ print("\n".join(calls[-8:]))
 assert any("limit=100" in l for l in calls) and not any("limit=150" in l or "limit=200" in l for l in calls)
 # 3. back to version 2: the column gone, as an old engine left it
 # (the bundled SQLite has no DROP COLUMN: the tables are made again as version 2 had them)
-# CHANGED: version 2 had less than chats without read_inbox: the migration chain 2 -> 11 adds columns to messages (topic, tr, tr_lang) and
-# to chats (forum, secret, mentions, mentions_off, reactions, translate, draft) and creates topics and people, so a file with the
-# current tables and version 2 made the 3 -> 4 step fail on a duplicate column and the engine deleted the file and started again.
+# a file with the current tables and version 2 would fail the 3 -> 4 step on a duplicate column and be deleted
 for sql in ["create table chats_v2(jid TEXT PRIMARY KEY, kind INTEGER NOT NULL, name TEXT, photo TEXT, last_ts INTEGER, last_preview TEXT, last_out INTEGER, last_state INTEGER, unread INTEGER NOT NULL DEFAULT 0, muted_until INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0)",
             "insert into chats_v2 select jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived from chats",
             "drop table chats", "alter table chats_v2 rename to chats",
@@ -52,12 +50,12 @@ assert dbq(DATA, "select count(*) from messages") != [["0"]]  # the chat.open pa
 dbq(DATA, "pragma user_version=2")
 assert dbq(DATA, "pragma user_version") == [["2"]]
 assert "read_inbox" not in [r[1] for r in dbq(DATA, "select cid, name from pragma_table_info('chats')")]
-# 4. a start that loads no chats migrates in place: the current version (was 3: CHANGED, the migration now runs 2 -> 11), 0 in every row, nothing deleted
+# 4. a start that loads no chats migrates in place: the current version, 0 in every row, nothing deleted
 os.environ["FAKE_NEVER_READY"] = "1"
 e = Eng("12b", DATA); time.sleep(0.4)
 assert e.q("pragma user_version") == [[str(SCHEMA)]]
 assert [r[1] for r in e.q(RI)] == ["0"] * 4, e.q(RI)
-assert e.q("select count(*) from messages") == [["0"]]  # CHANGED: added: the step to 4 empties messages (db.cpp migrate_3_to_4)
+assert e.q("select count(*) from messages") == [["0"]]  # the step to 4 empties messages
 log = e.stop()
 assert "deleting it and starting again" not in log and "is not ours" not in log, log
 del os.environ["FAKE_NEVER_READY"]

@@ -1,6 +1,5 @@
-"""The sticker picker's requests (engine/stickers.cpp, docs/protocol.md "Stickers"): stickers.sets, stickers.get (a set, "recent", "faves"),
-stickers.file (here, to download, every failure), sticker.send and sticker.fave, with every format and thumbnail the fake's stickers have
-(fake_stickers.cpp: sets 9001 to 9005, files 9100 to 9199), and each refusal: not logged in, bad fields, TDLib's errors."""
+"""The sticker picker's requests: stickers.sets, stickers.get (a set, "recent", "faves"), stickers.file (here, to download, every failure),
+sticker.send and sticker.fave, with every format and thumbnail the fake's stickers have, and each refusal: not logged in, bad fields, TDLib's errors."""
 from harness import *
 
 

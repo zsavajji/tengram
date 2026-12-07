@@ -1,4 +1,4 @@
-// The fake TDLib's people, groups, links and search: what pages.cpp and manage.cpp ask (ids 6000 to 6999).
+// The fake TDLib's people, groups, links and search (ids 6000 to 6999).
 // A small world: users 6001 to 6012 (and 6666 to 6668, whose calls fail) with their private chats, basic groups -6100.., supergroups
 // -1000000006200.., channels -1000000006300.., public chats that are in no list -1000000006500.., secret chats -2000000006400...
 // A request whose chat or user is not one of these is not this group's. State changes (blocked users, the chats a request made or
@@ -36,7 +36,6 @@ constexpr int64_t SEC(int64_t n) { return -2000000000000LL - n; }  // a secret c
 
 std::mutex mu;
 
-// ---- users
 struct U {
   int64_t id;
   const char *first, *last, *phone, *name;  // name: the username
@@ -85,7 +84,6 @@ P<T::user> mkuser(const U &u) {
   return x;
 }
 
-// ---- chats
 enum K { Priv, Basic, Super, Chan, Secret };
 struct C {
   int64_t id;
@@ -217,7 +215,6 @@ bool matches(const C &c, const std::string &query) {
   return lower(c.title).find(q) != std::string::npos || lower(c.uname).find(q) != std::string::npos;
 }
 
-// ---- the requests
 struct Fail {
   int nth, code;
   std::string message;

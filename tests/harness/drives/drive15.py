@@ -1,8 +1,6 @@
-"""Forum topics (engine/topics.cpp; docs/protocol.md "Forum topics", the `topics` table). A forum of six topics (the fake's chat 5000, see
-fake_topics.cpp): topics.list (the paging, the topics Telegram left out, the errors, the 20-call cap, a list that ends short), the rows
-and `topics` events that follow the updates TDLib sends (rename, close, pin, counts, mute, draft, a new topic, a deleted one), the
-messages added to, edited in and deleted from a topic, one topic fetched at a time (a fetch asked meanwhile runs after), chat.open /
-history / newer / read with `topic`, the sends into a topic, a restart that finds the rows, and the logout that clears them."""
+"""Forum topics: a forum of six topics (the fake's chat 5000): topics.list (the paging, the topics Telegram left out, the errors, the 20-call cap,
+a list that ends short), the rows and `topics` events that follow TDLib's updates, messages added to, edited in and deleted from a topic, one topic fetched
+at a time, chat.open / history / newer / read with `topic`, the sends into a topic, a restart that finds the rows, and the logout that clears them."""
 from harness import *
 
 OK = lambda r: r["ok"] is True
@@ -48,7 +46,7 @@ DATA = data_dir("data")
 e = Eng("15a", DATA, ready=True)
 try:
     e.events(0.8)
-    # ---- the forums: a supergroup that is a forum, then its chat (and the other way round)
+    # the forums: a supergroup that is a forum, then its chat (and the other way round)
     for chat in (5000, 5001, 5002, 5003, 5004):
         e.cmd("forum %d" % chat)
         e.cmd("chatnew %d 2 Forum%d" % (chat, chat))
@@ -58,7 +56,7 @@ try:
     assert got == [["5000", "1"], ["5001", "1"], ["5002", "1"], ["5003", "1"], ["5004", "1"], ["5005", "0"]], got
     assert e.q("select count(*) from topics") == [["0"]]
 
-    # ---- topics.list: what is not a forum, and the requests that are wrong
+    # topics.list: what is not a forum, and the requests that are wrong
     bad(e, "topics.list")
     bad(e, "topics.list", chat=5000)
     bad(e, "topics.list", chat="x")
@@ -66,7 +64,7 @@ try:
         bad(e, "topics.list", "bad_chat", chat=chat)
     assert td_count(e, "getForumTopics") == 0
 
-    # ---- topics.list of the forum: two calls of three, the echoes TDLib sends ignored while the list runs
+    # topics.list of the forum: two calls of three, the echoes TDLib sends ignored while the list runs
     r, evs = e.req("topics.list", chat="5000")
     assert OK(r) and r["result"] == {"count": 6}, r
     assert tev(evs) == [("5000", [1, 2, 3, 4, 5, 6])], evs
@@ -82,7 +80,7 @@ try:
     r, evs = e.req("topics.list", chat="5000")
     assert OK(r) and r["result"] == {"count": 6} and tev(evs) == [], (r, evs)
 
-    # ---- a list that never ends (20 calls), one that fails, one that ends short with a topic that has no info
+    # a list that never ends (20 calls), one that fails, one that ends short with a topic that has no info
     r, evs = e.req("topics.list", chat="5001")
     assert OK(r) and r["result"] == {"count": 20}, r
     assert len(rows(e, "5001")) == 20 and tev(evs) == [("5001", list(range(101, 121)))], evs
@@ -93,7 +91,7 @@ try:
     e.events(0.4)
     print("topics.list ok")
 
-    # ---- the topic field, wrong
+    # the topic field, wrong
     for f in ({"topic": 0}, {"topic": -1}, {"topic": "3"}, {"topic": 1.5}, {"topic": 2 ** 31}, {"topic": True}, {"topic": 2, "thread": "5"}, {"thread": 5}, {"thread": "x"}):
         for cmd, more in (("chat.open", {}), ("chat.history", {"before": "9"}), ("chat.newer", {"after": "9"}), ("chat.read", {})):
             bad(e, cmd, chat="5000", **dict(f, **more))
@@ -101,7 +99,7 @@ try:
     bad(e, "chat.newer", chat="5000", topic=2)
     bad(e, "chat.newer", "bad_chat", chat="999", topic=2, after="5")
 
-    # ---- the pages of a topic: chat.open asks for 10 and TDLib gives 4 at a time, then nothing more
+    # the pages of a topic: chat.open asks for 10 and TDLib gives 4 at a time, then nothing more
     r, evs = e.req("chat.open", chat="5000", topic=2, limit=10)
     assert OK(r) and r["result"] == PAGE("2010", "2070", 7, False), r
     evs += e.events(0.4)
@@ -131,7 +129,7 @@ try:
     e.events(0.4)
     print("topic pages ok")
 
-    # ---- chat.read with a topic: the topic is asked for, read up to its newest message (or `upto`), asked for again
+    # chat.read with a topic: the topic is asked for, read up to its newest message (or `upto`), asked for again
     assert rows(e)[2][7] == "3"
     r, evs = e.req("chat.read", chat="5000", topic=2)
     assert OK(r), r
@@ -149,7 +147,7 @@ try:
     e.events(0.4)
     assert td_count(e, "viewMessages") == 3
 
-    # ---- the updates of a topic: each a fetch of it, an event when its row changed
+    # the updates of a topic: each a fetch of it, an event when its row changed
     def step(cmd, topic, check=None):
         e.cmd(cmd)
         evs = e.events(0.4)
@@ -187,7 +185,6 @@ try:
     assert e.events(0.4) == [] and td_count(e, "getForumTopic ") == n
     print("topic updates ok")
 
-    # ---- messages in a topic
     e.cmd("tnew 5000 7001 2 12 0 hello topic")
     evs = e.events(0.4)
     assert [ev for ev in evs if ev.get("ev") == "msgs"] == [{"ev": "msgs", "chat": "5000", "ids": ["7001"]}] and tev(evs) == [("5000", [2])], evs
@@ -212,7 +209,7 @@ try:
     assert td_count(e, "getForumTopic ") == n
     print("topic messages ok")
 
-    # ---- one fetch at a time: a message that comes while the topic is being fetched makes it fetched once more
+    # one fetch at a time: a message that comes while the topic is being fetched makes it fetched once more
     n = td_count(e, "getForumTopic ")
     e.cmd("thold 5000 6")
     e.cmd("tnew 5000 7010 6 12 0 first")
@@ -241,7 +238,6 @@ try:
     e.events(0.4)
     print("coalescing ok")
 
-    # ---- sends into a topic
     r, _ = e.req("msg.send", chat="5000", topic=2, text="hi topic", local="local-1")
     assert OK(r), r
     r, _ = e.req("msg.send", chat="5000", text="no topic")
@@ -255,7 +251,7 @@ try:
     print("topic sends ok")
     e.stop()
 
-    # ---- a restart: the rows are there, so the forum is kept current without a topics.list
+    # a restart: the rows are there, so the forum is kept current without a topics.list
     e = Eng("15b", DATA, ready=True)
     e.events(0.8)
     for chat in (5000, 5004):
@@ -274,7 +270,7 @@ try:
     e.cmd("tnew 5000 7101 3 12 0 again")
     e.events(0.4)
 
-    # ---- the logout takes the rows
+    # the logout takes the rows
     r, _ = e.req("link.logout")
     assert OK(r)
     end = time.time() + 5

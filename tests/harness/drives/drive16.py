@@ -1,7 +1,6 @@
-"""Translation (engine/translate.cpp, docs/protocol.md "Translation"): msg.translate through Telegram (translateMessageText: four at
-once, the cache in messages.tr, texts that are not sent, a secret chat, every refusal and the pause that follows one) and through Google's
-v2 API (the key from prefs.set googleKey; the fake HTTPS answers: batches by count and by bytes, the source language, every error code
-and the Retry-After pause), and chat.set's translate. The fake's translation of a message is "<to>:<chat>/<id>" (fake_translate.cpp)."""
+"""Translation: msg.translate through Telegram (four at once, the cache in messages.tr, texts that are not sent, a secret chat, every refusal and
+the pause that follows one) and through Google's v2 API (the key from prefs.set googleKey; the fake HTTPS answers: batches by count and by bytes, the
+source language, every error code and the Retry-After pause), and chat.set's translate. The fake's translation of a message is "<to>:<chat>/<id>"."""
 from harness import *
 
 
@@ -45,7 +44,6 @@ def start(tag, extra=None, key=None):
     return e
 
 
-# ------------------------------------------------------------------ Telegram
 e = start("tg")
 try:
     # the request's own errors
@@ -160,7 +158,6 @@ try:
 finally:
     e.stop(check=False)
 
-# ------------------------------------------------------------------ Google
 KEY = "k-test-123"
 e = start("g", key=KEY)
 try:

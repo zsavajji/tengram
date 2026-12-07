@@ -1,7 +1,6 @@
-"""People pages (engine/pages.cpp): contact.info, channel.info, channel.discuss, group.info, contacts.list, senders.get, chat.clear,
-chat.delete and channel.unfollow, with the `photo` events that follow the pages and the `people` rows. The people, groups and channels
-are the fake's own (fake_people.cpp, ids 6000 to 6999; `pboot` announces them); a TDLib error of the next request of a kind is
-`pfail`. group.participants and the rest of the group management are drive20b's."""
+"""People pages: contact.info, channel.info, channel.discuss, group.info, contacts.list, senders.get, chat.clear, chat.delete and channel.unfollow,
+with the `photo` events that follow the pages and the `people` rows. The people, groups and channels are the fake's own (ids 6000 to 6999; `pboot` announces
+them); a TDLib error of the next request of a kind is `pfail`."""
 from harness import *
 
 OK = lambda r: r["ok"] is True
@@ -37,14 +36,13 @@ try:
     e.events(0.8)
     CHAT = ["contact.info", "channel.info", "channel.discuss", "group.info", "senders.get", "chat.clear", "chat.delete", "channel.unfollow"]
 
-    # ---- a request without a usable chat
+    # a request without a usable chat
     for cmd in CHAT:
         bad(e.req(cmd)[0], "bad_request", "chat")
         bad(e.req(cmd, chat=6001)[0], "bad_request", "chat")
         bad(e.req(cmd, chat="6x")[0], "bad_request", "chat")
         bad(e.req(cmd, chat="999999", **({"users": ["6001"]} if cmd == "senders.get" else {}))[0], "bad_chat", "no such chat")
 
-    # ---- contact.info
     r, _ = e.req("contact.info", chat="6001")
     assert OK(r) and r["result"] == {"phone": "+391110001", "about": "Dora's bio", "blocked": False, "picture": "/files/dl6201",
                                      "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}]}, r
@@ -66,7 +64,6 @@ try:
         bad(e.req("contact.info", chat=chat)[0], "bad_chat", "not a chat with a person")
     e.events(0.4)
 
-    # ---- channel.info
     r, _ = e.req("channel.info", chat="-1000000006300")
     assert OK(r) and r["result"] == {"followers": 12345, "description": "About News/Wire: live", "picture": "/files/dl6311"}, r
     r, _ = e.req("channel.info", chat="-1000000006301"); assert r["result"]["picture"] == "" and r["result"]["followers"] == 7, r
@@ -74,14 +71,13 @@ try:
     for chat in ("-6100", "6001", "-1000000006200"):
         bad(e.req("channel.info", chat=chat)[0], "bad_chat", "not a channel")
 
-    # ---- channel.discuss
     r, _ = e.req("channel.discuss", chat="-1000000006300"); assert r["result"] == {"jid": "-1000000006200", "name": "Supergroup"}, r
     r, _ = e.req("channel.discuss", chat="-1000000006301"); assert r["result"] == {"jid": "", "name": ""}, r      # none
     r, _ = e.req("channel.discuss", chat="-1000000006302"); assert r["result"] == {"jid": "", "name": ""}, r      # its group is not known
     bad(e.req("channel.discuss", chat="-1000000006303")[0], "td", "SUPERGROUP_FULL_FAILED")
     bad(e.req("channel.discuss", chat="-6100")[0], "bad_chat", "not a channel")
 
-    # ---- group.info: the members' photos are asked for after the reply, and come as `photo` events
+    # group.info: the members' photos are asked for after the reply, and come as `photo` events
     r, evs = ask(e, "group.info", chat="-6100")
     res = r["result"]
     assert OK(r) and res["subject"] == "Family" and res["description"] == "Family chat" and res["count"] == 8 and res["membersAdd"] is True, r
@@ -109,7 +105,6 @@ try:
     for chat in ("6001", "-1000000006300"):
         bad(e.req("group.info", chat=chat)[0], "bad_chat", "not a group")
 
-    # ---- contacts.list
     r, evs = ask(e, "contacts.list")
     assert [(p["jid"], p["name"]) for p in r["result"]] == [("6998", ""), ("6002", "bob Bell"), ("6003", "Cleo Cruz"), ("6001", "Dora Dunn"),
                                                           ("6006", "Eve"), ("6007", "eve"), ("6005", "Zed")], r
@@ -119,7 +114,6 @@ try:
     fail(e, "getContacts", 500, "CONTACTS_FAILED")
     bad(e.req("contacts.list")[0], "td", "CONTACTS_FAILED")
 
-    # ---- senders.get
     users = ["6001", "6002", "6003", "6005", "6006", "6007", "6998", "6001"]
     r, evs = ask(e, "senders.get", chat="-1000000006200", users=users)  # 6998 is not known: left out; 6001 twice: once
     assert OK(r) and sorted(r["result"]) == ["6001", "6002", "6003", "6005", "6006", "6007"], r
@@ -137,7 +131,6 @@ try:
     for chat in ("6001", "-1000000006300"):
         bad(e.req("senders.get", chat=chat, users=["6001"])[0], "bad_chat", "not a group")
 
-    # ---- chat.clear
     def rows(chat):
         return [r[0] for r in e.q("select id from messages where chat='%s' order by id" % chat)]
     assert rows("6001") and rows("-6100"), (rows("6001"), rows("-6100"))
@@ -152,8 +145,8 @@ try:
     fail(e, "deleteChatHistory", 400, "CLEAR_FAILED")
     bad(e.req("chat.clear", chat="6002")[0], "td", "CLEAR_FAILED")
 
-    # ---- chat.delete: a person's, a secret chat's (active: deleteChat; closed: its history), a basic group's (leave, then its history),
-    #      a supergroup's (leave only), and the TDLib errors of each step
+    # chat.delete: a person's, a secret chat's (active: deleteChat; closed: its history), a basic group's (leave, then its history),
+    # a supergroup's (leave only), and the TDLib errors of each step
     chats = lambda: sorted(r[0] for r in e.q("select jid from chats"))
     r, _ = ask(e, "chat.delete", chat="6003"); assert OK(r) and "6003" not in chats(), r
     r, _ = ask(e, "chat.delete", chat="-2000000006400"); assert OK(r) and "-2000000006400" not in chats(), r
@@ -168,7 +161,6 @@ try:
     fail(e, "deleteChatHistory", 400, "DELETE_FAILED")
     bad(e.req("chat.delete", chat="6005")[0], "td", "DELETE_FAILED")
 
-    # ---- channel.unfollow
     r, _ = ask(e, "channel.unfollow", chat="-1000000006304"); assert OK(r) and "-1000000006304" not in chats(), r
     fail(e, "leaveChat", 400, "UNFOLLOW_FAILED")
     bad(e.req("channel.unfollow", chat="-1000000006301")[0], "td", "UNFOLLOW_FAILED")

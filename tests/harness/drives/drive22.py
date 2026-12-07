@@ -1,8 +1,6 @@
-"""The chat and message requests of engine/requests.cpp with valid fields, and the errors each handler has (docs/protocol.md: chat.open,
-history, newer, pins, find, mention, reaction, read, typing, set, close, draft.get, draft.set, msg.send, media.send, media.album,
-msg.delete, msg.edit, msg.forward, msg.react, msg.reactions, msg.thread, poll.vote, media.get, media.cancel, the media.progress events).
-The chats are the fake's (fake_requests.cpp, fake_topics.cpp): 5020 is a sandbox group whose messages of every kind `smsg` makes, 5010 a
-channel and 5011 its discussion group with a comment thread, 5000 a forum, 5098 and 5099 chats every request fails for."""
+"""The chat and message requests (chat.*, draft.*, msg.*, media.*, poll.vote and the media.progress events) with valid fields, and the errors each
+handler has. The chats are the fake's: 5020 is a sandbox group whose messages of every kind `smsg` makes, 5010 a channel and 5011 its discussion group with a
+comment thread, 5000 a forum, 5098 and 5099 chats every request fails for."""
 from harness import *
 import struct
 
@@ -38,7 +36,7 @@ def row(e, chat, id, cols="kind, text, state, topic, quote_id, quote_preview, ex
     return e.q("select %s from messages where chat='%s' and id='%s'" % (cols, chat, id))
 
 
-# ---- files the drive makes: pictures, an MP4 whose length can be read, ...
+# files the drive makes: pictures, an MP4 whose length can be read, ...
 def box(kind, payload, size=None):
     return struct.pack(">I", size if size is not None else 8 + len(payload)) + kind + payload
 
@@ -79,7 +77,6 @@ try:
     e.cmd("smsg 113 outdoc mine")
     e.events(0.6)
 
-    # ================================================================ chat.open, chat.history, chat.newer
     r, _ = go(e, "chat.open", chat="2", limit=5)
     assert r["result"]["count"] == 5
     for f in ({"limit": 0}, {"limit": 201}, {"limit": "x"}, {"limit": 1.5}, {"limit": True}, {"limit": -3}):
@@ -111,7 +108,6 @@ try:
     r, _ = go(e, "chat.close", chat="5011")
     print("pages ok")
 
-    # ================================================================ chat.pins, chat.find, chat.mention, chat.reaction
     r, _ = go(e, "chat.pins", chat="5020")
     assert r["result"] == {"ids": ["107", "105", "101"]}, r
     r, _ = go(e, "chat.pins", chat="5000", topic=2)
@@ -152,7 +148,6 @@ try:
     bad(e, "chat.mention", chat="5020", topic="x")
     print("pins, find, mention ok")
 
-    # ================================================================ chat.read, chat.typing, chat.set, chat.close
     go(e, "chat.read", chat="2")
     go(e, "chat.read", chat="2", upto="10")
     go(e, "chat.read", chat="2", upto="99999")
@@ -184,7 +179,6 @@ try:
     go(e, "chat.close", chat="2")
     print("read, typing, set ok")
 
-    # ================================================================ draft.set, draft.get
     r, evs = go(e, "draft.set", chat="5020", text="a note", quote="101")
     assert e.q("select draft from chats where jid='5020'") == [["a note"]]
     r, _ = go(e, "draft.get", chat="5020")
@@ -219,7 +213,6 @@ try:
     bad(e, "draft.get", "td", chat="999")
     print("drafts ok")
 
-    # ================================================================ msg.send
     r, _ = go(e, "msg.send", chat="5020", text="plain")
     assert row(e, 5020, r["result"]["id"], "text, state, out") == [["plain", "0", "1"]], r
     r, _ = go(e, "msg.send", chat="5020", text="a reply", quote="101", local="local-1")
@@ -237,7 +230,6 @@ try:
     bad(e, "msg.send", "td", chat="5098", text="x")
     print("msg.send ok")
 
-    # ================================================================ media.send
     jpg = put("a.jpg", b"\xff\xd8\xff\xe0" + b"j" * 60)
     pics = {"a.JPG": b"\xff\xd8\xff\xe0", "b.jpeg": b"\xff\xd8\xff", "c.png": b"\x89PNG", "d.pdf": b"%PDF-1.4", "e.mp3": b"ID3", "f.ogg": b"OggS", "g.wav": b"RIFF",
             "h.m4a": b"m4a", "i.aac": b"aac", "j.amr": b"#!AMR", "k.gif": b"GIF8", "l.txt": b"text", "noext": b"x", "dir.d/m": b"x"}
@@ -288,7 +280,6 @@ try:
     bad(e, "media.send", "td", chat="5098", path=jpg)
     print("media.send ok")
 
-    # ================================================================ media.album
     mp4 = put("w.mp4", ftyp + box(b"moov", mvhd(0, 1000, 9000)))
     pdf = put("w.pdf", b"%PDF")
     png = put("w.png", b"\x89PNG")
@@ -312,7 +303,6 @@ try:
         bad(e, "media.album", chat="5020", items=[it(jpg), it(jpg)], **f)
     print("media.album ok")
 
-    # ================================================================ msg.edit, msg.delete, msg.forward
     go(e, "msg.edit", chat="2", id="2000", text="hello, edited")
     go(e, "msg.edit", chat="2", id="2001", text="a new caption")
     go(e, "msg.edit", chat="2", id="2002", text="a new caption for the video")
@@ -341,7 +331,6 @@ try:
     e.events(0.4)
     print("edit, forward, delete ok")
 
-    # ================================================================ msg.react, msg.reactions, msg.thread, poll.vote
     r, _ = go(e, "msg.reactions", chat="5020", id="101")
     assert r["result"] == {"top": ["\U0001F44D", "❤"], "all": ["\U0001F44D", "❤", "\U0001F602", "\U0001F525"]}, r
     r, _ = go(e, "msg.reactions", chat="5021", id="5")
@@ -377,7 +366,7 @@ try:
         bad(e, "poll.vote", chat="5020", **f)
     print("react, thread, poll ok")
 
-    # ================================================================ replies to a message of another chat
+    # replies to a message of another chat
     e.cmd("smsg 120 reply see the other chat")
     e.cmd("smsg 121 replyq a quoted part")
     e.cmd("smsg 122 replyerr what was that")
@@ -385,7 +374,6 @@ try:
     assert row(e, 5020, 120, "quote_preview, extra")[0][0] == "hello sandbox", row(e, 5020, 120)
     print("replies ok")
 
-    # ================================================================ media.get, media.cancel
     def media(cmd="media.get", id="102", **f):
         r, evs = e.req(cmd, chat="5020", id=id, **f)
         return r, evs + e.events(0.3)
@@ -452,7 +440,7 @@ try:
     bad(e, "media.cancel", chat="5020", id="x")
     print("media.get, media.cancel ok")
 
-    # ================================================================ the upload's progress
+    # the upload's progress
     e.cmd("upnew 5020 9900 5901 1000")
     e.cmd("upnew 5020 9901 5902 1000")
     e.events(0.4)

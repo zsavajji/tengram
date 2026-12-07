@@ -1,9 +1,6 @@
-"""Routing of every request name in docs/protocol.md (new: the 17 November drives predate most of them). After a login, each name is sent
-twice, with no fields and with {"chat": "1"}; the transcript records the answer (almost always bad_request, a TDLib error of the fake, or
-not_found), the events that follow, and what each did to the fake TDLib. It says no more than "this command still reaches its handler and
-still answers so": a refactor of engine/ that loses a handler or reorders the dispatch changes it. The names are written here, not read
-from the document, so that a change to the document does not change the drive. location.get is left out too (it waits 30 s for a position the fake BPS never gives), as are call.* and calls.list: calls.cpp is not built
-on the host (phone_stubs.cpp), and link.logout is drive.py's."""
+"""Routing of every request name of the protocol: after a login, each name is sent twice, with no fields and with {"chat": "1"}, and the
+transcript records the answer, the events that follow and what each did to the fake TDLib, so that a refactor of engine/ that loses a handler or
+reorders the dispatch changes it. Left out: location.get (it waits 30 s for a position the fake BPS never gives), call.*, calls.list and link.logout."""
 from harness import *
 
 NAMES = """account.ttl autodelete.set blocked.list blocked.set channel.discuss channel.info channel.unfollow chat.clear chat.close

@@ -1,7 +1,6 @@
 #!/bin/sh
 # Restart / rebuild scenarios for chats.db: a fresh start, a reopen, a lost key file, another user_version, a garbage file, a bad
-# key file, and dbq's own usage. The output is the transcript (run.sh compares it with golden/db_test.transcript); a wrong
-# expectation also ends the script with 1.
+# key file, and dbq's usage. The output is the transcript; a wrong expectation also ends the script with 1.
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 BIN=$ROOT/${HARNESS_OUT:-build/harness-host}
 RUN=$BIN/run/db_test
@@ -21,8 +20,7 @@ run() {  # start the engine, wait for engine.json, stop it with TERM, show its d
   check "exit code" "$rc" 0
 }
 q() { "$BIN/dbq_host" "$D/chats.db" "$D/db.key" "$1"; }
-# CHANGED: the key file is db.key (was chats.key); the version is 11 (was 3); a user_version the engine migrates (2 to 11) that does not
-# fit the tables is rebuilt through a failed migration, so "not ours" is shown with 1 (db.cpp try_open)
+# A user_version the engine migrates (2 to 11) that does not fit the tables is rebuilt through a failed migration; 1 is "not ours".
 echo "--- fresh"; run; check "version" "$(q 'pragma user_version')" 11; q "pragma user_version"
 q "insert into chats(jid,kind,name) values('9',1,'keep')"
 echo "--- reopen keeps rows"; run; q "select jid,name from chats"; check "row kept" "$(q 'select jid,name from chats')" "$(printf '9\tkeep')"

@@ -65,7 +65,7 @@ DATA = data_dir("data")
 shutil.rmtree(DATA, ignore_errors=True)
 e = None
 try:
-    # ---- syncing: with the ready of a fresh login, until the first full load is in chats.db
+    # syncing: with the ready of a fresh login, until the first full load is in chats.db
     e = Eng("40", DATA); time.sleep(0.2)
     assert e.hello["result"]["state"] == "unlinked" and "syncing" not in e.hello["result"]
     assert e.req("link.phone", phone="+39 1")[0]["ok"]
@@ -82,30 +82,28 @@ try:
     e = Eng("41", DATA, ready=True)
     evs = e.events(0.8)
     assert not any("syncing" in x for x in only(evs, "link")), evs
-    c = Conn2(e); r, _ = c.req("prefs.set", autoPhotos=True); assert r["ok"]  # CHANGED: autoPhotos, was mediaOnMobile (gone: 5ee3f09)
-    h = Eng.__dict__  # (no-op)
+    c = Conn2(e); r, _ = c.req("prefs.set", autoPhotos=True); assert r["ok"]
+    h = Eng.__dict__
     e.stop()
     print("syncing ok")
 
-    # ---- prefs: three more fields
     shutil.rmtree(DATA + "p", ignore_errors=True); os.makedirs(DATA + "p")
     open(DATA + "p/prefs.json", "w").write('{"mode":"auto","batchSecs":300,"notifyPreview":true}')   # an older file: the defaults
     e = Eng("42", DATA + "p", ready=True); time.sleep(0.3)
     for f in [{"cacheMB": 10}, {"cacheMB": 513}, {"cacheMB": "64"}, {"cacheMB": 100.5}, {"language": "x" * 17}, {"language": 5},
-              {"autoPhotos": "no"}, {"mediaOnMobile": True}, {}]:  # CHANGED: autoPhotos "no" for mediaOnMobile "no"; mediaOnMobile itself is no field now
+              {"autoPhotos": "no"}, {"mediaOnMobile": True}, {}]:
         r, _ = e.req("prefs.set", **f)
         assert r["ok"] is False and r["error"]["code"] == "bad_request", (f, r)
     r, _ = e.req("prefs.set", cacheMB=128); assert r["ok"], r
-    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}  # CHANGED: 15 keys, see drive5
-    r, _ = e.req("prefs.set", language="x" * 16, autoPhotos=False); assert r["ok"]  # CHANGED: autoPhotos for mediaOnMobile
+    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    r, _ = e.req("prefs.set", language="x" * 16, autoPhotos=False); assert r["ok"]
     e.stop()
     e = Eng("43", DATA + "p", ready=True); time.sleep(0.3)
     r, _ = e.req("prefs.set", notifyPreview=False); assert r["ok"]
-    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": False, "hubDeleteChat": False, "language": "x" * 16, "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": False, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}  # CHANGED: 15 keys, autoPhotos False
+    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": False, "hubDeleteChat": False, "language": "x" * 16, "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": False, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     e.stop()
     print("prefs ok")
 
-    # ---- typing and presence
     shutil.rmtree(DATA + "t", ignore_errors=True)
     e = Eng("44", DATA + "t"); time.sleep(0.2); login(e)
     e.cmd("chatnew 123456789012345 0 Saved"); e.cmd("chatnew 900 0 Botty"); e.cmd("userupd 900 bot"); e.cmd("userupd 1 online 600"); e.events(0.3)
@@ -113,7 +111,7 @@ try:
     r, evs = e.req("chat.open", chat="2"); assert r["ok"]
     assert only(evs, "presence") == [], "a group has no presence"
     e.cmd("chataction 2 12 typing"); e.cmd("chataction 2 12 voice"); e.cmd("chataction 2 12 cancel"); e.cmd("chataction 2 12 upload")
-    # CHANGED: every typing event carries "topic" (0 outside a forum topic; live.cpp, forum topics 9c3d1fa), added to the expectations below
+    # every typing event carries "topic" (0 outside a forum topic)
     t = only(e.events(0.4), "typing")
     assert t == [{"ev": "typing", "chat": "2", "who": "Bob", "on": True, "voice": False, "topic": 0},
                  {"ev": "typing", "chat": "2", "who": "Bob", "on": True, "voice": True, "topic": 0},
@@ -155,7 +153,6 @@ try:
     assert sum(1 for l in lines(e) if "FAKE closeChat 1" in l) == n + 1
     print("typing, presence ok")
 
-    # ---- mentions
     def send(text, mentions, **f):
         return e.req("msg.send", chat="1", text=text, mentions=mentions, **f)
     for bad in ("x", [5], [{"jid": "1"}], [{"name": "A"}], [{"jid": 1, "name": "A"}], [{"jid": "1", "name": 5}]):
@@ -176,7 +173,7 @@ try:
     r, _ = send("€\U0001F600@Ann", [{"jid": "7", "name": "Ann"}]); assert r["ok"] and entities() == "3:4:7,", entities()
     print("mentions ok")
 
-    # ---- forwarded and spoiler in extra
+    # forwarded and spoiler in extra
     def x(mid):
         r = e.q("select ifnull(extra,'NULL') from messages where chat='1' and id='%d'" % mid)[0][0]
         return None if r == "NULL" else json.loads(r)

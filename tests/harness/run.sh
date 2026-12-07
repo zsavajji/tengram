@@ -1,14 +1,13 @@
 #!/bin/sh
-# The engine's regression test on this Mac: builds the engine against the fake TDLib (build.sh), runs every drive, and compares each
-# drive's transcript with golden/<drive>.transcript. One line per drive; a diff for a transcript that differs. Exit 0 only when every
-# drive passes and every transcript matches.
+# Builds the engine against the fake TDLib, runs every drive and compares each transcript with golden/<drive>.transcript.
+# Exit 0 only when every drive passes and every transcript matches.
 #   run.sh                 build, run all drives, compare
-#   run.sh --record        the same, then (for drives that passed) write their transcripts as the golden files
+#   run.sh --record        the same, then write the transcripts of the drives that passed as the golden files
 #   run.sh drive4 flood    only these drives (names as listed below)
 #   run.sh --no-build      skip build.sh (the binaries in build/harness-host are current)
 #   run.sh --no-compare    only the drives' own asserts, no golden files
-# Drives: drive (drive.py), drive2 to drive22, drive6-never (drive6.py never), flood, db_test (db_test.sh). The two slow ones
-# (drive6 and drive6-never, minutes of real timers) run in the background beside the others.
+# Drives: drive (drive.py), drive2 to drive22, drive6-never (drive6.py never), flood, db_test (db_test.sh). drive6 and
+# drive6-never use real timers and run in the background beside the others.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 H=$ROOT/tests/harness
 OUT=$ROOT/${HARNESS_OUT:-build/harness-host}
@@ -36,7 +35,7 @@ fi
 mkdir -p "$RUN" "$H/golden"
 pkill -f "$OUT/tengramd" 2>/dev/null  # an engine a crashed drive left behind
 
-one() {  # one <name>: runs the drive, leaves $RUN/<name>.status ("0", or the exit code), .out and .transcript
+one() {  # one <name>: runs the drive, leaves $RUN/<name>.status (the exit code), .out and .transcript
   name=$1
   script=${name%%-*}
   args=
@@ -57,7 +56,7 @@ one() {  # one <name>: runs the drive, leaves $RUN/<name>.status ("0", or the ex
   echo $(( $(date +%s) - start )) >"$RUN/$name.secs"
 }
 
-# The slow drives start first, in the background; the others run one after the other.
+# The slow drives start first, in the background.
 bg=
 for n in $names; do
   case " $SLOW " in *" $n "*) one "$n" & bg="$bg $!" ;; esac

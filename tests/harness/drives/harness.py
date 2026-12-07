@@ -1,15 +1,14 @@
-"""The shared part of the drive scripts: starts an engine on the fake TDLib, talks to its socket, reads chats.db, and records a
-transcript of everything, build/harness-host/run/<drive>.transcript, which run.sh compares with golden/<drive>.transcript.
+"""The shared part of the drive scripts: starts an engine on the fake TDLib, talks to its socket, reads chats.db and records
+a transcript of everything (build/harness-host/run/<drive>.transcript, which run.sh compares with golden/<drive>.transcript).
 
 A drive does `from harness import *` and gets HERE (a fresh folder for its data, logs and traces), DBQ, Eng, Conn, data_dir().
 The transcript of one engine run has these parts:
   client      every request sent ('>'), every reply and event received ('<'), and the commands given to the fake TDLib ('#')
   td          every td_api request the engine sent the fake TDLib (the fake's FAKE_TRACE, which also holds the Hub backend's calls)
-  hub         the engine's "hub:" log lines (the Hub log backend: what the notifier asked of the Hub)
+  hub         the engine's "hub:" log lines (what the notifier asked of the Hub)
   chats.db    every table, after the engine stopped
-What varies between runs is normalised: tokens and paths (norm()), times and row hashes in the dump (_cell()), a request's "mute" time
-(Conn._note()). What depends on timing is made stable: a fresh engine's first hello waits for the engine's log to be quiet (Eng._settle()),
-replies that arrive together are sorted (_sorted_replies()), and the drives wait for quiet (Eng.events()) where a race showed.
+What varies between runs is normalised: tokens and paths, times and row hashes in the dump, a request's "mute" time. What depends on
+timing is made stable: a fresh engine's first hello waits for its log to be quiet, replies that arrive together are sorted.
 """
 import atexit, faulthandler, json, os, re, select, signal, socket, subprocess, sys, time, shutil, hashlib
 
@@ -32,8 +31,6 @@ def data_dir(name="data"):
     shutil.rmtree(d, ignore_errors=True)
     return d
 
-
-# ---------------------------------------------------------------- the transcript
 
 _sections = []  # Section objects, in the order the engines were started
 _first_used = {}  # a data folder -> the second an engine first used it (FAKE_MUTE_T0)
@@ -98,8 +95,6 @@ atexit.register(_write_transcript)
 def _jline(m):
     return json.dumps(m, ensure_ascii=False, separators=(", ", ": ")) if not isinstance(m, str) else m
 
-
-# ---------------------------------------------------------------- one connection to the engine
 
 class Conn:
     """A connection to the engine's socket; every message goes into the section's client part (c<n> marks a second one)."""
@@ -166,8 +161,6 @@ class Conn:
             evs.append(m)
 
 
-# ---------------------------------------------------------------- an engine
-
 class Eng(Conn):
     exe = "tengramd_host"  # a drive can set Eng.exe = "tengramd_fast" (mode.cpp's short timers) for all its engines
     pop_newest = False  # Eng.pop_newest = True: req() drops a page's `newest` from the reply it returns (the transcript has it)
@@ -175,8 +168,8 @@ class Eng(Conn):
 
     def __init__(self, tag, data, ready=False, exe=None, extra=None, args=(), hello=True, auto_download=None):
         """Starts the engine on `data`, waits for engine.json and (hello=True) opens the first connection and says hello.
-        A data folder without prefs.json gets one with autoNet none: the drives of 17 November predate the automatic download
-        of media (data.cpp), which would race with the media states they check. auto_download=True leaves the defaults."""
+        A data folder without prefs.json gets one with autoNet none, so that the automatic download of media does not race with the media
+        states a drive checks. auto_download=True leaves the defaults."""
         self.data = data
         if auto_download is None:
             auto_download = Eng.auto_download
@@ -248,7 +241,7 @@ class Eng(Conn):
         return c
 
     def cmd(self, line):
-        """A command to the fake TDLib (its stdin), see fake_client.cpp."""
+        """A command to the fake TDLib (its stdin)."""
         self.section.client.append("# " + line)
         self.p.stdin.write((line + "\n").encode())
         self.p.stdin.flush()
@@ -264,7 +257,7 @@ class Eng(Conn):
             assert m not in (None, "EOF"), "no reply to %s" % cmd
             if m.get("@") == id:
                 if Eng.pop_newest and isinstance(m.get("result"), dict):
-                    m["result"].pop("newest", None)  # drives that predate the page's `newest` compare {oldest, count, more}
+                    m["result"].pop("newest", None)
                 return m, evs
             evs.append(m)
 
@@ -313,16 +306,13 @@ class Eng(Conn):
         s.db = dump_db(self.data)
 
 
-SCHEMA = 11  # chats.db's user_version as a fresh engine makes it (db.cpp create_schema); 3 when the drives were written
+SCHEMA = 11  # chats.db's user_version as a fresh engine makes it
 
 
 def idle_timeout(ms):
-    """Whether a poll() timeout is the engine idle: no timer (-1), or only the data pruning's, which data.cpp sets 2 min after
-    the start while the account is logged in (the 'idle' of the 17 November drives was -1 alone)."""
+    """Whether a poll() timeout is the engine idle: no timer (-1), or only the data pruning's (2 min after the start while logged in)."""
     return ms == -1 or 100000 < ms <= 120000
 
-
-# ---------------------------------------------------------------- chats.db
 
 def query(data, sql, key="db.key"):
     p = subprocess.run([DBQ, data + "/chats.db", data + "/" + key, sql], capture_output=True, text=True)

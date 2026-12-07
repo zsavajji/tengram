@@ -28,7 +28,7 @@ using namespace td_api;
 void notifier_action(const std::string &action, int64_t chat);
 void mode_network(bool available, bool wifi);
 
-// The harness's trace (trace.h): one line each to the file FAKE_TRACE names, and (ftrace) to stderr as "FAKE <line>".
+// One line to the file FAKE_TRACE names and, with to_stderr, to stderr as "FAKE <line>".
 static void trace_line(const std::string &line, bool to_stderr) {
   static std::mutex mu;
   static FILE *f = getenv("FAKE_TRACE") ? fopen(getenv("FAKE_TRACE"), "w") : nullptr;
@@ -87,10 +87,8 @@ struct ChatSpec {
   int64_t read_outbox;
 };
 
-// The scenario's chat that TDLib says is muted for an hour (mute_for 3600). TDLib counts the mute down, and the engine stores "when it
-// learned the mute + what was left" (chats.cpp muted_until), taking two stores within 2 s of each other for the same mute. With the
-// harness's FAKE_MUTE_T0 (the second the data folder was first used) the fake says what is left of T0 + 1 h, so a restart learns the same
-// end however long after the first start it happens, and no chats event depends on the clock's second.
+// The scenario's chat muted for an hour (mute_for 3600). With FAKE_MUTE_T0 (the second the data folder was first used) the fake
+// says what is left of T0 + 1 h, so a restart learns the same end however long after the first start it happens.
 static int mute_left(int mute_for) {
   const char *t0 = getenv("FAKE_MUTE_T0");
   if (!t0 || mute_for != 3600) return mute_for;
@@ -330,7 +328,7 @@ static object_ptr<notification> mknotif(int64_t chatid, int date, bool silent, b
   return n;
 }
 
-// The requests of the cases below that a group may answer before them (see send).
+// The requests that a group may answer before the cases of send.
 static bool group_first(int32_t id) {
   static const std::set<int32_t> ids = {td_api::getChat::ID, td_api::getMessage::ID, td_api::viewMessages::ID, td_api::downloadFile::ID,
                                         td_api::sendMessage::ID, td_api::createPrivateChat::ID, td_api::getChatHistory::ID,
@@ -412,7 +410,6 @@ void ClientManager::send(ClientId c, RequestId r, td_api::object_ptr<td_api::Fun
   }
   auto ok = [&] { I.push(c, r, make_object<td_api::ok>()); };
   auto err = [&](int code, const char *m) { I.push(c, r, make_object<td_api::error>(code, m)); };
-  // the requests the fake's groups (fake.h) answer
   auto group = [&] {
     fake::Ctx ctx;
     ctx.reply = [ip = &I, c, r](object_ptr<Object> o) { ip->push(c, r, std::move(o)); };
@@ -554,7 +551,7 @@ void ClientManager::send(ClientId c, RequestId r, td_api::object_ptr<td_api::Fun
       break;
     }
     case td_api::getChat::ID:
-    case td_api::createPrivateChat::ID: {  // the engine asks createPrivateChat for a positive id (pages.cpp chat_lookup); the scenario's ids all are
+    case td_api::createPrivateChat::ID: {  // asked for a positive id; the scenario's ids all are
       const int64_t chat_id = f->get_id() == td_api::getChat::ID ? static_cast<td_api::getChat &>(*f).chat_id_ : static_cast<td_api::createPrivateChat &>(*f).user_id_;
       fprintf(stderr, "FAKE getChat %lld\n", (long long)chat_id);
       auto v = scenario();
@@ -817,8 +814,7 @@ void ClientManager::Impl::start_stdin() {
         { std::lock_guard<std::mutex> l(m); m2 = std::move(last_sent); }
         if (!m2) continue;
         int64_t old = m2->id_;
-        // A failed message gets a new id too (MessagesManager::fail_send_message: old.get_next_message_id(Local)); the fake had kept
-        // the old one, which the engine now drops (it erases the temporary id's row and ignores later writes of that id).
+        // A failed message gets a new id too (TDLib's fail_send_message).
         m2->id_ = old + 1;
         m2->sending_state_ = nullptr;
         if (cmd == "sendfail") { m2->sending_state_ = make_object<messageSendingStateFailed>(); }
@@ -919,7 +915,6 @@ void ClientManager::Impl::start_stdin() {
 
 }  // namespace td
 
-// ---- what the groups share (fake.h)
 namespace fake {
 namespace {
 std::vector<Group *> &groups() { static std::vector<Group *> g; return g; }

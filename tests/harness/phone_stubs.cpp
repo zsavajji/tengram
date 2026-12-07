@@ -17,7 +17,7 @@
 #include <thread>
 #include <unistd.h>
 
-// ---- the engine ends with _Exit, which skips the exit handlers that write a coverage build's profile: write it first
+// The engine ends with _Exit, which skips the exit handlers that write a coverage build's profile: write it first
 #ifdef __LLVM_INSTR_PROFILE_GENERATE
 extern "C" int __llvm_profile_write_file(void);
 extern "C" void _Exit(int code) {
@@ -26,13 +26,11 @@ extern "C" void _Exit(int code) {
 }
 #endif
 
-// ---- bb10.cpp
 void bb10_start(int) {
   ftrace("bb10_start");
 }
 void bb10_drain() {}
 
-// ---- hub_qnx.cpp (the --service backend): traced
 bool hubuds_open() {
   ftrace("hubuds_open");
   return true;
@@ -54,7 +52,7 @@ void hubuds_remove(std::int64_t chat, bool call) {
   ftrace("hubuds_remove %s", hub_item_id(chat, call).c_str());
 }
 
-// ---- calls.cpp: no call ever rings or starts; call.* requests are not ours (unknown_cmd). FAKE_CALL_LIVE makes a call live
+// No call ever rings or starts; call.* requests are not ours (unknown_cmd). FAKE_CALL_LIVE makes a call live
 // (the network must stay on); the link hellos the server asks about are traced and refused, the call's wiring is not here.
 void calls_start(int) {}
 void calls_drain() {}
@@ -86,7 +84,7 @@ void calls_hello() {
   }
 }
 
-// ---- BPS (location.cpp). The fake geolocation service gives the events the fake's stdin commands `fix` and `geoerror` queue
+// The fake geolocation service gives the events the fake's stdin commands `fix` and `geoerror` queue
 // (fake_geo_fix, fake_geo_error), one to each bps_get_event; with none queued it waits out its timeout. FAKE_BPS_FAIL=1: BPS
 // does not start; FAKE_GEO_REFUSE=1: the request for events fails.
 struct bps_event_t {
@@ -193,7 +191,7 @@ const char *geolocation_event_get_error_message(bps_event_t *e) {
   return e->message.c_str();
 }
 
-// ---- mm-renderer (ring.cpp): plays a tone that never ends
+// mm-renderer: plays a tone that never ends
 strm_dict_t *strm_dict_new(void) {
   static int d;
   return reinterpret_cast<strm_dict_t *>(&d);

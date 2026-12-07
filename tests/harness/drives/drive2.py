@@ -7,7 +7,7 @@ def jids(evs):
     return [e["jids"] for e in evs if e.get("ev") == "chats"]
 
 try:
-    # ---------- run 1: a fresh start, login, the full load
+    # run 1: a fresh start, login, the full load
     e = Eng("1", DATA, ready=False)
     time.sleep(0.2)
     assert e.req1("1", "link.phone", phone="+39 1")["ok"]
@@ -25,21 +25,21 @@ try:
     assert q("select value from engine_state where key='chatlist_complete'") == [["1"]]
     rows = {r[0]: r for r in q("select jid,kind,name,ifnull(photo,'NULL'),last_ts,ifnull(last_preview,'NULL'),last_out,last_state,unread,muted_until,pinned,archived from chats order by jid")}
     for r in rows.values(): print(r)
-    assert rows["1"][1:9] == ["0", "Anna", "/files/photo101.jpg", "1000", "hello world x", "0", "0", "2"] and rows["1"][10:] == ["5", "0"], rows["1"]  # CHANGED: pinned is TDLib's position order (the fake gives 5), was 1 (e51bac9)
+    assert rows["1"][1:9] == ["0", "Anna", "/files/photo101.jpg", "1000", "hello world x", "0", "0", "2"] and rows["1"][10:] == ["5", "0"], rows["1"]  # pinned is TDLib's position order (the fake gives 5)
     assert rows["1"][9] == "0"
     assert rows["2"][1:9] == ["1", "Friends", "NULL", "2000", "Bob: Photo", "0", "0", "0"] and rows["2"][10:] == ["0", "0"], rows["2"]
     assert abs(int(rows["2"][9]) - (time.time() + 3600)) < 5
     assert rows["3"][1:9] == ["3", "News", "/files/photo103.jpg", "3000", "Breaking", "0", "0", "-1"], rows["3"]
     assert rows["3"][9] == "1099511627776"
     assert rows["4"][1:9] == ["0", "Carl", "NULL", "4000", "You: \U0001F3A4 1:15", "1", "3", "0"] and rows["4"][10:] == ["0", "1"], rows["4"]
-    # idle: the last poll had timeout -1
+    # idle: the last poll's timeout
     time.sleep(0.3)
     tr = open(os.path.join(HERE, "poll-1.txt")).read().split("\n")
     print("poll timeouts (last 6):", [l.split()[1] for l in tr if l][-6:])
-    assert idle_timeout(int(tr[-2].split()[1])), tr[-3:]  # CHANGED: was == -1; data.cpp's pruning timer (2 min after the start) is now the only one
+    assert idle_timeout(int(tr[-2].split()[1])), tr[-3:]
     e.stop()
 
-    # ---------- run 2: a restart with a saved session: only loadChats(main, 20), nothing written
+    # run 2: a restart with a saved session: only loadChats(main, 20), nothing written
     md5 = hashlib.md5(open(DATA + "/chats.db", "rb").read()).hexdigest()
     e = Eng("2", DATA, ready=True, extra={"FAKE_DOWNLOADED": "101"})
     evs = e.events(0.8)
@@ -64,7 +64,7 @@ try:
     tr = open(os.path.join(HERE, "poll-2.txt")).read().split("\n")
     pos = [int(l.split()[1]) for l in tr if l]
     print("poll timeouts seen:", sorted(set(pos)))
-    assert all(idle_timeout(p) or 0 <= p <= 50 for p in pos) and any(0 < p <= 50 for p in pos)  # CHANGED: idle_timeout(p), was p == -1 (the pruning timer)
+    assert all(idle_timeout(p) or 0 <= p <= 50 for p in pos) and any(0 < p <= 50 for p in pos)
     assert q("select name from chats where jid='1'") == [["t27"]], q("select name from chats where jid='1'")
 
     # a chat removed from both lists loses its row, and an event names it

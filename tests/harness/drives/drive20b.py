@@ -1,7 +1,6 @@
-"""Group management, links and search (engine/manage.cpp): contact.block, group.participants, group.create, poll.create, invite.info,
-invite.accept, link.open, group.join, secret.start, chat.ttl, chat.export, chat.pinOrder, chat.readAll, search.chats, search.messages,
-search.recentAdd and search.recentClear, and every request that is refused while the account is not logged in. The world is the
-fake's own (fake_people.cpp, ids 6000 to 6999)."""
+"""Group management, links and search: contact.block, group.participants, group.create, poll.create, invite.info, invite.accept, link.open,
+group.join, secret.start, chat.ttl, chat.export, chat.pinOrder, chat.readAll, search.chats, search.messages, search.recentAdd and search.recentClear, and
+every request that is refused while the account is not logged in. The world is the fake's own (ids 6000 to 6999)."""
 from harness import *
 
 OK = lambda r: r["ok"] is True
@@ -28,7 +27,7 @@ def ask(e, cmd, **f):
     r, evs = e.req(cmd, **f)
     return r, evs + e.events(0.5)
 
-# ---- not logged in: everything is `unlinked`
+# not logged in: everything is `unlinked`
 UNLINKED = DATA = data_dir("unlinked")
 u = Eng("u", UNLINKED)
 try:
@@ -50,7 +49,6 @@ try:
     e.events(0.8)
     chats = lambda: sorted(r[0] for r in e.q("select jid from chats"))
 
-    # ---- contact.block
     for f in ({}, {"chat": "6001"}, {"chat": "6001", "block": "true"}, {"chat": "6001", "block": 1}):
         bad(e.req("contact.block", **f)[0], "bad_request")
     bad(e.req("contact.block", chat="-6100", block=True)[0], "bad_chat", "not a chat with a person")
@@ -64,7 +62,6 @@ try:
     bad(e.req("contact.block", chat="6003", block=True)[0], "td", "BLOCK_FAILED")
     e.events(0.4)
 
-    # ---- group.participants
     G, SG, CH = "-6100", "-1000000006200", "-1000000006300"
     for f in ({"action": "add"}, {"jid": 6001, "action": "add"}, {"jid": "x", "action": "add"}, {"jid": "0", "action": "add"},
               {"jid": "-5", "action": "add"}, {"jid": "6001"}, {"jid": "6001", "action": "kick"}, {"jid": "6001", "action": 1}):
@@ -90,7 +87,6 @@ try:
     fail(e, "setChatMemberStatus", 400, "USER_NOT_PARTICIPANT")
     bad(e.req("group.participants", chat=SG, jid="6003", action="demote")[0], "td", "USER_NOT_PARTICIPANT")
 
-    # ---- group.create
     for f in ({}, {"name": "x"}, {"participants": []}, {"name": 1, "participants": []}, {"name": "x", "participants": "6001"},
               {"name": "x", "participants": [6001]}, {"name": "x", "participants": ["z"]}, {"name": "x", "participants": ["0"]},
               {"name": "x", "participants": ["-4"]}, {"name": " \t\n", "participants": []}, {"name": "", "participants": ["6001"]}):
@@ -107,7 +103,6 @@ try:
     bad(e.req("group.create", name="Few", participants=["6001"])[0], "td", "USERS_TOO_FEW")
     e.events(0.4)
 
-    # ---- poll.create
     P = dict(question="Lunch?", options=["Pizza", "Pasta"])
     for f in ({"options": ["a", "b"]}, {"question": "", "options": ["a", "b"]}, {"question": "q"}, {"question": "q", "options": "ab"},
               {"question": "q", "options": ["a"]}, {"question": "q", "options": ["a", ""]}, {"question": "q", "options": ["a", 2]},
@@ -122,7 +117,6 @@ try:
     r, _ = e.req("poll.create", chat="6004", multiple=False, **P); assert OK(r), r  # in a chat with a person: not anonymous
     e.events(0.4)
 
-    # ---- invite.info and invite.accept
     for f in ({}, {"url": ""}, {"url": 1}):
         bad(e.req("invite.info", **f)[0], "bad_request", "url")
         bad(e.req("invite.accept", **{"code": f["url"]} if "url" in f else {})[0], "bad_request", "code")
@@ -150,7 +144,6 @@ try:
     bad(accept("https://t.me/+toomany"), "td", "CHANNELS_TOO_MUCH")
     e.events(0.4)
 
-    # ---- link.open
     for f in ({}, {"url": ""}, {"url": 3}):
         bad(e.req("link.open", **f)[0], "bad_request", "url")
     def link(url):
@@ -183,7 +176,6 @@ try:
     bad(link("https://t.me/+expired"), "invite_invalid")
     e.events(0.4)
 
-    # ---- group.join
     bad(e.req("group.join")[0], "bad_request", "chat")
     for chat in ("-1000000006500", "-1000000006501"):
         r, _ = e.req("group.join", chat=chat); assert OK(r) and r["result"] == {"jid": chat}, r
@@ -195,7 +187,6 @@ try:
     bad(e.req("group.join", chat="-1000000006502")[0], "td", "JOIN_FAILED")
     e.events(0.4)
 
-    # ---- secret.start
     for f in ({}, {"user": 6003}, {"user": "x"}, {"user": "0"}, {"user": "-5"}, {"chat": 6001}, {"chat": "x"}, {"chat": "6001", "user": 7}):
         bad(e.req("secret.start", **f)[0], "bad_request", "user")
     bad(e.req("secret.start", chat="-6100")[0], "bad_chat", "not a chat with a person")
@@ -210,7 +201,6 @@ try:
     bad(e.req("secret.start", user="6983")[0], "td", "500")
     e.events(0.4)
 
-    # ---- chat.ttl
     SEC = "-2000000006400"
     for f in ({}, {"secs": "5"}, {"secs": -1}, {"secs": 1.5}, {"secs": 1e30}, {"secs": None}):
         bad(e.req("chat.ttl", chat=SEC, **f)[0], "bad_request", "secs")
@@ -227,7 +217,6 @@ try:
     fail(e, "setChatMessageAutoDeleteTime", 400, "TTL_FAILED")
     bad(e.req("chat.ttl", chat=G, secs=86400)[0], "td", "TTL_FAILED")
 
-    # ---- chat.pinOrder and chat.readAll
     for f in ({}, {"ids": "6001"}, {"ids": [6001]}, {"ids": ["x"]}, {"ids": []}):
         bad(e.req("chat.pinOrder", **f)[0], "bad_request", "ids")
     r, evs = ask(e, "chat.pinOrder", ids=["6001", G, "999999"])

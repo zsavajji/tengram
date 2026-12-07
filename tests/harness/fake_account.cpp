@@ -1,4 +1,4 @@
-// The fake TDLib's own account: what account.cpp, profile.cpp and sessions.cpp ask (privacy rules, two-step verification, the
+// The fake TDLib's own account (privacy rules, two-step verification, the
 // blocked people, the connected websites, the imported contacts, the sessions, our name, bio and photo). Ids 1000 to 1999 are
 // sessions and 5000-odd websites, as the tables below say. State changes come from requests only; the stdin commands are
 //   me <n>                          getMe answers as profile n (see kMe); 0 leaves it to the fake's own
@@ -30,7 +30,6 @@ constexpr int64_t S(int64_t n) { return -1000000000000LL - n; }
 
 std::mutex mu;
 
-// ---- failures
 struct Fail {
   int code;
   std::string message;
@@ -48,7 +47,7 @@ bool failed(Ctx &ctx, const std::string &name, const std::string &detail = "") {
   return false;
 }
 
-// ---- privacy rules: a rule is its type and the ids it holds
+// A privacy rule is its type and the ids it holds.
 enum Rule { None, AllowAll, AllowContacts, AllowBots, AllowPremium, AllowUsers, AllowChats, RestrictAll, RestrictContacts, RestrictBots, RestrictUsers, RestrictChats };
 struct R {
   Rule type;
@@ -118,7 +117,6 @@ R rule_of(const T::UserPrivacySettingRule &r) {
   }
 }
 
-// ---- two-step verification
 struct Password {
   bool has = true, recovery = true;
   std::string hint = "pet", pending;
@@ -130,7 +128,6 @@ P<T::passwordState> pw_state() {
                               pw.pending.empty() ? nullptr : mk<T::emailAddressAuthenticationCodeInfo>(pw.pending, 6), "", pw.reset);
 }
 
-// ---- the rest of the account's state
 int32_t auto_delete = 86400, ttl_days = 180, imported = 7;
 std::string top_option = "empty";
 

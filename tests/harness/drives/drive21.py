@@ -1,8 +1,6 @@
-"""The account's requests (engine/account.cpp, profile.cpp, sessions.cpp; docs/protocol.md "Privacy and security", profile.get, profile.set,
-sessions.*): every request with valid fields and each error branch of its handler, the TDLib refusals that have a reply of their own
-(bad_password, bad_email, bad_code, bad_name, too_fresh), and the replies that leave a field out when its call failed. The account is the
-fake's (fake_account.cpp: privacy rules, the password, the sessions and websites keep what the requests change; `afail <request>` makes
-the next request of that name fail, `me <n>` is the profile getMe gives); the people of the block list come from fake_people.cpp (`pboot`)."""
+"""The account's requests (privacy, profile.get, profile.set, sessions.*): every request with valid fields and each error branch of its handler, the TDLib
+refusals that have a reply of their own (bad_password, bad_email, bad_code, bad_name, too_fresh), and the replies that leave a field out when its call failed.
+`afail <request>` makes the next request of that name fail, `me <n>` is the profile getMe gives."""
 from harness import *
 
 OK = lambda r: r["ok"] is True
@@ -41,7 +39,7 @@ COMMANDS = ["profile.get", "profile.set", "privacy.get", "privacy.set", "passwor
             "payments.clear", "contacts.clearImported", "contacts.book", "topchats.set", "sessions.list", "sessions.terminate",
             "sessions.terminateOthers", "sessions.confirmQr"]
 
-# ---- before the login every one of them says so
+# before the login every one of them says so
 e0 = Eng("0", data_dir("out"))
 try:
     for cmd in COMMANDS:
@@ -59,7 +57,7 @@ try:
     fc(e, "people", "pboot")
     e.events(0.8)
 
-    # ---- profile.get: getMe, the big photo (here, downloaded, failing, never finishing), the bio from getUserFullInfo
+    # profile.get: getMe, the big photo (here, downloaded, failing, never finishing), the bio from getUserFullInfo
     r, _ = e.req("profile.get")
     assert r["result"] == {"name": "Ann B", "about": "About me", "phone": "", "picture": ""}, r  # the fake's own getMe: no phone, no photo
     for n, want in ((1, {"name": "Ann Brown", "about": "About me", "phone": "+390000000", "picture": "/files/me9500.jpg"}),
@@ -75,7 +73,7 @@ try:
     fc(e, "people", "pfail getUserFullInfo 1 400 USER_FULL_INFO_FAILED")
     bad(e.req("profile.get")[0], "td", "USER_FULL_INFO_FAILED")
 
-    # ---- profile.set: the checks come first, nothing is sent for a request that fails them
+    # profile.set: the checks come first, nothing is sent for a request that fails them
     sent = len(td_lines(e, "setName")) + len(td_lines(e, "setBio")) + len(td_lines(e, "setProfilePhoto")) + len(td_lines(e, "deleteProfilePhoto"))
     for f in ({}, {"name": 5}, {"about": None}, {"picture": 5}, {"name": "x", "about": 7}, {"name": ""}, {"name": "   "}, {"name": "x" * 65},
               {"name": "é" * 65}, {"about": "ñ" * 71}, {"about": "x" * 71}, {"picture": "relative.jpg"}, {"picture": HERE},
@@ -108,7 +106,7 @@ try:
     bad(e.req("profile.set", picture="")[0], "td", "ME_FAILED")
     fc(e, "account", "me 0")
 
-    # ---- privacy.get: every rule, the exceptions, the password and the rest
+    # privacy.get: every rule, the exceptions, the password and the rest
     r, _ = e.req("privacy.get")
     assert r["result"] == {"rules": RULES, "exceptions": EXC, "password": PW, "autoDelete": 86400, "blocked": 75, "ttlDays": 180,
                            "topChats": True, "imported": 7}, r
@@ -134,7 +132,7 @@ try:
     assert r["result"] == {"rules": {}, "exceptions": {}}, r
     fc(e, "account", "aheal")
 
-    # ---- privacy.set: the base changes, the exceptions stay in their order
+    # privacy.set: the base changes, the exceptions stay in their order
     for key, value in (("phone", "everybody"), ("phoneFind", "contacts"), ("status", "contacts"), ("photo", "nobody"), ("forwards", "everybody"),
                        ("calls", "contacts"), ("birthday", "nobody"), ("gifts", "everybody"), ("bio", "contacts"), ("music", "nobody"),
                        ("invites", "everybody")):
@@ -157,7 +155,6 @@ try:
     fail(e, "setUserPrivacySettingRules/phone", 400, "RULES_INVALID")
     bad(e.req("privacy.set", key="phone", value="contacts")[0], "td", "RULES_INVALID")
 
-    # ---- password.*
     for cmd, fields in (("password.set", [{}, {"old": ""}, {"new": "x"}, {"old": 1, "new": "x"}, {"old": "", "new": ""}, {"old": "", "new": "x", "hint": 5},
                                         {"old": "", "new": "x", "email": 5}]),
                         ("password.email", [{}, {"password": "x"}, {"email": "a@b.c"}, {"password": "x", "email": ""}, {"password": 1, "email": "a@b.c"}]),
@@ -197,7 +194,6 @@ try:
     fail(e, "resendRecoveryEmailAddressCode", 400, "EMAIL_HASH_EXPIRED")
     bad(e.req("password.resend")[0], "bad_code", "400 EMAIL_HASH_EXPIRED")
 
-    # ---- autodelete.set, account.ttl, topchats.set
     for secs in (0, 86400, 604800, 2678400):
         assert OK(e.req("autodelete.set", secs=secs)[0]), secs
     for f in ({}, {"secs": "86400"}, {"secs": 1}, {"secs": 3600}, {"secs": 86400.5}, {"secs": -1}, {"secs": True}):
@@ -217,7 +213,7 @@ try:
     r, _ = e.req("privacy.get")
     assert r["result"]["autoDelete"] == 2678400 and r["result"]["ttlDays"] == 730, r
 
-    # ---- blocked.list: 50 a call, the photos of the users come after the reply
+    # blocked.list: 50 a call, the photos of the users come after the reply
     r, evs = e.req("blocked.list")
     assert OK(r) and r["result"]["total"] == 75 and len(r["result"]["people"]) == 49, r  # the hole in the fake's list is left out
     evs += e.events(0.5)
@@ -239,7 +235,6 @@ try:
     fail(e, "getBlockedMessageSenders", 500, "BLOCKED_FAILED")
     bad(e.req("blocked.list")[0], "td", "BLOCKED_FAILED")
 
-    # ---- blocked.set
     for f in ({"jid": "6003", "block": True}, {"jid": "6003", "block": False}, {"jid": "6003", "block": True, "kind": "user"},
               {"jid": "-1000000006200", "block": True, "kind": "chat"}, {"jid": "-1000000006200", "block": False, "kind": "chat"},
               {"jid": "6200", "block": True, "kind": "chat"}):
@@ -251,7 +246,6 @@ try:
     fc(e, "people", "pfail setMessageSenderBlockList 1 400 BLOCK_FAILED")
     bad(e.req("blocked.set", jid="6003", block=True)[0], "td", "BLOCK_FAILED")
 
-    # ---- websites
     r, _ = e.req("websites.list")
     assert r["result"]["websites"] == [
         {"id": "5001", "domain": "example.org", "bot": "Botty", "browser": "Chrome", "platform": "macOS", "ip": "1.2.3.4", "location": "Rome, Italy",
@@ -275,7 +269,7 @@ try:
     fail(e, "getConnectedWebsites", 500, "SITES_FAILED")
     bad(e.req("websites.list")[0], "td", "SITES_FAILED")
 
-    # ---- payments.clear: both are sent, the first error answers
+    # payments.clear: both are sent, the first error answers
     assert OK(e.req("payments.clear")[0])
     fail(e, "deleteSavedCredentials", 400, "CARDS_FAILED")
     bad(e.req("payments.clear")[0], "td", "CARDS_FAILED")
@@ -283,7 +277,6 @@ try:
     fail(e, "deleteSavedCredentials", 400, "CARDS_FAILED")
     bad(e.req("payments.clear")[0], "td", "SHIPPING_FAILED")
 
-    # ---- contacts.clearImported, contacts.book
     assert OK(e.req("contacts.clearImported")[0])
     r, _ = e.req("privacy.get")
     assert r["result"]["imported"] == 0, r
@@ -300,7 +293,7 @@ try:
     fail(e, "changeImportedContacts", 429, "FLOOD_WAIT_3")
     bad(e.req("contacts.book", entries=[{"number": "1", "name": "A"}])[0], "td", "FLOOD_WAIT_3")
 
-    # ---- sessions: this device first, then by the last use (ties as they came)
+    # sessions: this device first, then by the last use (ties as they came)
     r, _ = e.req("sessions.list")
     ids = [s["id"] for s in r["result"]["sessions"]]
     assert ids == ["1002", "1004", "1001", "1003"], ids

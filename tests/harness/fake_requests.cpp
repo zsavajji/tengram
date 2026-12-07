@@ -1,4 +1,4 @@
-// The fake TDLib's answers to the chat and message requests (requests.cpp): what is sent and forwarded in the chats 5000 to 5999, a
+// The fake TDLib's answers to the chat and message requests: what is sent and forwarded in the chats 5000 to 5999, a
 // sandbox group of messages of every kind (5020: the `smsg` command makes them), a channel with its discussion group and a comment
 // thread (5010, 5011), the search of a chat's messages, the reactions, the polls, the downloads of the sandbox's files and the upload
 // progress. Chats 5098 and 5099 are the ones every request fails for.
@@ -170,7 +170,7 @@ object_ptr<MessageTopic> clone_topic(const MessageTopic *t) {
   return nullptr;
 }
 
-// ---- the comment thread of the channel's post 50: root 1100 and comments 1101 to 1109 in the discussion group
+// The comment thread of the channel's post 50: root 1100 and comments 1101 to 1109 in the discussion group
 
 std::vector<int64_t> comment_ids() {
   std::vector<int64_t> ids;
@@ -218,7 +218,6 @@ void answer_thread_history(const getMessageThreadHistory &p, Ctx &ctx) {
   ctx.reply(make_object<messages>(n, std::move(out)));
 }
 
-// ---- searchChatMessages
 
 object_ptr<message> found_message(int64_t chat, int64_t id, const MessageTopic *topic) {
   if (chat == kSandbox) {
@@ -268,7 +267,6 @@ void answer_search(const searchChatMessages &p, Ctx &ctx) {
   ctx.reply(make_object<foundChatMessages>(n, std::move(out), next));
 }
 
-// ---- what is sent
 
 object_ptr<MessageContent> sent_content(const InputMessageContent &in) {
   static int file_id = 9800;
@@ -397,7 +395,6 @@ void answer_forward(const forwardMessages &p, Ctx &ctx) {
   ctx.reply(make_object<messages>(n, std::move(out)));
 }
 
-// ---- reactions, polls, downloads
 
 object_ptr<availableReaction> reaction(const char *emoji, bool premium) {
   auto type = make_object<reactionTypeEmoji>();
@@ -553,7 +550,6 @@ bool request(td_api::Function &f, Ctx &ctx) {
   }
 }
 
-// ---- the commands
 
 object_ptr<message> upload_message(int64_t chat, int64_t id, int file_id, int64_t size) {
   auto m = make_object<message>();

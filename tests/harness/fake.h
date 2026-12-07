@@ -1,4 +1,4 @@
-// The fake TDLib's extension points. fake_client.cpp answers the requests of the engine's older features itself; every other
+// The fake TDLib's extension points. fake_client.cpp answers its own requests; every other
 // request and every other stdin command belongs to a Group in a fake_<name>.cpp of its own (a static `Group g{request, command}`).
 // A Group's request function answers the requests it knows (true: answered, with ctx.reply or ctx.error) and returns false for
 // the rest, so that the next group, and last the fake's "unsupported request", get them. Requests come on the engine's main
@@ -36,7 +36,7 @@ object_ptr<td_api::formattedText> text(const std::string &t);
 object_ptr<td_api::file> file(int id, int64_t size, bool done = false, const std::string &path = "");
 void mark_downloaded(int id);
 bool is_downloaded(int id);
-// A message of user `sender` in `chat` with content of the stdin `newmsg` kinds (see build_content in fake_client.cpp).
+// A message of user `sender` in `chat` with content of the stdin `newmsg` kinds (see build_content).
 object_ptr<td_api::message> message(int64_t chat, int64_t id, int64_t sender, bool out, const std::string &kind, const std::string &rest = "");
 // The chat as getChat gives it (the scenario's four, those `chatnew` made), or null.
 object_ptr<td_api::chat> chat(int64_t id);

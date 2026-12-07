@@ -1,13 +1,12 @@
 #!/bin/sh
-# Builds the engine for this Mac against the scripted fake TDLib (fake_client.cpp), into build/harness-host/:
-#   tengramd_host    every engine source, the fake TDLib (tests/harness/fake_*.cpp), the fake HTTPS, the phone stubs
+# Builds the engine for this Mac against the fake TDLib, into build/harness-host/:
+#   tengramd_host    every engine source, the fake TDLib (fake_*.cpp), the fake HTTPS, the phone stubs
 #   tengramd_fast    the same with mode.cpp compiled -DMODE_TEST_FAST (short timers)
-#   tengramd_nohub   the same with the Hub log backend saying there is no Hub (hub_fail.cpp for hub_log.cpp)
+#   tengramd_nohub   the same with hub_fail.cpp for hub_log.cpp (no Hub)
 #   dbq_host         tests/dbq.cpp, to read the encrypted chats.db
-# The engine sources are found by `find engine -name '*.cpp'` (any sub-folder); EXCLUDE (by base name) are the ones that
-# cannot compile on the host, and phone_stubs.cpp stands in for them. Objects are rebuilt when the source, a header under
-# engine/ or tests/harness/, or this script is newer.
-# Needs build/harness/tdhost (TDLib's libraries for the host): see tests/harness/README.md.
+# EXCLUDE (base names) are the engine sources that cannot compile on the host; phone_stubs.cpp stands in for them. Objects are
+# rebuilt when the source, a header under engine/ or tests/harness/, or this script is newer.
+# Needs build/harness/tdhost (TDLib for the host): see README.md.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
@@ -31,12 +30,12 @@ done
 
 mkdir -p "$O/obj"
 
-# libopus for opus_ogg.cpp: Homebrew's, else a static one built from build/opus-1.6.1 here.
+# libopus for opus_ogg.cpp: Homebrew's, else a static one built from build/opus-1.6.1.
 if [ ! -f "$OPUS/include/opus/opus.h" ] || [ ! -f "$OPUS/lib/libopus.a" ]; then
   OPUS=$ROOT/$O/opus
   if [ ! -f "$OPUS/lib/libopus.a" ]; then
     echo "build.sh: building libopus from build/opus-1.6.1"
-    # cmake, out of the tree: build/opus-1.6.1 was configured in place (autotools, for the phone), which a second configure refuses
+    # Out of the tree: build/opus-1.6.1 is configured in place (autotools, for the phone), which a second configure refuses.
     (cmake -S "$ROOT/build/opus-1.6.1" -B "$O/opus-build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
        -DOPUS_BUILD_PROGRAMS=OFF -DOPUS_BUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$OPUS" >"$O/opus-build.log" 2>&1 &&
      cmake --build "$O/opus-build" >>"$O/opus-build.log" 2>&1 && cmake --install "$O/opus-build" >>"$O/opus-build.log" 2>&1) ||
@@ -45,9 +44,8 @@ if [ ! -f "$OPUS/include/opus/opus.h" ] || [ ! -f "$OPUS/lib/libopus.a" ]; then
   fi
 fi
 
-# td_api.h and td_api.hpp are generated, into third_party/td/td/generate/auto by TDLib's own build (tdhost's tdapi target; the
-# libtdapi.a is made from the same files). The BB10 build's copy in build/prefix/include (scripts/build-deps.sh; the same schema) is the
-# fallback, and last so that its OpenSSL and Opus headers never win over Homebrew's.
+# td_api.h and td_api.hpp come from TDLib's own build (third_party/td/td/generate/auto); the BB10 build's copy in
+# build/prefix/include is the fallback, and last so that its OpenSSL and Opus headers never win over Homebrew's.
 GEN=third_party/td/td/generate/auto
 INC="-isystem $H/fake_include -isystem $SSL/include -isystem $OPUS/include -isystem $GEN \
 -isystem third_party/td/tddb -isystem third_party/td/tdutils -isystem $TDH/tdutils -isystem third_party/td \
@@ -56,11 +54,10 @@ CXX="clang++ -std=c++20 -O1 -g $EXTRA"
 WARN="-Wall -Wextra -Wno-unused-parameter"
 LIBS="$TDH/libtdapi.a $TDH/tddb/libtddb.a $TDH/sqlite/libtdsqlite.a $TDH/tdutils/libtdutils.a -L$SSL/lib -lssl -lcrypto -lz $OPUS/lib/libopus.a"
 
-# Engine sources: every .cpp under engine/ except EXCLUDE, by base name.
 find engine -name '*.cpp' | sort >"$O/sources.txt"
 for x in $EXCLUDE; do grep -v "/$x\$" "$O/sources.txt" >"$O/sources.tmp" && mv "$O/sources.tmp" "$O/sources.txt"; done
 
-# A list of "source object flags" jobs, rebuilt when stale, compiled in parallel.
+# "source object flags" jobs, for the stale objects, compiled in parallel.
 : >"$O/jobs.txt"
 objname() { echo "$1" | sed 's|^engine/||; s|\.cpp$||; s|/|__|g'; }
 job() {  # source object flags...
@@ -80,8 +77,7 @@ MODE_SRC=$(grep '/mode\.cpp$' "$O/sources.txt")
 HUBLOG_OBJ="$O/obj/$(objname "$(grep '/hub_log\.cpp$' "$O/sources.txt")").o"
 MODE_OBJ="$O/obj/$(objname "$MODE_SRC").o"
 job "$MODE_SRC" "$O/mode_fast.o" $WARN -Dpoll=traced_poll -DMODE_TEST_FAST
-# The fake TDLib (fake_client.cpp and its groups, fake_<group>.cpp) and fake_https.cpp: every fake_*.cpp, or HARNESS_FAKES (names
-# without .cpp) while a group is being written.
+# Every fake_*.cpp, or HARNESS_FAKES (names without .cpp).
 FAKES=${HARNESS_FAKES:-$(basename -a $H/fake_*.cpp | sed 's/\.cpp$//')}
 HARNESS_OBJS="$O/obj/harness_phone_stubs.o $O/obj/harness_poll_trace.o"
 for s in $FAKES; do HARNESS_OBJS="$HARNESS_OBJS $O/obj/harness_$s.o"; done
@@ -98,7 +94,6 @@ fi
   clang++ $EXTRA $ENGINE_OBJS $HARNESS_OBJS -o "$O/tengramd_host" $LIBS
   clang++ $EXTRA $(echo $ENGINE_OBJS | tr ' ' '\n' | grep -v "^$MODE_OBJ\$") "$O/mode_fast.o" $HARNESS_OBJS -o "$O/tengramd_fast" $LIBS
   clang++ $EXTRA $(echo $ENGINE_OBJS | tr ' ' '\n' | grep -v "^$HUBLOG_OBJ\$") "$O/obj/harness_hub_fail.o" $HARNESS_OBJS -o "$O/tengramd_nohub" $LIBS
-  # dbq is one more program from tests/: its own object, no engine.
   clang++ -std=c++20 -O1 -g $WARN $INC tests/dbq.cpp -o "$O/dbq_host" $LIBS
 }
 echo "build.sh: built $O/tengramd_host tengramd_fast tengramd_nohub dbq_host"

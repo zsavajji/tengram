@@ -1,4 +1,4 @@
-// The fake TDLib's forum topics (topics.cpp), the drafts of chats, topics and threads (setChatDraftMessage), and the messages
+// The fake TDLib's forum topics, the drafts of chats, topics and threads (setChatDraftMessage), and the messages
 // the `tnew` command makes in a forum. Chat 5000 is a forum with six topics held in a store that the commands below change;
 // 5001 has an endless list of topics, 5002 a list that fails, 5003 one that ends before its total, 5004 is a forum nobody lists.
 #include "fake_a.h"

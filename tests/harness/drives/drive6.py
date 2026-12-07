@@ -62,7 +62,7 @@ try:
         r, _ = e.req("prefs.set", batchSecs=secs); assert r["error"]["code"] == "bad_request", (secs, r)
     r, _ = e.req("prefs.set", batchSecs=3600); assert r["ok"]
     r, _ = e.req("prefs.set", mode="batched", batchSecs=60); assert r["ok"]
-    i = wait_for(e, "mode: offline, next sync in 60 s", 14)  # CHANGED: was 2 s; the network stays on for kBusy (10 s here, 300 ms in tengramd_fast) after a request (mode.cpp busy(), 1f169e9)
+    i = wait_for(e, "mode: offline, next sync in 60 s", 14)  # the network stays on for a busy period after a request (10 s here, 300 ms in tengramd_fast)
     s = wait_for(e, "mode: sync", 70, i)
     d = wait_for(e, "mode: sync done", 70, s)
     L = lines(e)

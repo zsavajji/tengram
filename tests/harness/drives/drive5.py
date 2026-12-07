@@ -57,7 +57,6 @@ try:
     T0 = time.time()
     e = Eng("10", DATA)
     time.sleep(0.2)
-    # ---- requests that are not right
     for cmd, f in [("ui.state", {}), ("ui.state", {"fullscreen": "true"}), ("ui.state", {"fullscreen": 1}), ("ui.state", {"fullscreen": True, "openChat": 5}),
                    ("prefs.set", {}), ("prefs.set", {"mode": "x"}), ("prefs.set", {"mode": 5}), ("prefs.set", {"batchSecs": 0}), ("prefs.set", {"batchSecs": 3601}),
                    ("prefs.set", {"batchSecs": "60"}), ("prefs.set", {"batchSecs": 1.5}), ("prefs.set", {"mode": "auto", "batchSecs": 7200})]:
@@ -70,14 +69,14 @@ try:
     assert find(e, "FAKE setOption online=0") >= 0
     assert find(e, "FAKE setNetworkType") < 0
     time.sleep(0.3)
-    assert idle_timeout(int(open(os.path.join(HERE, "poll-10.txt")).read().split("\n")[-2].split()[1]))  # CHANGED: idle_timeout(), was == "-1" (data.cpp's 2-minute pruning timer)
+    assert idle_timeout(int(open(os.path.join(HERE, "poll-10.txt")).read().split("\n")[-2].split()[1]))
     print("instant at start: no network call, poll(-1)")
 
-    # ---- batched, nobody in front: offline, then a sync, then offline
+    # batched, nobody in front: offline, then a sync, then offline
     r, evs = e.req("prefs.set", mode="batched", batchSecs=2); assert r["ok"], r
     assert os.path.exists(DATA + "/prefs.json") and not os.path.exists(DATA + "/prefs.json.tmp")
     assert oct(os.stat(DATA + "/prefs.json").st_mode & 0o777) == "0o600"
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "batched", "batchSecs": 2, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}  # CHANGED: prefs.json holds 15 keys now, mediaOnMobile became autoNet (5ee3f09), hubDeleteChat (5075412), googleKey (9dc80c7), the data prefs
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "batched", "batchSecs": 2, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     i = wait_for(e, "mode: offline, next sync in 2 s")
     assert find(e, "FAKE setNetworkType none") >= 0
     evs += e.events(0.2)
@@ -95,7 +94,7 @@ try:
     assert find(e, "FAKE setNetworkType wifi", s1 - 2) >= 0
     print("batched cycle ok")
 
-    # ---- the UI comes to the front while offline: online at once; its connection closes: offline again
+    # the UI comes to the front while offline: online at once; its connection closes: offline again
     while True:                                      # an offline period: the last mode line says offline
         mode_lines = [l for l in lines(e) if l.startswith("[") and "] mode: " in l]
         if "mode: offline" in mode_lines[-1] and at(mode_lines[-1]) < int((time.time() - T0) * 1000) - 150: break
@@ -118,7 +117,7 @@ try:
     assert count(e, "FAKE setOption online=0") >= 2
     print("ui in front / connection closed ok")
 
-    # ---- the UI comes during a sync: the sync ends at once, the network stays on
+    # the UI comes during a sync: the sync ends at once, the network stays on
     wait_for(e, "mode: sync", 4, j)
     s2 = find(e, "mode: sync", j)
     b = second_conn(e)
@@ -130,16 +129,16 @@ try:
     wait_for(e, "mode: offline, next sync in 2 s", 2, d)
     print("ui during a sync ok")
 
-    # ---- instant: online at once; and idle with poll(-1)
+    # instant: online at once; and idle with poll(-1)
     r, _ = e.req("prefs.set", mode="instant"); assert r["ok"]
     wait_for(e, "mode: online (", 2)
     time.sleep(0.6)
-    assert idle_timeout(int(open(os.path.join(HERE, "poll-10.txt")).read().split("\n")[-2].split()[1]))  # CHANGED: idle_timeout(), was == "-1" (data.cpp's 2-minute pruning timer)
+    assert idle_timeout(int(open(os.path.join(HERE, "poll-10.txt")).read().split("\n")[-2].split()[1]))
     time.sleep(2.5)
     assert sum(1 for l in lines(e) if l.endswith("] mode: sync")) == count(e, "mode: sync done"), "no sync once instant"
     print("instant ok")
 
-    # ---- auto follows our own status
+    # auto follows our own status
     r, _ = e.req("prefs.set", mode="auto"); assert r["ok"]
     k = len(lines(e))
     e.cmd("otherstatus 11 online"); time.sleep(0.2)
@@ -164,7 +163,7 @@ try:
     e.cmd("ownstatus online 600"); wait_for(e, "mode: offline, next sync in 2 s", 1.5, k3)    # until an update says so
     print("auto and own status ok")
 
-    # ---- a logout with the network off: it goes on, so that the logout can get through
+    # a logout with the network off: it goes on, so that the logout can get through
     k4 = len(lines(e))
     r, _ = e.req("link.logout"); assert r["ok"], r
     wait_for(e, "mode: online (", 2, k4)
@@ -173,8 +172,8 @@ try:
     print("logout ok")
     e.stop()
 
-    # ---- prefs.json survives a restart; a missing or bad file means the defaults
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 2, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}  # CHANGED: prefs.json holds 15 keys now, mediaOnMobile became autoNet (5ee3f09), hubDeleteChat (5075412), googleKey (9dc80c7), the data prefs
+    # prefs.json survives a restart; a missing or bad file means the defaults
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 2, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     open(DATA + "/prefs.json", "w").write('{"mode":"batched","batchSecs":7}')
     e = Eng("11", DATA, ready=True)
     wait_for(e, "prefs: mode batched, every 7 s", 2)
@@ -194,7 +193,7 @@ try:
     e.stop()
     print("prefs.json ok")
 
-    # ---- a sync that never gets ready ends at its limit (3 s in the test build)
+    # a sync that never gets ready ends at its limit (3 s in the test build)
     shutil.rmtree(DATA + "x", ignore_errors=True)
     e = Eng("14", DATA + "x", ready=False, extra={"FAKE_NEVER_READY": "1"})
     time.sleep(0.2); login(e)

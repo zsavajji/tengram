@@ -1,7 +1,6 @@
-"""Search and export (engine/manage.cpp): search.chats (the suggestions of each tab, a query on each tab, a query typed as @name, the
-address book), search.messages (paging), search.recentAdd, search.recentClear, and chat.export (the text file of a person's, a group's
-and a channel's chat, a name that is not a file name, a file that can't be written, a connection that is gone). The world is the fake's
-own (fake_people.cpp, ids 6000 to 6999)."""
+"""Search and export: search.chats (the suggestions of each tab, a query on each tab, a query typed as @name, the address book), search.messages (paging),
+search.recentAdd, search.recentClear, and chat.export (the text file of a person's, a group's and a channel's chat, a name that is not a file name, a file that
+can't be written, a connection that is gone). The world is the fake's own (ids 6000 to 6999)."""
 from harness import *
 
 OK = lambda r: r["ok"] is True
@@ -39,11 +38,10 @@ try:
     rows = lambda lst: [row(x) for x in lst]
     SG, CH = "-1000000006200", "-1000000006300"
 
-    # ---- search.chats: the request
     for f in ({}, {"query": "a"}, {"tab": "chats"}, {"query": 1, "tab": "chats"}, {"query": "a", "tab": "all"}, {"query": "a", "tab": 1}):
         bad(e.req("search.chats", **f)[0], "bad_request", "query")
 
-    # ---- the suggestions of each tab: the people, channels or bots written to most, then the chats found before (a bot is in both)
+    # the suggestions of each tab: the people, channels or bots written to most, then the chats found before (a bot is in both)
     res, evs = find("")
     assert rows(res["top"]) == [("6001", "Dora Dunn", "person"), ("6003", "Cleo Cruz", "person")], res
     assert rows(res["recent"]) == [(SG, "Supergroup", "group"), ("6002", "bob Bell", "person"), ("6001", "Dora Dunn", "person")], res
@@ -55,7 +53,7 @@ try:
     res, _ = find("", "apps")
     assert rows(res["top"]) == rows(res["recent"]) == [("6004", "Botty", "bot")], res
 
-    # ---- a query: what TDLib knows by title or username, the account's own chats Telegram finds, the address book; then the public chats
+    # a query: what TDLib knows by title or username, the account's own chats Telegram finds, the address book; then the public chats
     res, _ = find("dora")
     assert rows(res["local"]) == [("6001", "Dora Dunn", "person")] and res["global"] == [], res  # the secret chat is no row
     res, _ = find("fam")
@@ -75,7 +73,7 @@ try:
     res, _ = find("dora", "apps"); assert res == {"local": [], "global": []}, res
     res, _ = find("fam", "channels"); assert res == {"local": [], "global": []}, res
 
-    # ---- a query typed as @name: that username's chat is asked for, and goes first in the public list
+    # a query typed as @name: that username's chat is asked for, and goes first in the public list
     res, _ = find("@dora_d")
     assert rows(res["local"]) == [("6001", "Dora Dunn", "person")] and res["global"] == [], res   # it is in the first list already
     res, _ = find("@pubchan", "channels")
@@ -90,13 +88,12 @@ try:
         res, _ = find(text); assert res == {"local": [], "global": []}, (text, res)
     res, _ = find("@a"); assert len(res["local"]) == 7 and res["global"] == [], res  # too short for the public search: refused
 
-    # ---- the lists TDLib or Telegram refuses are empty
+    # the lists TDLib or Telegram refuses are empty
     fail(e, "getTopChats", 400, "TOP_CHATS_OFF")
     res, _ = find(""); assert res["top"] == [] and len(res["recent"]) == 3, res
     fail(e, "searchRecentlyFoundChats", 400, "RECENT_FAILED")
     res, _ = find(""); assert len(res["top"]) == 2 and res["recent"] == [], res
 
-    # ---- search.recentAdd and search.recentClear
     bad(e.req("search.recentAdd")[0], "bad_request", "chat")
     bad(e.req("search.recentAdd", chat="x")[0], "bad_request", "chat")
     bad(e.req("search.recentAdd", chat="999999")[0], "td", "Chat not found")
@@ -111,7 +108,7 @@ try:
     fail(e, "clearRecentlyFoundChats", 400, "CLEAR_FAILED")
     bad(e.req("search.recentClear")[0], "td", "CLEAR_FAILED")
 
-    # ---- search.messages: 30 a page, `next` is the offset of the following one
+    # search.messages: 30 a page, `next` is the offset of the following one
     for f in ({}, {"query": ""}, {"query": 1}, {"query": "hello", "offset": 1}):
         bad(e.req("search.messages", **f)[0], "bad_request", "query")
     r, _ = e.req("search.messages", query="hello")
@@ -127,7 +124,6 @@ try:
     assert e.req("search.messages", query="ghost")[0]["result"] == {"messages": [], "next": ""}  # its chat is not known
     bad(e.req("search.messages", query="boom")[0], "td", "500")
 
-    # ---- chat.export
     DL = DATA + "/downloads"
     os.makedirs(DL, exist_ok=True)
     def export(chat, **f):
