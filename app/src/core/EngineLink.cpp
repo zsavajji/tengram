@@ -1,6 +1,6 @@
 #include "core/EngineLink.h"
+#include "core/Prefs.h"
 
-#include "settings/Settings.h"
 
 #include <bb/cascades/Application>
 #include <bb/data/JsonDataAccess>
@@ -287,8 +287,8 @@ void EngineLink::readLines()
                     QSettings file(QDir::homePath() + "/settings.ini", QSettings::IniFormat);
                     prefs["notifyPreview"] = file.value("notifyPreview", true).toBool();
                     prefs["hubDeleteChat"] = file.value("hubDeleteChat", false).toBool();
-                    // Data and storage: automatic download, the gallery copy, the media kept (Settings::dataPrefs).
-                    prefs.unite(Settings::dataPrefs(file));
+                    // Data and storage: automatic download, the gallery copy, the media kept.
+                    prefs.unite(Prefs::data(file));
                     prefs["language"] = m_language;
                     prefs["googleKey"] = file.value("googleKey").toString();
                     prefs["cacheMB"] = qBound(64, file.value("cacheLimit", 64).toInt(), 512);

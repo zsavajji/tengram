@@ -8,6 +8,7 @@
 #include "media/PreviewMaker.h"
 #include "settings/Settings.h"
 #include "core/dates.h"
+#include "media/RoundPicture.h"
 
 #include <bb/utility/i18n/Formatting>
 #include <QDateTime>

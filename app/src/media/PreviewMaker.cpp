@@ -1,8 +1,8 @@
 #include "media/PreviewMaker.h"
 
 #include "media/MediaData.h"
-#include "settings/Settings.h"
 #include "media/Sticker.h"
+#include "media/RoundPicture.h"
 
 #include <QCoreApplication>
 #include <QDebug>

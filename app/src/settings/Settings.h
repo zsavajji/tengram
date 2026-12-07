@@ -116,20 +116,10 @@ public:
     void setCompact(bool on);
     void setRound(bool on);
     void setDarkGrey(bool on);
-    // The Shape as the code that has no QML list to read it from has it (Waveform): kept in step by the constructor's load and
-    // setRound.
-    static bool roundShape() { return s_roundShape; }
-    // The same for the sticker setting, for MediaBubble and StickerPlayer: kept in step by the constructor's load and setStickerPlay.
-    static int stickerPlayMode() { return s_stickerPlay; }
-    // The size's factor, for MediaBubble: kept in step the same way, by the constructor and setStickerSize.
-    static qreal stickerScale();
     void setStickerSize(int size);
     void setCallHints(int count);
     void setSyncContacts(bool on);
     void setGoogleKey(const QString &key);
-    // The eight Data and storage prefs as prefs.set takes them, read from file with their defaults and limits: what the
-    // getters answer, and what EngineLink sends at every connect.
-    static QVariantMap dataPrefs(const QSettings &file);
     // The size of data/cache/ and its clearing: both walk thousands of files (the previews, the round pictures), which took the
     // Data and storage page 3 s to open on the UI thread (the user, 0.1.0.81). Storage runs them on a worker: they touch files
     // only. forgetRound() is the clearing's part on the UI thread, before it starts.
@@ -184,45 +174,11 @@ private:
     void applyTheme();
     void applyBootTimer(bool on);
     void store(const char *key, const QVariant &value);
-    // Stores one of dataPrefs' values and sends it to the engine; true when what dataPrefs reads back has changed.
+    // Stores one of the Data and storage prefs and sends it to the engine; true when what Prefs::data reads back has changed.
     bool storeData(const char *key, const QVariant &value);
-    static bool s_roundShape;
-    static int s_stickerPlay;
-    static int s_stickerSize;
     QSettings m_file;
     EngineLink *m_engine;
     bb::system::LocaleHandler m_region; // for the size text, as the chat models have it
 };
-
-// A copy of the picture at `path` cut to a disc, for Round mode: Cascades has no clipping, so the corners are transparent in
-// the file. "" when the picture can't be read or the copy written; the callers then show the picture as it is. `size` is the
-// px the copy's side is at most: 160 for a tile, more for the profile pages' big pictures.
-QString roundPhoto(const QString &path, int size = 160);
-
-// The disc image roundPhoto saves: the picture at `path` read at `size` px at most, cut to its centre square and painted
-// through an ellipse brush. Null when the picture can't be read. It touches only QImageReader, QImage and QPainter on a
-// QImage, so a worker thread may call it (PreviewMaker's RoundPicture job does).
-QImage roundImage(const QString &path, int size);
-
-// For the chat's cards and the chat list's rows: the round copy of a sender's or a chat's picture (160 px) if it is known,
-// else "" and the lookup or the making is asked of PreviewMaker, which looks for it on a worker and makes it if it isn't
-// there, then tells roundKnown and names "round:<path>" in ready(). No file is touched on the UI thread, nor for a
-// picture already found or being made: fillTile runs at every fill of a card (606 of 828 ms of one open's fills, the
-// Classic, 1.0.0.99), and the chat list fills a row for each chat scrolled to. A sender's picture has its own file name
-// per picture, so its path alone is the key here (roundPhoto's key has the file's time, for the profile's own, rewritten in place).
-QString roundPhotoSoon(const QString &path);
-// The file roundPhotoSoon's copy of the picture at path has (160 px, named by the picture's path and time), "" when the
-// picture isn't there. It looks at the picture's file and touches nothing else (QFileInfo, a hash), so a worker may call
-// it: PreviewMaker and the chat list's reader do, so the UI thread never does.
-QString roundFileOf(const QString &path);
-// The picture at path isn't there: the next roundPhotoSoon(path) asks again.
-void roundForget(const QString &path);
-// What a worker found for roundPhotoSoon(path): the copy's file. The next roundPhotoSoon(path) returns it, with no file
-// looked at. UI thread only, as roundPhotoSoon.
-void roundKnown(const QString &path, const QString &file);
-// How many times the round copies were cleared (Settings::forgetRound, with the cache): a worker that remembers copies it
-// found (the chat list's reader) forgets them when this changed, and what it found under an older count is not used.
-// Any thread may read it.
-int roundGeneration();
 
 #endif

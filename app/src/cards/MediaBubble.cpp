@@ -24,7 +24,7 @@
 
 #include "core/CardStyle.h"
 #include "chat/MessageModel.h"
-#include "settings/Settings.h"
+#include "core/Prefs.h"
 #include "media/StickerPlayer.h"
 
 using namespace bb::cascades;
@@ -374,7 +374,7 @@ void MediaBubble::show(const QVariantMap &msg)
     if (m_sticker) {
         // 30 du at Normal, Settings > Chats > Sticker size; set at each show, so the cards follow a change.
         // ponytail: drawn at 180 px (kStickerPx) and scaled, so Big is softer; draw at the view's size if it shows.
-        const float side = m_ui->du(30 * Settings::stickerScale());
+        const float side = m_ui->du(30 * Prefs::stickerScale());
         m_stickerImage->setPreferredSize(side, side);
         // The box too: an ImageView with no image takes no room, and the waiting square shrank to its spinner with the time
         // beside it (the user, 2026-11-26).
@@ -396,8 +396,8 @@ void MediaBubble::show(const QVariantMap &msg)
     const Image still = m_msg.value("thumb").value<Image>();
     if (m_sticker && !player->playing(m_stickerImage))
         m_stickerImage->setImage(still);
-    if (newRow && tgs && Settings::stickerPlayMode() != 2)
-        player->play(m_stickerImage, still, str("path"), Settings::stickerPlayMode() == 0);
+    if (newRow && tgs && Prefs::stickerPlay() != 2)
+        player->play(m_stickerImage, still, str("path"), Prefs::stickerPlay() == 0);
 
     const bool file = !m_picture && !m_sticker;
     m_file->setVisible(file);
@@ -476,9 +476,9 @@ void MediaBubble::onTap()
             model->unspoil(str("id"));
     } else if (!m_sticker) {
         Card::call(m_list, "openMedia", m_msg);
-    } else if (flag("tgs") && Settings::stickerPlayMode() != 2) {
+    } else if (flag("tgs") && Prefs::stickerPlay() != 2) {
         // Plays again (Play once), or from the start (Loop).
         StickerPlayer::instance()->play(m_stickerImage, m_msg.value("thumb").value<Image>(), str("path"),
-                                        Settings::stickerPlayMode() == 0);
+                                        Prefs::stickerPlay() == 0);
     }
 }

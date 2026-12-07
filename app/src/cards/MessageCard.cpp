@@ -40,6 +40,7 @@
 #include "settings/Settings.h"
 #include <bb/device/DisplayInfo>
 #include "cards/VoiceBubble.h"
+#include "media/RoundPicture.h"
 
 using namespace bb::cascades;
 

@@ -28,6 +28,7 @@
 #include "chatlist/ChatListModel.h"
 #include "chat/Markup.h"
 #include "settings/Settings.h"
+#include "media/RoundPicture.h"
 
 using namespace bb::cascades;
 

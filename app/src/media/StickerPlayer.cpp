@@ -1,6 +1,6 @@
 #include "media/StickerPlayer.h"
 
-#include "settings/Settings.h"
+#include "core/Prefs.h"
 #include "media/Sticker.h"
 
 #include <bb/ImageData>
@@ -232,7 +232,7 @@ void StickerPlayer::onFrame(int token, const QByteArray &bytes)
     if (token != m_token)
         return;
     // The view went with its card, or Off was chosen while it played.
-    if (!m_view || Settings::stickerPlayMode() == 2) {
+    if (!m_view || Prefs::stickerPlay() == 2) {
         stop();
         return;
     }
