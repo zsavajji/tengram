@@ -979,6 +979,24 @@
     </message>
 </context>
 <context>
+    <name>ChatInput</name>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="62"/>
+        <source>Attach</source>
+        <translation>Đính kèm</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="863"/>
+        <source>Waiting for %1 to get online…</source>
+        <translation>Đang chờ %1 trực tuyến…</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="864"/>
+        <source>Secret chat cancelled</source>
+        <translation>Đã hủy đoạn chat bí mật</translation>
+    </message>
+</context>
+<context>
     <name>ChatRow</name>
     <message>
         <source>Draft:</source>

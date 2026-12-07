@@ -980,6 +980,24 @@
     </message>
 </context>
 <context>
+    <name>ChatInput</name>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="62"/>
+        <source>Attach</source>
+        <translation>Adjuntar</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="863"/>
+        <source>Waiting for %1 to get online…</source>
+        <translation>Esperando a que %1 se conecte…</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="864"/>
+        <source>Secret chat cancelled</source>
+        <translation>Chat secreto cancelado</translation>
+    </message>
+</context>
+<context>
     <name>ChatRow</name>
     <message>
         <source>Draft:</source>

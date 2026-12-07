@@ -1,0 +1,426 @@
+import bb.cascades 1.4
+import bb.cascades.pickers 1.0
+import tengram 1.0
+
+// The chat's input area: composing and sending a message, below the reaction bar.
+Container {
+    id: input
+    property variant chat
+    property variant chatCtl
+    property variant opener
+    property variant messages
+    property int topic
+    property string thread
+    property int secret
+    property bool notJoined
+    property variant discussion
+    property variant composer: composerBar.field
+    property alias readOnly: composerBar.readOnly
+    signal offline()
+    signal menu()
+    signal search()
+    horizontalAlignment: HorizontalAlignment.Fill
+    property bool picking: false
+    property string staged: ""
+    property variant stagedInfo: ({})
+    // The PNG a staged JPEG was made from ("" for none): Send as file sends it instead.
+    property string stagedPng: ""
+    property bool stagedJpeg: stagedPng == "" && /\.jpe?g$/i.test(staged)
+    attachedObjects: [
+        FilePicker {
+            id: attachPicker
+            type: FileType.Picture | FileType.Video | FileType.Music | FileType.Document | FileType.Other
+            mode: FilePickerMode.PickerMultiple
+            title: qsTr("Attach")
+            onFileSelected: selectedFiles.length > 1 ? input.openFiles(selectedFiles) : input.stage(selectedFiles[0])
+        },
+        // Each sits in a hidden Container: a definition's root must be a Cascades BaseObject, which MediaPlayer and AudioRecorder aren't.
+        ComponentDefinition {
+            id: recorderDef
+            Container {
+                property alias part: voiceRecorder
+                visible: false
+                attachedObjects: Recorder {
+                    id: voiceRecorder
+                    chatCtl: input.chatCtl
+                    onFailed: input.offline()
+                }
+            }
+        },
+        ComponentDefinition {
+            id: stagedDef
+            StagedBar {
+                info: input.stagedInfo
+                canFile: input.stagedPng != "" || input.stagedJpeg
+                canEdit: input.stagedPng != "" || /\.(jpe?g|png|gif|bmp|mp4|3gp|mov)$/i.test(input.staged)
+                onEdit: input.opener.editPicture(input.stagedPng != "" ? input.stagedPng : input.staged)
+                onCancelled: input.unstage()
+            }
+        },
+        ComponentDefinition {
+            id: filesDef
+            source: "SendFilesPage.qml"
+        },
+        ComponentDefinition {
+            id: stickersDef
+            source: "StickersPage.qml"
+        }
+    ]
+    onPickingChanged: {
+        if (!picking) {
+            return
+        }
+        if (!pickerSlot.delegateActive) {
+            pickerSlot.delegateActive = true
+        }
+        emojis.refresh()
+    }
+    // Keeps the field focused so the Q10 keyboard still types into it.
+    function picked(emoji) {
+        composer.editor.insertPlainText(emoji)
+        emojis.use(emoji)
+        composer.requestFocus()
+    }
+    property variant recorderObj
+    property variant stagedObj
+    property variant filesPage
+    function recorder() {
+        if (!recorderObj) {
+            var holder = recorderDef.createObject()
+            recorderSlot.add(holder)
+            var r = holder.part
+            chatCtl.voiceCancelled.connect(r.dropped)
+            recorderObj = r
+        }
+        return recorderObj
+    }
+    function stagedBar() {
+        if (!stagedObj) {
+            var b = stagedDef.createObject()
+            stagedSlot.add(b)
+            stagedObj = b
+        }
+        return stagedObj
+    }
+    property bool typed: false
+    property bool recording: !!recorderObj && recorderObj.recording
+    property bool mic: !recording && staged == "" && !typed
+    function send() {
+        var text = composer.text.trim()
+        if (staged == "" && text == "") {
+            return
+        }
+        var editing = chatCtl.editing
+        // A text's row is added inside ctl.send, so followOwn is set before; a staged file's row comes later, so after.
+        var plain = staged == ""
+        var followed = messages.followOwn
+        if (plain) {
+            messages.followOwn = !editing
+        }
+        if (!(plain ? chatCtl.send(composer.text, mentionBar.take(composer.text), true) : input.sendStaged(text))) {
+            messages.followOwn = followed
+            input.offline()
+            return
+        }
+        composer.text = ""
+        input.picking = false
+        input.unstage()
+        chatCtl.cancelReply()
+        if (!plain) {
+            messages.followOwn = !editing
+        }
+    }
+    // media.send arguments for one file, minus chat, topic, quote and caption.
+    function fileArgs(path, png, asFile) {
+        var args = {"path": asFile && png != "" ? png : path}
+        if (asFile && png == "") {
+            args.file = true
+        }
+        var info = opener.photoInfo(path)
+        if (info.width) {
+            args.width = info.width
+            args.height = info.height
+        }
+        if (info.thumb) {
+            args.thumb = info.thumb
+        }
+        // A video's thumbnail is a play mark on grey, so the receiver sees a video.
+        var ext = path.substring(path.lastIndexOf(".") + 1).toLowerCase()
+        if (ext == "mp4" || ext == "3gp" || ext == "mov") {
+            var poster = opener.videoPoster()
+            if (poster) {
+                args.thumb = poster
+            }
+        }
+        return args
+    }
+    function sendStaged(text) {
+        // From a window of history our row would be dropped: go to the newest first.
+        chatCtl.messages.toLiveEnd()
+        var asFile = input.stagedBar().asFile && (stagedPng != "" || stagedJpeg)
+        var args = fileArgs(staged, stagedPng, asFile)
+        args.chat = chat.jid
+        if (topic) {
+            args.topic = topic
+        }
+        if (thread != "") {
+            args.thread = thread
+        }
+        if (chatCtl.quoteId()) {
+            args.quote = chatCtl.quoteId()
+        }
+        if (text) {
+            args.caption = text
+        }
+        return engine.request("media.send", args)
+    }
+    // items are {path, png, info}. Class 0 photo/video, 1 audio, 2 document: with group, each class goes as albums of at most 10,
+    // classes in order of first appearance; without it, one message each. The first request carries topic, quote and caption.
+    function sendFiles(items, group, asFile, caption) {
+        if (items.length == 0) {
+            return
+        }
+        chatCtl.messages.toLiveEnd()
+        var sends = []
+        var order = []
+        for (var i = 0; i < items.length; i++) {
+            var audio = /\.(mp3|m4a|aac|amr|ogg|wav)$/i.test(items[i].path)
+            var kind = !asFile && items[i].info.picture ? 0 : !asFile && audio ? 1 : 2
+            sends.push({"kind": kind, "args": fileArgs(items[i].path, items[i].png, asFile)})
+            if (order.indexOf(kind) < 0) {
+                order.push(kind)
+            }
+        }
+        var chunks = []
+        if (!group) {
+            for (var j = 0; j < sends.length; j++) {
+                chunks.push([sends[j]])
+            }
+        } else {
+            for (var c = 0; c < order.length; c++) {
+                var chunk = []
+                for (var k = 0; k < sends.length; k++) {
+                    if (sends[k].kind == order[c]) {
+                        chunk.push(sends[k])
+                        if (chunk.length == 10) {
+                            chunks.push(chunk)
+                            chunk = []
+                        }
+                    }
+                }
+                if (chunk.length > 0) {
+                    chunks.push(chunk)
+                }
+            }
+        }
+        var quote = chatCtl.quoteId()
+        for (var r = 0; r < chunks.length; r++) {
+            var req
+            if (chunks[r].length == 1) {
+                req = chunks[r][0].args
+            } else {
+                req = {"items": []}
+                for (var m = 0; m < chunks[r].length; m++) {
+                    req.items.push(chunks[r][m].args)
+                }
+            }
+            req.chat = chat.jid
+            if (thread != "") {
+                req.thread = thread
+            }
+            if (r == 0) {
+                if (topic) {
+                    req.topic = topic
+                }
+                if (quote) {
+                    req.quote = quote
+                }
+                if (caption != "") {
+                    req.caption = caption
+                }
+            }
+            if (!engine.request(chunks[r].length == 1 ? "media.send" : "media.album", req)) {
+                input.offline()
+                return
+            }
+        }
+        composer.text = ""
+        chatCtl.cancelReply()
+        messages.followOwn = true
+        if (filesPage && nav.top == filesPage) {
+            nav.pop()
+        }
+        filesPage = null
+    }
+    function edited(path) {
+        if (filesPage && nav.top == filesPage) {
+            filesPage.edited(path)
+        } else {
+            stage(path)
+        }
+    }
+    function openFiles(paths) {
+        var items = []
+        for (var i = 0; i < paths.length; i++) {
+            var f = fileItem(paths[i])
+            if (f) {
+                items.push(f)
+            }
+        }
+        if (items.length == 1) {
+            stage(items[0].png != "" ? items[0].png : items[0].path)
+        } else if (items.length > 1) {
+            var files = filesDef.createObject()
+            files.media = opener
+            files.caption = composer.text
+            files.items = items
+            files.send.connect(input.sendFiles)
+            filesPage = files
+            nav.push(files)
+        }
+    }
+    function openStickers() {
+        var stickers = stickersDef.createObject()
+        stickers.picked.connect(input.sendSticker)
+        nav.push(stickers)
+    }
+    // A request that did not go out leaves the pages open.
+    function sendSticker(file) {
+        chatCtl.messages.toLiveEnd()
+        var args = {"chat": chat.jid, "file": file}
+        if (topic) {
+            args.topic = topic
+        }
+        if (thread != "") {
+            args.thread = thread
+        }
+        if (chatCtl.quoteId()) {
+            args.quote = chatCtl.quoteId()
+        }
+        if (!engine.request("sticker.send", args)) {
+            input.offline()
+            return
+        }
+        chatCtl.cancelReply()
+        messages.followOwn = true
+        nav.pop()
+        input.picking = false
+    }
+    // A PNG goes as a JPEG (the engine sends a .png as a file), the original in png. Null for an unreadable file.
+    function fileItem(path) {
+        var png = ""
+        if (/\.png$/i.test(path)) {
+            var jpg = opener.asJpeg(path)
+            if (jpg) {
+                png = path
+                path = jpg
+            }
+        }
+        var info = opener.fileInfo(path)
+        return info.name ? {"path": path, "png": png, "info": info} : null
+    }
+    function stage(path) {
+        // The picker can't say which tab a file came from, so every PNG is converted.
+        var f = fileItem(path)
+        if (!f) {
+            return
+        }
+        staged = f.path
+        stagedPng = f.png
+        input.stagedBar().asFile = false
+        stagedInfo = f.info
+        composer.requestFocus()
+    }
+    function share(path, text) {
+        if (text) {
+            composer.text = text
+        }
+        if (path) {
+            stage(path)
+        }
+    }
+    function unstage() {
+        staged = ""
+        stagedPng = ""
+        stagedInfo = {}
+    }
+    Container {
+        id: recorderSlot
+        visible: false
+    }
+    MentionBar {
+        id: mentionBar
+        people: input.chat && input.chat.kind == 1 && input.chatCtl.groupInfo.participants ? input.chatCtl.groupInfo.participants : []
+        field: input.composer
+    }
+    ReplyBar {
+        name: input.chatCtl ? input.chatCtl.replyName : ""
+        quote: input.chatCtl ? input.chatCtl.replyText : ""
+        editing: input.chatCtl ? input.chatCtl.editing : false
+        onCancelled: {
+            if (input.chatCtl.editing) {
+                input.composer.text = ""
+            }
+            input.chatCtl.cancelReply()
+        }
+    }
+    Container {
+        id: stagedSlot
+        horizontalAlignment: HorizontalAlignment.Fill
+    }
+    // Typing while recording leaves it alone; Send finishes it first.
+    RecordingBar {
+        visible: input.recording
+        clock: input.recorderObj ? input.recorderObj.clock : ""
+    }
+    ControlDelegate {
+        id: pickerSlot
+        source: "EmojiPicker.qml"
+        delegateActive: false
+        visible: input.picking
+        horizontalAlignment: HorizontalAlignment.Fill
+        onControlChanged: {
+            if (control) {
+                control.picked.connect(input.picked)
+                control.stickers.connect(input.openStickers)
+            }
+        }
+    }
+    Composer {
+        id: composerBar
+        mic: input.mic
+        recording: input.recording
+        // A channel, or a secret chat that can't take a message: pending or closed.
+        readOnly: input.chat ? input.chat.kind == 3 || input.secret == 1 || input.secret == 3 || input.notJoined : false
+        join: input.notJoined
+        onJoinTapped: engine.request("group.join", {"chat": input.chat.jid})
+        notice: input.secret == 1 ? qsTr("Waiting for %1 to get online…").arg(input.chat ? (chats.revision >= 0 && chats.chat(input.chat.jid).name) || input.chat.name : "")
+              : input.secret == 3 ? qsTr("Secret chat cancelled") : ""
+        onEmoji: input.picking = !input.picking
+        onDiscard: input.recorder().discard()
+        onAttach: attachPicker.open()
+        onSend: input.mic ? input.recorder().start() : input.recording ? input.recorder().finish() : input.send()
+        // Off, Enter is a new line: the key still submits, so the field keeps its focus.
+        onSubmitted: settings.enterSends ? input.send() : input.composer.editor.insertPlainText("\n")
+        // The field's text notifies only when committed, so mic follows this.
+        onChanging: {
+            input.typed = /\S/.test(text)
+            mentionBar.find(text)
+            input.chatCtl.composing(text)
+        }
+        onMenu: input.menu()
+        // The field has the focus, so a swipe moves its cursor; with nothing typed, up and down swipes scroll the messages.
+        eventHandlers: TrackpadScroll {
+            list: input.messages
+            bottomToTop: true
+            on: !input.typed
+        }
+        channel: input.chat ? input.chat.kind == 3 : false
+        muted: input.chat ? chats.revision >= 0 && !!chats.chat(input.chat.jid).muted : false
+        discuss: !!(input.discussion && input.discussion.info.jid)
+        onDiscussTapped: nav.openGroup(input.discussion.info.jid, input.discussion.info.name, "", "")
+        onSearchTapped: input.search()
+        // On for good, or off; the chat list's menu has the timed mutes.
+        onMuteTapped: engine.request("chat.set", {"chat": input.chat.jid, "mute": muted ? 0 : -1})
+    }
+}

@@ -981,6 +981,24 @@
     </message>
 </context>
 <context>
+    <name>ChatInput</name>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="62"/>
+        <source>Attach</source>
+        <translation>Прикріпити</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="863"/>
+        <source>Waiting for %1 to get online…</source>
+        <translation>Очікування, коли %1 буде онлайн…</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="864"/>
+        <source>Secret chat cancelled</source>
+        <translation>Секретний чат скасовано</translation>
+    </message>
+</context>
+<context>
     <name>ChatRow</name>
     <message>
         <source>Draft:</source>

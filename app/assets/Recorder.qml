@@ -4,6 +4,7 @@ import bb.multimedia 1.4
 // The recording is stopped (reset() finishes the file) before voice.send, so the engine finds the tail on disk.
 AudioRecorder {
     id: rec
+    property variant chatCtl
     property bool recording: false
     signal failed
     // m:ss, for the composer's status line. A function: Qt 4.8 refuses a binding written as a block with a var in it.
@@ -15,14 +16,14 @@ AudioRecorder {
         return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60)
     }
     function start() {
-        var path = ctl.startVoice()
+        var path = chatCtl.startVoice()
         if (path == "") {
             failed()
             return
         }
         outputUrl = "file://" + path
         if (record() != MediaError.None) {
-            ctl.cancelVoice()
+            chatCtl.cancelVoice()
             failed()
             return
         }
@@ -34,15 +35,15 @@ AudioRecorder {
         recording = false
         // Under a second is a mis-tap: nothing is sent.
         if (ms < 1000) {
-            ctl.cancelVoice()
+            chatCtl.cancelVoice()
         } else {
-            ctl.sendVoice()
+            chatCtl.sendVoice()
         }
     }
     function discard() {
         reset()
         recording = false
-        ctl.cancelVoice()
+        chatCtl.cancelVoice()
     }
     // ChatController dropped the recording (minimised): the engine knows already.
     function dropped() {
