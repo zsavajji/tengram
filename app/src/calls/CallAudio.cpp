@@ -14,24 +14,20 @@
 #include <QDebug>
 #include <QMetaObject>
 
-// How the call routes. AUDIO_TYPE_VOICE sends the sound to the earpiece and the microphone to
-// the voice path; if the Q10 echoes on the loudspeaker, AUDIO_TYPE_VIDEO_CHAT is the one to try
-// instead (docs/protocol.md, "Calls"). The only place the type is named.
+// AUDIO_TYPE_VOICE sends sound to the earpiece and the microphone to the voice path. The only place the type is named.
 static const audio_manager_audio_type_t CallAudioType = AUDIO_TYPE_VOICE;
 
-// The audio link's frame: 960 samples of 16 kHz mono s16le, 60 ms (the contract's framing).
 static const int FrameBytes = 1920;
 static const int SampleRate = 16000;
-// The fragment asked for; the device grants its own (1024 bytes on the Q10, 2026-11-07), and all
-// reads and writes go a granted fragment at a time, as block mode wants. Up to 8 queued (256 ms)
-// let a burst of late packets in without blocking; what plays ahead is kept to two frames below.
+// The device grants its own fragment; reads and writes go one granted fragment at a time (block mode). Up to 8 queued (256
+// ms) absorb a burst of late packets.
 static const int FragAsk = 1024;
 static const int FragsMax = 8;
-// Two frames (120 ms) are in before playback starts, and again after it ran dry; more than four
-// waiting and the oldest go, so the delay can't grow through a call.
+// Two frames (120 ms) are in before playback starts and again after it runs dry; more than four waiting and the oldest go,
+// so the delay can't grow.
 static const int Prime = 2 * FrameBytes;
 static const int Keep = 4 * FrameBytes;
-// A PCM that fails this many reads/writes in a row is given up on, ending that side's audio.
+// Consecutive failed reads or writes before that side's audio is given up.
 static const int MaxErrors = 50;
 
 CallAudio::CallAudio(EngineLink *engine, QObject *parent)
@@ -105,7 +101,7 @@ void CallAudio::setRunning(bool on)
 void CallAudio::start(const QString &callId)
 {
     stop();
-    signal(SIGPIPE, SIG_IGN); // a send to a closed link must fail, not kill the app
+    signal(SIGPIPE, SIG_IGN);
     m_callId = callId;
     m_stopping = 0;
     m_play.start();
@@ -114,13 +110,12 @@ void CallAudio::start(const QString &callId)
 void CallAudio::stop()
 {
     m_stopping = 1;
-    // The socket's shutdown wakes whichever thread waits on it; the PCM calls return within a frame.
     {
         QMutexLocker lock(&m_fdLock);
         if (m_fd >= 0)
             ::shutdown(m_fd, SHUT_RDWR);
     }
-    m_play.wait(); // session() joins the capture thread itself
+    m_play.wait();
     m_cap.wait();
     setRunning(false);
 }
@@ -133,8 +128,7 @@ void CallAudio::closeLink()
     m_fd = -1;
 }
 
-// Connects, says hello and reads the reply. m_fd is set from the first moment so stop() can shut
-// it down while we wait (the reply has a 3 s timeout besides).
+// m_fd is set at once so stop() can shut it down while it waits.
 bool CallAudio::openLink()
 {
     const int port = m_engine->port();
@@ -163,9 +157,7 @@ bool CallAudio::openLink()
 bool CallAudio::openPcm(bool capture, void **pcm, unsigned int *handle, int *frag)
 {
     const char *dir = capture ? "capture" : "playback";
-    // "voice" is the audio path named in the SDK's audio type names (/dev/snd/voicec and voicep on
-    // the Q10); "pcmPreferred", the system's default device, in case the voice path refuses an app.
-    // Unverified on the phone (2026-11-07): the log says which one opened.
+    // "pcmPreferred" is the system's default device, in case the voice path refuses an app. The log says which opened.
     char names[2][16] = { "voice", "pcmPreferred" };
     snd_pcm_t *h = 0;
     unsigned int am = 0;
@@ -185,8 +177,8 @@ bool CallAudio::openPcm(bool capture, void **pcm, unsigned int *handle, int *fra
     memset(&params, 0, sizeof params);
     params.channel = channel;
     params.mode = SND_PCM_MODE_BLOCK;
-    params.start_mode = SND_PCM_START_DATA; // playback starts at the first write, after we've two frames
-    params.stop_mode = SND_PCM_STOP_STOP;   // an underrun stops it; session() prepares it again
+    params.start_mode = SND_PCM_START_DATA;
+    params.stop_mode = SND_PCM_STOP_STOP;
     params.format.interleave = 1;
     params.format.format = SND_PCM_SFMT_S16_LE;
     params.format.rate = SampleRate;
@@ -231,7 +223,7 @@ bool CallAudio::openPcm(bool capture, void **pcm, unsigned int *handle, int *fra
 void CallAudio::closePcm(bool capture, void **pcm, unsigned int *handle)
 {
     Q_UNUSED(capture);
-    QMutexLocker lock(&m_route); // setSpeaker() never sees a handle that's being freed
+    QMutexLocker lock(&m_route);
     if (*pcm)
         snd_pcm_close(static_cast<snd_pcm_t *>(*pcm));
     if (*handle)
@@ -240,8 +232,7 @@ void CallAudio::closePcm(bool capture, void **pcm, unsigned int *handle)
     *handle = 0;
 }
 
-// Brings a stopped channel (underrun, overrun, device change) back. Returns false if it can't.
-// The status it found goes into *what for the log (SND_PCM_STATUS_*).
+// *what gets the channel's status for the log.
 static bool recover(snd_pcm_t *pcm, int channel, int *what)
 {
     snd_pcm_channel_status_t status;
@@ -252,14 +243,12 @@ static bool recover(snd_pcm_t *pcm, int channel, int *what)
     return snd_pcm_plugin_prepare(pcm, channel) == 0;
 }
 
-// The capture thread: the microphone to the engine. The device gives fragments (1024 bytes on the
-// Q10), gathered here into the link's 60 ms frames; a short read keeps what it got.
+// Gathers the device's fragments into the link's 60 ms frames; a short read keeps what it got.
 void CallAudio::captureLoop()
 {
     void *pcm = 0;
     int frag = FragAsk;
-    // Without a microphone the call still plays the other side (the engine sends silence for us),
-    // which tells the user more than a call that ends by itself; the log says why.
+    // Without a microphone the call still plays the other side.
     if (!openPcm(true, &pcm, &m_capHandle, &frag))
         return;
     snd_pcm_t *h = static_cast<snd_pcm_t *>(pcm);
@@ -289,7 +278,7 @@ void CallAudio::captureLoop()
             if (m_muted)
                 memset(acc.data(), 0, FrameBytes);
             if (!LinkIo::sendAll(m_fd, acc.constData(), FrameBytes))
-                goto done; // the link is gone: the playback side sees it too
+                goto done;
             acc.remove(0, FrameBytes);
         }
     }
@@ -299,8 +288,7 @@ done:
     closePcm(true, &pcm, &m_capHandle);
 }
 
-// The playback thread: opens the link, starts the capture thread, then the engine to the speaker,
-// a fragment at a time from what has come in.
+// The playback thread: opens the link, starts the capture thread, then plays what comes in a fragment at a time.
 void CallAudio::session()
 {
     const bool linked = openLink();
@@ -319,7 +307,7 @@ void CallAudio::session()
         QByteArray acc;
         bool primed = false;
         int errors = 0, underruns = 0, dropped = 0;
-        while (!m_stopping && LinkIo::recvAll(m_fd, frame, FrameBytes)) { // false: the engine closed it, or stop()
+        while (!m_stopping && LinkIo::recvAll(m_fd, frame, FrameBytes)) {
             acc.append(frame, FrameBytes);
             if (acc.size() > Keep) {
                 dropped += acc.size() - Prime;
@@ -335,8 +323,7 @@ void CallAudio::session()
                     errors = 0;
                     continue;
                 }
-                // Ran dry, or the device changed: start again once two frames are in, keeping
-                // what hasn't played.
+                // Ran dry or the device changed: restart once two frames are in, keeping what hasn't played.
                 int what = 0;
                 const bool ok = recover(h, SND_PCM_CHANNEL_PLAYBACK, &what);
                 underruns++;
@@ -352,7 +339,7 @@ done:
         qDebug("call audio: playback ran dry %d times; %d bytes dropped to keep the delay down", underruns, dropped);
     }
     m_stopping = 1;
-    ::shutdown(m_fd, SHUT_RDWR); // wakes the capture thread's send/read
+    ::shutdown(m_fd, SHUT_RDWR);
     m_cap.wait();
     closePcm(false, &pcm, &m_playHandle);
     closeLink();

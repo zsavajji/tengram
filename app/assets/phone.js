@@ -1,13 +1,11 @@
 .pragma library
 
-// The linking page's countries (step 2.3): countries.js's data as objects in the phone's
-// language, and the country of an international number. QML hands the data in: a .import of
-// countries.js left this file undefined on the Q10 (2026-10-31).
+// The linking page's countries: countries.js's data as objects in the phone's language, and the country of an
+// international number. QML hands the data in: a .import of countries.js left this file undefined on the Q10.
 
 var cache = {}
 
-// Every country of data (countries.js), sorted by its name in language ("it", else English):
-// {region, code, prefix, name, flag, main}.
+// Every country of data, sorted by its name in language ("it", else English): {region, code, prefix, name, flag, main}.
 function all(data, language) {
     var lang = language == "it" ? "it" : "en"
     if (!cache[lang]) {
@@ -31,17 +29,14 @@ function byRegion(list, region) {
     return null
 }
 
-// A region's flag: its two letters as regional indicators (U+1F1E6 on), in UTF-16 surrogate
-// pairs, since ES5 has no String.fromCodePoint.
+// A region's flag: its two letters as regional indicators (U+1F1E6 on), in UTF-16 surrogate pairs (ES5 has no String.fromCodePoint).
 function flag(region) {
     return String.fromCharCode(0xD83C, 0xDDE6 + region.charCodeAt(0) - 65,
                                0xD83C, 0xDDE6 + region.charCodeAt(1) - 65)
 }
 
-// The country of an international number from its digits after "+" or "00", and the national
-// number left; null until the digits hold a whole calling code. Calling codes are prefix-free,
-// so the first that matches is the one. Of the regions that share a code (+1, +7, +44), the
-// phone's own region wins, then the code's main one.
+// The country of an international number from its digits after "+" or "00", and the national number left; null until the digits hold a whole calling code.
+// Calling codes are prefix-free. Of the regions that share a code (+1, +7, +44), the phone's own wins, then the code's main one.
 function detect(list, digits, home) {
     for (var n = 1; n <= 3 && n <= digits.length; n++) {
         var code = parseInt(digits.substr(0, n), 10)
@@ -63,8 +58,7 @@ function detect(list, digits, home) {
     return null
 }
 
-// The number for link.phone: "+", the calling code, and the national number without its
-// national prefix ("07911 123456" in the UK is "+447911123456"; Italy keeps its 0).
+// The number for link.phone: "+", the calling code, the national number without its national prefix ("07911 123456" in the UK is "+447911123456"; Italy keeps its 0).
 function international(country, national) {
     var d = national.replace(/\D/g, "")
     if (country.prefix && d.indexOf(country.prefix) == 0)

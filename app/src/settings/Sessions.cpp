@@ -25,7 +25,6 @@ QObject *Sessions::link() const
     return m_engine;
 }
 
-// A QPointer, as Profile's: at app exit the page may outlive the EngineLink.
 void Sessions::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -37,16 +36,14 @@ void Sessions::setLink(QObject *link)
     }
 }
 
-// A page opened while the engine (re)starts asks before it's there: the request fails with
-// no_engine and nothing would ask again. So it's asked again on connecting.
+// A page opened while the engine (re)starts gets no_engine and nothing would ask again.
 void Sessions::onConnected()
 {
     if (m_engine && m_engine->connected() && m_wanted && !m_loaded)
         ask();
 }
 
-// Every request goes through here: another Sessions (the scan page's) hears the same replies and
-// failures, so what is ours is told by its id.
+// Other Sessions hear the same replies, so ours are told by id.
 void Sessions::send(const QString &cmd, const QVariantMap &args)
 {
     if (!m_engine)
@@ -54,7 +51,7 @@ void Sessions::send(const QString &cmd, const QVariantMap &args)
     const QString id = m_engine->request(cmd, args);
     if (!id.isEmpty())
         m_sent.insert(id, cmd);
-    else if (cmd != "sessions.list") // no engine: the reason is in the link's failure
+    else if (cmd != "sessions.list")
         emit failed(cmd);
 }
 
@@ -83,8 +80,7 @@ void Sessions::confirmQr(const QString &link)
     send("sessions.confirmQr", args);
 }
 
-// When a session was last used, as the chat list words a time: the clock today, "Yesterday" or the
-// weekday within a week, else the date.
+// As the chat list words a time: the clock today, "Yesterday", the weekday within a week, else the date.
 QString Sessions::whenText(qint64 stamp) const
 {
     const QLocale locale = m_region.locale();
@@ -109,7 +105,6 @@ QVariantMap Sessions::row(const QVariantMap &s) const
     device << s["device"].toString() << (s["platform"].toString() + " " + s["system"].toString()).trimmed();
     device.removeAll(QString());
     r["device"] = device.join(QString::fromUtf8(" · "));
-    // The address when Telegram has no place for it. This device is in use as long as we are here.
     QStringList place;
     place << (s["location"].toString().isEmpty() ? s["ip"].toString() : s["location"].toString());
     place << (s["current"].toBool() ? tr("online") : s["active"].toLongLong() > 0 ? whenText(s["active"].toLongLong()) : QString());
@@ -118,7 +113,7 @@ QVariantMap Sessions::row(const QVariantMap &s) const
     return r;
 }
 
-// A terminate's reply is answered by asking again, so the page shows what Telegram has.
+// A terminate's reply is answered by asking again.
 void Sessions::onReplied(const QString &id, const QString &cmd, const QVariant &result)
 {
     if (m_sent.take(id).isEmpty())
@@ -142,7 +137,7 @@ void Sessions::onReplied(const QString &id, const QString &cmd, const QVariant &
     }
 }
 
-// The failure carries no id: the first of our requests with its cmd is the one that failed.
+// The failure carries no id: the first request with its cmd is the one that failed.
 void Sessions::onFailure()
 {
     if (!m_engine)
@@ -152,7 +147,6 @@ void Sessions::onFailure()
     if (id.isEmpty())
         return;
     m_sent.remove(id);
-    // A list that fails shows on the page by itself, from the link's failure.
     if (cmd != "sessions.list")
         emit failed(cmd);
 }

@@ -2,9 +2,8 @@
 
 #include "core/EngineLink.h"
 
-// The comments of a channel's post: the Comments line under it, or the menu's, asks which group and thread they are
-// (msg.thread), and the page opens that thread over this one. The connections are made at the first use, so a chat that
-// never opens comments carries none.
+// The Comments line under a channel's post, or the menu's, asks which group and thread they are (msg.thread); the page opens that
+// thread over this one. Connections are made at the first use.
 
 bool ChatController::openThread(const QString &id)
 {

@@ -1,10 +1,7 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// A group's info (PLAN.md §7, step 3.5). A tap on a participant opens their contact page (step
-// 5.8). An admin also adds people (the action bar), as does anyone when the group lets every
-// member add, and removes, promotes and demotes them (a participant's long-press menu). ctl is the chat page's ChatController, which asked the engine
-// for group.info; the chat page stays under this one, so ctl outlives it.
+// ctl is the chat page's ChatController (asked group.info); the chat page stays under, so ctl outlives this page.
 Page {
     id: page
     property variant chat
@@ -14,13 +11,11 @@ Page {
     // All the group's members (the engine lists at most 200 of them), else the ones listed.
     property int total: !loaded ? 0 : info.count !== undefined ? info.count : info.participants.length
     property bool failed: !loaded && engine.failure.cmd == "group.info"
-    // The full-size picture the engine fetched with the info; its file name has the picture's id.
+    // The full-size picture fetched with the info.
     property bool hasPicture: !!info.picture
     // We are one of the group's admins; set by fill().
     property bool amAdmin: false
-    // The group's "Add other members" setting, else admins only.
     property bool canAdd: amAdmin || !!info.membersAdd
-    // The participant the remove dialog asks about.
     property variant target
     onInfoChanged: fill()
     onCtlChanged: fill()
@@ -32,7 +27,7 @@ Page {
             removeAction(addItem)
         }
     }
-    // As ChatPage: a failure of the page's own requests, once per failure.
+    // A failure of the page's own requests shows once.
     property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "group.participants") {
@@ -43,7 +38,7 @@ Page {
     titleBar: PageBar {
         title: qsTr("Group info")
     }
-    // Leaving, confirmed first (the user, 2026-11-21), as the channel's page has Unfollow: chat.delete leaves a group.
+    // Leaving is confirmed first: chat.delete leaves a group.
     actions: [
         DeleteActionItem {
             title: qsTr("Leave group")
@@ -98,8 +93,7 @@ Page {
             }
         }
     ]
-    // WhatsApp refuses per person: 403 is their privacy settings (on an add), 409 that they're
-    // already in.
+    // Adding fails per person: 403 is their privacy settings, 409 that they're already in.
     function refusal(f) {
         if (f.code == "refused" && f.message == "403") {
             return qsTr("Their privacy settings don't let you add them. Invite them with the group's link from your main phone.")
@@ -112,7 +106,7 @@ Page {
         }
         return qsTr("Couldn't do that. Check the connection and try again.")
     }
-    // The New chat picker under another title; it goes on the pick, and the list comes again.
+    // The New chat picker under another title; it goes on the pick.
     function addPerson() {
         var p = pickerDef.createObject()
         p.title = qsTr("Add participant")
@@ -129,10 +123,7 @@ Page {
         target = p
         removeDialog.show()
     }
-    // Not our own row. The chat's row when there is a one-to-one chat (participants are keyed LID
-    // first, as chats are); else a row built like ContactPicker's, so the page and its Message
-    // work for a person with no chat yet. The participant's colour is the sender colour: fine
-    // for a tile here.
+    // The chat's row for a one-to-one chat (participants are keyed LID first); else a row built like ContactPicker's.
     function openPerson(p) {
         if (p.me) {
             return
@@ -143,8 +134,7 @@ Page {
                                   "initials": p.initials, "color": p.color}
         nav.push(c)
     }
-    // The same people in the same places (a picture came): only the rows that changed are replaced,
-    // so the list keeps its scroll. Another set clears and fills.
+    // Same people in the same places: only the changed rows are replaced, so the list keeps its scroll.
     function fill() {
         var ps = info && info.participants ? info.participants : []
         var same = people.size() == ps.length
@@ -172,7 +162,6 @@ Page {
         amAdmin = admin
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
         horizontalAlignment: HorizontalAlignment.Fill
@@ -181,7 +170,6 @@ Page {
             visible: page.loaded || !page.failed
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            // The group's tile and subject; the chat's name until the engine answers.
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(1.5)
@@ -191,8 +179,7 @@ Page {
                 layout: StackLayout {
                     orientation: LayoutOrientation.LeftToRight
                 }
-                // A disc in Round mode (the user, 2026-11-19).
-                // The picture opens full size on a tap, and on the Classic's trackpad: focusable only when there is one.
+                // Opens full size on a tap or the trackpad: focusable only when there is one.
                 Tile {
                     id: groupPhoto
                     verticalAlignment: VerticalAlignment.Center
@@ -235,7 +222,7 @@ Page {
                     textStyle.fontSizeValue: nav.bodySize
                 }
             }
-            // Padding, not margins: margins only space siblings, never from the container's edge.
+            // Padding, not margins: margins never space from the container's edge.
             Container {
                 visible: !!page.info.description
                 horizontalAlignment: HorizontalAlignment.Fill
@@ -259,13 +246,11 @@ Page {
                 title: !page.loaded ? "" : page.total == 1 ? qsTr("1 participant") : qsTr("%1 participants").arg(page.total)
             }
             ListView {
-                // The rows reach the shared emoji style and sizes through the view, as the chat list's do.
                 property variant emojiStyle: nav.emojiStyle
                 property int bodySize: nav.bodySize
                 property int smallSize: nav.smallSize
                 property string pressColor: nav.pressColor
-                property variant look: settings // the tiles' Shape (Tile.qml)
-                // The rows' long-press menu reaches the page through the view, as the message cards' do.
+                property variant look: settings
                 property bool admin: page.amAdmin
                 function change(p, action) {
                     page.ctl.changeParticipant(p.jid, action)
@@ -282,8 +267,7 @@ Page {
                         property variant person: ListItemData
                         horizontalAlignment: HorizontalAlignment.Fill
                         background: row.ListItem.active ? Color.create(row.ListItem.view.pressColor) : Color.Transparent
-                        // Only an admin changes members, and not themselves: no menu at all
-                        // otherwise. The set is the same on every row (rows are recycled).
+                        // Only an admin changes members, not themselves; the set is the same on every row (rows are recycled).
                         contextMenuHandler: ContextMenuHandler {
                             onPopulating: {
                                 if (!row.ListItem.view.admin || row.person.me) {
@@ -305,7 +289,7 @@ Page {
                                 }
                             }
                         ]
-                        // A 7 du tile in a 9.4 du row; on the Passport (1440 px), unless Compact, 9 in 11.4 (the user, 2026-11-25).
+                        // Larger on the Passport (1440 px) unless Compact.
                         Container {
                             id: memberLine
                             property bool big: screenWidth >= 1440 && !(row.ListItem.view.look && row.ListItem.view.look.compact)

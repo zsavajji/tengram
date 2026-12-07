@@ -17,28 +17,25 @@
 #include <QMetaObject>
 #include <QMutexLocker>
 
-// The picture both ways. Each is a knob. A size or frame rate the decoder isn't told right costs a
-// 270 ms output reconfiguration, so the same numbers go to the camera and to the decoder: the peer's
-// (their camera is another Q10, or a phone whose encoder tgcalls negotiated down to this). Width and Height are the
-// decoder's and the window's, and stay: it reconfigures by itself for a picture of another size. Our camera's size is
-// the step's (Steps), at the same frame rate and keyframe interval.
+// A wrong size or frame rate costs the decoder a 270 ms output reconfiguration, so camera and decoder get the peer's
+// numbers. Width and Height are the decoder's and window's. Our camera's size is the step's (Steps), at the same frame rate
+// and keyframe interval.
 static const int Width = 640, Height = 480;
 static const int Fps = 15;
-static const int KeyframeSeconds = 2;   // our IDR interval; also the longest a lost frame shows
-static const int MaxUnit = 256 * 1024;  // sizes the decoder's input buffers: a 640x480 IDR is a few tens of KB
+static const int KeyframeSeconds = 2;
+static const int MaxUnit = 256 * 1024;
 
-// A record is a 16-byte little-endian header and the payload (docs/protocol.md, "Video link"); a longer one ends the link.
+// A record is a 16-byte little-endian header and the payload; a longer one ends the link.
 static const int HeaderBytes = 16;
 static const quint32 MaxRecord = 1 << 20;
 
-static const int PollMs = 20;           // how often the camera thread looks at what is wanted
-static const int RetryMs = 3000;        // a camera that would not open is not tried again sooner
-static const int TickMs = 500;          // picture size check
+static const int PollMs = 20;
+static const int RetryMs = 3000;
+static const int TickMs = 500;
 
-// Our camera follows WebRTC's target bit rate (the engine's type-3 record, from PassthroughEncoder::SetRates), in
-// steps of resolution. floorBps: below it for StepDownMs, Auto goes down a step. enterBps: the target Auto needs, for
-// StepUpMs, to come up into this step from the one below it; it stays under tgcalls' cap of 1024 kbit/s and under
-// WebRTC's cap for the size below (600 kbit/s at 320x240). capBps: the most the camera is set to at this step.
+// Our camera follows WebRTC's target bit rate (the engine's type-3 record) in resolution steps. floorBps: below it for
+// StepDownMs, Auto steps down. enterBps: the target Auto needs for StepUpMs to step up into this step (under tgcalls' 1024
+// kbit/s cap and WebRTC's cap for the size below). capBps: the most the camera is set to at this step.
 struct Step
 {
     int width, height;
@@ -50,14 +47,14 @@ static const Step Steps[] = {
     { 320, 240, 300000, 0, 0 },
 };
 static const int StepCount = 3;
-static const int StartStep = 1;         // Auto starts at 640x480
-static const int StepDownMs = 2000;     // the target below the floor this long
-static const int StepUpMs = 8000;       // the target at the entry this long
-static const int StepHoldMs = 8000;     // at most one change of resolution in this time
+static const int StartStep = 1;
+static const int StepDownMs = 2000;
+static const int StepUpMs = 8000;
+static const int StepHoldMs = 8000;
 static const int MinBitrate = 100000;
-static const int RateEveryMs = 2000;    // the camera's bit rate is changed at most this often,
-static const int RatePercent = 15;      // and only when the target moved it this much
-static const int SummaryTicks = 20;     // one `call video:` line per 10 s
+static const int RateEveryMs = 2000;
+static const int RatePercent = 15;
+static const int SummaryTicks = 20;
 
 static void putLe(char *p, quint64 v, int bytes)
 {
@@ -162,10 +159,8 @@ void CallVideo::setRunning(bool on)
 void CallVideo::start(const QString &callId, const QStringList &remoteWindowIds, const QString &viewfinderWindowId)
 {
     stop();
-    signal(SIGPIPE, SIG_IGN); // a send to a closed link must fail, not kill the app
+    signal(SIGPIPE, SIG_IGN);
     const bb::cascades::Window *main = bb::cascades::Application::instance()->mainWindow();
-    // Tile 0 is the call's picture: without its window there is no video. (Tiles is 1; a tile after
-    // 0 whose window can't be made would be left without a picture, and its records dropped.)
     for (int i = 0; i < Tiles; i++) {
         Tile &t = m_tile[i];
         t.state = Tile::Idle;
@@ -175,7 +170,7 @@ void CallVideo::start(const QString &callId, const QStringList &remoteWindowIds,
     }
     if (!m_tile[0].hasWindow) {
         qWarning("call video: the window for the peer's picture could not be made");
-        stop(); // the windows that did get made
+        stop();
         return;
     }
     m_group = main->groupId().toUtf8();
@@ -184,7 +179,7 @@ void CallVideo::start(const QString &callId, const QStringList &remoteWindowIds,
     m_stopping = 0;
     m_linked = 0;
     m_keyframeWanted = 0;
-    m_targetBps = 0; // none yet in this call
+    m_targetBps = 0;
     m_reader.start();
     m_camera.start();
 }
@@ -192,20 +187,19 @@ void CallVideo::start(const QString &callId, const QStringList &remoteWindowIds,
 void CallVideo::stop()
 {
     m_stopping = 1;
-    // The socket's shutdown wakes the reader, or a send in the encoder's callback.
     {
         QMutexLocker lock(&m_fdLock);
         if (m_fd >= 0)
             ::shutdown(m_fd, SHUT_RDWR);
     }
-    m_reader.wait();  // it closes the link and the decoders before it ends
-    m_camera.wait();  // and this one the camera
+    m_reader.wait();
+    m_camera.wait();
     for (int i = 0; i < Tiles; i++) {
         m_tile[i].decoder.close();
         m_tile[i].window.destroy();
         m_tile[i].hasWindow = false;
     }
-    // What the threads queued before they ended: a stale "running" must not arrive after this.
+    // A stale "running" must not arrive after this.
     QCoreApplication::removePostedEvents(this, QEvent::MetaCall);
     setRunning(false);
     if (m_picW || m_picH) {
@@ -227,7 +221,6 @@ void CallVideo::tick()
         summarize();
 }
 
-// One line per open decoder, as many as there are tiles with a picture coming in; tile 0's always.
 void CallVideo::summarize()
 {
     CameraEncoder::Stats e;
@@ -257,8 +250,7 @@ void CallVideo::summarize()
     m_recordsIn = 0;
 }
 
-// Connects and says hello, as the audio link does. m_fd is set from the first moment so stop() can
-// shut it down while we wait (the reply has a 3 s timeout besides).
+// m_fd is set at once so stop() can shut it down while it waits.
 bool CallVideo::openLink()
 {
     const int port = m_engine->port();
@@ -289,7 +281,7 @@ void CallVideo::closeLink()
     {
         QMutexLocker lock(&m_fdLock);
         if (m_fd >= 0)
-            ::shutdown(m_fd, SHUT_RDWR); // a send that is under way fails now, and lets go of m_sendLock
+            ::shutdown(m_fd, SHUT_RDWR);
     }
     QMutexLocker send(&m_sendLock);
     m_linked = 0;
@@ -299,9 +291,8 @@ void CallVideo::closeLink()
     m_fd = -1;
 }
 
-// Opens a tile's decoder on the reader thread; false after logging why when it won't (the tile's
-// records are then dropped, our picture still goes out). midStream: the stream is already running,
-// so the engine is asked for the tile's next keyframe (flags' high byte = the tile, no payload).
+// False (after logging why) drops the tile's records. midStream asks the engine for the tile's next keyframe (flags' high
+// byte = tile, no payload).
 bool CallVideo::openTile(int tile, bool midStream)
 {
     Tile &t = m_tile[tile];
@@ -316,7 +307,6 @@ bool CallVideo::openTile(int tile, bool midStream)
     return true;
 }
 
-// The reader thread: opens the link and tile 0's decoder, then the engine's records to the decoders.
 void CallVideo::readLoop()
 {
     if (openLink()) {
@@ -328,7 +318,7 @@ void CallVideo::readLoop()
         openTile(0, false);
         char head[HeaderBytes];
         QByteArray payload;
-        while (!m_stopping && LinkIo::recvAll(m_fd, head, HeaderBytes)) { // false: the engine closed it, or stop()
+        while (!m_stopping && LinkIo::recvAll(m_fd, head, HeaderBytes)) {
             const quint32 length = quint32(getLe(head, 4));
             if (length > MaxRecord) {
                 qWarning("call video: a record of %u bytes; closing the link", unsigned(length));
@@ -344,26 +334,22 @@ void CallVideo::readLoop()
                 if (tile >= Tiles || !m_tile[tile].hasWindow)
                     continue;
                 Tile &t = m_tile[tile];
-                // The turn is the frame's own, and takes effect for the pictures decoded after it
-                // (the decoder holds a few frames, so a change shows a few pictures late: harmless).
-                // WebRTC's video orientation (CVO) counts its quarter turns clockwise, as the window does,
-                // so the record's value is used as it is. (HyperBerry's WhatsApp peer counts them
-                // anticlockwise and its UI reverses them, (4 - n) & 3: turned as sent, Android's front
-                // camera (1) was upside down and its rear one (3) too, Q10, 0.0.1.206. Not so here.)
+                // The turn applies to pictures decoded after it (the decoder holds a few frames). WebRTC's orientation
+                // counts clockwise quarter turns, as the window does.
                 t.window.setRotation((unsigned char)head[5] & 3);
                 if (t.state == Tile::Idle) {
-                    openTile(tile, true); // the first record of a tile after 0
+                    openTile(tile, true);
                 } else if (t.state == Tile::Decoding && t.decoder.broken()) {
                     qWarning("call video: the decoder of tile %d stalled; opening it again", tile);
                     openTile(tile, true);
                 }
                 if (t.state == Tile::Decoding && !t.decoder.feed(payload, qint64(getLe(head + 8, 8))))
-                    t.refused.ref(); // no free input buffer: this picture is lost, the next IDR mends it
+                    t.refused.ref();
             } else if (type == 2) {
-                m_keyframeWanted = 1; // passed to the encoder by the camera thread, which owns its handle
+                m_keyframeWanted = 1;
             } else if (type == 3 && length >= 4) {
-                // WebRTC's target bit rate for our video (u32, bit/s), for the camera thread. 0 means "none yet"
-                // there, so a target of 0 (the connection can't carry video now) is 1: below every floor.
+                // 0 means "none yet" in the camera thread, so a target of 0 (the connection can't carry video now) is
+                // stored as 1: below every floor.
                 const quint32 bps = quint32(getLe(payload.constData(), 4));
                 m_targetBps = int(qBound<quint32>(1, bps, 100000000));
             }
@@ -375,7 +361,7 @@ void CallVideo::readLoop()
     QMetaObject::invokeMethod(this, "setRunning", Qt::QueuedConnection, Q_ARG(bool, false));
 }
 
-// The bit rate the camera is set to at a step: the target, capped by the step; before any target, 2/3 of the cap.
+// The target capped by the step; before any target, 2/3 of the cap.
 static int bitrateFor(int step, int target)
 {
     const int cap = Steps[step].capBps;
@@ -384,29 +370,26 @@ static int bitrateFor(int step, int target)
     return qMax(MinBitrate, qMin(target, cap));
 }
 
-// The camera thread: the camera is open while we send and the link is up, and only then. Opening it
-// takes seconds, so it can't happen on the UI thread; the encoder's callbacks come on its own.
-// It also chooses the step (the size) and the bit rate from WebRTC's target: Auto goes down a step when the target
-// stays below the step's floor and up when it stays at the next step's entry, fixed qualities keep their step. A
-// step change restarts the camera, as the front/rear switch does. The bit rate is applied at each start and, while
-// encoding, when the target has moved it by RatePercent, if the phone takes that (CameraEncoder::setBitrate).
+// Opening the camera takes seconds, so it runs here, not on the UI thread. Auto steps down when the target stays below the
+// step's floor and up when it stays at the next step's entry; a step change restarts the camera. The bit rate is applied at
+// each start and, while encoding, when the target moved by RatePercent, if the phone takes it.
 void CallVideo::cameraLoop()
 {
     QElapsedTimer clock;
     clock.start();
     bool front = true;
-    int step = StartStep;               // the step the camera runs at, or ran at last
-    int startedStep = StartStep;        // the step of the last start: another one is a change of resolution
-    int cameraBps = 0;                  // what the camera is set to
-    bool midEncodeRefused = false;      // the phone won't take a bit rate while encoding: not tried again this call
-    qint64 lowSince = -1, highSince = -1; // since when the target is below the floor / at the entry; -1: it isn't
+    int step = StartStep;
+    int startedStep = StartStep;
+    int cameraBps = 0;
+    bool midEncodeRefused = false;
+    qint64 lowSince = -1, highSince = -1;
     qint64 changedAt = -StepHoldMs, rateAt = 0;
-    int cooldown = 0; // polls left before another try, after a failure
+    int cooldown = 0;
     while (!m_stopping) {
         const qint64 now = clock.elapsed();
         const bool want = m_sending && m_linked;
         const bool wantFront = m_front;
-        const int target = m_targetBps; // 0: none yet
+        const int target = m_targetBps;
         const int quality = m_quality;
         int wantStep = step;
         if (quality > 0) {
@@ -436,7 +419,6 @@ void CallVideo::cameraLoop()
             front = wantFront;
             step = wantStep;
             const int bps = bitrateFor(step, target);
-            // CameraEncoder::start() sends the size record before it starts the encoding, so before any unit.
             if (m_encoder.start(front, Steps[step].width, Steps[step].height, Fps, bps, KeyframeSeconds, m_group,
                                 m_viewfinderId)) {
                 cameraBps = bps;
@@ -444,7 +426,7 @@ void CallVideo::cameraLoop()
                 m_step = step;
                 QMetaObject::invokeMethod(this, "setWide", Qt::QueuedConnection,
                                           Q_ARG(bool, Steps[step].width * 3 != Steps[step].height * 4));
-                rateAt = clock.elapsed(); // the start took seconds
+                rateAt = clock.elapsed();
                 if (step != startedStep) {
                     changedAt = rateAt;
                     startedStep = step;
@@ -473,18 +455,16 @@ void CallVideo::cameraLoop()
             m_encoder.requestKeyframe();
         usleep(PollMs * 1000);
     }
-    m_encoder.stop(); // returns once no callback runs
+    m_encoder.stop();
 }
 
-// On the camera library's thread: one record, the encoder's unit as it is.
 void CallVideo::accessUnit(const QByteArray &annexB, qint64 tsUs, bool keyframe, int orientation)
 {
     sendRecord(1, orientation, keyframe ? 1 : 0, tsUs, annexB);
 }
 
-// From CameraEncoder::start(), on the camera thread, before the first unit of the run: the size of the units that
-// follow (type 3, u16 width and u16 height). The engine sizes WebRTC's frames by it. Sent by this thread ahead of the
-// encoding's start, and records go out one at a time under m_sendLock, so no unit passes it.
+// The size of the units that follow (type 3, u16 width and height), which the engine sizes WebRTC's frames by. Records go
+// out under m_sendLock, so no unit passes it.
 void CallVideo::cameraSize(int width, int height)
 {
     char size[4];
@@ -493,7 +473,6 @@ void CallVideo::cameraSize(int width, int height)
     sendRecord(3, 0, 0, 0, QByteArray(size, 4));
 }
 
-// One record to the engine, from the camera library's thread or the reader's.
 void CallVideo::sendRecord(int type, int orientation, int flags, qint64 tsUs, const QByteArray &payload)
 {
     if (!m_linked || quint32(payload.size()) > MaxRecord)
@@ -507,10 +486,9 @@ void CallVideo::sendRecord(int type, int orientation, int flags, qint64 tsUs, co
     putLe(p + 8, quint64(tsUs), 8);
     memcpy(p + HeaderBytes, payload.constData(), payload.size());
     QMutexLocker lock(&m_sendLock);
-    if (!m_linked) // closeLink() got in first: the descriptor may be gone
+    if (!m_linked)
         return;
     if (!LinkIo::sendAll(m_fd, record.constData(), record.size())) {
-        // The reader sees the link end by itself; until then nothing more goes out.
         qWarning("call video: a send failed, errno %d; no more video out", errno);
         m_linked = 0;
     }

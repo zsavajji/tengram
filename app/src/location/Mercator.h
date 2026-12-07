@@ -3,12 +3,11 @@
 
 #include <math.h>
 
-// The send-location page's drag (MapPicker): Telegram's map pictures are Web Mercator tiles' projection, a world 256 * 2^zoom
-// pixels wide at zoom `zoom`, so a drag of the picture is a move of its centre by as many of those pixels. Plain C++, so
-// app/tests/mercator_test.cpp checks it on the Mac.
+// A drag of the map picture moves its centre: Telegram's maps are Web Mercator, a world 256 * 2^zoom pixels wide. Plain C++
+// so a host test checks it.
 
-// Moves the centre (lat, lon, in degrees) by (dx, dy) logical pixels of the map of that zoom: x to the east, y to the south.
-// The latitude stays within ±85 (Web Mercator ends at about 85.05), the longitude is wrapped into [-180, 180).
+// Moves (lat, lon) in degrees by (dx, dy) logical pixels at that zoom: x east, y south. Latitude is held within ±85 (Web
+// Mercator ends near 85.05), longitude wrapped into [-180, 180).
 inline void mercatorPan(double &lat, double &lon, int zoom, double dx, double dy)
 {
     const double pi = 3.14159265358979323846;

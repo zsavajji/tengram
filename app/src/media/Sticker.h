@@ -8,44 +8,33 @@
 
 class EngineLink;
 
-// A sticker's picture (step 6.5b): neither Qt 4.8 nor the phone reads WebP, so libwebp decodes it here. A TGS (Lottie)
-// sticker's is its frame 0, drawn by rlottie (libtgs.so); StickerPlayer plays the rest.
+// Neither Qt 4.8 nor the phone reads WebP, so libwebp decodes it. A TGS (Lottie) sticker's picture is frame 0 from rlottie
+// (libtgs.so); StickerPlayer plays the rest.
 namespace Sticker {
-// The side of a sticker's picture and of the frames its animation is drawn at, in px.
+// Side in px of a sticker's picture and animation frames.
 const int kStickerPx = 180;
 
-// The PNG, at most kStickerPx square, of the first frame (the whole picture, for a still one) of the WebP or TGS
-// file at path, kept in data/cache/previews/ under gridPicture's name: one per sticker file, whichever message shows it.
-// Returns the PNG's path when it is there. It is made the first time by PreviewMaker, on a worker thread: until then, and
-// when the file can't be read or decoded, "". MessageModel reads id's row again when the PNG is there.
+// PNG of the first frame in cache/previews/, one per sticker file. "" until PreviewMaker makes it on a worker, or when it
+// can't be decoded.
 QString picture(const QString &id, const QString &path);
-// Whether picture's PNG of the file at path could not be made: it never will be, until the app restarts.
+// Never made until the app restarts.
 bool pictureFailed(const QString &path);
 
-// The still picture of the file at path, at most side square: a WebP's first frame, a TGS's frame 0, or a JPEG or PNG
-// thumbnail. Null on failure. Safe on a worker thread (QImage, QFile, libwebp and rlottie only): PreviewMaker makes picture's
-// PNG from it.
+// At most side square. Null on failure. Worker-safe (QImage, QFile, libwebp, rlottie only).
 QImage still(const QString &path, int side);
 
-// The PNG of the still picture of the file at path, at most side square: a WebP's first frame, a TGS's frame 0, or a
-// JPEG or PNG thumbnail. Kept in data/cache/previews/st-<side>-<hash of path>.png, made the first time; returns that
-// file's path, "" on failure. Safe on a worker thread (QImage, QFile, libwebp and rlottie only), which the picker's grid
-// and preview run it on.
+// PNG cache/previews/st-<side>-<hash of path>.png, made the first time; "" on failure. Worker-safe.
 QString gridPicture(const QString &path, int side);
 
-// Whether the file at path is a TGS: it starts with the two bytes of gzip, which a TGS is (gzipped Lottie JSON) and a
-// WebP is not. The UI looks at the file instead of asking the engine for its format, so a row already in chats.db works.
+// Starts with the two gzip bytes, which a WebP doesn't; the UI looks at the file so a row already in chats.db works.
 bool isTgs(const QString &path);
 
-// The Lottie JSON inside the TGS at path, NUL-terminated as QByteArray's own data is (rlottie takes a C string); empty
-// when the file can't be read or inflated, or the JSON is over 16 MB. Touches only QFile and zlib, so a worker thread may call it.
+// NUL-terminated for rlottie; empty when unreadable, not inflatable or over 16 MB. Worker-safe (QFile and zlib only).
 QByteArray tgsJson(const QString &path);
 
-// Asks the engine, quietly (EngineLink::requestQuiet), for the file of a sticker still on the server, the
-// first time only: asked holds the ids already asked for, and takes id when the request went out (not
-// while the engine is down). The engine's msgs event then makes the chat re-read the row. preview asks
-// for the display-size picture of a photo or the thumbnail of a video instead (media.get's preview), which
-// the row then carries as extra.preview. Returns the request's id, "" when none went out.
+// Asks the engine quietly for a sticker still on the server, once per id (asked takes id); the msgs event then re-reads the
+// row. preview asks for a photo's display-size picture or a video's thumbnail instead. Returns the request id, "" when none
+// went out.
 QString fetch(EngineLink *engine, const QString &chat, const QString &id, QSet<QString> &asked, bool preview = false);
 }
 

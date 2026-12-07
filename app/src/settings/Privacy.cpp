@@ -7,16 +7,16 @@
 #include <QLocale>
 #include <QStringList>
 
-// The most blocked people read, 50 a call (blocked.list's page); the count shown is Telegram's.
+// Telegram's count is shown; at most 500 are read, 50 a call.
 static const int kBlockedMax = 500;
 
-// The requests that only ask: a page shows their failure from the link's, and they are asked again on connecting.
+// Requests that only ask: a page shows their failure from the link's; asked again on connecting.
 static bool isAsk(const QString &cmd)
 {
     return cmd == "privacy.get" || cmd == "blocked.list" || cmd == "websites.list";
 }
 
-// The changes whose result is in privacy.get: asked again when they are done, or have failed (so a drop-down goes back).
+// Changes whose result is in privacy.get: asked again when done or failed (so a drop-down goes back).
 static bool altersInfo(const QString &cmd)
 {
     return cmd == "privacy.set" || cmd == "autodelete.set" || cmd == "account.ttl" || cmd == "topchats.set"
@@ -42,7 +42,6 @@ QObject *Privacy::link() const
     return m_engine;
 }
 
-// A QPointer, as Profile's: at app exit the page may outlive the EngineLink.
 void Privacy::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -61,8 +60,7 @@ void Privacy::setInfo(const QVariantMap &info)
     emit infoChanged();
 }
 
-// A page opened while the engine (re)starts asks before it's there: the request fails with no_engine and nothing
-// would ask again. So it's asked again on connecting.
+// A page opened while the engine (re)starts gets no_engine and nothing would ask again.
 void Privacy::onConnected()
 {
     if (!m_engine || !m_engine->connected())
@@ -75,8 +73,7 @@ void Privacy::onConnected()
         askWebsites();
 }
 
-// Every request goes through here: the other pages' Privacy hear the same replies and failures, so what is ours is
-// told by its id. Returns the request's id, "" without an engine.
+// Other pages' Privacy hear the same replies, so ours are told by id. Returns the request id, "" without an engine.
 QString Privacy::send(const QString &cmd, const QVariantMap &args)
 {
     if (!m_engine)
@@ -84,7 +81,7 @@ QString Privacy::send(const QString &cmd, const QVariantMap &args)
     const QString id = m_engine->request(cmd, args);
     if (!id.isEmpty())
         m_sent.insert(id, cmd);
-    else if (!isAsk(cmd)) // no engine: the reason is in the link's failure
+    else if (!isAsk(cmd))
         emit failed(cmd);
     return id;
 }
@@ -95,7 +92,7 @@ void Privacy::ask()
     m_infoId = send("privacy.get");
 }
 
-// The rows stay until the first page of the new ask comes, so a list asked again after an unblock does not jump.
+// The rows stay until the first page arrives, so the list doesn't jump.
 void Privacy::askBlocked()
 {
     m_wantBlocked = true;
@@ -215,13 +212,11 @@ void Privacy::disconnectAll()
     send("websites.disconnect", args);
 }
 
-// What ContactRow draws: the tile's initials, and the colour the person has in the contact picker.
 QVariantMap Privacy::blockedRow(const QVariantMap &p) const
 {
     QVariantMap row;
     row["jid"] = p["jid"];
     row["kind"] = p["kind"];
-    // The engine has no name for a chat that is not in its list.
     const QString name = p["name"].toString().isEmpty() ? tr("Unknown") : p["name"].toString();
     row["name"] = name;
     row["initials"] = initials(name);
@@ -231,7 +226,7 @@ QVariantMap Privacy::blockedRow(const QVariantMap &p) const
     return row;
 }
 
-// A picture the engine fetched for a blocked user: replaced in its row alone, so the list doesn't jump.
+// Replaced in its row alone, so the list doesn't jump.
 void Privacy::onPhoto(const QString &jid, const QString &path)
 {
     for (int i = 0; i < m_blocked->size(); ++i) {
@@ -244,8 +239,7 @@ void Privacy::onPhoto(const QString &jid, const QString &path)
     }
 }
 
-// The three lines under a website's domain: its bot, the browser and system, and where and when it was last used (the
-// address when Telegram has no place for it).
+// Lines under a domain: its bot, the browser and system, where and when last used.
 QVariantMap Privacy::websiteRow(const QVariantMap &s) const
 {
     QVariantMap row;
@@ -286,7 +280,6 @@ void Privacy::onReplied(const QString &id, const QString &cmd, const QVariant &r
         m_blockedTotal = r["total"].toInt();
         m_blockedLoaded = true;
         emit blockedChanged();
-        // The next page, until all are in or the most.
         if (!people.isEmpty() && m_blocked->size() < qMin(m_blockedTotal, kBlockedMax))
             askBlockedFrom(m_blocked->size());
     } else if (cmd == "websites.list") {
@@ -312,7 +305,7 @@ void Privacy::onReplied(const QString &id, const QString &cmd, const QVariant &r
     }
 }
 
-// The failure carries no id: the first of our requests with its cmd is the one that failed.
+// The failure carries no id: the first request with its cmd is the one that failed.
 void Privacy::onFailure()
 {
     if (!m_engine)
@@ -322,7 +315,7 @@ void Privacy::onFailure()
     if (id.isEmpty())
         return;
     m_sent.remove(id);
-    // First, so the page reads the reason from the link's failure before anything else is asked.
+    // First, so the page reads the reason from the link's failure.
     emit failed(cmd);
     if (altersInfo(cmd))
         ask();

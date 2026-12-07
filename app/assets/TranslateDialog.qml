@@ -2,27 +2,23 @@ import bb.cascades 1.4
 import tengram 1.0
 import "languages.js" as Languages
 
-// A message's translation (long-press > Translate), or its original when the card shows the translation: a dimmed
-// page with a card that scrolls, over the chat. chatCtl is the page's ChatController and defaultLang the language
-// to translate into at first (the chat's, else the phone's); a select in the card picks another, per message, and lang
-// is the one now showing. The page connects the controller's translated and translateFailed to got and failed.
-// Telegram's translation never fails for lack of network, the engine waits for it: a request that is not answered in
-// 20 s is told to the user as offline (waitTimer).
+// A message's translation (long-press > Translate), or its original when the card shows the translation: a dimmed page with a scrolling card over the chat.
+// chatCtl is the page's ChatController, defaultLang the language to translate into first; a select picks another per message, lang is the one showing.
+// The page connects translated and translateFailed to got and failed. Telegram's translation never fails for lack of network (the engine waits): a request unanswered in 20 s shows as offline (waitTimer).
 Dialog {
     id: dlg
     property variant chatCtl
     property string defaultLang
     property string lang
-    // True while the code sets the select, whose change is then not the user's pick.
+    // True while the code sets the select: its change is not the user's pick.
     property bool setting: false
     // wait: the spinner, text: the message, fail: a line
     property string mode: "wait"
     property string msgId: ""
     property string heading: ""
     property string body: ""
-    // The message as it was sent: what the select's first option, Original, shows.
     property string original: ""
-    // The screen's height, from the dim layer that fills it: the card takes at most 80 % of it.
+    // From the dim layer that fills the screen; the card takes at most 80 % of it.
     property real screenH: 0
     // languages.js's name; the phone's language when the list has it not (zh, from a zh_CN phone) from QLocale.
     function nameOf(code) {
@@ -67,8 +63,7 @@ Dialog {
         }
         setting = false
     }
-    // The user picked a language: the same message again, in it. Original is the text as sent, with no request
-    // (lang "" also drops a reply still on its way).
+    // A language was picked: the same message again in it. Original is the text as sent, with no request (lang "" also drops a reply still on its way).
     function pick(code) {
         lang = code
         if (code == "") {
@@ -165,8 +160,7 @@ Dialog {
                 textStyle.fontSizeValue: nav.bodySize * 1.1
                 textStyle.fontWeight: FontWeight.W500
             }
-            // The select is the scrolling content's first child: its open list (a hundred options, taller than the card on
-            // a Q10) scrolls with the text, and is never outside the ScrollView.
+            // The select is the scrolling content's first child: its open list scrolls with the text.
             ScrollView {
                 layoutProperties: StackLayoutProperties {
                     spaceQuota: 1

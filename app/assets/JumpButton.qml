@@ -1,10 +1,7 @@
 import bb.cascades 1.4
 
-// One of the chat's jump buttons in the bottom-right corner (ChatPage): to the newest message, to the next unread mention
-// (@), to our next message with unread reactions (the heart). Square and opaque, as the cards are; a disc in Round mode
-// (the user's ask, 2026-11-19). The glyph is an image (`image`, white, tinted) or a bold character (`glyph`). `count`, when
-// above 0, is a small badge on the top-right corner (the user, 2026-11-20). The Classic's trackpad reaches it: it takes
-// the focus, in the pressed colour, and a click (Enter) taps it.
+// Jumps to the newest message, the next unread mention (@) or our next message with unread reactions (heart). Glyph: `image` (white, tinted) or a bold `glyph`;
+// `count` above 0 is a badge. Trackpad: takes the focus, in the pressed colour; Enter taps.
 TapArea {
     id: btn
     property string image: ""
@@ -41,7 +38,7 @@ TapArea {
         textStyle.fontWeight: FontWeight.Bold
         textStyle.color: ui.palette.textOnPlain
     }
-    // The badge: a pill in Round mode (pill_s.amd, as the chat list's), a square otherwise; one digit is a disc.
+    // The badge: a pill in Round mode, a square otherwise; one digit is a disc.
     Container {
         visible: btn.count > 0
         horizontalAlignment: HorizontalAlignment.Right

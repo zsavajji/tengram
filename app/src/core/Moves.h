@@ -7,16 +7,15 @@
 #include <QPair>
 #include <QStringList>
 
-// Tells the ListView where each row and header it holds went after a reload, so a re-sort
-// moves rows instead of resetting the list and its scroll position. It maps old index paths
-// to new ones by key: a group's key, an item's key.
+// Tells the ListView where each row and header went after a reload, so a re-sort moves rows instead of resetting the scroll
+// position.
 class Moves : public bb::cascades::DataModel::IndexMapper
 {
 public:
     QStringList oldGroups;
     QList<QStringList> oldItems;
-    QHash<QString, int> groups;            // new group index, by group key
-    QHash<QString, QPair<int, int> > items; // new [g, i], by item key
+    QHash<QString, int> groups;
+    QHash<QString, QPair<int, int> > items;
 
     bool newIndexPath(QVariantList *out, int *replacement, const QVariantList &old) const
     {

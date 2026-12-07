@@ -4,20 +4,19 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// Links Telegram Desktop (Settings > Devices): the rear camera looks for the QR code its login screen shows, a
-// tg://login?token= link, and the first one found is sent to the engine (sessions.confirmQr). Back to the devices page
-// when it signs the device in; after a failure the camera looks again.
+// Links Telegram Desktop: the rear camera looks for the QR code (a tg://login?token= link) and sends the first one found to the engine (sessions.confirmQr).
+// Back to the devices page when it signs the device in; after a failure the camera looks again.
 Page {
     id: page
     // A link is on its way to the engine: no more codes are looked at until it answers.
     property bool sending: false
-    // When "Not a Telegram login code" was last shown (ms since the epoch): a code that is not one is seen on every frame.
+    // When "Not a Telegram login code" was last shown (ms since the epoch): a non-code is seen on every frame.
     property real lastNote: 0
     titleBar: PageBar {
         title: qsTr("Link desktop device")
     }
     onCreationCompleted: {
-        // Not a Connections: Cascades' QML has none. Both live and die with the page.
+        // Cascades' QML has no Connections: both live and die with the page.
         sessions.confirmed.connect(page.linked)
         sessions.failed.connect(page.refused)
         viewfinder.open(CameraUnit.Rear)
@@ -39,7 +38,6 @@ Page {
     }
     function linked() {
         linkedToast.show()
-        // Before the page goes: the camera is free for the next app at once.
         viewfinder.close()
         nav.pop()
     }

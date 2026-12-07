@@ -38,7 +38,6 @@ QObject *MediaOpener::link() const
     return m_engine;
 }
 
-// A QPointer, as ContactInfo's: at app exit the page may outlive the EngineLink.
 void MediaOpener::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -94,7 +93,6 @@ void MediaOpener::get(const QString &chat, const QString &id, const QString &kin
     m_saving = save;
     m_kind = kind;
     m_chat = chat;
-    // "" when the engine is down: request() has set the failure, and nothing is loading.
     m_reqId = m_engine->request("media.get", args);
     setLoadingId(m_reqId.isEmpty() ? QString() : id);
 }
@@ -104,7 +102,6 @@ bool MediaOpener::saving() const
     return m_saving;
 }
 
-// The engine's media.progress. Until the first one comes the bubble keeps its spinner.
 void MediaOpener::onProgress(const QString &chat, const QString &id, qint64 done, qint64 size, bool up)
 {
     if (up) {
@@ -126,7 +123,6 @@ void MediaOpener::onProgress(const QString &chat, const QString &id, qint64 done
     emit progressChanged();
 }
 
-// The engine answers the get with a "cancelled" failure, which onFailure skips.
 void MediaOpener::cancel()
 {
     if (!m_engine || m_loadingId.isEmpty())
@@ -152,20 +148,18 @@ void MediaOpener::onReplied(const QString &id, const QString &cmd, const QVarian
         emit ready(msgId, m_kind, result.toMap()["path"].toString());
 }
 
-// ponytail: a failure names no request, so an older one's, after a newer get, ends the newer
-// one's spinner too; the page's toast shows either way.
+// ponytail: a failure names no request, so an older one's failure ends a newer get's spinner too.
 void MediaOpener::onFailure()
 {
     if (m_loadingId.isEmpty() || !m_engine
         || m_engine->failure().value("cmd").toString() != "media.get"
-        || m_engine->failure().value("code").toString() == "cancelled") // cancel()'s own: a newer get may be loading
+        || m_engine->failure().value("code").toString() == "cancelled")
         return;
     m_reqId.clear();
     setLoadingId(QString());
 }
 
-// The file is in Downloads, not our sandbox, because another app can't read the sandbox
-// (phase6.md, choice 1). No target: the system picks the app by the file's type.
+// The file is in Downloads: another app can't read our sandbox. No target: the system picks the app by type.
 bool MediaOpener::openFile(const QString &path)
 {
     InvokeRequest request;
@@ -180,10 +174,7 @@ bool MediaOpener::openFile(const QString &path)
     return true;
 }
 
-// The picture editor's manifest (read on the phone, 10.3.3) takes bb.action.EDIT for image/jpeg, png, gif and bmp
-// with file:// uris, as a card. The video editor's (sys.video_editor.card, read on the phone 2026-11-19) takes
-// bb.action.EDIT for video/* with videoeditor:// uris (its own example: videoeditor:///accounts/1000/shared/camera/
-// VID_00000001.mp4): trim and crop. What either returns is logged by onCardDone.
+// Pictures use bb.action.EDIT with file:// uris; videos use sys.video_editor.card with videoeditor:// uris.
 void MediaOpener::editPicture(const QString &path)
 {
     const QString ext = QFileInfo(path).suffix().toLower();
@@ -209,9 +200,7 @@ void MediaOpener::editPicture(const QString &path)
     connect(reply, SIGNAL(finished()), this, SLOT(onInvoked()));
 }
 
-// The Contacts app's manifest (read on the Q10) takes bb.action.OPEN with text/vcard as data in the
-// request, and answers with its import screen: the name and every number. Replies like openFile's.
-// ponytail: with several contacts it may import only the first; a list to pick one if it shows.
+// ponytail: with several contacts it may import only the first; add a picker if it shows.
 void MediaOpener::importContact(const QString &vcard)
 {
     if (vcard.isEmpty())
@@ -236,14 +225,13 @@ void MediaOpener::onInvoked()
         return;
     if (reply->error() != InvokeReplyError::None) {
         qWarning() << "media: OPEN failed, error" << reply->error();
-        emit openFailed(); // no app for the type, or no access to Downloads
+        emit openFailed();
     }
     reply->deleteLater();
 }
 
-// Seen on the phone (2026-11-17): a copy saved comes back as reason "SaveDone" with its path; the original saved over
-// as reason "save" with [{"uri": "file://…"}], the same file now edited. Success is any reason but "cancel" or "closed"
-// with data that names an existing file. Every answer is logged.
+// A saved copy returns as reason "SaveDone" with its path; the original saved over, as "save" with [{"uri": "file://…"}].
+// Success is any reason but "cancel" or "closed" naming an existing file.
 void MediaOpener::onCardDone(const CardDoneMessage &done)
 {
     qDebug() << "media: card done, reason" << done.reason() << "dataType" << done.dataType() << "data" << done.data();
@@ -259,7 +247,7 @@ void MediaOpener::onCardDone(const CardDoneMessage &done)
         const QVariantList list = json.loadFromBuffer(path.toUtf8()).toList();
         path = list.isEmpty() ? QString() : list.first().toMap().value("uri").toString();
     }
-    if (path.contains("://")) // file://, or the video editor's videoeditor://
+    if (path.contains("://"))
         path = QUrl::fromPercentEncoding(path.mid(path.indexOf("://") + 3).toUtf8());
     if (QFileInfo(path).isFile())
         emit pictureEdited(path);
@@ -267,8 +255,7 @@ void MediaOpener::onCardDone(const CardDoneMessage &done)
         qWarning() << "media: the editor returned no file" << done.data();
 }
 
-// A received photo lives in the sandbox (phase6.md, choice 1), where neither Pictures nor File
-// Manager looks: Save puts a copy where both do. A copy already there is the answer.
+// A received photo lives in the sandbox, where neither Pictures nor File Manager looks.
 QString MediaOpener::saveToPictures(const QString &path)
 {
     const QString dir = "/accounts/1000/shared/photos/Tengram";
@@ -280,8 +267,8 @@ QString MediaOpener::saveToPictures(const QString &path)
     return QString();
 }
 
-// ponytail: EXIF orientation isn't applied (Qt 4.8's reader ignores it): a portrait camera photo's
-// thumbnail may lie on its side. Decoded on the UI thread, at reduced size.
+// ponytail: EXIF orientation isn't applied (Qt 4.8's reader ignores it): a portrait photo's thumbnail may lie on its side.
+// Decoded on the UI thread at reduced size.
 QVariantMap MediaOpener::photoInfo(const QString &path)
 {
     QVariantMap info;
@@ -289,7 +276,7 @@ QVariantMap MediaOpener::photoInfo(const QString &path)
     if (ext != "jpg" && ext != "jpeg")
         return info;
     QImageReader reader(path);
-    const QSize size = reader.size(); // from the header
+    const QSize size = reader.size();
     if (!size.isValid())
         return info;
     QSize to = size;
@@ -301,7 +288,7 @@ QVariantMap MediaOpener::photoInfo(const QString &path)
         return info;
     info["width"] = size.width();
     info["height"] = size.height();
-    // The engine takes at most 16 KB; a busy picture may need a lower quality.
+    // The engine takes at most 16 KB.
     for (int quality = 60; quality >= 40; quality -= 20) {
         QByteArray jpeg;
         QBuffer buffer(&jpeg);
@@ -323,10 +310,10 @@ QString MediaOpener::asJpeg(const QString &path)
     if (ext != "png")
         return QString();
     QImageReader reader(path);
-    QSize to = reader.size(); // from the header
+    QSize to = reader.size();
     if (!to.isValid())
         return QString();
-    // WhatsApp shrinks a picture to about 1600 px anyway, and a big PNG decoded whole is tens of MB.
+    // A big PNG decoded whole is tens of MB.
     if (qMax(to.width(), to.height()) > 2048) {
         to.scale(2048, 2048, Qt::KeepAspectRatio);
         reader.setScaledSize(to);
@@ -334,7 +321,7 @@ QString MediaOpener::asJpeg(const QString &path)
     const QImage image = reader.read();
     if (image.isNull())
         return QString();
-    // A PNG can be transparent, a JPEG can't be: it goes on black (the user's choice, 2026-11-13).
+    // A PNG can be transparent, a JPEG can't.
     QImage flat(image.size(), QImage::Format_RGB32);
     flat.fill(0xFF000000);
     QPainter painter(&flat);
@@ -353,7 +340,7 @@ QString MediaOpener::asJpeg(const QString &path)
 QString MediaOpener::composePreview(const QString &path)
 {
     QImageReader reader(path);
-    QSize to = reader.size(); // from the header
+    QSize to = reader.size();
     if (!to.isValid())
         return QString();
     if (to.width() > 720 || to.height() > 720) {
@@ -383,7 +370,6 @@ QVariantMap MediaOpener::videoInfo(const QString &path)
 
 QString MediaOpener::videoPoster()
 {
-    // The mark of the call and chat play discs (images/play.png): a white disc, a dark triangle, on grey.
     QImage poster(96, 96, QImage::Format_RGB32);
     poster.fill(0xFF2B2B2B);
     QPainter painter(&poster);
@@ -404,7 +390,6 @@ QString MediaOpener::videoPoster()
     return QString::fromLatin1(jpeg.toBase64().constData());
 }
 
-// The thumbnail is photoInfo's, decoded back from its base64: one place makes it.
 QVariantMap MediaOpener::fileInfo(const QString &path)
 {
     QVariantMap info;

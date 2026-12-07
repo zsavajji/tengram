@@ -17,27 +17,14 @@ class UIConfig;
 }
 }
 
-// A photo, video, audio file, document, sticker, location or contact in a card (step 6.1), mirroring
-// MediaBubble.qml. A picture is the message's thumbnail, a video with a play mark and its length; a
-// file is a row of an icon, its name and its size. A tap opens it. list is the chat page's list,
-// which holds the fetch (mediaLoadingId) and opens the file (openMedia). A sticker (step 6.5b) is
-// its picture alone, small, with no caption: the model fetches its file by itself. A TGS sticker
-// plays (StickerPlayer, docs/stickers-plan.md G2, as Settings > Chats > Animated stickers says), and
-// a tap plays it again; any other sticker does nothing on a tap. A
-// location (6.5c) is a picture too, half as tall as wide: its map (the engine's PNG, fetched after the row) with a pin
-// whose tip is on the map's centre, red, or blue while a live location runs (liveOn), or until the map is here the
-// page's colour with "Location" on it; the card's label (a live location's) and text (a venue's name and address) under it
-// are the card's, and a tap asks which maps app opens it. A contact (6.5d) is a
-// row of the system's add-contact icon, its names and its number (or "N contacts"); a tap imports
-// it into the Contacts app. A spoiler (6.6d) is a photo or video under a blurred cover with
-// "Spoiler" on it and no play mark or length: a tap takes the cover off (the model's unspoil), the
-// next opens it. The parts are all made here and shown by what the message is. Wide, in the
-// picture card, a photo or video spans the card with no air around it, and stamp() is the corner
-// at its bottom right where the card puts the time when there's no caption. A fetch shows a spinner until bytes
-// arrive, then a ring that fills (ring/ring_NN.png, the list's mediaProgress) with a cross in it: a tap cancels; its
-// text ("1.2 MB / 23 MB", mediaProgressText) takes the place of a video's length and of a file's size line. The upload
-// of a message of ours being sent shows the same, from the list's mediaUploads (by message id): a tap on it stops the
-// send.
+// A photo, video, audio file, document, sticker, location or contact in a card, mirroring MediaBubble.qml. list is the chat page's
+// list, which holds the fetch (mediaLoadingId) and opens the file (openMedia). A TGS sticker plays (StickerPlayer) and a tap plays
+// it again. A location is a picture half as tall as wide: its map with a pin on the centre (red, or blue while liveOn), or the
+// page's colour with "Location" until the map is here. A spoiler is a picture under a blurred cover: a tap takes it off (unspoil),
+// the next opens it. Wide (the picture card): the picture spans the card, and stamp() is the corner at its bottom right where the
+// time goes when there is no caption. A fetch shows a spinner until bytes arrive, then a ring that fills (mediaProgress) with a
+// cross: a tap cancels; mediaProgressText replaces a video's length and a file's size line. The upload of a message of ours being
+// sent shows the same, from mediaUploads (by message id): a tap stops the send.
 class MediaBubble : public bb::cascades::CustomControl
 {
     Q_OBJECT
@@ -45,16 +32,12 @@ public:
     MediaBubble(bb::cascades::ListView *list, bool wide = false);
 
     bb::cascades::Container *stamp() const { return m_stamp; }
-    // The same corner on a sticker, at its bottom right (MessageCard's place 4).
     bb::cascades::Container *stickerStamp() const { return m_stickerStamp; }
 
-    // A picture's corner (0 top left, 1 top right, 2 bottom right, 3 bottom left) rounded to `radius` px: a mask of
-    // images/corner.png in `behind`, the colour of what is behind the corner (the card's, or the page's where the picture is at
-    // the card's own corner), since Cascades can't clip. 0 shows none. The card sets all four when it paints (MessageCard::paintCorners).
+    // A picture's corner (0 top left, 1 top right, 2 bottom right, 3 bottom left) rounded to `radius` px: a mask of images/corner.png in
+    // `behind`, the colour of what is behind the corner, since Cascades can't clip. 0 shows none.
     void setCorner(int corner, const bb::cascades::Color &behind, int radius);
 
-    // msg is a "msg" row of MessageModel with a media: photo, video, sticker, audio, document,
-    // location or contact.
     void show(const QVariantMap &msg);
 
 private slots:
@@ -73,7 +56,6 @@ private:
     bool m_sticker;
     float m_wide; // the picture's width in the picture card, 0 elsewhere
 
-    // What the styling was last set from: restyle() runs again when one of them changes.
     bool m_styled;
     int m_body;
     int m_small;

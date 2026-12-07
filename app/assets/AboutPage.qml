@@ -1,23 +1,19 @@
 import bb.cascades 1.4
 
-// About, from the swipe-down menu beside Settings, laid out as My profile (ProfilePage.qml): the
-// logo for the picture, the app's name, its version where the number goes, then what it is, the
-// author's GitHub, the open source libraries with their licences and the app's own licence, each opening in the browser.
 Page {
     id: page
-    // The logo's animation plays while this page is on top (main.qml's onTopChanged).
+    // Plays the logo animation while this page is on top.
     property bool playsStickers: true
     titleBar: PageBar {
         title: qsTr("About")
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill // Fill from the start: a content-sized view opens narrow and grows.
+            verticalAlignment: VerticalAlignment.Fill
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 Container {
@@ -25,9 +21,6 @@ Page {
                     topPadding: ui.du(3)
                     leftPadding: ui.du(1.5)
                     rightPadding: ui.du(1.5)
-                    // 16 du is the icon's own 144 px on the Q10. The welcome page's animation (the user, 2026-11-21:
-                    // "add the tangram animation in the about"): the tangram square springs into the icon once, drawn
-                    // at the view's own px, and again on a tap (Settings::playLogo).
                     ImageView {
                         id: logo
                         horizontalAlignment: HorizontalAlignment.Center
@@ -61,7 +54,7 @@ Page {
                 Header {
                     title: qsTr("About")
                 }
-                // Padding, not margins: margins only space siblings, never from the container's edge.
+                // Padding, not margins: margins never space from the container's edge.
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topPadding: ui.du(1.5)
@@ -84,9 +77,7 @@ Page {
                     text: "github.com/zsavajji"
                     url: "https://github.com/zsavajji"
                 }
-                // What the app and its engine are built from (scripts/build-deps.sh, engine/build.sh's tgcalls and tg_owt,
-                // libtgs.so's rlottie, the fetch-*.sh scripts, app.pro), with
-                // their licences; a row opens the project's page. Names and licences stay untranslated.
+                // Names and licences stay untranslated.
                 Header {
                     title: qsTr("Open source libraries")
                 }

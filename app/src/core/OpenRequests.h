@@ -7,23 +7,19 @@
 #include <QString>
 #include <QStringList>
 
-// A tap on a chat's item in the Hub (engine/hub_qnx.go) starts or resumes the app with
-// bb.action.OPEN or VIEW. The item's id, "chat_" and the chat key (decimal, n for a minus sign), rides in the URI or
-// the data; the first match of either is the chat. The signal reaches QML as it comes; main.qml
-// holds it until the chat list is up.
+// A Hub tap starts or resumes the app with bb.action.OPEN or VIEW; the chat's item id rides in the URI or data. main.qml
+// holds the signal until the chat list is up.
 class OpenRequests : public QObject
 {
     Q_OBJECT
 public:
-    // EngineLink's manager: one per app, so an invocation can't go to an instance nobody
-    // listens on.
+    // EngineLink's manager: one per app.
     OpenRequests(bb::system::InvokeManager *manager, QObject *parent = 0);
 
 signals:
     void openChat(const QString &jid);
-    // The Share menu's file (a local path) or text; one of the two is empty.
+    // One of the two is empty.
     void shared(const QString &path, const QString &text);
-    // The Share menu's several files (two or more local paths).
     void sharedFiles(const QStringList &paths);
 
 private slots:

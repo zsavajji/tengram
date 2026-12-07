@@ -1,19 +1,17 @@
 import bb.cascades 1.4
 
-// Settings > Chats: saved as they change. Each lives in `settings`.
 Page {
     id: page
     titleBar: PageBar {
         title: qsTr("Chats")
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill // Fill from the start: a content-sized view opens narrow and grows.
+            verticalAlignment: VerticalAlignment.Fill
             Container {
                 topPadding: ui.du(2)
                 leftPadding: ui.du(2)
@@ -46,7 +44,7 @@ Page {
                         onCheckedChanged: settings.enterSends = checked
                     }
                 }
-                // The Passport's keyboard only (ChatPage.qml's focusComposer).
+                // The Passport's keyboard only.
                 Container {
                     visible: screenWidth >= 1440
                     topMargin: ui.du(3)

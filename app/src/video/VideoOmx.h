@@ -1,8 +1,6 @@
 #ifndef VIDEOOMX_H
 #define VIDEOOMX_H
 
-// Small helpers VideoDecoder's two source files share.
-
 
 #include "video/VideoDecoder.h"
 
@@ -10,7 +8,6 @@
 #include <time.h>
 #include <OMX_Core.h>
 
-// The most buffers taken on either port, whatever the component asks for.
 static const int MaxBuffers = 40;
 
 static inline double nowMs()

@@ -1,8 +1,7 @@
 import bb.cascades 1.4
 
-// One row of the Active Frame (Cover.qml), as HyperBerry's: a big count, its label and a line of detail. The text
-// column takes what the count leaves (spaceQuota 1), so a long detail is elided at the frame's edge, not run past it.
-// The detail takes the emoji style, so names' emoji draw (they do, in a cover: 0.0.1.76). A count of 0 is quiet.
+// A big count, its label and a line of detail; the text column takes what the count leaves, so a long detail is elided.
+// The detail takes the emoji style so names' emoji draw in a cover.
 Container {
     property int count: 0
     property string label
@@ -11,9 +10,8 @@ Container {
     property variant quiet
     property variant accent
     property variant emojiStyle
-    // The Passport's scale (Cover.qml): sizes are k times the Q10's.
+    // Sizes are k times the Q10's (the Passport's scale).
     property real k: 1
-    // The label's and the detail's scale, less than k (Cover.qml).
     property real kt: 1
     layoutProperties: StackLayoutProperties {
         spaceQuota: 1
@@ -26,7 +24,7 @@ Container {
         orientation: LayoutOrientation.LeftToRight
     }
     Container {
-        // On the Passport a gap after the count too: k times the Q10's left too little (the user, 2026-11-25).
+        // On the Passport a gap after the count too.
         preferredWidth: 46 * k + (k > 1 ? 18 : 0)
         verticalAlignment: VerticalAlignment.Center
         leftMargin: 0

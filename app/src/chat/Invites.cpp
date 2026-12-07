@@ -20,9 +20,7 @@ Invites::Invites(EngineLink *engine, QObject *parent)
             SLOT(onReplied(QString, QString, QVariant)));
 }
 
-// Only a cheap look at the host, not a substring ("somechat.me/x" is not ours): the engine does the real
-// parsing, and says {open: "browser"} to what isn't one. Not asked while the engine is down: the caller's
-// browser is what a link had before.
+// A cheap host check, not a substring match; the engine does the real parsing. Not asked while the engine is down.
 bool Invites::openLink(const QString &url)
 {
     static const QRegExp telegram("^(?:(?:https?://)?(?:www\\.)?(?:t\\.me|telegram\\.me|telegram\\.dog)/|tg:)",
@@ -70,7 +68,7 @@ void Invites::onReplied(const QString &id, const QString &, const QVariant &resu
             return;
         }
         const QString join = map.value("join").toString();
-        if (!join.isEmpty()) { // a public group or channel we're not in: group.join, once the user says yes
+        if (!join.isEmpty()) { // a public group or channel not joined yet: group.join once the user agrees
             m_cmd = "group.join";
             m_args.clear();
             m_args["chat"] = join;
@@ -89,7 +87,7 @@ void Invites::onReplied(const QString &id, const QString &, const QVariant &resu
     }
 }
 
-// As LinkPreview's tap does. A link written without its scheme ("t.me/x") gets one: it's only a host to the browser.
+// A link without its scheme ("t.me/x") gets one: it is only a host to the browser.
 void Invites::openBrowser(const QString &url)
 {
     if (!m_invoker)

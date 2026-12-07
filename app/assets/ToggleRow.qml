@@ -1,8 +1,7 @@
 import bb.cascades 1.4
 
-// A switch line of a settings page (Data and storage's): the title, and the switch at the right. `checked` is the
-// switch's; the page binds it to a setting and writes the setting back on `toggled`, which follows every change of the
-// switch. `active` false greys the switch out and the title with it.
+// A switch line of a settings page: the title and the switch at the right. `checked` is the switch's; the page binds it to a setting and writes it back on `toggled`.
+// `active` false greys it out.
 Container {
     id: row
     property string title
@@ -19,7 +18,6 @@ Container {
             spaceQuota: 1
         }
         verticalAlignment: VerticalAlignment.Center
-        // The switch greys itself out; the title follows.
         opacity: row.active ? 1 : 0.5
         Label {
             text: row.title

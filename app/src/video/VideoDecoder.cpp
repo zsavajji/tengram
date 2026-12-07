@@ -9,12 +9,7 @@
 #include <QDebug>
 #include <QMutexLocker>
 
-// The sequence is tools/h264gate/h264il.c's, which decoded every frame on the Q10 as root; what
-// an app may do was the question the decoder test answered (0.0.1.190). Each step is logged once per open, errors
-// by name; nothing is logged per frame.
-
 static const char *ComponentName = "OMX.qcom.video.decoder.avc";
-// The system's core first, so a different working directory or library path can't shadow it.
 static const char *CorePath = "/base/lib/libOmxCore.so";
 static const int MaxLoggedErrors = 5;
 
@@ -111,7 +106,6 @@ OMX_ERRORTYPE VideoDecoder::onEvent(OMX_HANDLETYPE, OMX_PTR app, OMX_EVENTTYPE e
             self->m_portIndex = unsigned(d2);
         }
     } else if (event == OMX_EventError) {
-        // Often a run of them (a corrupt stream); the first few by name, the count in stats().
         if (++self->m_errors <= MaxLoggedErrors)
             qWarning("video decoder: event error %s (%u)", errName(OMX_ERRORTYPE(d1)).constData(), unsigned(d2));
     }
@@ -130,8 +124,7 @@ OMX_ERRORTYPE VideoDecoder::onEmptied(OMX_HANDLETYPE, OMX_PTR app, OMX_BUFFERHEA
 
 OMX_ERRORTYPE VideoDecoder::onFilled(OMX_HANDLETYPE, OMX_PTR app, OMX_BUFFERHEADERTYPE *header)
 {
-    // Only queued here: the component's thread must not wait for the sink, and FillThisBuffer is
-    // called again from the output thread.
+    // Only queued: the component's thread must not wait for the sink.
     const Filled filled = { header, nowMs() };
     VideoDecoder *self = static_cast<VideoDecoder *>(app);
     QMutexLocker lock(&self->m_mu);
@@ -193,7 +186,6 @@ bool VideoDecoder::setUp(int width, int height, int fps, int maxAccessUnit)
     in.format.video.nFrameHeight = height;
     in.format.video.xFramerate = fps << 16;
     in.format.video.eCompressionFormat = OMX_VIDEO_CodingAVC;
-    // A buffer for the largest access unit; the component's own size is a default for its streams.
     const unsigned need = (unsigned(maxAccessUnit) + 4096 + 4095) & ~4095u;
     if (in.nBufferSize < need)
         in.nBufferSize = need;
@@ -213,7 +205,6 @@ bool VideoDecoder::setUp(int width, int height, int fps, int maxAccessUnit)
     if (m_outCount <= 0)
         return false;
 
-    // Every buffer of both ports is allocated while the state change to Idle is pending.
     {
         QMutexLocker lock(&m_mu);
         m_state = -1;
@@ -310,8 +301,7 @@ bool VideoDecoder::feed(const QByteArray &unit, qint64 ts)
 {
     if (!m_open || unit.isEmpty())
         return false;
-    // The decoder wants the SPS and PPS as a buffer of their own first; the unit that carries
-    // them goes in whole after, as the gate did.
+    // The decoder wants the SPS and PPS as a buffer of their own first.
     if (!m_cfgSent) {
         const QByteArray cfg = parameterSets(unit);
         if (!cfg.isEmpty()) {
@@ -320,7 +310,7 @@ bool VideoDecoder::feed(const QByteArray &unit, qint64 ts)
                 return false;
             m_cfgSent = true;
         } else {
-            return false; // nothing decodes before the SPS and PPS: wait for the IDR that brings them
+            return false;
         }
     }
     OMX_BUFFERHEADERTYPE *h = takeFreeInput(200);
@@ -344,7 +334,7 @@ bool VideoDecoder::feed(const QByteArray &unit, qint64 ts)
         if (m_firstUnit)
             m_firstFeedMs = t;
         if (m_sent.size() > 256)
-            m_sent.clear(); // frames the decoder never returned must not pile up
+            m_sent.clear();
         m_sent.insert(ts, t);
         m_framesIn++;
     }

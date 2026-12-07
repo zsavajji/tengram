@@ -11,20 +11,15 @@
 
 class EngineLink;
 
-// The topics of one forum (docs/protocol.md, Forum topics): the chat's rows of chats.db's `topics`, pinned first and then by
-// TDLib's order, the General topic left out when it is hidden. The model is flat ([i]) and every item is "item": a row of
-// ChatRows (the chat list's), a map of topic, name, initials ("#" for General, else the name's first letter), color
-// ("#RRGGBB", "" for none: the row takes the accent), preview, time (as a pinned chat's in the list: the clock today, the
-// day within a week, else the date), unread, muted, pinned, closed, and out and photo, which a topic has none of.
-// Made by QML in the page's attachedObjects, so it dies with the page.
+// The topics of one forum: the chat's rows of chats.db's `topics`, pinned first then TDLib's order, the hidden General topic left
+// out. Flat ([i]), every item "item": a map of topic, name, initials ("#" for General), color ("#RRGGBB", "" for none: the accent),
+// preview, time, unread, muted, pinned, closed (no out or photo). Made by QML in the page's attachedObjects.
 class TopicModel : public bb::cascades::DataModel
 {
     Q_OBJECT
-    // The EngineLink, set as ChatController's link is.
     Q_PROPERTY(QObject *link READ link WRITE setLink)
     // True from open() until topics.list has answered: the page shows a spinner while there is nothing to list.
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
-    // True when there is no topic to show.
     Q_PROPERTY(bool empty READ empty NOTIFY emptyChanged)
 public:
     explicit TopicModel(QObject *parent = 0);
@@ -49,7 +44,6 @@ signals:
     void emptyChanged();
 
 public slots:
-    // Reads the rows again (the page's uncovered() calls it too).
     void reload();
 
 private slots:
@@ -62,7 +56,7 @@ private:
 
     QPointer<EngineLink> m_engine;
     QString m_chat;
-    QString m_id; // the topics.list request we wait for
+    QString m_id; // the topics.list request awaited
     bool m_loading;
     QList<QVariantMap> m_rows;
     QTimer m_soon; // the engine sends a topics event every 50 ms while it lists: one read for a burst

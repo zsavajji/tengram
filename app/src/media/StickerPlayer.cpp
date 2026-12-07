@@ -16,8 +16,8 @@
 
 using Sticker::kStickerPx;
 
-// The thread's side: holds the loaded animation and draws a frame at each tick of its timer. Everything but the signals
-// and the slots runs on the worker's thread.
+// The worker's side: holds the animation and draws a frame at each timer tick. All but the signals and slots runs on the
+// worker's thread.
 class StickerWorker : public QObject
 {
     Q_OBJECT
@@ -26,9 +26,8 @@ public:
         : m_inFlight(inFlight), m_latest(latest), m_animation(0), m_token(0), m_frame(0), m_frames(0), m_step(1), m_loop(false),
           m_px(kStickerPx)
     {
-        // A child, so it moves to the thread with the worker.
         m_timer = new QTimer(this);
-        m_timer->setInterval(33); // 30 fps
+        m_timer->setInterval(33);
         connect(m_timer, SIGNAL(timeout()), this, SLOT(tick()));
     }
 
@@ -39,12 +38,10 @@ public:
     }
 
 public slots:
-    // Plays the TGS at path from its first frame. The animation of the last path stays loaded, so a tap that plays the same
-    // sticker again parses nothing.
+    // The last path's animation stays loaded, so replaying the same sticker parses nothing.
     void start(int token, const QString &path, bool loop, int px)
     {
         m_timer->stop();
-        // Replaced or stopped before the worker got to it: parsing it would be wasted (a fling past ten stickers parsed all ten).
         if (token != int(*m_latest))
             return;
         m_token = token;
@@ -65,7 +62,6 @@ public slots:
                 return;
             }
             m_path = path;
-            // A 60 fps sticker draws every other frame.
             m_step = qMax(1, qRound(lottie_animation_get_framerate(m_animation) / 30.0));
         }
         m_loop = loop;
@@ -75,22 +71,20 @@ public slots:
         m_timer->start();
     }
 
-    // Stops drawing; the animation stays loaded.
     void halt() { m_timer->stop(); }
 
 signals:
-    // A frame as RGBA bytes, premultiplied, start()'s px square; token is the start()'s.
+    // RGBA premultiplied, px square; token is start()'s.
     void frameReady(int token, const QByteArray &bytes);
-    // A failed load, or the last frame of a sticker that plays once.
+    // A failed load, or the last frame of a play-once sticker.
     void finished(int token);
 
 private slots:
     void tick()
     {
-        // The UI hasn't taken the last frame yet: skip drawing, but go on, or the animation would slow down with it.
+        // The UI hasn't taken the last frame: skip drawing but go on, or the animation slows down.
         if (!int(*m_inFlight)) {
             lottie_animation_render(m_animation, m_frame, m_buffer.data(), m_px, m_px, m_px * 4);
-            // rlottie's pixels are 0xAARRGGBB; ImageData's RGBA_Premultiplied wants the bytes R, G, B, A.
             QByteArray bytes(m_px * m_px * 4, 0);
             unsigned char *out = reinterpret_cast<unsigned char *>(bytes.data());
             for (int i = 0; i < m_buffer.size(); ++i) {
@@ -115,21 +109,20 @@ private slots:
     }
 
 private:
-    QAtomicInt *m_inFlight; // the player's
-    QAtomicInt *m_latest;   // the player's: the newest token it gave out
+    QAtomicInt *m_inFlight;
+    QAtomicInt *m_latest;
     Lottie_Animation *m_animation;
-    QString m_path; // of m_animation
+    QString m_path;
     int m_token;
     int m_frame;
     int m_frames;
     int m_step;
     bool m_loop;
     int m_px;
-    QVector<uint32_t> m_buffer; // reused by every frame
+    QVector<uint32_t> m_buffer;
     QTimer *m_timer;
 };
 
-// The one player, once made; setCovered() reads it without making one.
 static StickerPlayer *s_player = 0;
 
 bool StickerPlayer::s_covered = false;
@@ -146,12 +139,10 @@ StickerPlayer::StickerPlayer(QObject *parent)
       m_loop(false), m_px(kStickerPx), m_latest(0), m_inFlight(0)
 {
     m_worker->moveToThread(m_thread);
-    // The worker dies on its own thread, when the thread ends (~StickerPlayer).
     connect(m_thread, SIGNAL(finished()), m_worker, SLOT(deleteLater()));
     connect(m_worker, SIGNAL(frameReady(int, QByteArray)), this, SLOT(onFrame(int, QByteArray)));
     connect(m_worker, SIGNAL(finished(int)), this, SLOT(onFinished(int)));
     m_thread->start();
-    // Nothing plays behind the thumbnail or with the screen off.
     bb::cascades::Application *app = bb::cascades::Application::instance();
     connect(app, SIGNAL(thumbnail()), this, SLOT(stop()));
     connect(app, SIGNAL(invisible()), this, SLOT(stop()));
@@ -173,7 +164,6 @@ void StickerPlayer::play(bb::cascades::ImageView *view, const bb::cascades::Imag
     m_path = path;
     m_loop = loop;
     m_px = px;
-    // Under another page: it starts when a chat is on top again (setCovered).
     if (s_covered)
         return;
     begin();
@@ -195,7 +185,6 @@ void StickerPlayer::setCovered(bool covered)
     if (!s_player || !s_player->m_view)
         return;
     if (covered) {
-        // Paused: the view shows its still; m_view, m_path and m_loop stay so it can start again.
         ++s_player->m_token;
         s_player->m_latest.fetchAndStoreOrdered(s_player->m_token);
         QMetaObject::invokeMethod(s_player->m_worker, "halt", Qt::QueuedConnection);
@@ -218,7 +207,7 @@ bool StickerPlayer::playing(bb::cascades::ImageView *view) const
 
 void StickerPlayer::stop()
 {
-    ++m_token; // what the worker has queued is stale now
+    ++m_token;
     m_latest.fetchAndStoreOrdered(m_token);
     QMetaObject::invokeMethod(m_worker, "halt", Qt::QueuedConnection);
     if (m_view)
@@ -228,10 +217,9 @@ void StickerPlayer::stop()
 
 void StickerPlayer::onFrame(int token, const QByteArray &bytes)
 {
-    m_inFlight.fetchAndStoreOrdered(0); // taken, drawn or not: the worker may send the next
+    m_inFlight.fetchAndStoreOrdered(0);
     if (token != m_token)
         return;
-    // The view went with its card, or Off was chosen while it played.
     if (!m_view || Prefs::stickerPlay() == 2) {
         stop();
         return;
@@ -246,8 +234,7 @@ void StickerPlayer::onFrame(int token, const QByteArray &bytes)
 
 void StickerPlayer::onFinished(int token)
 {
-    // Back to the still: the card puts it back anyway at the row's next update, and a jump then would look like a glitch.
-    // A sticker's last frame is usually its first.
+    // Back to the still; a sticker's last frame is usually its first.
     if (token == m_token && m_view) {
         m_view->setImage(m_still);
         m_view = 0;

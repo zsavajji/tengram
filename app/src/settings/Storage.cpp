@@ -9,7 +9,6 @@
 #include <QtConcurrentRun>
 #include <QLocale>
 
-// Only what ask() sends: a page shows their failure from the link's, and they are asked again on connecting.
 static bool isAsk(const QString &cmd)
 {
     return cmd == "storage.get" || cmd == "network.get";
@@ -27,7 +26,6 @@ QObject *Storage::link() const
     return m_engine;
 }
 
-// A QPointer, as Privacy's: at app exit the page may outlive the EngineLink.
 void Storage::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -39,16 +37,14 @@ void Storage::setLink(QObject *link)
     }
 }
 
-// A page opened while the engine (re)starts asks before it's there: the request fails with no_engine and nothing
-// would ask again. So it's asked again on connecting.
+// A page opened while the engine (re)starts gets no_engine and nothing would ask again.
 void Storage::onConnected()
 {
     if (m_want && m_engine && m_engine->connected() && m_storage.isEmpty())
         ask();
 }
 
-// Every request goes through here: the other pages' objects hear the same replies and failures, so what is ours is
-// told by its id. Returns the request's id, "" without an engine.
+// Other pages' objects hear the same replies, so ours are told by id. Returns the request id, "" without an engine.
 QString Storage::send(const QString &cmd)
 {
     if (!m_engine)
@@ -56,7 +52,7 @@ QString Storage::send(const QString &cmd)
     const QString id = m_engine->request(cmd, QVariantMap());
     if (!id.isEmpty())
         m_sent.insert(id, cmd);
-    else if (!isAsk(cmd)) // no engine: the reason is in the link's failure
+    else if (!isAsk(cmd))
         emit failed(cmd);
     return id;
 }
@@ -78,7 +74,6 @@ void Storage::reset()
     send("network.reset");
 }
 
-// KB below 1 MB (at least 1; 0 reads "0 KB"), MB with one decimal below 1 GB, then GB with two: 3.45 GB.
 QString Storage::bytesText(double bytes) const
 {
     const QLocale locale = m_region.locale();
@@ -118,7 +113,7 @@ void Storage::onReplied(const QString &id, const QString &cmd, const QVariant &r
     }
 }
 
-// The failure carries no id: the first of our requests with its cmd is the one that failed.
+// The failure carries no id: the first request with its cmd is the one that failed.
 void Storage::onFailure()
 {
     if (!m_engine)
@@ -147,7 +142,6 @@ void Storage::clearCache()
     watcher->setFuture(QtConcurrent::run(&Settings::removeCache));
 }
 
-// An empty cache reads "0 KB", not the empty text an unknown size has.
 void Storage::onMeasured()
 {
     QFutureWatcher<qint64> *watcher = static_cast<QFutureWatcher<qint64> *>(sender());
@@ -161,7 +155,7 @@ void Storage::onCleared()
     QFutureWatcher<qint64> *watcher = static_cast<QFutureWatcher<qint64> *>(sender());
     watcher->deleteLater();
     const qint64 bytes = watcher->result();
-    // Again: a sticker cell that asked while the files were going may hold one that has since gone.
+    // A sticker cell that asked while the files were going may hold a gone one.
     StickerPicker::forgetPictures();
     emit cacheCleared(bytes > 0 ? bytesText(bytes) : QString("0 KB"));
 }

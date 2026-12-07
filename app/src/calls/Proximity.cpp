@@ -22,7 +22,7 @@ Proximity::Proximity(QObject *parent)
 Proximity::~Proximity()
 {
     if (!m_guards.isEmpty())
-        screen_input_guard_stop_events(0); // which also turns the guard off, whatever its count
+        screen_input_guard_stop_events(0);
     if (m_users > 0) {
         m_users = 1;
         drop();
@@ -46,7 +46,6 @@ void Proximity::acquire(QObject *holder)
     if (m_users++ > 0)
         return;
     keepAwake(true);
-    // Cascades has started BPS already; the sensor domain is delivered to this handler.
     subscribe(sensor_get_domain());
     if (sensor_request_events(SENSOR_TYPE_PROXIMITY) != BPS_SUCCESS)
         qWarning("proximity: sensor refused, errno %d", errno);
@@ -76,9 +75,7 @@ void Proximity::drop()
     setNear(false);
 }
 
-// The first holder turns the guard on, the last one off. request_events starts the face detection and enable lets it turn
-// the screen and the touchscreen off; stop_events ends both (the header: "forcibly disable"). Its status events come to
-// event() below, which only logs them: `near`, and with it the sound's way to the ear, stays the proximity sensor's.
+// The first holder turns the guard on, the last off. Its status events are only logged: `near` stays the sensor's.
 void Proximity::guard(QObject *holder, bool on)
 {
     if (!holder || on == m_guards.contains(holder))
@@ -98,7 +95,6 @@ void Proximity::guard(QObject *holder, bool on)
     guardGone(0);
 }
 
-// A holder left (0), or was destroyed while it asked: with none left the guard goes off.
 void Proximity::guardGone(QObject *holder)
 {
     if (holder && !m_guards.remove(holder))
@@ -139,7 +135,6 @@ void Proximity::event(bps_event_t *event)
     if (bps_event_get_domain(event) != sensor_get_domain()
         || bps_event_get_code(event) != SENSOR_PROXIMITY_READING)
         return;
-    // 0.0 is close, 1.0 far.
     setNear(sensor_event_get_proximity(event) < 0.5f);
 }
 

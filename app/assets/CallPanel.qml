@@ -1,29 +1,21 @@
 import bb.cascades 1.4
 
-// The controls of a call that isn't ringing (step 7.4): the black panel with Speaker, Mute, Video,
-// Switch camera and Hide preview (a Telegram call has no keypad, note or second call; Video turns a voice
-// call into a video one), and the red End call bar. Over the call screen's 720 px stage, whose size px()
-// scales. On a video call the panel is see-through, over the peer's picture. In Round mode (the user's ask, 2026-11-19) the
-// End call bar is a pill (rounded ends at their 20 px radius: it is a wide bar, not a square) and the cells are discs
-// behind their icons (CallToggle).
+// Over the call screen's 720 px stage, whose size px() scales.
 Container {
     id: panel
     property bool ended: false
-    // The call has video: the panel lets the picture show through.
     property bool video: false
-    // We send our video.
     property bool videoOn: false
-    // Our own preview is hidden (the sheet's previewHidden).
     property bool previewHidden: false
     property bool pressed: false
-    // How far a tall screen's panel grows up into the stage, from CallSheet (0 on a square screen).
+    // How far a tall screen's panel grows up into the stage (0 on square).
     property real lift: 0
     property bool tall: lift > 0
     signal hangup
     signal videoTapped
     signal switchTapped
     signal previewTapped
-    // Any control was tapped: the call screen holds off hiding them.
+    // Any control tapped: the call screen holds off hiding them.
     signal touched
     preferredWidth: px(720)
     preferredHeight: px(720)
@@ -39,9 +31,6 @@ Container {
         preferredHeight: panel.tall ? panel.px(497) : panel.px(305)
         background: panel.video ? Color.create("#99000000") : Color.Black
     }
-    // The stock cells: 222 x 90 px at x 18, 249 and 480, from y 432. On a tall screen they are the
-    // stock Z10's grid, 240 x 140 at x 0, 240 and 480, rows from y 240 and 390, with End call a
-    // 696 x 181 bar at y 530, handset over label.
     CallToggle {
         stacked: panel.tall
         layoutProperties: AbsoluteLayoutProperties {
@@ -72,7 +61,6 @@ Container {
             panel.touched()
         }
     }
-    // Lit while our video is off, as Mute is while muted.
     CallToggle {
         stacked: panel.tall
         layoutProperties: AbsoluteLayoutProperties {
@@ -89,7 +77,6 @@ Container {
             panel.touched()
         }
     }
-    // Needs our camera: dimmed and inert while we send nothing.
     CallToggle {
         stacked: panel.tall
         layoutProperties: AbsoluteLayoutProperties {
@@ -105,8 +92,6 @@ Container {
             panel.touched()
         }
     }
-    // Hides or shows our own preview; our video still goes out. Lit while hidden, as Mute is while
-    // muted; dimmed and inert while we send nothing, as Switch camera.
     CallToggle {
         stacked: panel.tall
         layoutProperties: AbsoluteLayoutProperties {
@@ -125,7 +110,7 @@ Container {
             panel.touched()
         }
     }
-    // The End call bar. The Classic's trackpad reaches it: it takes the focus, dark red as while pressed, and a click (Enter) ends the call.
+    // Trackpad: takes focus, dark red as pressed; Enter ends the call.
     TapArea {
         id: endBar
         layoutProperties: AbsoluteLayoutProperties {
@@ -143,9 +128,7 @@ Container {
             pill: true
             filterColor: panel.pressed || endBar.focused ? Color.create("#b3181a") : Color.create("#ff3334")
         }
-        // The content in a Container of its own, over the pill. Padding and a row, not margins in a DockLayout: margins only
-        // space siblings, never from the container's edge (pitfalls.md), which left icon and label on top of each other at
-        // the bar's edge on the Q10 (0.0.1.187). The stock handset at x 32 and the label at x 114.
+        // Padding, not margins: margins never space from the container's edge.
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill

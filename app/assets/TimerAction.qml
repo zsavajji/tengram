@@ -1,10 +1,8 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// ⋮ → Self-destruct timer, in a secret chat (docs/protocol.md, chat.ttl), out of ChatPage.qml to keep that file short. A
-// tap on a time sets it for the messages sent from then on, 0 turns it off; the timer shows in the chat as a service
-// message, which the engine writes. Added by the page for secret chats only (ActionItem has no visible), and enabled
-// while the chat is ready: a pending or a closed one can't take it.
+// ⋮ → Self-destruct timer, in a secret chat: a tap on a time sets it for the messages sent from then on, 0 turns it off.
+// Added by the page for secret chats only (ActionItem has no visible), enabled while the chat is ready.
 ActionItem {
     id: action
     property string jid
@@ -13,11 +11,9 @@ ActionItem {
     imageSource: "asset:///images/timer_action.png"
     ActionBar.placement: ActionBarPlacement.InOverflow
     enabled: ready
-    // Telegram's own choices, in seconds: off, 1 to 5 s, 10, 15, 30 s, 1 min, 1 h, 1 day, 1 week.
     property variant times: [0, 1, 2, 3, 4, 5, 10, 15, 30, 60, 3600, 86400, 604800]
     property bool filled: false
     onTriggered: {
-        // Filled here: a SystemListDialog has no onCreationCompleted (ChatList.qml).
         if (!filled) {
             filled = true
             chooser.appendItem(qsTr("Off"))
@@ -40,7 +36,7 @@ ActionItem {
             id: ttlFailed
             body: qsTr("Couldn't set the timer")
         },
-        // A tap chooses (dismissOnSelection, as PinnedAction's), so the confirm button goes.
+        // A tap chooses (dismissOnSelection): no confirm button.
         SystemListDialog {
             id: chooser
             title: qsTr("Self-destruct timer")

@@ -17,14 +17,13 @@
 using namespace bb::cascades;
 
 namespace {
-// The QML file's name: the translations of MessageItem.qml's strings (tengram_it.ts) apply.
+// MessageItem.qml's strings.
 const char *const kContext = "MessageItem";
 }
 
-// What a card does when touched: its long-press menu, the join button and a tapped link.
 
-// The menu's title is when the message was sent, the day in full; ours have their state under it,
-// in words, since the title cannot hold the ticks' pictures (the user asked for both, 2026-11-08).
+// The menu's title is when the message was sent, the day in full; ours have their state under it, in words (the title can't hold
+// the ticks' pictures).
 void MessageCard::fillMenu()
 {
     m_menu->setTitle(str("stamp"));
@@ -58,9 +57,8 @@ void MessageCard::onPopulating()
         m_votes->setEnabled(flag("poll") && !deleted);
     if (m_download)
         m_download->setEnabled(!deleted && !flag("secret") && (str("media") == "doc" || str("media") == "audio"));
-    // A live location still running: ours to stop, extend or alert from, theirs to alert from where we may write. In the menu
-    // only then, before Copy, and out of it for every other row this card shows (a photo, a video, a place): populating is
-    // where the set is changed before the menu shows, and a removed action stays the set's child, to go back in.
+    // A live location still running: ours to stop, extend or alert from, theirs to alert from where we may write. In the menu only
+    // then, and out of it for every other row (populating changes the set; a removed action stays the set's child).
     if (m_live) {
         const bool wanted = flag("liveOn") && !deleted && (flag("out") || !readOnly);
         const bool there = m_menu->indexOf(m_live) >= 0;
@@ -77,8 +75,7 @@ void MessageCard::onPopulating()
     m_deleteMe->setEnabled(!readOnly);
 }
 
-// The menu's letters (the user's ask, 2026-11-17), as the Hub's: on from populating, which the menu
-// reads them at, until it hides. Left on, they ate the letters typed into the page (bb10-pitfalls).
+// The menu's letters, as the Hub's: on from populating until it hides. Left on, they eat the letters typed into the page.
 void MessageCard::setKeys(bool on)
 {
     foreach (AbstractShortcut *key, m_keys)
@@ -108,30 +105,24 @@ ActionItem *MessageCard::action(const char *title, const char *icon, const char 
 void MessageCard::makeActions()
 {
     m_reply = action(QT_TRANSLATE_NOOP("MessageItem", "Reply"), "file:///usr/share/icons/bb_action_reply.png", SLOT(onReply()), "r");
-    // The icon is the emoji picker's action (step 5.11); the bar opens over the composer.
     m_react = action(QT_TRANSLATE_NOOP("MessageItem", "React"), "asset:///images/emoji.png", SLOT(onReact()), "a");
     m_forward = action(QT_TRANSLATE_NOOP("MessageItem", "Forward"), "file:///usr/share/icons/bb_action_forward.png", SLOT(onForward()), "f");
     // The post's comments, where the line under the card is out of the trackpad's reach (onPopulating).
     m_commentsItem = action(QT_TRANSLATE_NOOP("MessageItem", "Comments"), "file:///usr/share/icons/bb_action_sendtextmessage.png", SLOT(onComments()), "m");
     if (m_rich) {
-        // Who chose what in a poll (the user's request, 0.0.1.132), as the counts' tap shows it per option.
         m_votes = action(QT_TRANSLATE_NOOP("MessageItem", "View votes"), "file:///usr/share/icons/ic_accept.png", SLOT(onVotes()), "v");
-        // A file into the phone's Downloads, where File Manager shows it (the user's ask, 2026-11-18).
         m_download = action(QT_TRANSLATE_NOOP("MessageItem", "Download"), "asset:///images/save_action.png", SLOT(onDownload()), "s");
     }
-    // A live location's stop, extension and proximity alert (the page's liveMenu, LiveActions.qml). A location is always the
-    // picture card, so only that one has it.
+    // A live location's menu (the page's liveMenu): only the picture card has it.
     if (m_head)
         m_live = action(QT_TRANSLATE_NOOP("MessageItem", "Live location…"), "file:///usr/share/icons/ic_map_all.png",
                         SLOT(onLiveMenu()), "l");
     // /usr/share/icons has no copy icon: this one is the stock Text Messages app's.
     m_copy = action(QT_TRANSLATE_NOOP("MessageItem", "Copy"), "asset:///images/copy.png", SLOT(onCopy()), "c");
-    // Opens the translation dialog, or the original of a message already shown translated (onPopulating).
     m_translate = action(QT_TRANSLATE_NOOP("MessageItem", "Translate"), "asset:///images/translate_action.png", SLOT(onTranslate()), "t");
     m_edit = action(QT_TRANSLATE_NOOP("MessageItem", "Edit"), "file:///usr/share/icons/ic_edit.png", SLOT(onEdit()), "e");
     m_revoke = action(QT_TRANSLATE_NOOP("MessageItem", "Delete for everyone"), "file:///usr/share/icons/bb_action_delete.png",
                       SLOT(onRevoke()), "x");
-    // "Delete for me" is a DeleteActionItem, which the system puts last.
     m_deleteMe = new DeleteActionItem();
     m_deleteMe->setTitle(Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Delete for me")));
     connect(m_deleteMe, SIGNAL(triggered()), this, SLOT(onDeleteMe()));
@@ -144,18 +135,15 @@ void MessageCard::makeActions()
 
 void MessageCard::onReply() { Card::call(m_list, "reply", m_msg); }
 
-// A tap on a quote: the page goes to the message it quotes (the user's ask, 2026-11-17).
 void MessageCard::onQuote()
 {
     if (!str("quoteId").isEmpty())
         Card::call(m_list, "openQuote", m_msg);
 }
 
-// Swipe left to reply (the user, 2026-11-08): the card follows the finger up to 56 px left; let go
-// past 36 px and it replies, as the menu's Reply does. Either way it slides back. A touch that moves
-// up or down first is the list's scroll, and the card stays put. The release counts where the finger
-// left, not the card's last move: a quick flick's last move is short of where it ends (the user,
-// 2026-11-16: the card slid and no reply came).
+// Swipe left to reply: the card follows the finger up to 56 px left; past 36 px it replies, as the menu's Reply does; either way it
+// slides back. A touch that moves up or down first is the list's scroll. The release counts where the finger left: a flick's last
+// move is short of where it ends.
 void MessageCard::onTouch(TouchEvent *event)
 {
     const float full = 56;
@@ -181,16 +169,15 @@ void MessageCard::onTouch(TouchEvent *event)
         return;
     }
     if (m_swipe != 1) { // up or cancel
-        // A tap (no move) on a card whose text has a covered spoiler takes the cover off, wherever on the card it lands,
-        // as Telegram's apps open every spoiler of a message at once.
+        // A tap (no move) on a card with a covered spoiler takes the cover off, wherever it lands, as Telegram's apps open every spoiler
+        // of a message at once.
         MessageModel *model = qobject_cast<MessageModel *>(m_list->dataModel());
         if (m_swipe == 0 && event->isUp() && model && flag("veiled"))
             model->unspoil(str("id"));
         return;
     }
     m_swipe = 0;
-    // A cancel counts as a let-go: it is the list taking the touch once a long swipe drifts up or down (the user,
-    // 2026-11-17: two swipes in three missed, every one cancelled 270-720 px out, none let go short).
+    // A cancel counts as a let-go: it is the list taking the touch once a long swipe drifts up or down.
     const bool reply = qMin(dx, m_root->translationX()) <= -enough;
     if (!reply)
         qDebug("swipe: no reply, %s at %.0f px", event->isUp() ? "up" : "cancelled", dx);
@@ -210,7 +197,6 @@ void MessageCard::onTranslate() { Card::call(m_list, "translate", m_msg); }
 void MessageCard::onEdit() { Card::call(m_list, "edit", m_msg); }
 void MessageCard::onRevoke() { Card::call(m_list, "deleteForEveryone", str("id")); }
 void MessageCard::onDeleteMe() { Card::call(m_list, "deleteForMe", str("id")); }
-// A tap on a chip adds our reaction of its emoji, or takes it back when it is ours (the page's toggleReaction).
 void MessageCard::onChip()
 {
     QObject *box = sender() ? sender()->parent() : 0;
@@ -218,9 +204,8 @@ void MessageCard::onChip()
         Card::call(m_list, "toggleReaction", str("id"), box->property("emoji"), box->property("mine"));
 }
 
-// A tap on the sender's tile in a group: their page (the page's openPerson). Only the run's tile with the picture or
-// initials, not the empty spacer beside the run's other messages, and only a person: a negative id is a channel or a
-// group writing as itself.
+// A tap on the sender's tile in a group: their page (openPerson), only a person (a negative id is a channel or group writing as
+// itself).
 void MessageCard::onTile()
 {
     const QString id = str("senderId");
@@ -228,13 +213,11 @@ void MessageCard::onTile()
         Card::call(m_list, "openPerson", id, str("sender"));
 }
 
-// The page's invites (main.cpp's Invites), which the list holds as `joiner`.
 Invites *MessageCard::joiner() const
 {
     return qobject_cast<Invites *>(qvariant_cast<QObject *>(m_list->property("joiner")));
 }
 
-// Join group: asks at once, by the first line of the card's text.
 void MessageCard::onJoin()
 {
     Invites *invites = joiner();
@@ -242,7 +225,6 @@ void MessageCard::onJoin()
         invites->openCard(str("invite"), str("id"), str("text").split("\n").first());
 }
 
-// A tap on a code block's box (fillBlocks) copies its code; the page says so (copyCode).
 void MessageCard::onBlock()
 {
     QObject *box = sender() ? sender()->parent() : 0;
@@ -253,7 +235,7 @@ void MessageCard::onBlock()
 void MessageCard::onLink(ActiveTextTriggeredEvent *event)
 {
     const QString href = event->href().toString();
-    qDebug("link: a tap on a %s link", qPrintable(href.section(':', 0, 0))); // the kind alone: a spoiler's own link never came (1.0.5.192)
+    qDebug("link: a tap on a %s link", qPrintable(href.section(':', 0, 0))); // the kind alone
     if (href.startsWith("hbcopy:")) {
         event->abort(); // ours: code (Markup.h), which a tap copies
         const QStringList at = href.mid(7).split(',');

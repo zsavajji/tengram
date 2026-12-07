@@ -14,15 +14,12 @@
 
 namespace {
 
-// Raised by engineReconnected(). A connection opened under an older number is stale.
+// Raised by engineReconnected(); a connection opened under an older number is stale.
 int generation = 0;
-// By connection name: the generation it was last opened in.
 QHash<QString, int> openedIn;
-// open() runs on the UI thread and on the chat list's reader: this guards the two above, and is not held across the
-// opening or the keying.
+// Guards the two above across the UI thread and the chat list's reader; not held while opening.
 QMutex mutex;
 
-// db.key: 64 hex characters, "" when the file is missing or isn't that.
 QString readKey()
 {
     QFile file(QDir::homePath() + "/db.key");
@@ -39,9 +36,7 @@ QString readKey()
     return key;
 }
 
-// The key is the first statement on the connection, and a raw key (no key derivation). A wrong or missing
-// key raises no error there: the first real statement fails with "file is not a database", so one SELECT
-// proves it. The queries end here, before the caller may close the connection.
+// A wrong key raises no error at keying: the first statement fails with "file is not a database", so one SELECT proves it.
 bool keyed(QSqlDatabase &db, const QString &key)
 {
     QSqlQuery q(db);
@@ -61,8 +56,7 @@ bool keyed(QSqlDatabase &db, const QString &key)
 QSqlDatabase ChatsDb::open(const QString &connectionName)
 {
     if (!QSqlDatabase::contains(connectionName)) {
-        // The driver is Qt 4.8's SQLite one on SQLCipher (QSQLCipherDriver: the phone's QtSql has a
-        // QSQLiteDriver already); the connection takes it over.
+        // Qt 4.8's SQLite driver on SQLCipher; the phone's QtSql already has a QSQLiteDriver.
         QSqlDatabase added = QSqlDatabase::addDatabase(new QSQLCipherDriver, connectionName);
         added.setDatabaseName(QDir::homePath() + "/chats.db");
         added.setConnectOptions("QSQLITE_OPEN_READONLY");

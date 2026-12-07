@@ -1,14 +1,9 @@
 import bb.cascades 1.4
 
-// Search in a chat (step 5.10), over the messages: the field, the match it is on out of all of
-// them, and ▲ ▼ ✕. Enter, or ▲, goes to the next older match, ▼ to the next newer one. The search
-// runs on Telegram's server (find, the page asks the engine's chat.find), over the chat's whole history and
-// with Telegram's own matching, as its app does, and not over the cache; the answer comes to take(). It runs on Enter and not
-// on each key: a jump can load days of messages, and typing should not start that. Typing drops the last search, so the
-// first Enter after it searches again and lands on the newest match.
+// Search in a chat: the field, the match it is on out of all of them, and ▲ ▼ ✕. Enter or ▲ goes to the next older match, ▼ to the next newer.
+// The search runs on Telegram's server (chat.find; the answer comes to take()), on Enter, not on each key: a jump can load days of messages. Typing drops the last search.
 Container {
     id: bar
-    // The chat's jid, set by the page.
     property string jid
     // The ids found, newest first, and the one the page is on (-1 before the first jump).
     property variant matches: []
@@ -18,20 +13,16 @@ Container {
     property bool asking: false
     // The field's keys also reach the page's KeyListener, which would hand them to the composer.
     property bool typing: field.focused
-    // Whether ▲ and ▼ have a match their way; one with none is dimmed (Q10, 0.0.1.123: they
-    // never changed). Before a search, ▲ (as Enter) searches once there is text. Set from
-    // textChanging: the field's text notifies only when it is committed.
+    // Whether ▲ and ▼ have a match their way (dimmed if not). Set from textChanging: the field's text notifies only when committed.
     property bool hasText: false
     property bool canOlder: searched ? at + 1 < matches.length : hasText
     property bool canNewer: at > 0
     signal jump(string id)
-    // Asks the server for the messages with this text; the page answers with take().
     signal find(string text)
     signal closed()
     visible: false
     horizontalAlignment: HorizontalAlignment.Fill
     background: ui.palette.plain
-    // As the reply bar's: the field sat against the screen's edge (Q10, 0.0.1.122).
     leftPadding: ui.du(1.5)
     topPadding: ui.du(0.5)
     bottomPadding: ui.du(0.5)
@@ -42,7 +33,7 @@ Container {
         visible = true
         field.requestFocus()
     }
-    // The Q10 has no Escape: the ✕ is the way out. It takes the tint off through closed().
+    // The Q10 has no Escape: the ✕ is the way out; it takes the tint off through closed().
     function close() {
         field.text = ""
         matches = []
@@ -52,8 +43,7 @@ Container {
         visible = false
         closed()
     }
-    // The server's answer: the ids found, newest first. Nothing when the text changed since (asking is off then), so a late
-    // answer never lands on another text.
+    // The server's answer: the ids found, newest first. Nothing when the text changed since, so a late answer never lands on another text.
     function take(ids) {
         if (!asking) {
             return
@@ -95,7 +85,6 @@ Container {
         hintText: qsTr("Search in chat")
         input {
             submitKey: SubmitKey.Search
-            // Enter again steps on, and the field keeps the keyboard.
             submitKeyFocusBehavior: SubmitKeyFocusBehavior.Keep
             onSubmitted: bar.older()
         }
@@ -115,7 +104,6 @@ Container {
         textFormat: TextFormat.Plain
         textStyle.color: ui.palette.secondaryTextOnPlain
     }
-    // In the counter's place while the server's answer is out (the user, 2026-11-25: a spinner, not "…").
     ActivityIndicator {
         visible: bar.asking
         running: bar.asking
@@ -124,9 +112,7 @@ Container {
         preferredWidth: ui.du(5)
         preferredHeight: ui.du(5)
     }
-    // Each is a touch target the size of an action column (9 du), as the chat list's ✕. The Classic's trackpad reaches them:
-    // FocusPolicy.Key, not KeyAndTouch, so a touch leaves the focus, and the keyboard, in the field; one with the focus is lit
-    // as the pressed colour, and a click (Enter) does what a tap does.
+    // A touch target the size of an action column. The trackpad reaches them: FocusPolicy.Key, so a touch leaves the focus in the field; the focused one is lit, Enter taps.
     TapArea {
         id: olderBtn
         verticalAlignment: VerticalAlignment.Center

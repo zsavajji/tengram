@@ -12,19 +12,18 @@
 
 #include "media/PreviewMaker.h"
 
-// The round copies roundPhoto has made, by the picture's path, size and time: a list scrolling asks again and again. Emptied
-// with the cache, which holds the files.
+// By path, size and time. Emptied with the cache.
 static QHash<QString, QString> s_round;
-// roundPhotoSoon's: by the picture's path alone.
+// By path alone.
 static QHash<QString, QString> s_roundSoon;
-// roundGeneration's count: raised on the UI thread, read on the chat list's reader.
+// Raised on the UI thread, read on the chat list's reader.
 static QAtomicInt s_roundGen(0);
 
 void roundClear()
 {
     s_roundSoon.clear();
-    s_round.clear(); // the round pictures' names: their files are about to go
-    s_roundGen.ref(); // and the chat list's reader forgets the ones it found
+    s_round.clear();
+    s_roundGen.ref();
 }
 
 int roundGeneration()
@@ -32,14 +31,8 @@ int roundGeneration()
     return s_roundGen.fetchAndAddOrdered(0);
 }
 
-// Round mode's pictures (the user's ask, 2026-11-19): the file is read scaled to `size` px on its short side at most (160 for a
-// tile, 74 px on the Classic; 400 for a profile page's, 20 du, the user, 2026-11-19: 160 was blurred there), cut to its centre
-// square and painted into a transparent image through an ellipse brush, which has anti-aliased edges where a clip path has
-// none. Named by an md5 of the path, the size and the file's time, in data/cache/round/: a new picture is a new file (the
-// profile's own is rewritten under one path), a size has its own, and one already made is not drawn again.
-// ponytail: never pruned (about 15 KB a tile, 100 KB a profile picture); Clear cache empties it. Prune it with the other
-// caches if it ever grows.
-// The round copy's file for a picture: named by an md5 of the path, the size and the file's time (modified, in seconds).
+// Painted through an ellipse brush: a clip path has no anti-aliased edge.
+// ponytail: never pruned; Clear cache empties it. Prune with the other caches if it grows.
 static QString roundFilePath(const QString &path, int size, uint modified)
 {
     const QString key = path + QChar('@') + QString::number(size) + QChar('@') + QString::number(modified);
@@ -55,12 +48,11 @@ QString roundFileOf(const QString &path)
     return roundFilePath(path, 160, file.lastModified().toTime_t());
 }
 
-// The disc itself: the picture read scaled and painted into a transparent image, null when it can't be read. It touches
-// only QImageReader, QImage and QPainter on a QImage, so a worker thread may call it (PreviewMaker does).
+// Worker-safe: only QImageReader, QImage and QPainter on a QImage.
 QImage roundImage(const QString &path, int size)
 {
     QImageReader reader(path);
-    QSize to = reader.size(); // from the header
+    QSize to = reader.size();
     if (!to.isValid())
         return QImage();
     if (qMin(to.width(), to.height()) > size) {
@@ -105,16 +97,12 @@ QString roundPhoto(const QString &path, int size)
     return out;
 }
 
-// roundPhotoSoon's memory (the header says what it is for): picture path -> its round file, "" while it is being made.
-// Emptied with the cache (forgetRound), filled by roundKnown, and per picture when it isn't there (roundForget).
+// path -> round file, "" while being made.
 QString roundPhotoSoon(const QString &path)
 {
     const QHash<QString, QString>::const_iterator known = s_roundSoon.constFind(path);
     if (known != s_roundSoon.constEnd())
         return known.value();
-    // Not known yet: a worker looks for the copy and makes it if it isn't there (PreviewMaker's RoundPicture, with no
-    // target: it finds it, roundFileOf), and tells roundKnown. "" here meanwhile, and no file looked at on the UI thread:
-    // two checks for each picture scrolled to held the chat list 6 s on the Classic (1.0.6.210).
     s_roundSoon.insert(path, QString());
     PreviewMaker::instance()->want("round:" + path, PreviewMaker::RoundPicture, path, QString());
     return QString();

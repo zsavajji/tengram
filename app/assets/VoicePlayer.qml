@@ -1,10 +1,8 @@
 import bb.cascades 1.4
 import bb.multimedia 1.4
 
-// The chat page's one voice-note player (step 4.3b). Starting a note stops the one playing; the
-// page's destruction ends it. The bubbles read playingId, loadingId, paused, posMs and durMs
-// through the page's list. While a note plays
-// the proximity sensor is held, and at the ear the note moves to the handset (step 7.5).
+// The chat page's one voice-note player. Starting a note stops the one playing; the page's destruction ends it. The bubbles read playingId, loadingId, paused, posMs and durMs through the page's list.
+// While a note plays the proximity sensor is held, and at the ear the note moves to the handset.
 MediaPlayer {
     id: player
     property string jid
@@ -17,13 +15,10 @@ MediaPlayer {
     property bool paused: mediaState == MediaState.Paused
     property int posMs: Number(position) || 0
     property int durMs: Number(duration) || 0
-    // Playing now.
     property bool held: playingId != "" && !paused
-    // The handle may change while playing ("seamlessly", MediaPlayer.hpp); 0 is the default output.
+    // The handle may change while playing; 0 is the default output.
     property bool atEar: held && proximity.near && settings.earSensor // off in Settings for a sensor that misreads
-    // The sensor is held: while a note plays, and after it ends for as long as the phone stays at the ear. A note that ended
-    // at the ear let the sensor go at once, so the screen came back under the cheek. The acquire and the release follow this
-    // one flag, so they stay paired; held by the player itself, so its destruction with the chat page releases it (Proximity).
+    // The sensor is held while a note plays and, after it ends, as long as the phone stays at the ear: releasing at once brought the screen back under the cheek.
     property bool watching: false
     property bool near: proximity.near
     function watch() {
@@ -35,16 +30,13 @@ MediaPlayer {
     }
     onHeldChanged: watch()
     onNearChanged: watch()
-    // At the ear, a note playing or just ended: the page covers itself in black (ChatPage).
     property bool covered: watching && proximity.near && settings.earSensor
-    // And the system's Screen Input Guard is on meanwhile: at the ear the display and the touchscreen go off (the page's
-    // black cover stops only the touches inside the page; the user, 2026-11-27).
+    // Screen Input Guard switches the display and touchscreen off at the ear; the page's black cover stops only touches inside the page.
     property bool guarded: watching && settings.earSensor
     onGuardedChanged: proximity.guard(player, guarded)
     onAtEarChanged: audioManagerHandle = atEar ? proximity.earHandle() : 0
     // Anything but a failed download, which the bubble shows as retry.
     signal failed
-    // No engine: the request never went.
     signal offline
     statusInterval: 100
     onPlaybackCompleted: {
@@ -71,8 +63,7 @@ MediaPlayer {
         }
         loadingId = id
     }
-    // A touch on a bubble's waveform: the note playing or paused moves there; another starts there, as a tap
-    // starts it (toggle), and pendingMs holds the point only while that request is in flight.
+    // A touch on a bubble's waveform: the note playing or paused moves there; another starts there. pendingMs holds the point only while that request is in flight.
     function seek(id, ms) {
         if (playingId == id) {
             seekTime(ms)

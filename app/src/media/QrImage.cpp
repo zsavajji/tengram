@@ -19,8 +19,7 @@ QVariant QrImage::image(const QString &text, int size)
         return QVariant();
     uint8_t temp[qrcodegen_BUFFER_LEN_MAX];
     uint8_t code[qrcodegen_BUFFER_LEN_MAX];
-    // LOW keeps the version small, so the modules big on a 720 px screen; boostEcl raises it
-    // for free when it fits.
+    // LOW keeps the version small, so the modules are big; boostEcl raises it for free when it fits.
     if (!qrcodegen_encodeText(text.toUtf8().constData(), temp, code, qrcodegen_Ecc_LOW,
                               qrcodegen_VERSION_MIN, qrcodegen_VERSION_MAX, qrcodegen_Mask_AUTO, true))
         return QVariant();

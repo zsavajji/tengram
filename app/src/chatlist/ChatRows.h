@@ -22,11 +22,8 @@ class UIConfig;
 }
 }
 
-// The rows of the chat lists, in C++ as the message cards are (MessageCards.h): a row is built once,
-// in createItem, and filled on each recycle, in updateItem, with setters in place of QML's bindings.
-// ChatList.qml sets it as the list's listItemProvider; the rows reach the work through the list's
-// functions and properties. Types: "header" and "item". A forum's topics (TopicModel) are items of the same rows,
-// in a list with topicList set.
+// The rows of the chat lists, in C++ like the message cards. Types: "header" and "item" (a forum's topics are items too, in a list
+// with topicList set).
 class ChatRows : public bb::cascades::ListItemProvider
 {
     Q_OBJECT
@@ -41,21 +38,15 @@ private:
     QPointer<bb::cascades::ListView> m_list; // the list whose text size change is wired
 };
 
-// One row of a chat list (PLAN.md §7), mirroring ChatRow.qml (gone since this port): at least 9.4 du
-// (85 px on the Q10, the stock Text Messages row), then a 2 px separator. chat is a row of
-// ChatListModel. Every part is built at once, in the constructor, and shown or hidden by show(): the
-// row is small. Every text that can hold emoji takes the list's shared emoji style: a FontFaceRule's
-// font reaches only the styles built on it (Q10, 2026-10-31). Its percentages are the system styles'
-// sizes as measured on the Q10. 100 % draws capitals 20 px tall, the tile's TitleText 24 px (118 %).
-// The name 115 % and the preview 90 %: the cards' 105 and 85, capitals 2 and 1 px taller (the user,
-// 2026-11-08). Both grow with the text size setting.
+// One row of a chat list: at least 9.4 du, then a 2 px separator. Every part is built at once and shown or hidden by show().
+// Emoji-holding texts take the list's shared emoji style (a FontFaceRule's font reaches only styles built on it). Sizes are
+// percentages of the system styles: name 115 %, preview 90 %, initials 118 %.
 class ChatRow : public bb::cascades::CustomControl, public bb::cascades::ListItemListener
 {
     Q_OBJECT
 public:
     ChatRow(bb::cascades::ListView *list);
 
-    // chat is a row of ChatListModel.
     void show(const QVariantMap &chat);
 
     // ListItemListener: a press tints the row; selection isn't used.
@@ -96,7 +87,7 @@ private:
 
     bb::cascades::Container *m_root; // carries the press colour, the separator included
     bb::cascades::Container *m_row;
-    bb::cascades::Container *m_col; // the name and preview lines
+    bb::cascades::Container *m_col;
     bb::cascades::Container *m_tile;
     bb::cascades::ImageView *m_disc; // Round mode's colour of the tile
     bb::cascades::ImageView *m_photo;
@@ -112,12 +103,12 @@ private:
     bb::cascades::Label *m_preview;
     bb::cascades::Container *m_bottom;    // the row's last line, which makeAt() adds the @ to
     bb::cascades::Container *m_at;        // an unread mention: "@" on a disc (a square), before the count; 0 until a mention
-    bb::cascades::ImageView *m_atDisc;    // Round mode: its disc
+    bb::cascades::ImageView *m_atDisc;
     bb::cascades::Container *m_badge;
     bb::cascades::ImageView *m_badgePill; // Round mode: the badge's colour, under the count (Cascades has no radius)
     bb::cascades::Label *m_count;
     bb::cascades::Container *m_dot;
-    bb::cascades::ImageView *m_dotDisc; // Round mode: the dot as a disc
+    bb::cascades::ImageView *m_dotDisc;
     bb::cascades::Container *m_sep;
 
     bb::cascades::ActionSet *m_menu;
@@ -128,7 +119,7 @@ private:
     bb::cascades::ActionItem *m_muteItem;
     bb::cascades::ActionItem *m_translateItem;
     bb::cascades::ActionItem *m_archiveItem;
-    bb::cascades::ActionItem *m_clearItem;  // Clear chat
+    bb::cascades::ActionItem *m_clearItem;
     bb::cascades::AbstractActionItem *m_deleteItem; // Delete chat, Leave group or Unfollow channel: a DeleteActionItem, red, last
 };
 

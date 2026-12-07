@@ -1,8 +1,7 @@
 import bb.cascades 1.4
 
-// A tappable line of a settings page (Privacy and security's): the title, a dimmer line under it when `subtitle` has
-// text, a 2 px separator, lit while pressed. A tap is the `tapped` signal; the page says what it does. The Classic's trackpad
-// reaches it too (the user, 2026-11-20: it couldn't): it takes the focus, is lit while it has it, and a click (Enter) taps it.
+// A tappable line of a settings page: the title, a dimmer line under it when `subtitle` has text, a separator, lit while pressed; a tap is `tapped`.
+// The trackpad reaches it: it takes the focus, is lit with it, Enter taps.
 TapArea {
     id: row
     property string title

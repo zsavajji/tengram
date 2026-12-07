@@ -2,12 +2,9 @@
 
 #include <string.h>
 
-// The stream and picture formats VideoDecoder deals in: Annex-B access units in, Qualcomm's
-// tiled NV12 out.
-
 struct Nal
 {
-    int start; // of the start code, its leading zero of a 4-byte one included
+    int start;
     int type;
 };
 
@@ -18,7 +15,6 @@ static QList<Nal> scanNals(const QByteArray &d)
     const int n = d.size();
     for (int i = 0; i + 3 < n; i++) {
         if (!p[i] && !p[i + 1] && p[i + 2] == 1) {
-            // The type is the byte after the 3-byte code whichever length the start code has.
             Nal nal = { (i && !p[i - 1]) ? i - 1 : i, p[i + 3] & 31 };
             out.append(nal);
             i += 2;
@@ -50,7 +46,6 @@ QList<QByteArray> VideoDecoder::splitAccessUnits(const QByteArray &d)
     return out;
 }
 
-// SPS and PPS of an access unit, start codes kept; empty if it has none.
 QByteArray VideoDecoder::parameterSets(const QByteArray &d)
 {
     QList<Nal> nals = scanNals(d);
@@ -64,7 +59,7 @@ QByteArray VideoDecoder::parameterSets(const QByteArray &d)
     return out;
 }
 
-// Qualcomm's 64x32 tile order inside a plane (found by trying; the interleave of rows 2 apart).
+// Qualcomm's 64x32 tile order inside a plane, found by trying.
 static size_t tilePos(size_t x, size_t y, size_t w, size_t h)
 {
     size_t f = x + (y & ~size_t(1)) * w;
@@ -80,7 +75,6 @@ bool VideoDecoder::detile(const Frame &f, unsigned char *y, int yStride, unsigne
     const size_t W = f.width, H = f.height;
     const size_t tw = (W + 63) / 64, twa = (tw + 1) & ~size_t(1);
     const size_t th = (H + 31) / 32, cth = (H / 2 + 31) / 32;
-    // The chroma plane follows the luma one, which is padded to 8 KB.
     const size_t lumaBytes = (twa * th * 2048 + 8191) & ~size_t(8191);
     if (f.width <= 0 || f.height <= 0 || size_t(f.size) < lumaBytes + twa * cth * 2048)
         return false;

@@ -1,10 +1,6 @@
 import bb.cascades 1.4
 
-// All of an album's photos and videos, two to a row (step 6.5g), from the card's "+N". members are
-// the album's messages' maps, oldest first; view is the chat page's list, whose openMedia opens one
-// (a photo in the viewer, pushed over this page, so Back returns here). Both are set right after
-// createObject() (nav.showAlbum).
-// Nothing here reads an id of the page that made it: it outlives that page's list items.
+// members: message maps, oldest first; view: the chat page's list (openMedia). The page outlives its list items, so it reads nothing from them.
 // ponytail: the page shows the album as it was when opened; reopen it to see a later change.
 Page {
     id: page
@@ -21,13 +17,11 @@ Page {
         title: qsTr("Album")
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ListView {
             id: grid
-            // The tiles reach the chat list through this page's list (ListItem.view).
             function open(msg) {
                 page.view.openMedia(msg)
             }
@@ -39,7 +33,6 @@ Page {
                 columnCount: 2
                 cellAspectRatio: 1
             }
-            // A tap, or the Classic's trackpad click, opens the member.
             onTriggered: grid.open(album.data(indexPath))
             listItemComponents: [
                 ListItemComponent {

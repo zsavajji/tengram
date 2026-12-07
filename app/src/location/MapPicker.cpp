@@ -12,9 +12,9 @@
 
 using namespace bb::system;
 
-// The map asked for, in logical pixels (map.get's width and height): the page shows it square, filling its width.
-// ponytail: the map is a 720 px PNG, drawn 1:1 on the 720 px phones and stretched on the Passport's 1440; ask 720 logical px
-// there if it looks soft (Telegram refuses map files over 1 MB).
+// The map asked for, in logical pixels, shown square.
+// ponytail: a 720 px PNG, 1:1 on 720 px phones, stretched on the Passport's 1440; ask 720 logical px there if it looks soft
+// (Telegram refuses map files over 1 MB).
 static const int kSide = 360;
 static const int kZoomMin = 13;
 static const int kZoomMax = 18;
@@ -46,7 +46,6 @@ QObject *MapPicker::link() const
     return m_engine;
 }
 
-// A QPointer, as ChatController's: at app exit the page may outlive the EngineLink.
 void MapPicker::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -58,15 +57,13 @@ void MapPicker::setLink(QObject *link)
     }
 }
 
-// Back in front with Location Services still said to be off: the user may have just turned them on in the Settings the note's
-// button opened, so the position is asked for again without another tap.
+// Back in front with Location Services still off: they may have just been turned on, so the position is asked again.
 void MapPicker::onFullscreen()
 {
     if (m_engine && m_engine->fullscreen() && m_problem == "location_off" && m_locateId.isEmpty())
         askPosition();
 }
 
-// The map's centre from now on, and its map.
 void MapPicker::centre(double lat, double lon)
 {
     m_lat = lat;
@@ -75,7 +72,7 @@ void MapPicker::centre(double lat, double lon)
     askMap();
 }
 
-// The centre is kept for the next opening on a phone that doesn't know where it last was.
+// For the next opening on a phone that doesn't know where it last was.
 void MapPicker::keep() const
 {
     QSettings file(settingsFile(), QSettings::IniFormat);
@@ -98,7 +95,6 @@ void MapPicker::start(const QString &chat)
 void MapPicker::locate()
 {
     m_follow = true;
-    // The fix we have is shown at once; a newer one moves the map again.
     if (m_located) {
         m_mine = true;
         centre(m_fixLat, m_fixLon);
@@ -106,7 +102,6 @@ void MapPicker::locate()
     askPosition();
 }
 
-// location.get, unless one is out. The problems with the position go until the answer says otherwise.
 void MapPicker::askPosition()
 {
     if (!m_engine || !m_locateId.isEmpty())
@@ -115,7 +110,7 @@ void MapPicker::askPosition()
         m_problem.clear();
     m_locateId = m_engine->requestQuiet("location.get", QVariantMap());
     if (m_locateId.isEmpty())
-        m_problem = "no_fix"; // the engine is away
+        m_problem = "no_fix";
     emit changed();
 }
 
@@ -143,7 +138,6 @@ void MapPicker::zoomBy(int step)
     askMap();
 }
 
-// The newest request replaces the one waited for: an answer to an older one is not shown.
 void MapPicker::askMap()
 {
     if (!m_engine || !m_centred)
@@ -207,12 +201,10 @@ void MapPicker::onReplied(const QString &id, const QString &cmd, const QVariant 
         return;
     const QVariantMap r = result.toMap();
     if (id == m_lastId) {
-        // Where the phone last was: the map's start, unless the phone has been found or the map moved meanwhile.
         m_lastId.clear();
         if (m_follow && !m_located)
             centre(r.value("lat").toDouble(), r.value("lon").toDouble());
     } else if (id == m_locateId) {
-        // The phone's position. The map goes to it while it follows; a map the user has moved stays where it is.
         m_locateId.clear();
         m_fixLat = r.value("lat").toDouble();
         m_fixLon = r.value("lon").toDouble();
@@ -225,7 +217,7 @@ void MapPicker::onReplied(const QString &id, const QString &cmd, const QVariant 
             m_problem.clear();
         if (m_follow) {
             m_mine = true;
-            centre(m_fixLat, m_fixLon); // emits changed
+            centre(m_fixLat, m_fixLon);
             keep();
         } else {
             emit changed();
@@ -239,7 +231,6 @@ void MapPicker::onReplied(const QString &id, const QString &cmd, const QVariant 
         emit changed();
     } else if (id == m_findId) {
         m_findId.clear();
-        // "Via Roma, Padova, Veneto, Italia": the first name over the rest.
         QVariantList places;
         foreach (const QVariant &v, r.value("places").toList()) {
             QVariantMap place = v.toMap();
@@ -259,7 +250,6 @@ void MapPicker::onFailed(const QString &id, const QString &cmd, const QString &c
     if (id.isEmpty())
         return;
     if (id == m_lastId) {
-        // The phone knows no last position: the centre kept from the last time this page had one, if any.
         m_lastId.clear();
         const QSettings file(settingsFile(), QSettings::IniFormat);
         if (m_follow && !m_located && !m_centred && file.contains("map/lat")) {
@@ -269,13 +259,11 @@ void MapPicker::onFailed(const QString &id, const QString &cmd, const QString &c
     } else if (id == m_locateId) {
         m_locateId.clear();
         if (code == "no_fix") {
-            // No position in 30 s, which is the rule indoors: the GPS goes on looking (the engine leaves its request out)
-            // and so does the page, saying that it takes long.
+            // No position in 30 s, the rule indoors: the GPS goes on looking and the page says it takes long.
             m_slow = true;
-            askPosition(); // emits changed
+            askPosition();
             return;
         }
-        // Off or not allowed asks for the settings; anything else (the engine gone) for another try.
         m_problem = code == "location_off" ? "location_off" : "no_fix";
         emit changed();
     } else if (id == m_mapId) {
@@ -290,7 +278,6 @@ void MapPicker::onFailed(const QString &id, const QString &cmd, const QString &c
     }
 }
 
-// Where the message goes in the chat, as the chat page's own sends add it.
 static void addPlace(QVariantMap &args, int topic, const QString &thread, const QString &quote)
 {
     if (topic > 0)
@@ -305,7 +292,6 @@ bool MapPicker::sendPoint(const QString &chat, int topic, const QString &thread,
 {
     if (!m_engine || !m_centred)
         return false;
-    // While mine the centre is the fix itself (anything that moves the map ends mine).
     QVariantMap args;
     args["chat"] = chat;
     args["lat"] = m_lat;
@@ -334,8 +320,7 @@ bool MapPicker::sendLive(const QString &chat, int topic, const QString &thread, 
     return !m_engine->request("location.live", args).isEmpty();
 }
 
-// The Settings app at its Location Services page. Its own manifest on the phone (sys.settings.target, read on the Q10,
-// 2026-11-27) takes bb.action.OPEN with the type settings/view, and the uri names the page.
+// The manifest (sys.settings.target) takes bb.action.OPEN with type settings/view; the uri names the page.
 void MapPicker::openSettings()
 {
     InvokeRequest request;

@@ -49,7 +49,6 @@ bool VideoWindow::build(int format, const QString &windowId, const QByteArray &g
         m_win = 0;
         return false;
     }
-    // Write-only from the CPU, and native: the compositor reads the buffer in place.
     const int usage = SCREEN_USAGE_WRITE | SCREEN_USAGE_NATIVE;
     const int size[2] = { m_w, m_h };
     const int one = 1, noFocus = SCREEN_SENSITIVITY_NO_FOCUS;
@@ -63,10 +62,7 @@ bool VideoWindow::build(int format, const QString &windowId, const QByteArray &g
         m_win = 0;
         return false;
     }
-    // The three things the control needs to adopt the window (a child window, in the app's group,
-    // carrying the control's id), the group joined only now that the control exists. The id goes
-    // first: Cascades looks for it as the window joins, and an id set after never got the window
-    // adopted (0.0.1.191: unsized, full screen, nothing in the control).
+    // The id goes first: Cascades looks for it as the window joins, and an id set later never gets the window adopted.
     if (screen_set_window_property_cv(m_win, SCREEN_PROPERTY_ID_STRING, id.size() + 1, id.constData())
         || screen_join_window_group(m_win, group.constData())) {
         qWarning("video window: joining the group or setting the id failed: %s", strerror(errno));
@@ -74,9 +70,7 @@ bool VideoWindow::build(int format, const QString &windowId, const QByteArray &g
         m_win = 0;
         return false;
     }
-    // Under Cascades' hole (z -1, the SDK's way; touches don't reach it, none are wanted) or in
-    // front of Cascades (z 1), and never the keyboard's owner; the pitfall is a tap in the child
-    // taking keys from Cascades.
+    // Never the keyboard's owner: a tap in the child would take keys from Cascades.
     screen_set_window_property_iv(m_win, SCREEN_PROPERTY_ZORDER, &z);
     screen_set_window_property_iv(m_win, SCREEN_PROPERTY_SENSITIVITY, &noFocus);
     screen_set_window_property_iv(m_win, SCREEN_PROPERTY_VISIBLE, &one);
@@ -150,9 +144,8 @@ void VideoWindow::pictureSize(int *w, int *h) const
     *h = m_picH;
 }
 
-// Makes the window's buffers again at a new size. On the decoder's thread, the only one that draws,
-// so no frame is being written to them; Screen is told the picture's size too, which the control
-// takes its aspect from.
+// On the decoder's thread, the only one that draws. Screen is told the picture's size too: the control takes its aspect
+// from it.
 bool VideoWindow::resize(int w, int h)
 {
     const int size[2] = { w, h };
@@ -166,14 +159,13 @@ bool VideoWindow::resize(int w, int h)
         return false;
     }
     m_resizeWarned = false;
-    m_cropForW = m_cropForH = -1; // the viewport is the whole buffer again: crop() runs next
+    m_cropForW = m_cropForH = -1;
     QMutexLocker lock(&m_mu);
     m_w = w;
     m_h = h;
     return true;
 }
 
-// Shows the centred part of the buffer with the view's aspect.
 void VideoWindow::crop(int vw, int vh)
 {
     int pos[2], size[2];
@@ -181,7 +173,7 @@ void VideoWindow::crop(int vw, int vh)
     if (screen_set_window_property_iv(m_win, SCREEN_PROPERTY_SOURCE_POSITION, pos)
         || screen_set_window_property_iv(m_win, SCREEN_PROPERTY_SOURCE_SIZE, size)) {
         qWarning("video window: source viewport %dx%d at %d,%d refused: %s", size[0], size[1], pos[0], pos[1], strerror(errno));
-        return; // tried again next frame
+        return;
     }
     m_cropForW = vw;
     m_cropForH = vh;
@@ -211,7 +203,6 @@ void VideoWindow::toLinear(const VideoDecoder::Frame &f, unsigned char *y, int y
         }
         return;
     }
-    // Linear NV12: the chroma plane follows sliceHeight luma rows.
     const unsigned char *src = f.data;
     const unsigned char *srcUv = f.data + size_t(f.stride) * f.sliceHeight;
     for (int r = 0; r < f.height; r++)
@@ -239,7 +230,7 @@ void VideoWindow::frame(const VideoDecoder::Frame &f)
     const int turns = m_format == SCREEN_FORMAT_NV12 ? int(m_turns) & 3 : 0;
     const int wantW = turns & 1 ? f.height : f.width, wantH = turns & 1 ? f.width : f.height;
     if (wantW != m_w || wantH != m_h) {
-        if (!resize(wantW, wantH)) // logged once; the next frame tries again
+        if (!resize(wantW, wantH))
             return;
         qDebug("video window: picture now %dx%d (turns %d)", wantW, wantH, turns);
     }
@@ -249,7 +240,6 @@ void VideoWindow::frame(const VideoDecoder::Frame &f)
     const int need = f.width * f.height * 3 / 2;
     if (m_scratch.size() < need)
         m_scratch.resize(need);
-    // Room for both of the window's buffers: Screen writes them all (one variable took two before).
     screen_buffer_t bufs[2] = { 0, 0 };
     if (screen_get_window_property_pv(m_win, SCREEN_PROPERTY_RENDER_BUFFERS, (void **)bufs) || !bufs[0])
         return;
@@ -260,18 +250,16 @@ void VideoWindow::frame(const VideoDecoder::Frame &f)
     screen_get_buffer_property_iv(buf, SCREEN_PROPERTY_STRIDE, &stride);
     if (!base || !stride)
         return;
-    // Timed: the de-tiling (and the fallback's conversion), not the wait for a free buffer.
     double t0 = 0, ms = 0;
     if (m_format == SCREEN_FORMAT_NV12) {
         int offsets[3] = { 0, 0, 0 };
         screen_get_buffer_property_iv(buf, SCREEN_PROPERTY_PLANAR_OFFSETS, offsets);
-        // The chroma plane is where Screen says; right behind the luma rows if it says nothing.
         unsigned char *dy = base + offsets[0], *duv = base + (offsets[1] > 0 ? offsets[1] : stride * m_h);
         t0 = nowMs();
         if (turns == 0) {
             toLinear(f, dy, stride, duv, stride);
         } else {
-            // Linear first, then turned into the buffer: the tiles don't survive a turn.
+            // The tiles don't survive a turn.
             unsigned char *sy = (unsigned char *)m_scratch.data(), *suv = sy + f.width * f.height;
             toLinear(f, sy, f.width, suv, f.width);
             rotateNv12(sy, suv, f.width, f.height, f.width, turns, dy, stride, duv, stride);
@@ -287,7 +275,7 @@ void VideoWindow::frame(const VideoDecoder::Frame &f)
             const unsigned char *yr = y + r * m_w, *uvr = uv + (r / 2) * m_w;
             for (int x = 0; x < m_w; x++) {
                 const int u = uvr[x & ~1] - 128, v = uvr[x | 1] - 128, c = (yr[x] - 16) * 298;
-                out[0] = clamp8((c + 516 * u + 128) >> 8);            // Screen's RGBX is B, G, R, X in memory
+                out[0] = clamp8((c + 516 * u + 128) >> 8);
                 out[1] = clamp8((c - 100 * u - 208 * v + 128) >> 8);
                 out[2] = clamp8((c + 409 * v + 128) >> 8);
                 out[3] = 255;
@@ -296,9 +284,7 @@ void VideoWindow::frame(const VideoDecoder::Frame &f)
         }
         ms = nowMs() - t0;
     }
-    // The whole frame is dirty: with no rectangle Screen may take it as nothing changed (the
-    // window in front showed one frozen picture, 0.0.1.191). The first failure and the first
-    // success are logged.
+    // The whole frame is dirty: with no rectangle Screen may take it as nothing changed.
     const int dirty[4] = { 0, 0, m_w, m_h };
     if (screen_post_window(m_win, buf, 1, dirty, 0)) {
         if (!m_postLogged)

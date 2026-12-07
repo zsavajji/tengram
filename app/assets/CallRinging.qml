@@ -1,12 +1,9 @@
 import bb.cascades 1.4
 
-// The controls of a ringing call (step 7.4): on a video call, whether to answer with our video (the
-// user's idea, 2026-11-07, where the stock app's silence button was); answer with a message (which
-// declines); and the slide bar. Over the call screen's 720 px stage, whose size px() scales. The two buttons take the
-// Classic's trackpad focus, lit grey (#565656) while they have it, and a click (Enter) taps them.
+// Over the call screen's 720 px stage, scaled by px(). The two buttons take the trackpad focus (lit #565656); Enter taps.
 Container {
     id: ringing
-    // The call offers video; answering sends ours while withVideo (the sheet sets it on as offered).
+    // Answering sends our video while withVideo.
     property bool video: false
     property bool withVideo: true
     signal message
@@ -18,8 +15,6 @@ Container {
     function px(n) {
         return ui.px(n * screenWidth / 720)
     }
-    // A square button: its box and the white glyph on it. In Round mode (the user's ask, 2026-11-19) the box is a disc in
-    // its near black (call_btn.png is #040404 with a faint edge).
     TapArea {
         id: videoBtn
         layoutProperties: AbsoluteLayoutProperties {
@@ -57,7 +52,6 @@ Container {
         }
         onClicked: ringing.withVideo = !ringing.withVideo
     }
-    // The message button, a square as well, or a disc.
     TapArea {
         id: msgBtn
         layoutProperties: AbsoluteLayoutProperties {

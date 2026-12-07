@@ -13,27 +13,23 @@
 #include <QImage>
 #include <QtConcurrentRun>
 
-// At most this many files are made at once: the phone has two cores, and a photo decodes to a few MB.
+// The phone has two cores and a photo decodes to a few MB.
 static const int kJobs = 2;
-// How long the files made are collected before ready() names them.
 static const int kBatchMs = 100;
 
-// The whole job, on a worker thread: QImage, QImageReader, QFile and QDir only, nothing of Cascades. The file is written
-// beside target and renamed into place: a row read while the worker is still writing takes a file that exists for a
-// finished one, and hands the half of a JPEG to Cascades. Returns the file made or found, "" when the source picture isn't
-// there (RoundPicture only), and "!" when it could not be made.
+// On a worker: QImage, QImageReader, QFile and QDir only. Written beside target and renamed into place, so a row never gets
+// half a JPEG. Returns the file, "" when the source isn't there (RoundPicture only), "!" when it can't be made.
 static QString make(int job, const QString &source, const QString &target)
 {
     QString to = target;
     if (job == PreviewMaker::RoundPicture && to.isEmpty()) {
-        // roundPhotoSoon asks with no target: found here, on the worker, with the picture's time (roundFileOf).
+        // No target: the worker finds the copy (roundFileOf).
         to = roundFileOf(source);
         if (to.isEmpty())
-            return QString(); // the picture isn't there (yet): nothing made, asked again when a row next shows it
+            return QString();
         if (QFile::exists(to))
-            return to; // made in an earlier run
+            return to;
     }
-    // RoundPicture: a sender's picture cut to a disc for the chat's cards (Settings.cpp's roundImage, as roundPhoto makes it).
     const QImage image = job == PreviewMaker::PhotoPreview   ? MediaData::previewImage(source)
                          : job == PreviewMaker::RoundPicture ? roundImage(source, 160)
                                                              : Sticker::still(source, Sticker::kStickerPx);
@@ -42,15 +38,13 @@ static QString make(int job, const QString &source, const QString &target)
     const QString part = to + ".part";
     const bool saved = job == PreviewMaker::PhotoPreview ? image.save(part, "JPEG", 80) : image.save(part, "PNG");
     if (!saved || !QFile::rename(part, to)) {
-        QFile::remove(part); // no half-written file left to be taken for a good one
+        QFile::remove(part);
         return QString::fromLatin1("!");
     }
     return to;
 }
 
-// The photo previews made before 1.0.5.204 were named by the message's id (MediaData's preview): nothing reads them now,
-// and a chat's photos are tens of megabytes of them. On a worker, once the first chat's rows are read.
-// ponytail: every start lists the folder for them (a worker's tens of ms); out after a few releases.
+// ponytail: lists the folder at every start; remove after a few releases.
 static void sweepOld()
 {
     QDir dir(QDir::homePath() + "/cache/previews");
@@ -114,17 +108,14 @@ void PreviewMaker::onMade()
     const int job = watcher->property("job").toInt();
     const QString source = watcher->property("source").toString();
     const QString made = watcher->result();
-    // A cache clear while a round copy was looked for or made may have taken its file: asked again when next shown.
+    // A cache clear took its file: asked again when next shown.
     const bool cleared = job == RoundPicture && watcher->property("generation").toInt() != roundGeneration();
     if (made.isEmpty() || (cleared && made != QLatin1String("!"))) {
-        // A RoundPicture whose picture isn't there: forgotten, so a later roundPhotoSoon asks again, when the picture may
-        // have come. No failure, and nothing named in ready(): nothing changed on screen, and naming it would draw the
-        // rows, which would ask again at once.
+        // Forgotten so a later roundPhotoSoon asks again; not named in ready(), or the redraw would ask again at once.
         m_known.take(key);
         roundForget(source);
     } else if (made == QLatin1String("!")) {
-        // Stays in m_known: not tried again until the app restarts. Its rows are read again all the same: a sticker's
-        // spinner gives way to its word (failed()).
+        // Stays in m_known: not retried until restart. Its rows are read again so a sticker's spinner gives way (failed()).
         qDebug() << "preview: not made:" << key;
         m_failed.insert(key);
         m_done += m_known.value(key);

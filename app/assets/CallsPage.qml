@@ -1,10 +1,7 @@
 import bb.cascades 1.4
 import tengram 1.0
 
-// Chats > Calls: Telegram's call log, newest first. A tap calls the person back as the call was (a video call back with
-// video); a long press offers Call, Video call and Open chat. The page asks the engine itself (calls.list) through its
-// own CallLog, so the answer goes with the page, and asks again when a call ends while it is open. It shows the newest 15
-// calls first and asks for 30 more each time the list is scrolled to its end.
+// Asks the engine itself (calls.list) through its own CallLog.
 Page {
     id: page
     property variant list: calllog.list
@@ -14,20 +11,18 @@ Page {
         title: qsTr("Calls")
     }
     onListChanged: fill()
-    // TDLib adds the call's message right after the call ends. Read from call itself, as CallSheet's handler does.
+    // TDLib adds the call's message right after the call ends.
     onCallChanged: {
         if ((call.state || "") == "ended") {
             refresher.start()
         }
     }
     onCreationCompleted: {
-        // Not linked, there is no account to ask about.
         if (engine.linked) {
             calllog.ask()
         }
     }
-    // The rows: the person's chat when we have it (its name and picture), else what the call log says. The newest page
-    // replaces them (from is 0), a next page adds its rows at the end.
+    // from 0 replaces the rows; a next page appends.
     function fill() {
         var first = 0
         if (calllog.from == 0) {
@@ -45,7 +40,6 @@ Page {
                           "color": chat.color || "#24A1DE"})
         }
     }
-    // The chat's row for nav.openRow: the row we have, else one built as main.qml's showPerson builds a person's.
     function callerRow(entry) {
         var who = chats.chat(entry.chat)
         if (who.jid) {
@@ -71,17 +65,14 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ListView {
-            // Filling the page: in a dock, a list without an alignment sat small in its corner and never grew (the user,
-            // 2026-11-20).
+            // Fill: a docked list without an alignment sits small in its corner.
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            // The rows' menu and tap reach the engine and the page through the view, as the message cards' do.
             function dial(chat, video) {
                 engine.request("call.start", {"chat": chat, "video": !!video})
             }
@@ -91,7 +82,6 @@ Page {
             dataModel: ArrayDataModel {
                 id: calls
             }
-            // At the end of the list: the next page, if there is one.
             attachedObjects: ListScrollStateHandler {
                 onAtEndChanged: {
                     if (atEnd && calllog.more) {
@@ -103,15 +93,13 @@ Page {
                 var entry = dataModel.data(indexPath)
                 dial(entry.chat, entry.video)
             }
-            // What the rows read through the view: a list item's context has no nav or settings.
+            // A list item's context has no nav or settings: rows read them through the view.
             property variant emojiStyle: nav.emojiStyle
             property int bodySize: nav.bodySize
             property int smallSize: nav.smallSize
             property string pressColor: nav.pressColor
-            property variant look: settings // the tiles' Shape (Tile.qml)
-            // A row as the chat list's (ChatRows.cpp, Normal): 2 du in from the sides, a 9 du picture in a 12.6 du row, the name over
-            // the call and the time at the right. A StandardListItem put its picture against the screen's edge, with no
-            // way to pad it (the user's screenshot, 2026-11-19).
+            property variant look: settings
+            // Not a StandardListItem: it puts the picture against the screen's edge with no way to pad it.
             listItemComponents: ListItemComponent {
                 Container {
                     id: item

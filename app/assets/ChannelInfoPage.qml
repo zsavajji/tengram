@@ -2,9 +2,7 @@ import bb.cascades 1.4
 import bb.system 1.2
 import tengram 1.0
 
-// A channel's info (step 6.6h): picture, name, followers, description, and Unfollow. chat is a chat
-// list row, set right after createObject(). The page asks the engine itself (channel.info) through
-// its own ContactInfo, so the answer goes with the page.
+// chat is a chat list row, set right after createObject(). Asks the engine itself (channel.info) through its own ContactInfo.
 Page {
     id: page
     property variant chat
@@ -18,8 +16,7 @@ Page {
         channel.ask(chat.jid)
         discussInfo.ask(chat.jid)
     }
-    // Discuss on the action bar (the user's ask, 2026-11-25), once channel.discuss names a group: an ActionItem has no visible,
-    // so it is added then, once.
+    // Added once channel.discuss names a group (ActionItem has no visible).
     property bool discussAdded: false
     property string discussJid: discussInfo.info.jid || ""
     onDiscussJidChanged: {
@@ -45,7 +42,6 @@ Page {
             link: engine
             command: "channel.info"
         },
-        // The channel's discussion group (channel.discuss), for Discuss.
         ContactInfo {
             id: discussInfo
             link: engine
@@ -66,8 +62,7 @@ Page {
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     engine.request("channel.unfollow", {"chat": page.chat.jid})
-                    // This page and the chat page under it go: the chat is gone. The user lands on
-                    // whatever is below (the chat list), as backToList in main.qml.
+                    // This page and the chat page under it go.
                     for (var i = 0; i < 2 && nav.count() > 1; i++) {
                         var old = nav.at(nav.count() - 1)
                         nav.remove(old)
@@ -78,25 +73,23 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill // Fill from the start: a content-sized view opens narrow and grows.
+            verticalAlignment: VerticalAlignment.Fill
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                // A ScrollView's content is as wide as its widest child, not the screen: with only the error text
-                // shown, everything centred in its width, off to the left (the user's screenshot, 2026-11-19).
+                // A ScrollView's content is as wide as its widest child: with only the error text it centres off left.
                 preferredWidth: ui.px(screenWidth)
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topPadding: ui.du(3)
                     leftPadding: ui.du(1.5)
                     rightPadding: ui.du(1.5)
-                    // A disc in Round mode, the picture asked at 400 px for its 20 du (the user, 2026-11-19).
-                    // The picture opens full size on a tap, and on the Classic's trackpad: focusable only when there is one.
+                    // Round: a disc, the picture asked at 400 px.
+                    // Opens full size on a tap or the trackpad: focusable only when there is one.
                     Tile {
                         id: bigPhoto
                         horizontalAlignment: HorizontalAlignment.Center
@@ -129,7 +122,7 @@ Page {
                         horizontalAlignment: HorizontalAlignment.Center
                         multiline: true
                         textStyle.textAlign: TextAlign.Center
-                        // Saved in the address book while open: the chat keeps the row it opened with.
+                        // Saved while open: the chat keeps the row it opened with.
                         text: page.chat ? (chats.revision >= 0 && chats.chat(page.chat.jid).name) || page.chat.name : ""
                         textFormat: TextFormat.Plain
                         textStyle.base: nav.emojiStyle
@@ -139,8 +132,7 @@ Page {
                     Label {
                         visible: page.loaded
                         horizontalAlignment: HorizontalAlignment.Center
-                        // 0 until channel.info answers: the hidden label is still evaluated, and qsTr's
-                        // count must be a number (undefined logged an error on every open, 0.0.1.178).
+                        // 0 until channel.info answers: the hidden label is still evaluated, and qsTr's count must be a number.
                         text: qsTr("%Ln followers", "", page.info.followers || 0)
                         textStyle.textAlign: TextAlign.Center
                         textStyle.fontSize: FontSize.PercentageValue
@@ -166,7 +158,7 @@ Page {
                     visible: page.loaded && !!page.info.description
                     title: qsTr("Description")
                 }
-                // Padding, not margins: margins only space siblings, never from the container's edge.
+                // Padding, not margins: margins never space from the container's edge.
                 Container {
                     visible: page.loaded && !!page.info.description
                     horizontalAlignment: HorizontalAlignment.Fill

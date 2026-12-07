@@ -48,7 +48,6 @@ LinkPreview::LinkPreview(ListView *list)
     m_bar->setVerticalAlignment(VerticalAlignment::Fill);
     m_bar->setPreferredWidth(m_ui->du(0.5));
 
-    // The picture is square and grows with the text size, as the lines beside it do.
     m_thumb = new ImageView();
     m_thumb->setVerticalAlignment(VerticalAlignment::Top);
     m_thumb->setLeftMargin(m_ui->du(1));
@@ -85,7 +84,7 @@ void LinkPreview::show(const QVariantMap &msg)
     const int small = Card::smallSize(m_list);
     const UIPalette *palette = m_ui->palette();
 
-    // A link typed without its scheme ("www.…") gets one, or the browser has nothing to open.
+    // A link typed without its scheme ("www.") gets one, or the browser has nothing to open.
     const QString url = msg.value("linkUrl").toString();
     static const QRegExp scheme("^[a-z][a-z0-9+.-]*://", Qt::CaseInsensitive);
     m_link = url.isEmpty() ? QString() : scheme.indexIn(url) == 0 ? url : "http://" + url;
@@ -107,7 +106,6 @@ void LinkPreview::show(const QVariantMap &msg)
     m_desc->setText(desc);
 }
 
-// A Telegram link is asked here (Invites), anything else goes to the browser.
 void LinkPreview::onTap()
 {
     if (m_link.isEmpty())

@@ -22,22 +22,19 @@
 class EngineLink;
 class QThread;
 
-// A group of the list: a header and its chats.
 struct ChatListGroup
 {
     QString title;
     QList<QVariantMap> rows;
 };
 
-// What a row's time and its group's title come from, for a reload and a patch alike so they cannot disagree.
-// Made on the UI thread (BB10's formatters are asked there, once per run), then a plain value: the reader's
-// thread uses a copy, and place() asks nothing but Qt.
+// What a row's time and its group's title come from, for a reload and a patch alike. Made on the UI thread, then a plain value:
+// the reader's thread uses a copy, and place() asks nothing but Qt.
 struct RowClock
 {
     RowClock() : now(0) {}
     explicit RowClock(const QLocale &l);   // UI thread only
-    // Sets row["time"] from last_ts (null when the chat has no message) and pinned, and returns the
-    // title of the group the row belongs to.
+    // Sets row["time"] from last_ts (null when the chat has no message) and pinned; returns the row's group title.
     QString place(QVariantMap *row, const QVariant &lastTs, bool pinned) const;
 
     QLocale locale;
@@ -47,7 +44,6 @@ struct RowClock
     QHash<int, QString> days; // the day's label by julian day, tomorrow to six days back
 };
 
-// One read of the list, asked by the model on the UI thread.
 struct ChatListRequest
 {
     bool archived;
@@ -55,7 +51,7 @@ struct ChatListRequest
     RowClock clock;
 };
 
-// Its answer. ok is false when chats.db could not be read (the engine hasn't made it yet).
+// ok is false when chats.db could not be read (the engine hasn't made it yet).
 struct ChatListRead
 {
     ChatListRead() : ok(false), roundGen(-1), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
@@ -63,8 +59,7 @@ struct ChatListRead
     QList<ChatListGroup> groups;
     QHash<QString, int> groupAt;              // new group index, by title (Moves::groups)
     QHash<QString, QPair<int, int> > itemAt;  // new [g, i], by jid (Moves::items)
-    // Pictures' round copies the reader found (path -> file, roundFileOf), for roundKnown before the rows are drawn, under
-    // roundGeneration's count roundGen: found before a cache clear, they are not used.
+    // Pictures' round copies the reader found (path -> file), for roundKnown; ignored when roundGen is not roundGeneration's.
     QHash<QString, QString> rounds;
     int roundGen;
     int chats;
@@ -73,7 +68,7 @@ struct ChatListRead
 Q_DECLARE_METATYPE(ChatListRequest)
 Q_DECLARE_METATYPE(ChatListRead)
 
-// Reads the list on its own thread, under its own connection to chats.db (a connection belongs to one thread).
+// Reads the list on its own thread, under its own connection to chats.db.
 class ChatListReader : public QObject
 {
     Q_OBJECT
@@ -86,35 +81,29 @@ signals:
     void rounds(const QHash<QString, QString> &found, int generation);
 private:
     QString m_dbName;
-    // The pictures looked at, path -> their round copy's file, "" for none there when looked (PreviewMaker makes it, asked
-    // by roundPhotoSoon): each is looked at once per run, on this thread.
+    // The pictures looked at, path -> round copy's file, "" for none; each once per run, on this thread.
     QHash<QString, QString> m_rounds;
     int m_roundGen; // roundGeneration's count m_rounds was found under
     QString roundOf(const QString &path); // m_rounds, looked up once
 };
 
-// The chat list (PLAN.md §7, step 2.4): chats.db's chats that aren't archived (or, for the Archived page, only those), pinned first,
-// then newest first. Headers ("Pinned", "Today", "Yesterday", "Monday", "Jan 20") are the top
-// level ([g]), and the chats are their children ([g, i]): a map of jid, kind, name, initials,
-// color, preview, time, out, state, unread, muted, pinned, pinOrder (chats.pinned, a qint64: the order the user gave the
-// pins), ts (last_ts, -1 for none), photo (a file path, or "") and forum (a group with topics).
+// chats.db's chats that aren't archived (or, for the Archived page, only those), pinned first, then newest. Headers ("Pinned",
+// "Today", "Monday", "Jan 20") are the top level ([g]), their chats the children ([g, i]): a map of jid, kind, name, initials,
+// color, preview, time, out, state, unread, muted, pinned, pinOrder (a qint64), ts (last_ts, -1 for none), photo (a path, or "") and forum.
 class ChatListModel : public bb::cascades::DataModel
 {
     Q_OBJECT
     // True when there's no chat to show, once the first read has answered.
     Q_PROPERTY(bool empty READ empty NOTIFY emptyChanged)
-    // The Active Frame's rows (step 5.2): what is unread in 1:1 chats, groups and channels ([0], [1], [2]), an
-    // unmuted chat's unread messages and a muted one's unread mentions and replies to us (what the Hub
-    // notifies), and those chats' names, newest first; [3], the Passport's fourth row, the missed calls not yet read
-    // (kind 13, text missed_*, above the chat's read_inbox) and their callers. Only recomputed while the app isn't
-    // fullscreen. unreadTotal counts the first three: a missed call is a 1:1 chat's unread message too.
+    // The Active Frame's rows: unread in 1:1 chats, groups and channels ([0], [1], [2]) with those chats' names, newest first; an
+    // unmuted chat counts its unread messages, a muted one its unread mentions and replies to us. [3] is the Passport's fourth row,
+    // the unread missed calls and their callers. Recomputed only while the app isn't fullscreen. unreadTotal counts the first three.
     Q_PROPERTY(int unreadTotal READ unreadTotal NOTIFY frameChanged)
     Q_PROPERTY(QVariantList frameCounts READ frameCounts NOTIFY frameChanged)
     Q_PROPERTY(QStringList frameNames READ frameNames NOTIFY frameChanged)
     // Bumped after each reload or patch, so a QML binding that calls chat() is evaluated again.
     Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
 public:
-    // Which chats a list shows: the chat list or the Archived page. Only the chat list does frame work.
     enum Mode { Chats, Archived };
     explicit ChatListModel(EngineLink *engine, Mode mode = Chats, QObject *parent = 0);
     ~ChatListModel();
@@ -130,9 +119,8 @@ public:
     int revision() const { return m_revision; }
     // The chat's map as the rows have it, archived chats included; empty when there is none.
     Q_INVOKABLE QVariantMap chat(const QString &jid);
-    // The jids of the pinned chats of the main list, top first (all of them, whatever the filter); for chat.pinOrder.
+    // The jids of the main list's pinned chats, top first (all of them, whatever the filter), for chat.pinOrder.
     Q_INVOKABLE QStringList pinnedJids();
-    // Shows only the chats whose name has a word starting with text; "" shows all.
     Q_INVOKABLE void setFilter(const QString &text);
 
 signals:

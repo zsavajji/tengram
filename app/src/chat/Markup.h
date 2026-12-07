@@ -9,28 +9,22 @@
 
 #include <climits>
 
-// Telegram's formatting of a text (docs/protocol.md, extra.ent: [offset, length, type(, argument)] in UTF-16 units,
-// which is what a QString counts; sorted, one inside another or apart, never crossing) as the rich text a Label shows
-// (html) and as the Markdown the composer takes back to edit a message (source), which the engine reads again
-// (TDLib's parseMarkdown), and cut at its code blocks for the card's boxes (parts). Only QtCore, so app/tests/markup_test.cpp builds off the phone.
+// Telegram's formatting of a text (extra.ent: [offset, length, type(, argument)] in UTF-16 units; sorted, nested or apart, never
+// crossing) as rich text (html), as Markdown for editing (source), and cut at its code blocks (parts). Only QtCore.
 namespace Markup {
 
-// What covers a spoiler: grey on grey, until a tap on its card (MessageCard::onTouch) reads the row again uncovered
-// (MessageModel::unspoil). Not a link of ours: its tap never came (1.0.5.192).
+// What covers a spoiler: grey on grey, until a tap reads the row again uncovered (MessageModel::unspoil). Not a link of ours: its tap never came.
 const char *const kVeil = "<span style=\"color:#808080;background-color:#808080\">";
 
-// The text as rich text needs it: its own markup escaped, a newline a <br/>.
 inline QString escaped(QString s)
 {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
     return s.replace('\n', "<br/>");
 }
 
-// What opens and closes the entity `e` around `covered`, the text it spans: tags (rich) or Markdown marks. False for
-// a type that shows nothing: a hashtag, a bot command, a quote; an e-mail address or a phone number, which the Label links
-// by itself; in Markdown also what has no mark (underline, a bare link) and, in rich text, a spoiler tapped open.
-// `base` is where the rendered text starts in the row's whole text (a part of it, see parts): a code's link names the
-// whole text's offsets.
+// What opens and closes entity `e` around `covered`: tags (rich) or Markdown marks. False for a type that shows nothing (hashtag,
+// bot command, quote, e-mail or phone number, which the Label links itself; in Markdown also underline and a bare link; in rich
+// text a spoiler tapped open). `base` is where the rendered text starts in the row's whole text (see parts).
 inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool revealed, int base, QString &open,
                   QString &close)
 {
@@ -59,14 +53,9 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
         close = QString("</%1>").arg(QString::fromLatin1(tag));
         return true;
     } else if (type == "c") {
-        // The phone's own monospace fonts by name: a <tt> is drawn in the body's (the user, 1.0.5.194: "monospace does not
-        // show", nor a code block), and so was the family in quotes (1.0.5.196's screenshot); the names go bare, in the
-        // shape of the body's own "sans-serif, HBEmoji" (main.qml). A link of ours inside it, so a tap copies the code
-        // (MessageCard::onLink takes text[offset, length), the row's own numbers), as Telegram's apps do; not underlined
-        // as a link is (the user, 1.0.5.196: "i see code underlined"). DejaVu Sans Mono is wider and taller than the body's
-        // font at one size (the user, 1.0.5.197: "monospace font is too big"), so it goes smaller; in a span of its own, so
-        // a size the Label can't read costs the size alone, not the font. A code block (p) never comes here as rich text:
-        // parts() cuts it out, and the card draws it as a box.
+        // The phone's own monospace fonts by name, bare, as the body's "sans-serif, HBEmoji": a <tt> is drawn in the body's font and a quoted
+        // name fails. DejaVu Sans Mono is wider and taller, so it goes smaller in a span of its own: a size the Label can't read costs the
+        // size alone. A link of ours inside makes a tap copy the code (MessageCard::onLink). A code block (p) never comes here.
         open = "<span style=\"font-family:DejaVu Sans Mono, Andale Mono, monospace\"><span style=\"font-size:85%\">"
                "<a href=\"hbcopy:" + QString::number(base + e.value(0).toInt()) + "," + QString::number(e.value(1).toInt())
                + "\" style=\"text-decoration:none\">";
@@ -84,7 +73,7 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
         if (!href.contains("://"))
             href.prepend("http://");
     } else if (type == "m") {
-        // By id: the person's page (MessageCard::onLink). "@name": Telegram's link to it, which Invites opens.
+        // By id: the person's page (MessageCard::onLink). "@name": Telegram's link, which Invites opens.
         href = arg.isEmpty() ? "https://t.me/" + covered.mid(1) : "hbmention:" + arg;
     } else {
         return false;
@@ -94,15 +83,14 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
     return true;
 }
 
-// text[from, to) as it goes out: escaped and without U+20E3, a keycap's frame, as the Label's plain text drops it
-// (Card::noKeycaps), for rich text; as it is for Markdown.
+// text[from, to) as it goes out: escaped, and for rich text without U+20E3 (a keycap's frame, which the Label's plain text drops).
 inline QString piece(const QString &text, int from, int to, bool rich)
 {
     const QString s = text.mid(from, to - from);
     return rich ? escaped(s).remove(QChar(0x20E3)) : s;
 }
 
-// The text with its entities applied. Rich: "" when none of them shows (the Label then takes the plain text).
+// Rich: "" when none of the entities shows (the Label then takes the plain text).
 inline QString render(const QString &text, const QVariantList &ents, bool rich, bool revealed, int base)
 {
     QString out;
@@ -134,19 +122,16 @@ inline QString render(const QString &text, const QVariantList &ents, bool rich, 
     return any || !rich ? out : QString();
 }
 
-// The text as rich text, "" when it has no formatting to show. revealed: its spoilers are open.
 inline QString html(const QString &text, const QVariantList &ents, bool revealed = false, int base = 0)
 {
     return ents.isEmpty() ? QString() : render(text, ents, true, revealed, base);
 }
 
-// The text as the Markdown that sends it again with the same formatting.
 inline QString source(const QString &text, const QVariantList &ents)
 {
     return render(text, ents, false, false, 0);
 }
 
-// Whether the entities have one of `type`.
 inline bool has(const QVariantList &ents, const char *type)
 {
     foreach (const QVariant &v, ents) {
@@ -156,7 +141,6 @@ inline bool has(const QVariantList &ents, const char *type)
     return false;
 }
 
-// The entities over text[a, b) as that piece's own: cut to it, counted from its start. Code blocks are left out.
 inline QVariantList slice(const QVariantList &ents, int a, int b)
 {
     QVariantList out;
@@ -175,8 +159,8 @@ inline QVariantList slice(const QVariantList &ents, int a, int b)
     return out;
 }
 
-// text[a, b), the text between two code blocks, as a part: {code: false, text, html} ("" html when it has no formatting
-// to show). The line break that set it apart from a block goes: the box is a line of its own. Nothing for an empty one.
+// text[a, b), the text between two code blocks, as {code: false, text, html} ("" html without formatting). The line break that set it
+// apart from a block goes. Nothing for an empty one.
 inline QVariantList between(const QString &text, const QVariantList &ents, int a, int b, bool revealed)
 {
     if (a > 0 && a < b && text.at(a) == '\n')
@@ -194,9 +178,8 @@ inline QVariantList between(const QString &text, const QVariantList &ents, int a
     return out;
 }
 
-// The text cut at its code blocks, in order: each block {code: true, text, lang} and the text around them as between()
-// gives it. Empty when it has no block: then the whole text is html()'s. The card draws a block as a box of its own
-// (MessageCard::fillBlocks), which a Label's rich text can't (the user, 1.0.5.198: "inside its own box, similar to stock").
+// The text cut at its code blocks: each block {code: true, text, lang} and the text around them from between(). Empty when it has
+// no block: then the whole text is html()'s.
 inline QVariantList parts(const QString &text, const QVariantList &ents, bool revealed)
 {
     QVariantList out;

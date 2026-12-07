@@ -1,31 +1,20 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// React to a message (step 5.11), a bar over the composer that the card's long-press menu opens
-// (the user's choice, 2026-11-01): six quick emoji, ＋ for the full picker and ✕ to close. The six
-// are TDLib's top reactions for the message (msg.reactions, asked when the bar opens; the bar shows
-// when the answer is here), because TDLib refuses a reaction the chat or message doesn't allow
-// ("The reaction isn't available for the message", the user, 2026-11-22). Our reactions on the
-// message are underlined; tapping one again takes it back, and any other tap adds it. Either way
-// the bar closes. The chips under the card (MessageCard) add or take back one reaction with
-// toggle(). The engine's answer comes as the message changing (extra.reactions), which
-// MessageModel reads.
+// A bar over the composer, opened by the card's long-press menu: six quick emoji, ＋ for the full picker, ✕ to close.
+// The six are TDLib's top reactions for the message (msg.reactions, asked when the bar opens; it shows once the answer is here): TDLib refuses a reaction the chat or message doesn't allow.
+// Ours are underlined; tapping one again takes it back, any other adds it; the bar closes either way. The answer arrives as the message changing (extra.reactions).
 Container {
     id: bar
-    // The chat's jid, set by the page.
     property string jid
-    // The page's ChatController, which asks for the allowed reactions; the page connects its reactionsAvailable and
-    // reactionsFailed to got and failed (as TranslateDialog's).
+    // The page's ChatController: the page connects its reactionsAvailable and reactionsFailed to got and failed.
     property variant chatCtl
     // The message being reacted to (a "msg" row of MessageModel); null when the bar is closed.
     property variant msg
-    // The full picker is open under the six.
     property bool picking: false
-    // The six cells, to move the underline.
     property variant cells: []
     // Every emoji the message allows, without U+FE0F (plain()); react() refuses the others.
     property variant allowed: []
-    // The allowed reactions are here: the bar shows only then.
     property bool ready: false
     visible: !!msg && ready
     horizontalAlignment: HorizontalAlignment.Fill
@@ -46,7 +35,7 @@ Container {
             close()
         }
     }
-    // The controller's answer: the six are the top reactions (Telegram's own bar), the first six of all when it has none.
+    // The six are the top reactions, the first six of all when it has none.
     function got(msgId, top, all) {
         if (!msg || msg.id != msgId) {
             return
@@ -82,9 +71,7 @@ Container {
         msg = null
         picking = false
     }
-    // Ours again is taking it back.
-    // ponytail: the full picker still lists emoji the message refuses; a pick outside TDLib's list says so.
-    // Filter the picker when that is felt.
+    // ponytail: the full picker still lists emoji the message refuses; filter it if that is felt.
     function react(emoji) {
         var e = plain(emoji)
         if (allowed.indexOf(e) < 0) {
@@ -104,8 +91,7 @@ Container {
             notSent.show()
         }
     }
-    // A toast with any text: the poll's counts (step 6.5e) and a vote or reaction that didn't go, which
-    // sit here because ChatPage.qml is at its limit of 500 lines.
+    // A toast with any text: the poll's counts and a vote or reaction that didn't go.
     function say(text) {
         whoToast.body = text
         whoToast.show()
@@ -124,9 +110,7 @@ Container {
         if (!picking) {
             return
         }
-        // ponytail: a second picker instance beside the composer's, made only when ＋ is used;
-        // share the page's if the memory (the engine is capped near 30 MB) or the first open's
-        // time shows on the Q10.
+        // ponytail: a second picker instance beside the composer's, made when ＋ is used; share the page's if memory or first-open time shows on the Q10.
         pickerSlot.delegateActive = true
         emojis.refresh()
     }
@@ -145,9 +129,8 @@ Container {
     attachedObjects: [
         ComponentDefinition {
             id: cellDef
-            // A touch target the size of an action column (9 du), as the search bar's. This and the bar's two buttons below are
-            // reached by the Classic's trackpad: FocusPolicy.Key, not KeyAndTouch, so a touch leaves the focus (the composer's
-            // keyboard) where it is; the one with the focus is lit as the pressed colour, and a click (Enter) does what a tap does.
+            // A touch target the size of an action column. This and the bar's two buttons below are reached by the trackpad: FocusPolicy.Key, so a touch leaves the focus where it is;
+            // the focused one is lit, Enter taps.
             TapArea {
                 id: cell
                 property string emoji
@@ -186,23 +169,19 @@ Container {
             id: notSent
             body: qsTr("Not sent: Tengram is reconnecting. Try again in a moment.")
         },
-        // say()'s toast.
         SystemToast {
             id: whoToast
         }
     ]
-    // The row alone is grey: the full picker under it sits on the page, as the composer's does
-    // (Q10, 0.0.1.127: it was grey).
+    // The row alone is grey: the full picker under it sits on the page, as the composer's does.
     Container {
         id: row
         horizontalAlignment: HorizontalAlignment.Fill
         background: ui.palette.plain
-        // As the reply and search bars': the first tap target sat against the screen's edge.
         leftPadding: ui.du(1.5)
         layout: StackLayout {
             orientation: LayoutOrientation.LeftToRight
         }
-        // The six emoji are inserted before these two.
         TapArea {
             id: plusBtn
             verticalAlignment: VerticalAlignment.Center
@@ -240,7 +219,7 @@ Container {
             }
         }
     }
-    // Created at the first ＋ and kept (delegateActive stays true), as the page's is.
+    // Created at the first ＋ and kept.
     ControlDelegate {
         id: pickerSlot
         source: "EmojiPicker.qml"

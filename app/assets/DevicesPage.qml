@@ -3,30 +3,25 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// Settings > Devices: the devices the account is signed in on, this one first, and the way to end the others' sessions
-// or to sign Telegram Desktop in by its QR code (QrScanPage). The page asks the engine itself (sessions.list) through
-// its own Sessions, so the answer goes with the page.
+// Asks the engine itself (sessions.list) through its own Sessions.
 Page {
     id: page
     property variant list: sessions.list
     property bool loaded: sessions.loaded
     property bool failed: !loaded && engine.failure.cmd == "sessions.list"
-    // The session the terminate dialog asks about, held until the answer.
     property variant pending: ({})
     titleBar: PageBar {
         title: qsTr("Devices")
     }
     onListChanged: fill()
     onCreationCompleted: {
-        // Not a Connections: Cascades' QML has none. The signal lives and dies with the page.
+        // Cascades' QML has no Connections: the signal lives and dies with the page.
         sessions.failed.connect(page.actionFailed)
-        // Not linked, there is no account to ask about.
         if (engine.linked) {
             sessions.ask()
         }
     }
-    // The page over this one went (main.qml): the scan page, after a device was linked. The push of this page counts
-    // too, with the first list still to come.
+    // The page over this one went (the scan page, after a device was linked); the push of this page counts too.
     function uncovered() {
         if (sessions.loaded) {
             sessions.ask()
@@ -58,7 +53,6 @@ Page {
             ActionBar.placement: ActionBarPlacement.Signature
             onTriggered: nav.push(scanDef.createObject())
         },
-        // Nothing to end when this device is the only one.
         DeleteActionItem {
             title: qsTr("Terminate all other sessions")
             enabled: sessions.others > 0
@@ -75,7 +69,6 @@ Page {
             id: scanDef
             source: "QrScanPage.qml"
         },
-        // A session: its three lines, and a tap on another device's asks to end it.
         ComponentDefinition {
             id: sessionDef
             TapArea {
@@ -83,12 +76,11 @@ Page {
                 property variant session
                 property bool pressed: false
                 horizontalAlignment: HorizontalAlignment.Fill
-                // The Classic's trackpad reaches another device's row: it takes the focus, lit as while pressed, and a click (Enter) asks
-                // to end it. This device's row does nothing, so it takes no focus.
+                // Trackpad: another device's row takes the focus, lit as pressed; Enter asks to end it. This device's row takes none.
                 focusPolicy: !!row.session && !row.session.current ? FocusPolicy.KeyAndTouch : FocusPolicy.None
                 background: pressed || focused ? Color.create(nav.pressColor) : Color.Transparent
                 onClicked: {
-                    // This device has no Terminate: that is a log out, which is the Account page's.
+                    // This device has no Terminate: that is a log out (Account page).
                     if (!row.session.current) {
                         page.askTerminate(row.session)
                     }
@@ -128,7 +120,6 @@ Page {
                         textStyle.base: SystemDefaults.TextStyles.SubtitleText
                         textStyle.color: ui.palette.secondaryTextOnPlain
                     }
-                    // A login nobody confirmed from another device.
                     Label {
                         visible: !!row.session && row.session.unconfirmed
                         text: qsTr("New login")
@@ -172,14 +163,11 @@ Page {
             id: failedToast
         }
     ]
-    // One scrolling column: a ListView holds a handful of rows no better.
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
-        // Filling the page: as wide as its content, the scroll view opened in a corner around the spinner and grew when the
-        // sessions came (the user, 2026-11-20).
+        // Fill: the scroll view opened in a corner around the spinner and grew when the sessions came.
         ScrollView {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill

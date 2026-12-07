@@ -2,17 +2,12 @@ import bb.cascades 1.4
 import bb.system 1.2
 import tengram 1.0
 
-// The rows of a chat list, for ChatsPage and ArchivedPage (and, as topicList, a forum's topics): the model is set by the page, which
-// takes chatTapped. The rows are C++ (ChatRows.cpp): they reach the work through the list's
-// functions and properties, and the long-press menu calls the functions.
+// The page sets the model and takes chatTapped; the C++ rows (ChatRows.cpp) use the list's functions and properties.
 ListView {
     id: list
-    // The Passport's keyboard scrolls the list (KeyboardScroll), which takes the focus for it (ChatsPage's refocus; the
-    // user, 2026-11-25: it did nothing), and on a touch too: it scrolled once, then stopped, the focus gone elsewhere. The
-    // Classic's trackpad steps through the rows as before.
+    // The Passport's keyboard scrolls the list (KeyboardScroll) and needs the focus; the trackpad steps through the rows.
     focusPolicy: screenWidth >= 1440 ? FocusPolicy.KeyAndTouch : FocusPolicy.Default
-    // A touch on the list still lost it the focus (the user, 2026-11-25): set by the page while it is the top one, the
-    // list takes it back a moment after a touch ends. Not once a chat opened over it: its composer has the focus then.
+    // Set by the page while on top; the list retakes the focus after a touch, except once a chat opened over it.
     property bool refocusOnTouch: false
     onTouch: {
         if (refocusOnTouch && (event.isUp() || event.isCancel())) {
@@ -22,31 +17,27 @@ ListView {
     eventHandlers: KeyboardScroll {
         list: list
     }
-    // The shared emoji style and sizes (main.qml), set by the page.
     property variant emojiStyle
     property int bodySize
     property int smallSize
     property real textScale: settings.textScale
     property bool compact: settings.compact
-    // Round mode (ChatRows.cpp): the rows' pictures are discs.
     property bool round: settings.round
     property string pressColor: nav.pressColor
     property string secretColor: nav.secretColor
     // True on the Archived page, where "Archive" reads "Unarchive".
     property bool archivedList: false
-    // True on a list of channels only: the row's menu has Unfollow for Archive, and no pin or mute. No page sets it
-    // since the channels moved into the main list.
+    // True on a list of channels only: the row's menu has Unfollow for Archive, and no pin or mute.
     property bool channelList: false
-    // True on a forum's topics (TopicsPage): a flat model with no headers and no long-press menu, its rows the same.
+    // True on a forum's topics (TopicsPage): a flat model with no headers and no long-press menu.
     property bool topicList: false
     signal chatTapped(variant chat)
-    // A failed move of a pin shows as a toast, once per failure (request() of the same cmd clears failure).
+    // A failed move of a pin shows as a toast, once per failure.
     property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "chat.pinOrder" && !archivedList && !topicList) {
             moveFailed.show()
         }
-        // From the menu's Clear chat and its red item: worded here, as nothing else shows them.
         if ((failedCmd == "chat.clear" || failedCmd == "chat.delete" || failedCmd == "channel.unfollow") && !topicList) {
             removeFailed.body = engine.failure.code == "cant_clear" ? qsTr("Telegram doesn't let anyone clear this chat's history.")
                                                                     : qsTr("That didn't work: %1").arg(engine.failure.message)
@@ -64,8 +55,7 @@ ListView {
     function togglePin(chat) {
         set(chat.jid, {"pin": !chat.pinned})
     }
-    // Moves a pinned chat one place up (step -1) or down (1) among the main list's pins: the pins in their order, with it
-    // swapped with its neighbour, go to the engine, and chats.db's order changes with TDLib's answer.
+    // Moves a pinned chat one place up (-1) or down (1) among the main list's pins.
     function movePin(chat, step) {
         var jids = dataModel.pinnedJids()
         var i = jids.indexOf(chat.jid)
@@ -91,8 +81,7 @@ ListView {
             set(chat.jid, {"mute": 0})
         } else {
             muteDialog.jid = chat.jid
-            // Filled here: a SystemListDialog isn't a Cascades control and has no
-            // onCreationCompleted; assigning one failed the whole page (0.0.1.76).
+            // Filled here: a SystemListDialog has no onCreationCompleted, and assigning one failed the page.
             if (!muteDialog.filled) {
                 muteDialog.appendItem(qsTr("8 hours"), true, true)
                 muteDialog.appendItem(qsTr("1 week"))
@@ -102,8 +91,7 @@ ListView {
             muteDialog.show()
         }
     }
-    // The menu's Clear chat and its red item (ChatRows.cpp), each confirmed first (the user, 2026-11-21). An active secret
-    // chat (pending or ready) loses its messages on both sides, and deleting one ends it (docs/protocol.md, chat.delete).
+    // Clear chat and its red item, each confirmed first. A secret chat loses its messages on both sides; deleting one ends it.
     function askClear(chat) {
         var secret = chat.secret == 1 || chat.secret == 2
         confirmDialog.cmd = "chat.clear"
@@ -160,7 +148,6 @@ ListView {
         SystemToast {
             id: removeFailed
         },
-        // askClear's and askDelete's: what it asks and sends is set before each show.
         SystemDialog {
             id: confirmDialog
             property string cmd

@@ -5,15 +5,12 @@
 #include <QStringList>
 #include <QVariantList>
 
-// A chat's pinned messages (step 6.5h). Telegram's list comes from the engine (chat.pins); the previews are read from
-// the "chats" connection MessageModel has open.
+// A chat's pinned messages: Telegram's list comes from the engine (chat.pins); previews are read from MessageModel's "chats" connection.
 namespace Pins {
-// The pins, in the order of `ids`, each a map {id, preview}. preview is the first line of the message's text cut to
-// about 60 characters, else the kind's name (Photo, Video, ...); "" when chats.db doesn't hold the message.
+// In the order of `ids`, each {id, preview}: preview is summary(), "" when chats.db doesn't hold the message.
 QVariantList previews(const QString &chat, const QStringList &ids);
 
-// The line a message is listed by: the first line of its text cut to about 60 characters, else the kind's name
-// (Photo, Video, Voice message, ...), else "Message". The pins' preview, and the Starred page's text.
+// The first line of the text cut to about 60 characters, else the kind's name (Photo, Voice message, ...), else "Message".
 QString summary(int kind, const QString &text);
 }
 

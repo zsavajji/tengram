@@ -66,15 +66,12 @@ static const char *statusName(camera_devstatus_t s)
     }
 }
 
-// The knob for a picture the peer sees sideways: added to the quarter turns the camera's native
-// orientation gives. The Q10 hasn't told us yet (the camera reported frameorientation 0 in portrait,
-// and the SDK says rotation 0 gives upright buffers on a phone whose native orientation is 90, so
-// the true count may be less than native/90): if the peer sees us turned, try 1, 2 or 3 (3 is -1).
+// Quarter turns added to the camera's native orientation (3 is -1). The true count may be less than native/90: the SDK says
+// rotation 0 gives upright buffers on a phone whose native orientation is 90.
 static const int CalibrationTurns = 0;
 
-// Where the NAL units of an Annex-B buffer are: the payload start (past the 3-byte start code) of
-// each, so the type is the byte there & 31. ponytail: a start code is 00 00 01; the extra leading
-// zero of a 4-byte one stays in the previous NAL's tail, harmless to the decoder.
+// The payload start (past the 3-byte start code) of each NAL unit; the type is the byte there & 31.
+// ponytail: a 4-byte start code's extra leading zero stays in the previous NAL's tail, harmless to the decoder.
 static QList<int> nalStarts(const QByteArray &d)
 {
     QList<int> out;
@@ -162,9 +159,8 @@ bool CameraEncoder::start(bool front, int width, int height, int fps, int bitrat
         return false;
     }
     qDebug("camera: opened the %s camera", front ? "front" : "rear");
-    // How far clockwise the sensor sits from the screen: the peer turns our frames back by it. If
-    // the camera won't say, a guess stands in: a phone's rear sensor sits 90 degrees clockwise, its
-    // front one 270 (unverified on the Q10).
+    // How far clockwise the sensor sits from the screen: the peer turns our frames back by it. If the camera won't say: the
+    // rear sensor 90 degrees, the front 270.
     uint32_t native = 0;
     if (camera_get_native_orientation(m_handle, &native) == CAMERA_EOK) {
         qDebug("camera: native orientation %u degrees", unsigned(native));
@@ -179,8 +175,7 @@ bool CameraEncoder::start(bool front, int width, int height, int fps, int bitrat
     m_pps.clear();
     resetStats();
 
-    // Rotation 0: the sensor's own orientation. What the camera says it is goes out per frame
-    // (frameorientation, logged for the first), and a call sends it as our orientation.
+    // Rotation 0: the sensor's own orientation, sent per frame.
     const uint32_t w = width, h = height, rotation = 0;
     const double rate = fps;
     if (!camera_has_feature(m_handle, CAMERA_FEATURE_VIDEO)) {
@@ -189,11 +184,10 @@ bool CameraEncoder::start(bool front, int width, int height, int fps, int bitrat
         return false;
     }
     if ((e = camera_set_vf_mode(m_handle, CAMERA_VFMODE_VIDEO)) != CAMERA_EOK) {
-        fail("camera_set_vf_mode(VIDEO)", e); // not fatal: the default mode may take video too
+        fail("camera_set_vf_mode(VIDEO)", e);
     }
     logCapabilities();
-    // The viewfinder window is made by the library in our group, named for the control. A preview
-    // that is the video (this camera's PREVIEWISVIDEO) must match it in size and rotation.
+    // A preview that is the video (this camera's PREVIEWISVIDEO) must match it in size and rotation.
     if ((e = camera_set_vf_property(m_handle,
                                     CAMERA_IMGPROP_WIN_GROUPID, group.constData(),
                                     CAMERA_IMGPROP_WIN_ID, vfId.constData(),
@@ -216,8 +210,7 @@ bool CameraEncoder::start(bool front, int width, int height, int fps, int bitrat
         stop();
         return false;
     }
-    // Baseline for the peer's decoders; the interval is in frames. Rate control and level stay the
-    // camera's own (a refused profile is logged, not fatal).
+    // Baseline for the peer's decoders; the interval is in frames. A refused profile is logged, not fatal.
     if ((e = camera_set_videoencoder_parameter(m_handle,
                                                CAMERA_H264AVC_PROFILE, CAMERA_H264AVC_PROFILE_BASELINE,
                                                CAMERA_H264AVC_BITRATE, bitrate,
@@ -225,7 +218,7 @@ bool CameraEncoder::start(bool front, int width, int height, int fps, int bitrat
                                                CAMERA_H264AVC_RATECONTROL, CAMERA_H264AVC_RATECONTROL_CBR)) != CAMERA_EOK)
         fail("camera_set_videoencoder_parameter", e);
     uint32_t gotW = 0, gotH = 0;
-    int unitW = width, unitH = height; // the units' size: the camera's own word for it, when it gives it
+    int unitW = width, unitH = height;
     double gotRate = 0;
     if (camera_get_video_property(m_handle, CAMERA_IMGPROP_WIDTH, &gotW, CAMERA_IMGPROP_HEIGHT, &gotH,
                                   CAMERA_IMGPROP_FRAMERATE, &gotRate) == CAMERA_EOK) {
@@ -244,8 +237,7 @@ bool CameraEncoder::start(bool front, int width, int height, int fps, int bitrat
         return false;
     }
     m_viewfinder = true;
-    // Before the first unit, which comes on the camera library's thread as soon as the encoding starts: from here the
-    // sink's size record is on the link ahead of every unit of this run.
+    // Before the first unit: the sink's size record goes on the link ahead of every unit.
     m_sink->cameraSize(unitW, unitH);
     if ((e = camera_start_encode(m_handle, 0, onVideo, 0, onStatus, this)) != CAMERA_EOK) {
         fail("camera_start_encode", e);
@@ -340,7 +332,7 @@ void CameraEncoder::video(camera_buffer_t *buf)
     const camera_frame_compressedvideo_t &cv = buf->framedesc.compvid;
     const QByteArray data(reinterpret_cast<const char *>(buf->framebuf), int(cv.bufsize));
 
-    // Which NAL units are in it: 7 SPS, 8 PPS, 5 IDR slice, 1 other slice, 6 SEI, 9 delimiter.
+    // 7 SPS, 8 PPS, 5 IDR slice, 1 other slice, 6 SEI, 9 delimiter.
     bool hasSlice = false, hasIdr = false, hasSps = false, hasPps = false;
     QString types;
     const QList<int> starts = nalStarts(data);
@@ -349,7 +341,6 @@ void CameraEncoder::video(camera_buffer_t *buf)
         const int type = data[i] & 31;
         types += QString::number(type) + " ";
         const int end = k + 1 < starts.size() ? starts[k + 1] - 3 : data.size();
-        // Trailing zeros are the next start code's leading zero_byte or padding.
         int stop = end;
         while (stop > i && data[stop - 1] == 0)
             stop--;
@@ -372,7 +363,7 @@ void CameraEncoder::video(camera_buffer_t *buf)
                "age %.1f ms", m_logged, data.size(), int(cv.codec), cv.keyframe, qPrintable(types.trimmed()),
                int(buf->frameorientation), now - buf->frametimestamp / 1e6);
     }
-    if (!hasSlice) // parameter sets (or an SEI) on their own: kept above, sent with the next IDR
+    if (!hasSlice)
         return;
 
     const bool key = hasIdr || cv.keyframe;

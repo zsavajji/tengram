@@ -1,47 +1,37 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// The chat page's title bar (PLAN.md §7, step 3.1), moved out of ChatPage to make room: Back (the
-// page's action bar is hidden, the composer is ours), the tile, name and status line. chat is a
-// ChatListModel row; a tap on the name or the picture emits tapped(), on the arrow back().
 TitleBar {
     id: bar
     property variant chat
     property string status
-    // The chat's secret state (ChatPage.secret): 0 for no secret chat, else its lock and green name show.
+    // 0 for no secret chat, else its lock and green name show.
     property int secret: 0
-    // A forum topic's name, "" for a chat: the page is that topic's, and the status line is the group's name.
+    // A forum topic's name, "" for a chat: the status line is then the group's name.
     property string topicName
-    // Fetched while open: the chat keeps the row it opened with, so the picture is read from the table as the name is.
+    // The picture is read from the row the chat opened with.
     property string photo: bar.chat ? (chats.revision >= 0 && chats.chat(bar.chat.jid).photo) || bar.chat.photo || "" : ""
     property bool hasPhoto: photo != ""
     // How many are in the group, us included (ChatPage reads it from the group info); 0 until known.
     property int members: 0
-    // A call button (step 7.4) for a person's chat, not our own: Saved Messages has our user id (link.me) for its id. A
-    // secret chat is a person's too, and calls them.
+    // A call button for a person's chat (a secret one too), not Saved Messages (our user id, link.me).
     property bool canCall: !!bar.chat && engine.linked && !!engine.link.me && bar.chat.kind == 0
         && String(engine.link.me) != String(bar.chat.jid)
     signal tapped
     signal back
     kind: TitleBarKind.FreeForm
-    // The status line must stay; the default let the bar scroll away with the list (Q10).
+    // The status line must stay: the default let the bar scroll away with the list.
     scrollBehavior: TitleBarScrollBehavior.Sticky
-    // An 85 px bar (the stock Text Messages conversation's, Q10, 2026-10-31), the picture 69 px square at the right,
-    // 8 px from the bar's top, bottom and the screen's edge (the user, 2026-11-19: at 81 px, 2 px from the edges, it
-    // touched them).
     kindProperties: FreeFormTitleBarKindProperties {
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            // Telegram's title bar colour, with white text on it (the user's ask, 2026-11-18).
             background: Color.create(nav.headerColor)
             rightPadding: ui.px(8)
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
-            // Back: the stock arrow's thin "<", in a box the bar's height that carries the margin.
-            // The bar's four controls take the Classic's trackpad focus, lit with a pale veil (the picture dims), and a click
-            // (Enter) does what a tap does.
+            // The bar's four controls take the trackpad focus, lit with a pale veil; Enter acts as a tap.
             TapArea {
                 id: backBtn
                 verticalAlignment: VerticalAlignment.Fill
@@ -60,9 +50,7 @@ TitleBar {
                     filterColor: Color.White
                 }
             }
-            // The info page's tap is on the name and on the picture, not on the whole bar: a tap on
-            // the call button reached the bar's handler too, and the contact page came up before
-            // every call (Q10, 0.0.1.188). A TapEvent has no target to tell them apart by.
+            // The info tap is on the name and picture only: a TapEvent has no target, so a tap on the call button reached it.
             TapArea {
                 id: nameBtn
                 verticalAlignment: VerticalAlignment.Center
@@ -72,10 +60,7 @@ TitleBar {
                 focusPolicy: FocusPolicy.KeyAndTouch
                 background: nameBtn.focused ? Color.create("#33ffffff") : Color.Transparent
                 onClicked: bar.tapped()
-                // Two lines fit 85 px only without the labels' default margins (about 20 px),
-                // and below the stock title's 25 px capitals (125 %; 100 % draws 20 px):
-                // the name 22 px (110 %), the status 15 px (75 %). Q10, 2026-10-31.
-                // A secret chat's name has its lock before it, both in the secret green (the chat list's).
+                // Two lines fit only without the labels' default margins (about 20 px).
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     layout: StackLayout {
@@ -97,7 +82,7 @@ TitleBar {
                         layoutProperties: StackLayoutProperties {
                             spaceQuota: 1
                         }
-                        // Saved in the address book while open: the chat keeps the row it opened with.
+                        // Saved while open: the chat keeps the row it opened with.
                         text: bar.topicName != "" ? bar.topicName
                             : bar.chat ? (chats.revision >= 0 && chats.chat(bar.chat.jid).name) || bar.chat.name : ""
                         textFormat: TextFormat.Plain
@@ -118,8 +103,7 @@ TitleBar {
                     textStyle.color: Color.create(nav.headerQuiet)
                 }
             }
-            // The call button, outside the two parts that open the info page: it asks audio or video in a dialog of
-            // buttons (the user's ask, 2026-11-19). call.start's failure is worded by main.qml's toast.
+            // The call button sits outside the parts that open the info page; a dialog asks audio or video.
             TapArea {
                 id: callBtn
                 visible: bar.canCall
@@ -145,9 +129,6 @@ TitleBar {
                         }
                     }
                 }
-                // The stock white handset, tinted with the primary colour as the bar's other live
-                // marks are; 45 px in an 81 px bar. On the Passport (1440 px) 7 du, beside the picture's 8.6 (the user,
-                // 2026-11-25: small there).
                 ImageView {
                     verticalAlignment: VerticalAlignment.Center
                     imageSource: "file:///usr/share/icons/ic_phone.png"
@@ -157,14 +138,11 @@ TitleBar {
                     scalingMethod: ScalingMethod.AspectFit
                 }
             }
-            // The chat's picture (chat.photo, the engine's preview file) where the stock app has
-            // it, over the initials tile; a disc in Round mode (Tile.qml).
             Tile {
                 id: barTile
                 verticalAlignment: VerticalAlignment.Center
                 leftMargin: ui.du(1.5)
-                // 69 px; on the Passport (1440 px) 8.6 du, which is 69 px on the Q20: 69 px there was small (the user,
-                // 2026-11-25).
+                // Larger on the Passport (1440 px).
                 preferredWidth: screenWidth >= 1440 ? ui.du(8.6) : ui.px(69)
                 preferredHeight: screenWidth >= 1440 ? ui.du(8.6) : ui.px(69)
                 tint: bar.chat ? bar.chat.color : ""

@@ -1,19 +1,18 @@
 import bb.cascades 1.4
 
-// Settings > Notifications: saved as they change. Each lives in `settings`.
+// Settings > Notifications: saved as they change.
 Page {
     id: page
     titleBar: PageBar {
         title: qsTr("Notifications")
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill // filled from the start: content-wide, it opened narrow and grew
             Container {
                 topPadding: ui.du(2)
                 leftPadding: ui.du(2)
@@ -46,7 +45,7 @@ Page {
                         onCheckedChanged: settings.notifyPreview = checked
                     }
                 }
-                // What the Hub's own Delete on a Tengram item does (prefs.set hubDeleteChat, docs/protocol.md).
+                // What the Hub's own Delete on a Tengram item does (prefs hubDeleteChat).
                 Container {
                     topMargin: ui.du(3)
                     layout: StackLayout {
@@ -75,8 +74,7 @@ Page {
                         onCheckedChanged: settings.hubDeleteChat = checked
                     }
                 }
-                // The engine's delivery mode while the app is closed (prefs.set mode, docs/protocol.md): with the app in
-                // front it is always instant.
+                // The engine's delivery mode while the app is closed (prefs mode); with the app in front it is always instant.
                 DropDown {
                     topMargin: ui.du(3)
                     title: qsTr("Background delivery")

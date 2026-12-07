@@ -7,7 +7,7 @@
 #include <QLocale>
 #include <QString>
 
-// BB10's labels are lower case in some languages ("oggi", "luglio"); a header starts upper case.
+// BB10's labels are lower case in some languages.
 inline QString capitalized(QString s)
 {
     if (!s.isEmpty())
@@ -15,9 +15,7 @@ inline QString capitalized(QString s)
     return s;
 }
 
-// The app's one formatter of "Today" and "Yesterday", in the user's region, made at its first use: making
-// one takes about 75 ms on the Q10, and each model had its own, five at the start and one more for every
-// chat opened (0.1.1.309).
+// Made at first use: making one is slow.
 inline bb::utility::i18n::RelativeDateFormatter &dayFormatter()
 {
     static bb::utility::i18n::RelativeDateFormatter *days = 0;
@@ -28,8 +26,7 @@ inline bb::utility::i18n::RelativeDateFormatter &dayFormatter()
     return *days;
 }
 
-// A day's label in the phone's language: "Today" and "Yesterday" from BB10's formatter, the
-// weekday for the rest of the week (the formatter dates days 4-6), else the formatter's date.
+// The formatter dates days 4-6 back wrongly for labels, so those use the weekday.
 inline QString dayLabel(const QDateTime &when, const QDate &today, const QLocale &locale, bb::utility::i18n::RelativeDateFormatter &days)
 {
     const QDate date = when.date();

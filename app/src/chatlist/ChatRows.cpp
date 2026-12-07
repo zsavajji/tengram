@@ -32,7 +32,7 @@
 
 using namespace bb::cascades;
 
-// The Passport, the only 1440 px BB10 phone: some sizes are its own (the user, 2026-11-25). Read once, at first use.
+// The Passport is the only 1440 px BB10 phone; some sizes are its own.
 static bool passport()
 {
     static const bool on = bb::device::DisplayInfo().pixelSize().width() >= 1440;
@@ -40,10 +40,9 @@ static bool passport()
 }
 
 namespace {
-// The QML file's name: the translations of ChatRow.qml's strings (tengram_it.ts) apply.
+// ChatRow.qml's translations apply.
 const char *const kContext = "ChatRow";
 
-// icon 0: no picture.
 void setItem(AbstractActionItem *item, const char *title, const char *icon = 0)
 {
     item->setTitle(Card::tr(kContext, title));
@@ -105,25 +104,19 @@ ChatRow::ChatRow(ListView *list)
     , m_clearItem(0)
     , m_deleteItem(0)
 {
-    // The row's own node and its root: a list item is as wide as its content unless it fills.
     setHorizontalAlignment(HorizontalAlignment::Fill);
     m_root = new Container();
     m_root->setHorizontalAlignment(HorizontalAlignment::Fill);
 
-    // The row, its tile and the initials grow with the text size, so a row keeps Normal's
-    // proportions: at 140 % the two lines filled the 9.4 du row edge to edge (Q10, 2026-11-01). Their
-    // sizes are set by show().
     m_row = new Container();
     m_row->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_row->setLayout(Card::across());
 
-    // The chat's picture (the engine's preview file, chat.photo) over the initials tile. The file's
-    // name has the picture's id, so a new picture is a new path and reloads.
+    // The file name has the picture's id, so a new picture is a new path.
     m_tile = new Container();
     m_tile->setVerticalAlignment(VerticalAlignment::Center);
     m_tile->setLayout(new DockLayout());
-    // Round mode's colour (the user's ask, 2026-11-19): a Container's background can't be round, so the tile's colour is
-    // a white disc tinted by show(), under the picture, shown while there is none.
+    // A Container's background can't be round: the tile's colour is a white disc tinted by show(), under the picture.
     m_disc = new ImageView();
     m_disc->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_disc->setVerticalAlignment(VerticalAlignment::Fill);
@@ -151,14 +144,12 @@ ChatRow::ChatRow(ListView *list)
     m_name = new Label();
     m_name->setVerticalAlignment(VerticalAlignment::Center);
     Card::quota(m_name, 1);
-    // A secret chat's, before its name, in Telegram's secret green; its size is set by show().
     m_secret = new ImageView();
     m_secret->setVerticalAlignment(VerticalAlignment::Center);
     m_secret->setLeftMargin(0);
     m_secret->setRightMargin(m_ui->du(0.5));
     m_secret->setScalingMethod(ScalingMethod::AspectFit);
     m_secret->setImageSource(Card::url("asset:///images/lock.png"));
-    // A closed topic's.
     m_lock = new ImageView();
     m_lock->setVerticalAlignment(VerticalAlignment::Center);
     m_lock->setImageSource(Card::url("asset:///images/lock.png"));
@@ -168,13 +159,11 @@ ChatRow::ChatRow(ListView *list)
     m_mute = new ImageView();
     m_mute->setVerticalAlignment(VerticalAlignment::Center);
     m_mute->setImageSource(Card::url("asset:///images/mute.png"));
-    // 27 px images, the Q20's size; on the Passport 1.5 times, as the ticks (the user, 2026-11-25).
+    // 27 px images (the Q20's size); 1.5 times on the Passport, as the ticks.
     if (passport()) {
         m_pin->setPreferredSize(27 * 1.5f, 27 * 1.5f);
         m_mute->setPreferredSize(27 * 1.5f, 27 * 1.5f);
     }
-    // Grows with the text size, as the name and preview do (MessageCard.cpp's time); its size is
-    // set by show().
     m_time = new Label();
     m_time->setVerticalAlignment(VerticalAlignment::Center);
     m_time->textStyle()->setBase(SystemDefaults::TextStyles::smallText());
@@ -189,7 +178,6 @@ ChatRow::ChatRow(ListView *list)
     Container *bottom = new Container();
     m_bottom = bottom;
     bottom->setLayout(Card::across());
-    // Our last message's state (docs/protocol.md): sending, sent, delivered, read.
     m_ticks = new ImageView();
     m_ticks->setVerticalAlignment(VerticalAlignment::Center);
     m_ticks->setRightMargin(0);
@@ -201,13 +189,10 @@ ChatRow::ChatRow(ListView *list)
     m_bang->textStyle()->setColor(Card::color("#FF3333"));
     m_preview = new Label();
     m_preview->setVerticalAlignment(VerticalAlignment::Center);
-    // Closer to the ticks than Cascades' default gap (about 20 px between labels): the user's, Q10,
-    // 2026-11-02.
+    // Closer to the ticks than Cascades' default gap of about 20 px between labels.
     m_preview->setLeftMargin(m_ui->du(1));
     Card::quota(m_preview, 1);
-    // The unread count, grey while muted, as WhatsApp does.
-    // Round mode (the user's ask, 2026-11-19): a pill, pill_s.amd stretched under the count and tinted, as the service
-    // lines' pill (ServiceCard); the count's paddings are on an inner Container, so the pill covers them too.
+    // pill_s.amd stretched under the count and tinted. The count's paddings are on an inner Container so the pill covers them.
     m_badge = new Container();
     m_badge->setVerticalAlignment(VerticalAlignment::Center);
     m_badge->setLayout(new DockLayout());
@@ -218,8 +203,7 @@ ChatRow::ChatRow(ListView *list)
     m_badgePill->setLoadEffect(ImageViewLoadEffect::None);
     m_badgePill->setImageSource(Card::url("asset:///images/pill_s.amd"));
     m_badgePill->setVisible(false);
-    // The count fills the badge and centres its text: a Label's box is wider than one digit, and its text sat on the
-    // box's left, off the disc's centre (the user, 2026-11-20).
+    // A Label's box is wider than one digit and its text sits on the box's left: the count fills the badge and centres.
     Container *counted = new Container();
     counted->setHorizontalAlignment(HorizontalAlignment::Fill);
     counted->setVerticalAlignment(VerticalAlignment::Center);
@@ -233,7 +217,6 @@ ChatRow::ChatRow(ListView *list)
     counted->add(m_count);
     m_badge->add(m_badgePill);
     m_badge->add(counted);
-    // Marked unread (-1): a dot in the badge's place, no number.
     m_dot = new Container();
     m_dot->setVerticalAlignment(VerticalAlignment::Center);
     m_dot->setLeftMargin(m_ui->du(0.8));
@@ -266,9 +249,7 @@ ChatRow::ChatRow(ListView *list)
     m_root->add(m_sep);
     setRoot(m_root);
 
-    // The long-press menu (step 5.3): the work is the list's. The actions are made at the first
-    // populating, which comes just before it opens, and their titles set at each: ActionItem has no
-    // visible, so each follows the row's state. A topic has none.
+    // Actions are made at the first populating and their titles set at each: ActionItem has no visible, so each follows the row's state.
     if (m_topics)
         return;
     m_menu = new ActionSet();
@@ -279,7 +260,6 @@ ChatRow::ChatRow(ListView *list)
             SLOT(onPopulating()));
 }
 
-// Everything the chat, the text size and the theme's colours decide, set again on each recycle.
 void ChatRow::show(const QVariantMap &chat)
 {
     m_chat = chat;
@@ -293,16 +273,12 @@ void ChatRow::show(const QVariantMap &chat)
     const bool out = flag("out");
     const int state = m_chat.value("state").toInt();
 
-    // What only the text size and the interface decide, set again when they change (a recycle
-    // keeps it), as MessageCard::restyle does. Normal: a bigger picture and more room around it, the text as
-    // Compact's, which is the 9.4 du row from before.
+    // Set again only when the text size or interface changes. Normal has a bigger picture and more room; its text is Compact's.
     if (!m_styled || scale != m_scale || compact != m_compact) {
         m_styled = true;
         m_scale = scale;
         m_compact = compact;
         const float side = compact ? 1.5 : 2;
-        // Normal: 8.2 until the user asked for a bigger picture and a taller row, 2026-11-19; on the Passport (the only
-        // 1440 px BB10 phone) 10 in 14, as 9 in 12.6 looked small there beside the rest (2026-11-25), the Q20's unchanged.
         const float tile = compact ? 7 : passport() ? 10 : 9;
         m_row->setLeftPadding(m_ui->du(side));
         m_row->setRightPadding(m_ui->du(side));
@@ -319,9 +295,8 @@ void ChatRow::show(const QVariantMap &chat)
 
     paintBackground();
 
-    // The tile: the picture, or the initials on the chat's colour (a topic with none: the accent). Given the
-    // picture again only when it changed, as a binding would. Round mode: a disc and the picture's round copy
-    // (roundPhoto; the square picture if it can't be made), but a forum's topics keep their square tiles.
+    // The initials on the chat's colour (a topic with none: the accent). The image is set only when it changed, as a binding would.
+    // Round mode: a disc and the picture's round copy, but a forum's topics keep square tiles.
     const bool round = !m_topics && Card::isRound(m_list);
     const QString photo = str("photo");
     const Color tint = str("color").isEmpty() ? primary : Card::color(str("color"));
@@ -331,11 +306,7 @@ void ChatRow::show(const QVariantMap &chat)
     } else {
         m_tile->setBackground(tint);
     }
-    // The round copy is made on a worker (roundPhotoSoon, "" until it is there, then ChatListModel::onPictures draws the
-    // row again); meanwhile the tile shows as a chat with no picture does, the disc and the initials, as the chat's cards
-    // do (MessageCard::fillTile). roundPhoto made it here, on the UI thread, about 0.3 s a picture: scrolling down to
-    // chats not seen before held the list 8 s, empty below, while the copies were made (the user, 2026-11-28: "i was
-    // scrolling chat, list emptied then refilled").
+    // No file access on the UI thread: a worker makes the round copy ("" until ready) and ChatListModel::onPictures redraws the row.
     const QString shown = !round ? photo : photo.isEmpty() ? QString() : roundPhotoSoon(photo);
     const bool pictured = !shown.isEmpty();
     m_disc->setVisible(round && !pictured);
@@ -348,7 +319,6 @@ void ChatRow::show(const QVariantMap &chat)
     m_initials->setText(str("initials"));
 
     m_name->setText(str("name"));
-    // A secret chat: the lock and the name in the theme's secret green (the list holds it); else the theme's own text.
     const bool secret = m_chat.value("secret").toInt() > 0;
     m_secret->setVisible(secret);
     if (secret) {
@@ -375,22 +345,17 @@ void ChatRow::show(const QVariantMap &chat)
         m_ticks->setImageSource(Card::url(state == 0 ? "asset:///images/clock.png"
                                     : state == 1 ? "asset:///images/tick.png" : "asset:///images/ticks.png"));
         m_ticks->setFilterColor(state == 3 ? primary : quiet);
-        // The images' own px (27 tall; ticks.png 35 wide) are the Q20's; on the Passport, 1.5 times, as its du is (the
-        // user, 2026-11-25: too small there).
         if (passport()) {
             m_ticks->setPreferredSize((state >= 2 ? 35 : 27) * 1.5f, 27 * 1.5f);
         }
     }
     m_bang->setVisible(out && state == 4);
 
-    // Without U+20E3, a keycap's frame, as the message card's body (MessageCard.cpp).
     m_preview->textStyle()->setColor(quiet);
     const QString line = Card::noKeycaps(str("preview"));
-    // A group's sender in the accent colour, as Telegram's list has it (the user's ask, 2026-11-18). #24A1DE is the
-    // app's fixed primary (Settings.cpp).
-    // ponytail: the first ": " is taken for the sender's; a service line holding ": " would colour its start. An engine sender field fixes it.
+    // #24A1DE is the app's fixed primary.
+    // ponytail: the first ": " is taken as the sender's; a service line holding ": " would colour its start. An engine sender field fixes it.
     const int colon = m_chat.value("kind").toInt() == 1 ? line.indexOf(": ") : -1;
-    // A draft takes the line, "Draft:" in red, as Telegram's list.
     const QString draft = str("draft").simplified();
     if (!draft.isEmpty()) {
         m_preview->setTextFormat(TextFormat::Html);
@@ -406,7 +371,7 @@ void ChatRow::show(const QVariantMap &chat)
     }
 
     const Color badge = muted ? palette->plain() : primary;
-    // Round mode: the colour is the pill's and the disc's; at least as wide as tall, so one digit is a disc.
+    // Round mode: at least as wide as tall, so one digit is a disc.
     const bool roundBadge = Card::isRound(m_list);
     m_badge->setVisible(unread > 0);
     m_badgePill->setVisible(roundBadge);
@@ -429,7 +394,6 @@ void ChatRow::show(const QVariantMap &chat)
         m_count->textStyle()->setColor(muted ? palette->textOnPlain() : palette->textOnPrimary());
     }
     m_dot->setVisible(unread < 0);
-    // The @ is a disc in Round mode, a square otherwise, as the count; the count's size whatever the shape.
     const bool at = m_chat.value("mentions").toInt() > 0;
     if (at && !m_at)
         makeAt();
@@ -447,11 +411,9 @@ void ChatRow::show(const QVariantMap &chat)
     m_sep->setBackground(palette->plain());
 }
 
-// The @ badge, made when the row first has a mention: few chats ever do.
 void ChatRow::makeAt()
 {
-    // An unread mention or reply to us (chats.mentions): "@" on the primary colour before the count, as Telegram's, muted or
-    // not, since the Hub notifies it in a muted chat too (the user, 2026-11-20). As big as the count's disc.
+    // An unread mention or reply to us (chats.mentions), muted or not, since the Hub notifies it in a muted chat too.
     m_at = new Container();
     m_at->setVerticalAlignment(VerticalAlignment::Center);
     m_at->setLeftMargin(m_ui->du(0.8));
@@ -473,11 +435,9 @@ void ChatRow::makeAt()
     atSign->textStyle()->setColor(m_ui->palette()->textOnPrimary());
     m_at->add(m_atDisc);
     m_at->add(atSign);
-    // Before the count's badge.
     m_bottom->insert(m_bottom->indexOf(m_badge), m_at);
 }
 
-// Pressed: the page's pressColor, else none (QML had Color.Transparent).
 void ChatRow::paintBackground()
 {
     if (m_pressed)
@@ -525,8 +485,8 @@ void ChatRow::makeActions()
     m_menu->add(m_deleteItem);
 }
 
-// Move up and Move down sit under Pin only for a pinned chat: ActionItem has no visible, so they leave the menu and
-// come back (the ActionSet keeps the ones it let go of and deletes them with itself).
+// Move up/down sit under Pin only for a pinned chat: ActionItem has no visible, so they leave the menu and come back (the
+// ActionSet deletes the ones it let go of).
 void ChatRow::showMoves(bool on)
 {
     ActionItem *const items[] = {m_upItem, m_downItem};
@@ -539,7 +499,7 @@ void ChatRow::showMoves(bool on)
     }
 }
 
-// "Mute…" is UTF-8 in the source, as the .ts has it: main.cpp sets UTF-8 as the codec for tr.
+// "Mute..." is UTF-8 in the source, as the .ts has it: main.cpp sets UTF-8 as the codec for tr.
 void ChatRow::onPopulating()
 {
     if (!m_readItem)
@@ -554,7 +514,6 @@ void ChatRow::onPopulating()
                    : "file:///usr/share/icons/bb_action_markunread.png");
     setItem(m_pinItem, flag("pinned") ? QT_TRANSLATE_NOOP("ChatRow", "Unpin") : QT_TRANSLATE_NOOP("ChatRow", "Pin"), "asset:///images/pin_action.png");
     m_pinItem->setEnabled(!channels);
-    // Move up and down: for a pinned chat of the main list, off at the top and the bottom of the pins.
     const bool movable = flag("pinned") && !archived && !channels;
     showMoves(movable);
     if (movable) {
@@ -576,9 +535,8 @@ void ChatRow::onPopulating()
     else
         setItem(m_archiveItem, archived ? QT_TRANSLATE_NOOP("ChatRow", "Unarchive") : QT_TRANSLATE_NOOP("ChatRow", "Archive"),
                 "file:///usr/share/icons/bb_action_archive.png");
-    // Clear chat and the red last item (the user, 2026-11-21: "why can't i delete chats?", each confirmed first), by
-    // kind: a person's chat (private or secret) is deleted, a group left, a channel unfollowed. A channel's history can't be cleared; a
-    // public supergroup's neither, which the engine answers (cant_clear) as chats.db doesn't tell the two groups apart.
+    // A channel's history can't be cleared, nor a public supergroup's, which the engine answers (cant_clear) as chats.db doesn't tell the
+    // two groups apart.
     const int kind = m_chat.value("kind").toInt();
     setItem(m_clearItem, QT_TRANSLATE_NOOP("ChatRow", "Clear chat"), "file:///usr/share/icons/bb_action_delete.png");
     m_clearItem->setEnabled(kind != 3);

@@ -16,32 +16,26 @@
 
 class EngineLink;
 
-// The video of the live call (docs/protocol.md, "Video link"): the camera and the screen belong
-// to the UI process, the engine keeps the call. start() opens a third loopback connection, says
-// hello with the call's id, then two threads work: one reads the peer's H.264 access units from the
-// socket into the hardware decoder and its window (VideoWindow, turned upright by the orientation
-// each record carries); the other opens the camera's hardware encoder while `sending` is on and
-// the link is up, and the encoder's callback writes our access units to the socket. A call without
-// the link has no picture and keeps going. HyperBerry's group calls had up to 4 tiles, each a decoder
-// and a window; Telegram's calls here are 1:1 and Tiles is 1, but the structure stays (a record's tile
-// is the flags' high byte, and a record for another tile is dropped).
+// The call's video: the camera and screen belong to the UI process, the engine keeps the call. start() opens a third
+// loopback connection and says hello; a reader thread feeds the peer's H.264 access units (turned upright by each record's
+// orientation) to the hardware decoder and its VideoWindow, and a camera thread runs the hardware encoder while `sending`
+// is on and the link is up. A call without the link has no picture and keeps going. Tiles is 1 (1:1 calls); a record's tile
+// is the flags' high byte, others are dropped.
 class CallVideo : public QObject, private CameraEncoder::Sink
 {
     Q_OBJECT
-    // True from the engine's hello reply until the link ends.
+    // From the engine's hello reply until the link ends.
     Q_PROPERTY(bool running READ running NOTIFY runningChanged)
-    // Our camera is open and its pictures go out (QML sets it from the call event's videoOurs).
-    // False closes the camera.
+    // Our camera is open and its pictures go out; QML sets it from the call event's videoOurs.
     Q_PROPERTY(bool sending READ sending WRITE setSending NOTIFY sendingChanged)
-    // The front camera; false is the rear. Changing it while sending reopens the camera.
+    // false is the rear; changing it while sending reopens the camera.
     Q_PROPERTY(bool front READ front WRITE setFront NOTIFY frontChanged)
-    // The resolution of our camera: 0 follows the network (Auto: steps of 1280x720, 640x480 and 320x240 by WebRTC's target
-    // bit rate), 1 is 1280x720, 2 is 640x480 and 3 is 320x240 always. The bit rate follows the target either way, capped
-    // by the step. Settings' videoQuality; read by the camera thread, so a change comes at its next look.
+    // 0 Auto (steps 1280x720, 640x480, 320x240 by WebRTC's target bit rate), 1 1280x720, 2 640x480, 3 320x240 fixed. Read
+    // by the camera thread, so a change comes at its next look.
     Q_PROPERTY(int quality READ quality WRITE setQuality NOTIFY qualityChanged)
-    // Our camera runs 16:9 (the 1280x720 step), not 4:3: the shape of our preview, whose window is the camera's own.
+    // Our camera runs 16:9 (the 1280x720 step), not 4:3: the shape of our preview.
     Q_PROPERTY(bool wide READ wide NOTIFY wideChanged)
-    // The peer's picture as it is shown, after turning: 0 x 0 until the first frame.
+    // The peer's picture after turning: 0 x 0 until the first frame.
     Q_PROPERTY(int pictureWidth READ pictureWidth NOTIFY pictureChanged)
     Q_PROPERTY(int pictureHeight READ pictureHeight NOTIFY pictureChanged)
 public:
@@ -58,15 +52,11 @@ public:
     void setSending(bool on);
     void setFront(bool on);
 
-    // Replaces any earlier video. remoteWindowIds (one per tile; the first is used) and viewfinderWindowId are
-    // ids of ForeignWindowControls that exist: the peer's picture goes to the first, our
-    // camera's own viewfinder is adopted by the other. Returns at once: the link, the decoders and
-    // the camera open on their threads.
+    // remoteWindowIds (one per tile; the first is used) and viewfinderWindowId are ids of existing ForeignWindowControls:
+    // the peer's picture goes to the first, the other adopts our viewfinder. Replaces any earlier video; returns at once.
     Q_INVOKABLE void start(const QString &callId, const QStringList &remoteWindowIds, const QString &viewfinderWindowId);
-    // Joins both threads (the camera and the decoders closed; a camera that is still opening makes
-    // it a few seconds) and frees the windows. Safe to call twice, and when nothing runs.
+    // Joins both threads (a camera still opening can take seconds) and frees the windows. Safe to call twice.
     Q_INVOKABLE void stop();
-    // The size of the peer's picture control, for the crop (VideoWindow::setViewSize).
     Q_INVOKABLE void setViewSize(int w, int h) { m_tile[0].window.setViewSize(w, h); }
 
 signals:
@@ -86,7 +76,6 @@ private slots:
     void tick();
 
 private:
-    // One QThread type for both loops; run() calls back into the owner.
     class Worker : public QThread
     {
     public:
@@ -101,16 +90,15 @@ private:
 
     static const int Tiles = 1;
 
-    // One tile: a window and the decoder that draws into it.
     struct Tile
     {
         enum State { Idle, Decoding, Dropped };
         Tile() : decoder(&window), hasWindow(false), state(Idle) {}
         VideoWindow window;
         VideoDecoder decoder;
-        bool hasWindow;        // set by start(), before the reader begins
-        State state;           // the reader thread's: Dropped is a decoder that would not open
-        QAtomicInt refused;    // pictures the decoder had no input buffer for
+        bool hasWindow;
+        State state;
+        QAtomicInt refused;
     };
 
     void accessUnit(const QByteArray &annexB, qint64 tsUs, bool keyframe, int orientation);
@@ -131,16 +119,16 @@ private:
     QTimer m_timer;
     QString m_callId;
     QByteArray m_group, m_viewfinderId;
-    int m_fd;                  // the video link; -1 when none
-    QMutex m_fdLock;           // so stop()'s shutdown never meets a closed, reused descriptor
-    QMutex m_sendLock;         // one send at a time; closeLink() waits for it before it closes the fd
-    QAtomicInt m_linked;       // the link is up; only set and cleared with m_sendLock held
+    int m_fd;
+    QMutex m_fdLock;
+    QMutex m_sendLock;
+    QAtomicInt m_linked;
     QAtomicInt m_stopping;
     QAtomicInt m_sending, m_front;
-    QAtomicInt m_quality;          // 0 Auto, 1 to 3 a fixed size
-    QAtomicInt m_targetBps;        // WebRTC's target for our video, from the engine's type-3 record; 0 until it comes
-    QAtomicInt m_step, m_cameraBps; // the camera thread's: the step it runs at and the bit rate it set, for the summary
-    QAtomicInt m_keyframeWanted;   // the peer asked; the camera thread passes it on
+    QAtomicInt m_quality;
+    QAtomicInt m_targetBps;
+    QAtomicInt m_step, m_cameraBps;
+    QAtomicInt m_keyframeWanted;
     QAtomicInt m_recordsIn;
     bool m_running;
     bool m_wide;

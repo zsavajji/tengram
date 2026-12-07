@@ -11,20 +11,16 @@ const int kBars = 64;
 const int kBarW = 3;
 const int kWidth = kBars * 2 * kBarW - kBarW;
 const int kHeight = 45;
-// Drawn: half as many bars, twice as wide, as capsules of this radius, their ends anti-aliased (both shapes, the user,
-// 2026-11-19).
 const int kRoundBars = kBars / 2;
 const int kRoundW = 6;
 const int kRoundR = kRoundW / 2;
 
-// The values 0 to 100 of the 64th at `i`, the BLOB resampled as it comes.
 int value(const QByteArray &values, int i)
 {
     const int n = values.size();
     return qMin(100, n ? int(values.at(i * n / kBars)) : 0);
 }
 
-// A bar as a capsule: a pixel's alpha is 3.5 less its distance from the bar's centre line, from 0 to 1.
 void roundBar(unsigned char *pixels, int stride, int x0, int h)
 {
     const int top = (kHeight - h) / 2;
@@ -38,7 +34,7 @@ void roundBar(unsigned char *pixels, int stride, int x0, int h)
             const float dx = x + 0.5f - cx;
             float a = kRoundR + 0.5f - qSqrt(dx * dx + dy * dy);
             a = a < 0 ? 0 : a > 1 ? 1 : a;
-            for (int c = 0; c < 4; ++c) // premultiplied white: every channel is the alpha
+            for (int c = 0; c < 4; ++c)
                 pixels[y * stride + 4 * x + c] = (unsigned char)(a * 255 + 0.5f);
         }
     }

@@ -13,8 +13,7 @@ qreal Prefs::stickerScale()
 }
 void Prefs::setStickerSize(int size) { s_stickerSize = size; }
 
-// The defaults are the engine's; the limits are the ones it refuses a value outside of, which would leave the whole
-// prefs.set unapplied.
+// Defaults are the engine's; a value outside its limits makes the engine refuse the whole prefs.set.
 QVariantMap Prefs::data(const QSettings &file)
 {
     QVariantMap prefs;

@@ -18,16 +18,15 @@ class InvokeManager;
 }
 }
 
-// A text's link preview (step 6.5f), under the text and drawn as the quote above it is: a
-// primary-colour bar at the left, then the picture (when there is one), the title and the
-// description. A tap opens the link in the browser. Mirrors LinkPreview.qml (gone since step 8.6).
+// A text's link preview, under the text and drawn as the quote above it is: a primary-colour bar, the picture (when there is
+// one), the title and the description. A tap opens the link in the browser.
 class LinkPreview : public bb::cascades::CustomControl
 {
     Q_OBJECT
 public:
     explicit LinkPreview(bb::cascades::ListView *list);
 
-    // msg is a "msg" row of MessageModel (linkTitle, linkDesc, linkUrl, linkThumb, hasLinkThumb).
+    // msg is a "msg" row of MessageModel.
     void show(const QVariantMap &msg);
 
 private slots:

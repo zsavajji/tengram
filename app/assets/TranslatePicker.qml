@@ -1,15 +1,12 @@
 import bb.cascades 1.4
 import "languages.js" as Languages
 
-// The language a chat's incoming messages are translated into, picked in a select (Off, then languages.js): ChatList's
-// row menu and the chat page's menu both use it. OK sends chat.set. A card over a dimmed page, like TranslateDialog;
-// the hundred options are made at the first pick(), not with the page that holds the dialog.
+// The language a chat's incoming messages are translated into, picked in a select (Off, then languages.js); OK sends chat.set.
+// A card over a dimmed page, like TranslateDialog; the hundred options are made at the first pick().
 Dialog {
     id: dlg
     property string jid
-    // The screen's height, from the dim layer that fills it: the card takes at most 80 % of it.
     property real screenH: 0
-    // The chat's language (current, "" for off) selected at each show.
     function pick(chat, current) {
         jid = chat
         if (langs.count() == 0) {
@@ -79,7 +76,6 @@ Dialog {
                 }
                 DropDown {
                     id: langs
-                    // TranslateDialog's words, already in the ten languages.
                     title: qsTranslate("TranslateDialog", "Translate to")
                 }
             }

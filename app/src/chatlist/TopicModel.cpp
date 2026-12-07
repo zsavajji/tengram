@@ -18,7 +18,7 @@
 using namespace bb::cascades;
 using namespace bb::utility::i18n;
 
-// The connection ChatListModel and MessageModel share, read-only (ChatsDb).
+// The connection ChatListModel and MessageModel share, read-only.
 static const char *const kDb = "chats";
 
 TopicModel::TopicModel(QObject *parent)
@@ -36,7 +36,7 @@ QObject *TopicModel::link() const
     return m_engine;
 }
 
-// A QPointer, as ChatController's: at app exit the page may outlive the EngineLink.
+// A QPointer: at app exit the page may outlive the EngineLink.
 void TopicModel::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -84,7 +84,7 @@ void TopicModel::ask()
     m_id = m_engine->request("topics.list", args);
 }
 
-// The events were lost while the link was down: the list is asked again, which also puts the rows right.
+// Events were lost while the link was down: the list is asked again, which also puts the rows right.
 void TopicModel::onConnected()
 {
     if (m_engine && m_engine->connected() && !m_chat.isEmpty()) {
@@ -122,9 +122,7 @@ void TopicModel::readAll()
     }
 }
 
-// The rows again, by docs/protocol.md's order: pinned first, then TDLib's, which SQLite sorts (more than a number in
-// QML holds). A topic is muted by its own setting, else the chat's. The rows that stay may have new text: the list reads
-// its cached rows again, as ChatListModel's reload does.
+// Pinned first then TDLib's order (SQLite sorts: more than a number in QML holds). A topic is muted by its own setting, else the chat's.
 void TopicModel::reload()
 {
     QSqlDatabase db = ChatsDb::open(kDb);

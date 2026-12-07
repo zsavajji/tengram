@@ -28,12 +28,10 @@
 
 using namespace bb::cascades;
 
-// One square of an album (step 6.5g), mirroring AlbumTile.qml: the member's thumbnail, aspect fill,
-// and a play mark on a video as MediaBubble draws it. The size is not set here: the bubble sets it.
-// member is a message map; its thumb is always an Image, empty without a thumbnail, so a recycled
-// tile never shows the picture of the row it showed before. more, "+N", darkens the tile under that
-// text (the one that opens the page). The bubble owns it and takes its tap, by the tile's number.
-// No Q_OBJECT: it has no signals or slots.
+// One square of an album, mirroring AlbumTile.qml: the member's thumbnail, aspect fill, and a play mark on a video. member's
+// thumb is always an Image, empty without a thumbnail, so a recycled tile never shows the previous row's picture. more, "+N",
+// darkens the tile under that text (the one that opens the page). The bubble owns it and takes its tap. No Q_OBJECT: no signals
+// or slots.
 class AlbumTile : public QObject
 {
 public:
@@ -42,7 +40,6 @@ public:
         , m_ui(ui)
         , m_list(list)
     {
-        // The page's colour behind a tile with no thumbnail is set by show().
         m_box = new Container();
         m_box->setLayout(new DockLayout());
         TapHandler *tap = new TapHandler(m_box);
@@ -101,7 +98,6 @@ public:
             m_plus->setText(more);
     }
 
-    // loadingId is the chat list's mediaLoadingId.
     void load(const QString &loadingId)
     {
         m_spin->setRunning(loadingId == m_id);
@@ -148,7 +144,6 @@ AlbumBubble::AlbumBubble(ListView *list)
     m_column = new Container();
     root->add(m_column);
 
-    // Two rows of two tiles, a gap apart; show() sizes them.
     const float gap = m_ui->du(0.5);
     for (int row = 0; row < 2; ++row) {
         Container *tiles = new Container();
@@ -168,7 +163,6 @@ AlbumBubble::AlbumBubble(ListView *list)
     }
     setRoot(root);
 
-    // The fetch, as the QML bound it.
     if (!connect(list, SIGNAL(mediaLoadingIdChanged()), this, SLOT(refresh())))
         qWarning("cards: the list has no mediaLoadingIdChanged");
 }
@@ -190,11 +184,11 @@ void AlbumBubble::show(const QVariantMap &msg)
         showFiles();
         return;
     }
-    // Across the card inside its side padding (the user, 2026-11-08), which grows with the text size.
+    // Across the card inside its side padding, which grows with the text size.
     const float gap = m_ui->du(0.5);
     const float size = (Card::width(m_ui) - 2 * Card::side(m_ui, Card::textScale(m_list), Card::isRound(m_list)) - gap) / 2;
     const int count = m_msg.value("albumCount").toInt();
-    // Three: the third tile is as wide as the two above it.
+    // The third tile is as wide as the two above it.
     const bool wide = count == 3;
     if (size != m_size || wide != m_wide) {
         m_size = size;
@@ -255,7 +249,7 @@ void AlbumBubble::refresh()
         m_tiles[i]->load(loading);
 }
 
-// A tile opens its member; the fourth, the page of all of them, or just its member when there are four.
+// A tile opens its member; the fourth, the page of all of them (just its member when there are four).
 void AlbumBubble::onTap()
 {
     const int i = sender()->property("tile").toInt();

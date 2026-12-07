@@ -18,18 +18,14 @@ class UIConfig;
 class AlbumTile;
 class MediaBubble;
 
-// An album in a card (step 6.5g), mirroring AlbumBubble.qml (gone since step 8.6): Telegram's album of photos and
-// videos (MessageModel makes the entry; Albums.h has the rule) as square tiles, two by two, across the card's width
-// inside its side padding: two side by side, three as two over one wide tile, four or more as four. With more than four, the fourth tile is
-// darkened with "+N", N the album's size less 3, and opens the album's page (the list's
-// showAlbum); the others open their member as its own row would (the list's openMedia). The four
-// tiles are fixed and each takes its picture from the current msg, so a recycled row never keeps
-// the previous row's. msg is the album's map: the first member's plus album (the members' maps,
-// oldest first) and albumCount. An album of files (albumFiles) is a column instead: each file as its own row would
-// show it (a MediaBubble, so a tap opens that file), and under it its caption, but for the last one's, which is the card's
-// text, where the time is. Its bubbles are made for the largest album the card has shown, and kept.
-// ponytail: the long-press menu, the reactions and the search tint are the first photo's (msg is
-// its map), so Delete and Reply act on that one only; per-member menus if that is missed.
+// An album of photos and videos (MessageModel makes the entry; Albums.h has the rule) as square tiles, two by two: two side by
+// side, three as two over one wide tile, four or more as four. With more than four the fourth is darkened with "+N" (the album's
+// size less 3) and opens the album's page (the list's showAlbum); the others open their member (openMedia). The four tiles are
+// fixed and take their picture from the current msg, so a recycled row never keeps the previous row's. msg is the first member's
+// map plus album (members' maps, oldest first) and albumCount. An album of files (albumFiles) is a column of MediaBubbles, each
+// with its caption but the last's, which is the card's text. Its bubbles are made for the largest album shown and kept.
+// ponytail: the long-press menu, reactions and search tint are the first photo's, so Delete and Reply act on that one only;
+// per-member menus if that is missed.
 class AlbumBubble : public bb::cascades::CustomControl
 {
     Q_OBJECT
@@ -37,7 +33,6 @@ public:
     explicit AlbumBubble(bb::cascades::ListView *list);
 
     void show(const QVariantMap &msg);
-    // The time's corner over the tiles' bottom right, as MediaBubble's stamp(): empty unless the card puts the time in it.
     bb::cascades::Container *stamp() const { return m_stamp; }
 
 private slots:

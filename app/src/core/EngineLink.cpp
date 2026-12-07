@@ -15,14 +15,12 @@
 using namespace bb::data;
 using namespace bb::system;
 
-// The wait before the next try at reaching the engine. A background app can't invoke, so while
-// the engine was down a try every 500 ms kept the phone busy for 18 hours (Q10, 2026-11-03: 55,560
-// refused STARTs). Each refusal doubles the wait, and coming back to fullscreen retries at once.
+// A background app can't invoke, so retries back off: each refusal doubles the wait; returning to fullscreen retries at
+// once.
 static const int RetryMinMs = 500;
 static const int RetryMaxMs = 60000;
-// The stall detector (the user's 5 s freeze, 2026-11-19): a beat every BeatMs while the app is in front; one that comes
-// more than StallMs late means the UI thread was busy that long, and ui.log says so with the time.
-// ponytail: a diagnostic, two wake-ups a second while the screen is on anyway; remove once the freezes are found.
+// Stall detector: a beat later than StallMs means the UI thread was busy; ui.log records it.
+// ponytail: a diagnostic with two wake-ups a second; remove once the freezes are found.
 static const int BeatMs = 500;
 static const int StallMs = 1000;
 
@@ -36,18 +34,15 @@ EngineLink::EngineLink(QObject *parent)
     , m_conn("offline")
     , m_fresh(false)
     , m_sharingRevision(0)
-    , m_fullscreen(true) // the app opens fullscreen
+    , m_fullscreen(true)
 {
-    // Qt 4.8's QElapsedTimer has no constructor: left alone it holds stack garbage, which can
-    // read as "a START went out just now" on every retry, and the engine never starts (Q10,
-    // 2026-10-31: stuck on "Starting…" until the app was reopened).
+    // Qt 4.8's QElapsedTimer has no constructor: unset it holds garbage that can read as a recent START.
     m_invokedAt.invalidate();
     m_linked = QSettings(QDir::homePath() + "/settings.ini", QSettings::IniFormat).value("linked").toBool();
     m_retry.setSingleShot(true);
     connect(&m_retry, SIGNAL(timeout()), this, SLOT(tryConnect()));
     connect(&m_socket, SIGNAL(connected()), this, SLOT(socketConnected()));
     connect(&m_socket, SIGNAL(readyRead()), this, SLOT(readLines()));
-    // One loss can fire both; lost() copes.
     connect(&m_socket, SIGNAL(disconnected()), this, SLOT(lost()));
     connect(&m_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(lost()));
     connect(&m_beat, SIGNAL(timeout()), this, SLOT(beat()));
@@ -55,8 +50,7 @@ EngineLink::EngineLink(QObject *parent)
     m_beatAt.start();
 }
 
-// The socket is a member: its destructor aborts a live connection and emits disconnected(),
-// which would reach lost() after m_retry is already gone.
+// The socket's destructor emits disconnected(), which would reach lost() after m_retry is gone.
 EngineLink::~EngineLink()
 {
     m_socket.disconnect(this);
@@ -91,7 +85,7 @@ QString EngineLink::openChat() const { return m_openChat; }
 
 void EngineLink::start()
 {
-    // Each of these can fire twice for one change; setFullscreen acts only on a change.
+    // Each can fire twice for one change; setFullscreen acts only on a change.
     bb::cascades::Application *app = bb::cascades::Application::instance();
     connect(app, SIGNAL(fullscreen()), this, SLOT(onFullscreen()));
     connect(app, SIGNAL(thumbnail()), this, SLOT(onNotFullscreen()));
@@ -99,11 +93,7 @@ void EngineLink::start()
     tryConnect();
 }
 
-// The socket's connect, the hello and its reply otherwise run in the event loop, which starts only after the QML is
-// built: the link came 0.7 s after the first screen, and a call that opened the app showed the chat list first (Q10,
-// 2026-11-19). Over loopback a running engine answers in a few ms, so this waits for it, 300 ms at most: the link, and a
-// live call's event that follows the hello's reply, are known when the QML reads them. A stopped engine (no port, or
-// a refused connect) costs nothing: the usual retries go on.
+// Otherwise the hello runs after the QML is built and the first screen shows without the link.
 void EngineLink::awaitLink()
 {
     if (m_port == 0 || !m_socket.waitForConnected(150))
@@ -111,7 +101,7 @@ void EngineLink::awaitLink()
     QElapsedTimer waited;
     waited.start();
     while (!m_connected && waited.elapsed() < 300 && m_socket.state() == QAbstractSocket::ConnectedState)
-        m_socket.waitForReadyRead(300 - int(waited.elapsed())); // readLines() runs from it
+        m_socket.waitForReadyRead(300 - int(waited.elapsed()));
 }
 
 void EngineLink::onFullscreen()
@@ -139,7 +129,7 @@ void EngineLink::setFullscreen(bool on)
 {
     if (on == m_fullscreen)
         return;
-    beat(); // a stall that ends with leaving the app is still told
+    beat();
     m_fullscreen = on;
     if (on) {
         m_beat.start(BeatMs);
@@ -159,9 +149,8 @@ void EngineLink::setOpenChat(const QString &jid)
     sendUiState();
 }
 
-// openChat counts only while fullscreen: the notifier must speak up for a chat that's open but
-// minimised. Skipped while down, and before linking, when the engine refuses it (unlinked) and
-// that failure would hide the linking page's own; the hello and the link turning ready send it.
+// openChat counts only while fullscreen. Skipped while down or unlinked: the engine refuses it and the failure would hide
+// the linking page's own.
 void EngineLink::sendUiState()
 {
     if (!m_connected || !m_linked)
@@ -174,7 +163,6 @@ void EngineLink::sendUiState()
 
 void EngineLink::tryConnect()
 {
-    // Resets a socket left by the last try.
     m_socket.abort();
     int port = 0;
     QFile file(QDir::homePath() + "/engine.json");
@@ -209,8 +197,7 @@ void EngineLink::socketConnected()
 
 void EngineLink::startEngine()
 {
-    // A START that reaches an engine still exiting is lost (2.2: about 0.5 s), so another goes
-    // soon; a spare one is harmless.
+    // A START that reaches an engine still exiting is lost, so another goes soon.
     if (m_invokedAt.isValid() && m_invokedAt.elapsed() < 1000)
         return;
     InvokeRequest request;
@@ -227,10 +214,8 @@ void EngineLink::startEngine()
     connect(reply, SIGNAL(finished()), this, SLOT(invokeFinished()));
 }
 
-// A ringing call brings the app to the front, as the phone's own calls come (the user, 2026-11-19). The engine can't:
-// the navigator refuses a headless service's invoke of an app ("target of different type"), so the app invokes itself.
-// The uri names the call's Hub item, so OpenRequests opens the chat under the call sheet. A closed app is opened by a
-// tap on the Hub's banner.
+// The engine can't bring the app to the front (the navigator refuses a headless service's invoke), so the app invokes
+// itself.
 void EngineLink::toFront(const QString &chat)
 {
     InvokeRequest request;
@@ -276,18 +261,16 @@ void EngineLink::readLines()
                     m_connected = true;
                     m_invokedAt.invalidate();
                     m_retryDelay = RetryMinMs;
-                    // The engine says `live` after hello only when it shares something: none until it does.
                     if (!m_sharing.isEmpty())
                         setSharing(QVariantList());
                     setLink(map["result"].toMap());
                     emit connectedChanged();
-                    sendUiState(); // a restart loses this device's availability
+                    sendUiState();
                     // The engine notifies while the UI is closed, so it keeps this itself.
                     QVariantMap prefs;
                     QSettings file(QDir::homePath() + "/settings.ini", QSettings::IniFormat);
                     prefs["notifyPreview"] = file.value("notifyPreview", true).toBool();
                     prefs["hubDeleteChat"] = file.value("hubDeleteChat", false).toBool();
-                    // Data and storage: automatic download, the gallery copy, the media kept.
                     prefs.unite(Prefs::data(file));
                     prefs["language"] = m_language;
                     prefs["googleKey"] = file.value("googleKey").toString();
@@ -360,9 +343,7 @@ void EngineLink::readLines()
 void EngineLink::setLink(const QVariantMap &link)
 {
     m_link = link;
-    // "linking" passes: the engine says it at every start while TDLib opens (and during a login step), so it keeps
-    // what was known. Taken as "not linked" it swapped the chat list for the linking page's "Starting…" at every
-    // engine restart (the user, 2026-11-17). Only a state that asks for a login unlinks.
+    // "linking" keeps what was known: the engine says it at every start. Only a state that asks for a login unlinks.
     const QString state = link["state"].toString();
     const bool linked = state == "ready" || (state == "linking" && m_linked);
     if (linked != m_linked) {
@@ -387,20 +368,18 @@ void EngineLink::setConn(const QString &conn)
 
 void EngineLink::lost()
 {
-    // The socket's disconnected() and error() can both fire for one loss.
     if (m_retry.isActive())
         return;
     if (m_connected) {
         m_connected = false;
         emit connectedChanged();
         qDebug() << "engine: link lost";
-        // The engine hangs a call up when its link goes; no `ended` event can follow.
+        // The engine hangs a call up when its link goes; no `ended` event follows.
         if (!m_call.isEmpty() && m_call["state"].toString() != "ended") {
             m_call["state"] = "ended";
             m_call["reason"] = "offline";
             emit callChanged();
         }
-        // Our live locations are the next engine's to tell: it sends `live` after hello when it has any.
         if (!m_sharing.isEmpty())
             setSharing(QVariantList());
     }
@@ -413,8 +392,7 @@ void EngineLink::lost()
     }
     m_quiet.clear();
     setConn("offline");
-    // The m_link stays as it was: the next hello replaces it, so the UI doesn't flash back to
-    // the linking page during a restart.
+    // m_link stays: the next hello replaces it, so the linking page doesn't flash during a restart.
     startEngine();
     m_retry.start(m_retryDelay);
 }
@@ -427,7 +405,6 @@ void EngineLink::fail(const QString &cmd, const QString &code, const QString &me
     m_failure["code"] = code;
     m_failure["message"] = message;
     emit failureChanged();
-    // The pages bound to it act now (bindings follow a NOTIFY at once); the second change leaves nothing for a later page.
     m_fresh = true;
     emit freshFailureChanged();
     m_fresh = false;
@@ -467,9 +444,7 @@ QString EngineLink::post(const QString &cmd, const QVariantMap &args)
     return id;
 }
 
-// QML hands every number over as a double, which JsonDataAccess doesn't write as a plain
-// integer, and the engine's integer fields refuse anything else: the 8-hour mute's unix time
-// never took (Q10, 0.0.1.87). Whole numbers go as integers.
+// QML numbers are doubles, which JsonDataAccess doesn't write as integers; the engine's integer fields refuse them.
 static QVariant wholeNumbers(const QVariant &v)
 {
     if (v.type() == QVariant::Double) {
@@ -495,8 +470,8 @@ void EngineLink::send(const QVariantMap &map)
     QByteArray buf;
     JsonDataAccess json;
     json.saveToBuffer(wholeNumbers(map), &buf);
-    // JsonDataAccess may write indented JSON. JSON escapes newlines inside strings, so a raw one
-    // can only be layout: dropping them keeps one object per line, as the engine's framing needs.
+    // JsonDataAccess may indent; JSON escapes newlines in strings, so a raw one is layout. One object per line is the
+    // framing.
     buf.replace('\n', "");
     buf.replace('\r', "");
     buf.append('\n');

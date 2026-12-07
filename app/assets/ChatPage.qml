@@ -3,31 +3,22 @@ import bb.system 1.2
 import bb.cascades.pickers 1.0
 import tengram 1.0
 
-// One chat (PLAN.md §7, step 3.1): a FreeForm title bar with the tile, name and status line, and
-// the messages as cards. chat is a ChatListModel row, set right after createObject().
+// One chat's page. chat is a ChatListModel row, set right after createObject().
 Page {
     id: page
     property variant chat
-    // Read by main.qml's nav: animated stickers play only while this page is on top.
+    // Animated stickers play only while this page is on top.
     property bool playsStickers: true
-    // A forum topic's id and name, set before chat: the page is that topic's messages only (ChatController.open). 0
-    // for any other chat.
+    // A forum topic's id, set before chat (ChatController.open); 0 for any other chat.
     property int topic: 0
     property string topicName: ""
-    // A comment thread's root id in the discussion group (a string: ids exceed what QML's numbers hold), set before chat, with
-    // topicName: the page is that thread's messages only, as a topic's (ChatController.open). "" for any other chat.
+    // A comment thread's root id (a string: ids exceed QML's numbers), set before chat; "" for any other chat.
     property string thread: ""
-    // A group or channel we are not in, as a channel's discussion group opened from Discuss or a public chat opened from
-    // Search (the user, 2026-11-25: the chat, not a dialog): Join instead of the composer (Composer.qml) until we are. A group of ours is a row of chats.db's chats (the main or the archived list), so no row is not in. A comment
-    // thread stays open to write in: Telegram takes comments from anyone the group lets write.
+    // Not a member: Join replaces the composer. A comment thread stays writable.
     property bool notJoined: page.chat ? (page.chat.kind == 1 || page.chat.kind == 3) && thread == "" && !(chats.revision >= 0 && chats.chat(page.chat.jid).jid) : false
-    // The composer's TextArea (Composer.qml): text, editor and requestFocus() are used all over this page.
     property variant composer: composerBar.field
-    // Back is in the title bar and the composer is ours: nothing left for the bar. openActionMenu()
-    // still opens the ⋮ menu with it hidden (Q10).
+    // openActionMenu() still opens the ⋮ menu with the bar hidden.
     actionBarVisibility: ChromeVisibility.Hidden
-    // The back action (the Classic's Back key, the user's ask, 2026-11-20): with the emoji picker open it closes the picker and
-    // the chat stays; else the page goes, as the stock back does.
     paneProperties: NavigationPaneProperties {
         backButton: ActionItem {
             onTriggered: {
@@ -41,17 +32,13 @@ Page {
     }
     // Set by a send until our row goes in at the bottom.
     property bool followOwn: false
-    // The emoji picker is open, in the keyboard's place; the composer's Emoji button closes it, and the back action (above).
     property bool picking: false
-    // The file picked to send, waiting for Send (step 6.4), and MediaOpener.fileInfo's of it.
     property string staged: ""
     property variant stagedInfo: ({})
     // The PNG a staged JPEG was made from ("" for none): Send as file sends it instead.
     property string stagedPng: ""
-    // The staged file is a JPEG of the user's own (not one made from a PNG): it can go as a file too.
     property bool stagedJpeg: stagedPng == "" && /\.jpe?g$/i.test(staged)
-    // A secret chat's state, read from the chat list as it changes (the chat keeps the row it opened with): 0 not a secret
-    // chat, 1 pending (the other side isn't online yet), 2 ready, 3 closed (docs/protocol.md, Secret chats).
+    // A secret chat's state: 0 none, 1 pending, 2 ready, 3 closed.
     property int secret: page.chat ? (chats.revision >= 0 && chats.chat(page.chat.jid).secret) || page.chat.secret || 0 : 0
     property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
@@ -68,13 +55,11 @@ Page {
         } else if (failedCmd == "msg.forward") {
             forwardFailed.show()
         } else if (failedCmd == "poll.vote" || failedCmd == "poll.create") {
-            page.reactBar() // its own failedCmd words these (ReactBar.qml)
+            page.reactBar()
         } else if (failedCmd == "location.send" || failedCmd == "location.live") {
             locationFailed.show() // sent from the location page, which is gone by then
         }
     }
-    // Telegram's draft of the chat, topic or thread (ChatController's draft.get): it fills the composer, with its reply, unless
-    // something was typed, quoted or put in edit meanwhile.
     function fillDraft(text, reply) {
         if (composerBar.readOnly || composer.text != "" || ctl.editing || ctl.quoteId() != "") {
             return
@@ -83,8 +68,7 @@ Page {
         composer.editor.cursorPosition = text.length
         if (reply.id) ctl.reply(reply)
     }
-    // What the composer holds goes back as the draft (ctl.saveDraft sends only a change): at the pop (main.qml's leaving) and
-    // when the app goes to the background, since an app closed from there never pops the page.
+    // The draft is kept at the pop and when backgrounded: an app closed from the background never pops.
     function keepDraft() {
         if (!composerBar.readOnly) ctl.saveDraft(composer.text)
     }
@@ -95,26 +79,20 @@ Page {
         ctl.draftFound.connect(page.fillDraft) // before open(), which asks for it
         ctl.minimised.connect(page.keepDraft)
         ctl.open(chat, topic, thread)
-        // The list starts hidden (listHidden): the guard shows it whatever happens, from the open on.
         revealGuard.start()
-        // Pinned messages, not in a secret chat (Telegram has no pins there), after Search as before. Not in a comment thread: the
-        // pins and the polls are the group's.
         if (!chat.secret && thread == "") addAction(pinnedAction, ActionBarPlacement.InOverflow)
-        // Translation is refused in a secret chat. Every other kind of chat, channels too.
         if (!chat.secret) addAction(translateAction, ActionBarPlacement.InOverflow)
         if (chat.kind != 2) addAction(infoAction, ActionBarPlacement.InOverflow)
-        if (chat.kind == 1 && thread == "") addAction(pollAction, ActionBarPlacement.InOverflow) // groups: Telegram refuses polls in a chat with a person
+        if (chat.kind == 1 && thread == "") addAction(pollAction, ActionBarPlacement.InOverflow)
         if (chat.secret) addAction(timerAction, ActionBarPlacement.InOverflow)
-        // Every chat we write in: not a channel, nor a group we are not in (notJoined's test, made here: that binding may not
-        // have followed chat yet when this runs).
+        // notJoined's test is repeated: that binding may lag chat here.
         if (chat.kind != 3 && !(chat.kind == 1 && thread == "" && !chats.chat(chat.jid).jid)) addAction(locationAction, ActionBarPlacement.InOverflow)
         ctl.messages.itemAdded.connect(page.added)
         ctl.messages.newestComing.connect(page.coming)
         ctl.messages.loadingChanged.connect(page.loaded)
         ctl.messages.translateStalled.connect(page.translateStalled)
         ctl.mentionsChanged.connect(page.jumpCounts)
-        ctl.unreadFound.connect(page.jump) // the @ and heart buttons' message: loaded if far back, scrolled to and tinted
-        // A channel's discussion group, for the bottom bar's Discuss (Composer.qml); asked again when the link comes back.
+        ctl.unreadFound.connect(page.jump)
         if (chat.kind == 3) discussInfo.ask(chat.jid)
         ctl.threadFound.connect(page.commentsFound)
         ctl.threadFailed.connect(commentsFailed.show)
@@ -122,11 +100,9 @@ Page {
         media.ready.connect(page.mediaReady)
         media.openFailed.connect(mediaFailed.show)
         media.saved.connect(savedToast.show)
-        media.pictureEdited.connect(page.edited) // the editor's file: the send-files page's, else staged as the picker's
+        media.pictureEdited.connect(page.edited)
     }
     attachedObjects: [
-        // Attach (step 6.2): the system's picker, every file type; the engine sends by the extension. One file waits in
-        // the staged bar; several open the send-files page (the user's ask, 2026-11-18).
         FilePicker {
             id: attachPicker
             type: FileType.Picture | FileType.Video | FileType.Music | FileType.Document | FileType.Other
@@ -138,15 +114,13 @@ Page {
             id: ctl
             link: engine
         },
-        // A channel's discussion group (channel.discuss): info.jid and info.name once the engine answers, "" when none.
+        // A channel's discussion group: info.jid and info.name, "" when none.
         ContactInfo {
             id: discussInfo
             link: engine
             command: "channel.discuss"
         },
-        // 300 ms after the list is positioned (loaded()): the list's own state goes to the controller, which
-        // doesn't mark the chat read before. An atBeginningChanged alone isn't enough: a chat whose rows all fit
-        // on screen never fires one.
+        // atBeginningChanged alone never fires when all rows fit: this reports the list's state to the controller.
         Timer {
             id: settle
             interval: 300
@@ -156,23 +130,17 @@ Page {
                 ctl.setAtBottom(scrollState.atBeginning)
             }
         },
-        // Aims a scroll again while the cards' heights come in (page.aim).
         Timer {
             id: reaim
             interval: 150
             singleShot: false
             onTimeout: {
-                // An open at the first unread: the list's place has held since the last aim, so the cards' heights are in and
-                // another aim would move nothing. The reveal waits for the aims, so this is 150 ms of an open (1.0.0.94's log).
-                // Only for "unread": a sent photo's card can grow after its first layout, and "bottom" always reads entry 0.
+                // Not for "bottom": a sent photo's card can grow after its first layout.
                 var at = scrollState.firstVisibleItem.length > 0 ? "" + scrollState.firstVisibleItem[0] : ""
                 if (page.aimAt == "unread" && page.aims >= 1 && at == page.aimHeld) {
                     page.endAim()
                     return
                 }
-                // The same for an open that ends at the bottom (an unread run shorter than the screen, releaseUnread): the list is
-                // hidden, sticks to its bottom edge and already rests there, so the reveal need not wait for two more aims
-                // (455 ms in 1.0.0.97's log). Only while hidden: a sent photo's aim, on a list in view, runs all three.
                 if (page.listHidden && page.aimAt == "bottom" && page.aims >= 1 && scrollState.atBeginning) {
                     page.endAim()
                     return
@@ -185,7 +153,6 @@ Page {
                 }
             }
         },
-        // The older rows go in once the list has left its top edge (releaseUnread).
         Timer {
             id: release
             interval: 100
@@ -196,17 +163,15 @@ Page {
                 page.revealList()
             }
         },
-        // A received photo, video, audio file or document (step 6.1): MediaOpener fetches the file
-        // and hands it to the system; a photo opens in our viewer instead (nav.showPhoto).
+        // A photo opens in our viewer (nav.showPhoto); other files go to the system.
         MediaOpener {
             id: media
             link: engine
         },
-        // A location (step 6.5c): asks which maps app opens it, every time.
         MapChooser {
             id: maps
         },
-        // Added for people, groups and channels (ActionItem has no visible).
+        // ActionItem has no visible: actions are added per chat kind.
         InfoAction {
             id: infoAction
             title: !page.chat ? "" : page.chat.kind == 0 ? qsTr("Contact info") : page.chat.kind == 3 ? qsTr("Channel info") : qsTr("Group info")
@@ -214,7 +179,6 @@ Page {
             chatCtl: ctl
         },
         PollAction { id: pollAction; jid: page.chat ? page.chat.jid : ""; topic: page.topic },
-        // Added for every chat we write in. Sent as a sticker is: the reply goes, and the list follows our row.
         LocationAction {
             id: locationAction
             jid: page.chat ? page.chat.jid : ""
@@ -227,20 +191,16 @@ Page {
                 page.followOwn = true
             }
         },
-        // Added for secret chats (a secret chat's timer), enabled once it is ready.
         TimerAction { id: timerAction; jid: page.chat ? page.chat.jid : ""; ready: page.secret == 2 },
-        // Added for every chat but a secret one (ActionItem has no visible).
         PinnedAction {
             id: pinnedAction
             chatCtl: ctl
             onJump: page.jump(id)
         },
-        // Added for every chat but a secret one (ActionItem has no visible). Opened with the language the model has now.
         ActionItem {
             id: translateAction
             title: qsTr("Translate…")
             imageSource: "asset:///images/translate_action.png"
-            // The picker is made at its first use, like translateDialog().
             onTriggered: {
                 if (!page.pickerObj) {
                     page.pickerObj = pickerDef.createObject(page)
@@ -259,12 +219,7 @@ Page {
             id: notSent
             body: qsTr("Not sent: Tengram is reconnecting. Try again in a moment.")
         },
-        // The player, the recorder and the search, reaction and staged bars are made at their first use, by
-        // the functions of their names: together they were 135 of the 215 ms a chat's page took to build
-        // before it could slide in, at every open (Q10, 0.1.1.313).
-        // Each in a Container that is never shown: a definition makes only Cascades' own objects ("root object
-        // must inherit from bb::cascades::BaseObject"), which a MediaPlayer and an AudioRecorder aren't, so made
-        // bare they came back null and a voice note's tap did nothing (Q10, 0.1.1.314 and 315).
+        // Each sits in a hidden Container: a definition's root must be a Cascades BaseObject, which MediaPlayer and AudioRecorder aren't.
         ComponentDefinition {
             id: playerDef
             Container {
@@ -289,7 +244,6 @@ Page {
                 }
             }
         },
-        // The tint of a quote's jump goes after a moment, unless a search took it over meanwhile.
         Timer {
             id: quoteFlash
             property string target
@@ -321,7 +275,6 @@ Page {
             id: translateDef
             TranslateDialog {
                 chatCtl: ctl
-                // The chat's live language (the model re-reads it), not page.chat's, which is as it was at the open.
                 defaultLang: ctl.messages && ctl.messages.translate ? ctl.messages.translate : phoneLocale.language
             }
         },
@@ -331,7 +284,6 @@ Page {
                 info: page.stagedInfo
                 canFile: page.stagedPng != "" || page.stagedJpeg
                 canEdit: page.stagedPng != "" || /\.(jpe?g|png|gif|bmp|mp4|3gp|mov)$/i.test(page.staged)
-                // The original PNG when the staged JPEG was made from one.
                 onEdit: media.editPicture(page.stagedPng != "" ? page.stagedPng : page.staged)
                 onCancelled: page.unstage()
             }
@@ -384,9 +336,7 @@ Page {
             id: locationFailed
             body: qsTr("Couldn't send the location")
         },
-        // Delete for me: the card is already hidden, the request goes when the toast closes. Several
-        // deletes while it shows join one batch (show() on a showing toast keeps it up), and Undo
-        // takes them all back.
+        // The request goes when the toast closes; Undo takes back every delete it covers.
         SystemToast {
             id: deletedToast
             body: qsTr("Message deleted")
@@ -417,7 +367,6 @@ Page {
     keyListeners: KeyListener {
         onKeyPressed: page.typeKey(event)
     }
-    // The first open creates the picker (about 1,400 cells' worth of model, none of them controls).
     onPickingChanged: {
         if (!picking) {
             return
@@ -427,15 +376,13 @@ Page {
         }
         emojis.refresh()
     }
-    // Inserts at the cursor and keeps the field focused, so the Q10 keyboard still types into it.
+    // Keeps the field focused so the Q10 keyboard still types into it.
     function picked(emoji) {
         composer.editor.insertPlainText(emoji)
         emojis.use(emoji)
         composer.requestFocus()
     }
     property variant playerObj
-    // The phone is at the ear with a voice note playing, or just ended there (VoicePlayer.covered: the sensor near, and on
-    // in Settings).
     property bool atEar: page.playerObj ? page.playerObj.covered : false
     property variant recorderObj
     property variant searchObj
@@ -443,11 +390,9 @@ Page {
     property variant stagedObj
     property variant translateObj
     property variant pickerObj
-    // The codes already warned about in this opening of the chat, "|" before each: the warning shows once for each.
-    // A string: an object in a variant property is copied at each read, so a key set on it is lost.
+    // Codes warned about in this opening, "|" before each. A string: a variant property copies an object at each read.
     property string warned: ""
-    // In-place translation failed (MessageModel retries the ones that may pass, itself). The other codes, offline above all, are
-    // not worth a toast.
+    // In-place translation failed (MessageModel retries what may pass); offline and other codes get no toast.
     function translateStalled(code) {
         var words = code == "rate_limited" ? (settings.googleKey == "" ? qsTr("Telegram is limiting translations. The messages will be translated when it answers again, or add a Google API key in Settings > Translation.")
                                                                       : qsTr("The translation service is busy. The messages will be translated when it answers again."))
@@ -460,19 +405,11 @@ Page {
         translateWarning.body = words
         translateWarning.show()
     }
-    // The send-files page over this one (openFiles); only meant while nav.top is it (edited).
     property variant filesPage
-    // The comments of a channel's post (ctl.openThread's answer): the discussion group's chat page over this one (Back returns
-    // here), showing only that thread. The group is often not in the chat list (not joined), so its row is built as main.qml's
-    // showPerson builds a person's: the chat list's, else one from the name. The thread and its name are set before chat: its
-    // change opens the controller. Always the chat page: a discussion group is never a forum.
-    // The comments of a channel's post (ctl.openThread's answer): the discussion group's chat page over this one, showing
-    // only that thread (main.qml's openGroup).
     function commentsFound(group, root, name) {
         commentsOver()
         nav.openGroup(group, name, root, qsTr("Comments"))
     }
-    // The wait for a post's thread is over: its line's spinner goes (the list's openingId).
     function commentsOver() {
         list.openingId = ""
     }
@@ -515,7 +452,6 @@ Page {
         }
         return reactObj
     }
-    // The translation dialog, made at its first use; its parent is the page, which it goes with.
     function translateDialog() {
         if (!translateObj) {
             var d = translateDef.createObject(page)
@@ -536,42 +472,37 @@ Page {
     property bool typed: false
     property bool recording: !!recorderObj && recorderObj.recording
     property bool mic: !recording && staged == "" && !typed
-    // A staged file goes instead of a text (step 6.4).
     function send() {
         var text = composer.text.trim()
         if (staged == "" && text == "") {
             return
         }
         var editing = ctl.editing
-        // A text is in the list inside ctl.send (its local row, MessageModel::addLocal), so followOwn is set before: added()
-        // reads it as the row goes in, and clears it. A staged file's row comes later, so that one is set after, as before.
+        // A text's row is added inside ctl.send, so followOwn is set before; a staged file's row comes later, so after.
         var plain = staged == ""
         var followed = page.followOwn
         if (plain) {
-            page.followOwn = !editing // an edit adds no row to follow
+            page.followOwn = !editing
         }
-        // Cleared only once the engine has it: it writes the row before it replies, so nothing typed is lost.
         if (!(plain ? ctl.send(composer.text, mentionBar.take(composer.text), true) : page.sendStaged(text))) {
             page.followOwn = followed
             notSent.show()
             return
         }
         composer.text = ""
-        page.picking = false // sent, the emoji picker closes (the user's ask, 2026-11-17)
+        page.picking = false
         page.unstage()
         ctl.cancelReply()
         if (!plain) {
             page.followOwn = !editing
         }
     }
-    // What media.send is given for one file, without the chat, topic, quote and caption (sendStaged and sendFiles). asFile:
-    // the PNG itself, which the engine sends as a document by its extension, or the JPEG with `file`.
+    // media.send arguments for one file, minus chat, topic, quote and caption.
     function fileArgs(path, png, asFile) {
         var args = {"path": asFile && png != "" ? png : path}
         if (asFile && png == "") {
             args.file = true
         }
-        // A photo's thumbnail and size come from here: the engine decodes no picture (step 6.3).
         var info = media.photoInfo(path)
         if (info.width) {
             args.width = info.width
@@ -580,7 +511,7 @@ Page {
         if (info.thumb) {
             args.thumb = info.thumb
         }
-        // A video goes with a play mark on grey for a thumbnail, so the phone that gets it shows a video, not a grey box.
+        // A video's thumbnail is a play mark on grey, so the receiver sees a video.
         var ext = path.substring(path.lastIndexOf(".") + 1).toLowerCase()
         if (ext == "mp4" || ext == "3gp" || ext == "mov") {
             var poster = media.videoPoster()
@@ -590,13 +521,9 @@ Page {
         }
         return args
     }
-    // The text rides in the file's message as its caption, whatever the file (the user, 2026-12-02).
     function sendStaged(text) {
-        // From a window of history around the first unread message our row would be dropped (it is beyond the
-        // loaded ones): the newest first, as ctl.send does for a text.
+        // From a window of history our row would be dropped: go to the newest first.
         ctl.messages.toLiveEnd()
-        // Send as file: the PNG itself, which the engine sends as a document by its extension, or the JPEG with `file`
-        // (the user's ask, 2026-11-17).
         var asFile = page.stagedBar().asFile && (stagedPng != "" || stagedJpeg)
         var args = fileArgs(staged, stagedPng, asFile)
         args.chat = chat.jid
@@ -614,11 +541,8 @@ Page {
         }
         return engine.request("media.send", args)
     }
-    // Several files, from the send-files page (the user's ask, 2026-11-18): items are its {path, png, info}. Each is a
-    // photo or video (class 0), an audio file (1) or a document (2); with group, each class goes as albums of at most
-    // 10 (Telegram's own rule: photos and videos mix, documents and audio only with their own kind), the classes in
-    // the order they first appear; without it, one message each, in order. A lone file of a class goes as media.send.
-    // The first request carries the topic, the quote and the caption (the engine puts it on an album of files' last one).
+    // items are {path, png, info}. Class 0 photo/video, 1 audio, 2 document: with group, each class goes as albums of at most 10,
+    // classes in order of first appearance; without it, one message each. The first request carries topic, quote and caption.
     function sendFiles(items, group, asFile, caption) {
         if (items.length == 0) {
             return
@@ -669,7 +593,7 @@ Page {
             }
             req.chat = chat.jid
             if (thread != "") {
-                req.thread = thread // every request of the batch, whichever the first
+                req.thread = thread
             }
             if (r == 0) {
                 if (topic) {
@@ -695,7 +619,6 @@ Page {
         }
         filesPage = null
     }
-    // The editor's file: the send-files page's picture when it is on top, else staged as the picker's.
     function edited(path) {
         if (filesPage && nav.top == filesPage) {
             filesPage.edited(path)
@@ -703,9 +626,6 @@ Page {
             stage(path)
         }
     }
-    // Several files go to the send-files page, pushed over this one; one waits in the staged bar as the picker's.
-    // The composer's text is the caption. Each goes through the same rule as stage: a PNG as a JPEG, a file that can't
-    // be read skipped.
     function openFiles(paths) {
         var items = []
         for (var i = 0; i < paths.length; i++) {
@@ -726,15 +646,12 @@ Page {
             nav.push(files)
         }
     }
-    // The sticker page, pushed over this one from the emoji picker's last cell; a tap there sends and closes it (sendSticker).
     function openStickers() {
         var stickers = stickersDef.createObject()
         stickers.picked.connect(page.sendSticker)
         nav.push(stickers)
     }
-    // A sticker is a message of its own: the topic and the quote go with it, as with a file. It goes at once, and the sticker
-    // page closes, and the emoji picker under it, as after a send (the user, 2026-11-19). A request that did not go out
-    // leaves the page open.
+    // A request that did not go out leaves the pages open.
     function sendSticker(file) {
         ctl.messages.toLiveEnd()
         var args = {"chat": chat.jid, "file": file}
@@ -756,8 +673,7 @@ Page {
         nav.pop()
         page.picking = false
     }
-    // A file to send as {path, png, info}: a PNG goes as a photo, made a JPEG as the story picker does (the engine sends
-    // a .png as a file), with the original in png; info is MediaOpener.fileInfo's. Null for a file that can't be read.
+    // A PNG goes as a JPEG (the engine sends a .png as a file), the original in png. Null for an unreadable file.
     function fileItem(path) {
         var png = ""
         if (/\.png$/i.test(path)) {
@@ -770,9 +686,8 @@ Page {
         var info = media.fileInfo(path)
         return info.name ? {"path": path, "png": png, "info": info} : null
     }
-    // The picker's file waits in the staged bar; what is typed is its caption.
     function stage(path) {
-        // The picker can't say which of its tabs the file came from, so every PNG does (and a failed one stays a file).
+        // The picker can't say which tab a file came from, so every PNG is converted.
         var f = fileItem(path)
         if (!f) {
             return
@@ -783,8 +698,6 @@ Page {
         stagedInfo = f.info
         composer.requestFocus()
     }
-    // A file or text from the phone's Share menu (SharePage.qml): staged as the picker's file, the
-    // text in the composer, both waiting for Send.
     function share(path, text) {
         if (text) {
             composer.text = text
@@ -793,21 +706,13 @@ Page {
             stage(path)
         }
     }
-    // Drops the file; the composer keeps its text.
     function unstage() {
         staged = ""
         stagedPng = ""
         stagedInfo = {}
     }
-    // Our own message is followed even when the list was scrolled up. Scrolling once the row is in:
-    // a scroll before it, at send, left the new card below the screen, while an incoming one at the
-    // bottom was followed by the stick-to-edge policy (Q10, 2026-10-31).
-    // A new message, ours or theirs, while the list was at the bottom slides in instead of popping in (the user, 2026-11-20).
-    // Before it goes in (coming, MessageModel's newestComing) the list stops sticking to the bottom (slidePin), so the row
-    // lands below the screen and nothing on it moves; its card, once laid out, gives its exact height (slideIn, from
-    // MessageCard::onLaidOut). A guess moved the rows before the list had the row in: they jumped down, then up (the user's
-    // video, 0.1.0.69). Not in a window of history, nor over another aim (the unread divider, a jump). Ours while scrolled
-    // up jumps to it, as before.
+    // coming() unpins the list so a new message at the bottom lands below the screen and slides in.
+    // Not in a window of history nor over another aim.
     property bool slidePin: false
     function coming() {
         var inWindow = ctl.messages && ctl.messages.window
@@ -820,7 +725,7 @@ Page {
     }
     function nextReaction() { ctl.nextReaction() }
     function nextMention() { ctl.nextMention() }
-    // The made buttons' counts follow the controller's (assigned, not bound: the delegates make them late).
+    // Assigned, not bound: the delegates are made late.
     function jumpCounts() {
         if (heartSlot.control) { heartSlot.control.count = ctl.reactions }
         if (atSlot.control) { atSlot.control.count = ctl.mentions }
@@ -832,23 +737,18 @@ Page {
         if (slidePin) {
             followOwn = false
             list.slideId = ctl.messages.idAt(indexPath[0])
-            cardsProvider.slideRow(list.slideId) // a card already showing it reports now (MessageCards::slideRow)
+            cardsProvider.slideRow(list.slideId)
         } else if (followOwn) {
             followOwn = false
             list.scrollToPosition(ScrollPosition.Beginning, ScrollAnimation.None)
             startAim("bottom", "")
         }
     }
-    // A scroll right after rows go in stops short: the list places them by estimated heights until their cards
-    // are made, and a photo's card is far taller than the estimate (HyperBerry's pitfalls; a sent photo was left
-    // half below the screen and a media-heavy chat opened below its divider, Classic 0.1.0.9). So the scroll is
-    // aimed again every 150 ms, 3 times, as the real heights come in; a touch on the list ends it, and so does an
-    // aim at the first unread when the list's place has held since the last aim (reaim).
+    // A scroll right after rows go in stops short (rows sit at estimated heights): it is aimed again every 150 ms, 3 times.
     // aimAt: "bottom" (our sent row), "unread" (the divider), "item" (aimId, a search or pin jump).
     property string aimAt: ""
     property string aimId: ""
     property int aims: 0
-    // The list's first visible entry at the last aim: the unread aim ends when it is the same again (reaim).
     property string aimHeld: ""
     function startAim(what, id) {
         aimAt = what
@@ -868,7 +768,6 @@ Page {
             }
         }
     }
-    // The settle timer waits for the aim after a chat opens: it reports where the list ended up.
     function endAim() {
         reaim.stop()
         if (aimAt != "" && aimAt != "bottom" && !page.placed) {
@@ -882,13 +781,7 @@ Page {
             revealList()
         }
     }
-    // The list is placed out of sight, in every chat (the user, 2026-11-20): a chat opening at its first unread message lagged
-    // and the list moved (the jump to the divider, its three aims while the cards' real heights come in, and the older rows
-    // going in above it were all seen), and one opening at the bottom drew its first page, then faded, then drew it again,
-    // since loaded() hid the list only once the page was in. So the list starts hidden (opacity 0 below) and is shown, fading
-    // in, once it is placed: at once by loaded() for a chat with nothing unread, when the aim ends for a jump (endAim) or an
-    // unread chat (endAim, the release timer), or after 1.5 s whatever happened (revealGuard, started by onChatChanged). Only
-    // the first placement hides: a later load of the same chat (toLiveEnd, a window left for a jump) finds the list showing.
+    // The list is placed out of sight, then fades in. Shown by loaded(), endAim, the release timer or, at 1.5 s, revealGuard.
     property bool listHidden: true // EmptyNote's spinner stays on meanwhile
     function hideList() {
         revealAnim.stop()
@@ -906,10 +799,8 @@ Page {
         }
     }
     property bool revealing: false
-    // The divider is the list's top now; the rows above it go in (MessageModel.releaseOlder). A list sitting exactly
-    // at that edge keeps it in view when rows are appended there, which pushed the divider to the bottom of the screen
-    // (Classic, 0.1.0.12). So the list is moved a few pixels off the edge first and the rows go in a moment later. An
-    // unread run shorter than the screen has no room to move: it ends as Telegram's, the newest at the bottom.
+    // A list exactly at its edge keeps the divider in view when rows are appended, so it is moved a few pixels off first;
+    // a run shorter than the screen ends at the bottom.
     function releaseUnread() {
         console.log("chat: release, atBeginning " + scrollState.atBeginning + ", atEnd " + scrollState.atEnd)
         if (scrollState.atBeginning) {
@@ -920,10 +811,8 @@ Page {
             release.start()
         }
     }
-    // A search match (step 5.10): its day is loaded if it wasn't, then it's scrolled to and tinted.
     function jump(id) {
         list.foundId = id
-        // A chat just opened has no messages for 50 ms (the first page comes after the push): wait for it.
         if (ctl.messages.loading) {
             page.jumpPending = id
             return
@@ -933,25 +822,16 @@ Page {
             list.scrollToItem([i], ScrollAnimation.None)
             startAim("item", id)
         } else if (ctl.messages.loading) {
-            // Beyond what the model holds: it opened a window of history at the message (openWindowAt) and loads until
-            // chat.newer answers; loaded() jumps then.
+            // A window of history opens at the message; loaded() jumps once it arrives.
             page.jumpPending = id
         } else {
-            revealList() // the message isn't shown (hidden by a pending delete): nothing to wait for
+            revealList()
         }
     }
     property string jumpPending: ""
-    // The first page has come in and been placed (loaded): only that placement hides the list.
     property bool firstLoaded: false
-    // True once the settle timer has reported where the list is: until then the list's own atBeginningChanged
-    // is ignored, since it may fire for the first layout, before the scroll below has taken effect, and the
-    // chat would be read at once.
+    // True once settle has reported the list's place: before that atBeginningChanged may mark the chat read at once.
     property bool placed: false
-    // The first page is in. A search or notification jump comes first; else a chat with unread messages
-    // opens at the divider (Telegram's: the first unread message is shown, not the newest), at the top of the
-    // screen (user, 2026-11-17): scrollToItem puts an item at the top, as its documentation says, once the
-    // heights are real (the aim above); a short unread run stops at the bottom instead, as Telegram's does. The
-    // search jump (HyperBerry 5.10) lands on its item. A chat with nothing unread is left at the bottom.
     function loaded() {
         if (ctl.messages.loading) {
             return
@@ -961,26 +841,23 @@ Page {
         if (page.jumpPending != "") {
             var id = page.jumpPending
             page.jumpPending = ""
-            page.jump(id) // the list is shown when its aim ends, or at once when the message isn't there
+            page.jump(id)
         } else {
             var u = ctl.messages.unreadEntry()
             if (u >= 0 && first) {
-                hideList() // already hidden: this restarts the guard from here
+                hideList()
                 list.scrollToItem([u], ScrollAnimation.None)
                 startAim("unread", "")
-                return // settle starts when the aim ends
+                return
             }
-            revealList() // nothing unread: the first page is at the bottom already
+            revealList()
         }
         if (aimAt == "") {
             settle.start()
         }
     }
-    // The shape and kind of the video being fetched (openMedia sets them): a newer get replaces an older, so these are
-    // the ones that land.
     property real videoRatio: 0.75
     property bool videoGif: false
-    // A photo and a video open in our viewers, anything else in the system's app for its type.
     function mediaReady(msgId, kind, path) {
         if (kind == "photo") {
             nav.showPhoto(path)
@@ -990,10 +867,8 @@ Page {
             mediaFailed.show()
         }
     }
-    // Called by ChatsPage once the page is pushed: every key, the first included, goes through the
-    // input method (auto-capitals, Alt and Shift), which a KeyListener bypasses (bb10-pitfalls).
-    // The Passport with Settings > Chats > Keyboard scrolls messages on (the user, 2026-11-28): the messages take it
-    // instead, so the keyboard scrolls them (the list's KeyboardScroll); a key typed still goes to the composer (typeKey).
+    // Every key goes through the input method (auto-capitals, Alt, Shift), which a KeyListener bypasses.
+    // The Passport with keyboard scrolling focuses the list instead; typeKey still reaches the composer.
     function focusComposer() {
         if (screenWidth >= 1440 && settings.keyboardScroll) {
             list.requestFocus()
@@ -1001,13 +876,10 @@ Page {
             composer.requestFocus()
         }
     }
-    // On the Q10, typing anywhere on the page goes to the field (step 3.2). A key reaches the page only
-    // when the field doesn't have the focus: it goes in at the end, and the field takes over from the
-    // next key. Modifiers, Sym and Delete arrive cut to their low byte with a keycap of 0xE000 or more
-    // (bb10-pitfalls); control characters (Enter, Backspace) and Ctrl shortcuts aren't text.
+    // Q10: a key reaches the page only when the field has no focus. Modifiers, Sym and Delete arrive cut to their low byte
+    // with a keycap of 0xE000 or more; control characters and Ctrl shortcuts aren't text.
     function typeKey(event) {
-        // The search field and the composer (Composer.qml) are inside the page, so their keys come here too
-        // (Q10, 0.0.1.122; the composer typed letters twice, 0.0.1.231); and a channel has no composer.
+        // The search field and composer are inside the page, so their keys come here too (the composer typed letters twice).
         if ((searchObj && searchObj.typing) || composer.focused || composerBar.readOnly) {
             return
         }
@@ -1023,21 +895,18 @@ Page {
         visibility: page.atEar ? ChromeVisibility.Hidden : ChromeVisibility.Visible
         chat: page.chat
         topicName: page.topicName
-        // While the chat's messages are being translated the line says so: Telegram can take half a minute.
         status: ctl.messages && ctl.messages.translating ? qsTr("Translating…") : ctl.status
         secret: page.secret
         members: ctl.groupInfo.participants ? ctl.groupInfo.participants.length : 0
         onTapped: infoAction.showInfo()
-        // Only while this page is on top: a second tap during the slide out popped the chat list too, the last page,
-        // and left the app black (Classic, 0.1.0.13).
+        // Only while on top: a second tap during the slide-out popped the last page too.
         onBack: {
             if (nav.top == page) {
                 nav.pop()
             }
         }
     }
-    // At the ear, a voice note playing: the screen goes black and takes no touch, as the call screen does (the
-    // user's ask, 2026-11-16); the title bar hides, so the black covers it all. The action bar is hidden already.
+    // A voice note at the ear blacks out the screen and takes no touch; the title bar hides so the black covers it all.
     Container {
         layout: DockLayout {}
         horizontalAlignment: HorizontalAlignment.Fill
@@ -1052,12 +921,10 @@ Page {
                 id: searchSlot
                 horizontalAlignment: HorizontalAlignment.Fill
             }
-            // While we share our live location in this chat: Stop.
             LiveBar {
                 jid: page.chat ? page.chat.jid : ""
                 onStopTapped: liveActions.stop(id)
             }
-            // Holds the player's and the recorder's containers, and the live location's menu; nothing in it shows.
             Container {
                 id: partSlot
                 visible: false
@@ -1066,8 +933,7 @@ Page {
                     chat: page.chat
                 }
             }
-            // The list, and over it the note of an empty chat. No wallpaper (taken off at the user's ask, 2026-11-18): the page's
-            // own colour, painted here so that the picture cards' corner masks (MediaBubble) match what is behind the cards.
+            // The page's own colour is painted here so the picture cards' corner masks (MediaBubble) match what is behind them.
             Container {
                 layoutProperties: StackLayoutProperties {
                     spaceQuota: 1
@@ -1078,20 +944,15 @@ Page {
                 verticalAlignment: VerticalAlignment.Fill
                 ListView {
                     id: list
-                    // Filled: a DockLayout's child sits at its top left, at its own size, otherwise.
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
-                    // The Passport with Keyboard scrolls messages on: the list holds the focus, a touch on it too, and the
-                    // keyboard's swipes scroll it (ChatList.qml does the same for the chats).
                     focusPolicy: screenWidth >= 1440 && settings.keyboardScroll ? FocusPolicy.KeyAndTouch : FocusPolicy.Default
-                    // No bottomToTop: list.scroll() moves the content the screen's way even in this bottom-to-top list (the
-                    // user, 2026-11-28, on 1.0.6.216: "direction is the opposite??").
+                    // No bottomToTop: list.scroll() moves the content the screen's way even in this bottom-to-top list.
                     eventHandlers: KeyboardScroll {
                         list: list
                         on: screenWidth >= 1440 && settings.keyboardScroll
                     }
-                    // The C++ cards call these functions on the list: the long-press menu's actions, a mention's
-                    // tap, the reactions' chips.
+                    // Called by the C++ cards (menu actions, mention tap, reaction chips).
                     function reply(msg) {
                         ctl.reply(msg)
                         composer.requestFocus()
@@ -1099,12 +960,10 @@ Page {
                     function copy(text) {
                         ctl.copy(text)
                     }
-                    // A tap on code in a message (the user, 2026-11-27): copied, and said so, as nothing else shows it.
                     function copyCode(text) {
                         ctl.copy(text)
                         copiedToast.show()
                     }
-                    // Translate: a message already shown translated gives its original, any other its translation.
                     function translate(msg) {
                         if (msg.translated) {
                             page.translateDialog().showOriginal(msg)
@@ -1112,11 +971,9 @@ Page {
                             page.translateDialog().ask(msg)
                         }
                     }
-                    // Forward: the Send to page, titled Forward to; its pick sends the message (main.qml's forwardTo).
                     function forward(msg) {
                         nav.forwardPick({"chat": page.chat.jid, "id": msg.id})
                     }
-                    // Edit (ours, a text): the composer takes its text (its formatting as Markdown), the bar above says so, Send replaces it.
                     function edit(msg) {
                         page.unstage()
                         var text = ctl.edit(msg)
@@ -1124,30 +981,22 @@ Page {
                         composer.requestFocus()
                         composer.editor.cursorPosition = text.length
                     }
-                    // A tap on a quote: the quoted message, tinted as a search match for a moment.
                     function openQuote(msg) {
                         if (!msg.quoteId) return // a quote from another chat has nothing here to jump to
                         page.jump(msg.quoteId)
                         quoteFlash.target = msg.quoteId
                         quoteFlash.start()
                     }
-                    // A mention's link in a card: the person's page.
                     function openPerson(jid, name) {
                         infoAction.showPerson(jid, name)
                     }
-                    // Reactions (step 5.11): the bar over the composer, and a chip's tap.
                     function react(msg) {
                         page.reactBar().open(msg)
                     }
-                    // A channel post's Comments (its line under the card, or the menu's): the page asks which thread they are. Not
-                    // sent (the engine is down): nothing will answer, so the toast says it now.
-                    // openingId: the post whose thread is being asked for, which shows a spinner beside its line
-                    // (MessageCard::fillComments) until the answer opens the page or fails (page.commentsOver): Telegram
-                    // takes a second or two to say which thread it is (the user, 2026-11-28).
+                    // Comments: the page asks which thread; a request not sent (engine down) toasts at once.
+                    // openingId: the post being asked for; its line shows a spinner until the page opens or fails.
                     property string openingId: ""
                     function openComments(id) {
-                        // Already asked for: a second tap while the first waits sent a second request (three in 0.4 s,
-                        // the Classic's log, 1.0.5.207).
                         if (openingId == id) {
                             return
                         }
@@ -1160,16 +1009,13 @@ Page {
                     function toggleReaction(id, emoji, mine) {
                         page.reactBar().toggle(id, emoji, mine)
                     }
-                    // Polls (step 6.5e): a vote, and the toast of the counts, ReactBar's.
                     function vote(id, options) {
                         engine.request("poll.vote", {"chat": page.chat.jid, "id": id, "options": options})
                     }
                     function showVoters(text) {
                         page.reactBar().say(text)
                     }
-                    // Voice notes: the player's state, for the bubbles (VoicePlayer.qml).
                     property string playingId: page.playerObj ? page.playerObj.playingId : ""
-                    // The search match, tinted (SearchBar.qml).
                     property string foundId
                     property string loadingId: page.playerObj ? page.playerObj.loadingId : ""
                     property bool paused: page.playerObj ? page.playerObj.paused : false
@@ -1184,15 +1030,12 @@ Page {
                     function playedWave(data, bars) {
                         return ctl.playedWave(data, bars)
                     }
-                    // Photos, videos, audio files and documents: the message being fetched, for the bubbles
-                    // (MediaBubble.cpp). Always through media.get: it answers at once when the file is here,
-                    // and fetches it again when the user moved it out of Downloads. A location and a contact
-                    // have no file.
+                    // The message being fetched, through media.get (answers at once when the file is here). A location and a contact have no file.
                     property string mediaLoadingId: media.loadingId
-                    // How far the fetch is, 0 until bytes arrive, and its text ("1.2 MB / 23 MB"), for the ring.
+                    // Fetch progress: 0 until bytes arrive, and its text ("1.2 MB / 23 MB"), for the ring.
                     property real mediaProgress: media.progress
                     property string mediaProgressText: media.progressText
-                    // The same for the files of our messages being sent, by message id: {progress, text}.
+                    // The same for our messages' files being sent, by message id: {progress, text}.
                     property variant mediaUploads: media.uploads
                     property variant joiner: invites // for the cards, which see no context objects
                     function openMedia(msg) {
@@ -1201,21 +1044,18 @@ Page {
                         } else if (msg.media == "contact") {
                             media.importContact(msg.vcard)
                         } else if (mediaUploads[msg.id]) {
-                            ctl.deleteForMe(msg.id) // a tap on one being sent stops it: TDLib cancels the upload with the message
+                            ctl.deleteForMe(msg.id) // a tap on one being sent cancels it
                         } else if (media.loadingId == msg.id) {
-                            media.cancel() // a tap on the one being fetched stops it
+                            media.cancel()
                         } else {
                             page.videoRatio = msg.ratio > 0 ? msg.ratio : 0.75
                             page.videoGif = !!msg.gif
                             media.get(page.chat.jid, msg.id, msg.media)
                         }
                     }
-                    // The menu's Download (the user's ask, 2026-11-18): a document or audio file into the phone's
-                    // Downloads; savedToast or saveFailed answers.
                     function download(msg) {
                         media.get(page.chat.jid, msg.id, msg.media, true)
                     }
-                    // The menu's "Live location…" on a live location still running (LiveActions.qml).
                     function liveMenu(msg) {
                         liveActions.open(msg)
                     }
@@ -1230,64 +1070,45 @@ Page {
                         revokeDialog.msgId = id
                         revokeDialog.show()
                     }
-                    // The cards reach the shared emoji style (main.qml) through ListItem.view.
                     property variant emojiStyle: nav.emojiStyle
                     property int bodySize: nav.bodySize
                     property int smallSize: nav.smallSize
                     property real textScale: settings.textScale
-                    // Round mode (MessageCard.cpp): the cards' corners and the sender's tile.
                     property bool round: settings.round
-                    // A quote's background: white at 8 % lifts it off a dark card, black at 5 % off
-                    // a bright one.
                     property string quoteTint: settings.theme == 1 ? "#0D000000" : "#14FFFFFF"
                     property string pressColor: nav.pressColor
-                    // Telegram's bubble and pill colours (main.qml), read by the C++ cards.
                     property string inColor: nav.inColor
                     property string outColor: nav.outColor
                     property string outMeta: nav.outMeta
                     property string serviceColor: nav.serviceColor
-                    // What is behind the cards, for a picture's rounded corners (MessageCard::paintBackground).
                     property string pageColor: nav.pageColor
                     dataModel: ctl.messages
-                    // Out of sight until the first placement (page.listHidden); revealList fades it in.
                     opacity: 0
-                    // The user's own scroll wins over an aim still running (page.aim).
                     onTouch: {
                         if (page.aimAt != "") {
                             page.endAim()
                         }
                     }
-                    // Bottom to top: the model is newest first, so the list opens at the newest message
-                    // with no scroll call, and an older page is appended at the visual top without
-                    // moving the rows on screen.
+                    // The model is newest first: the list opens at the newest, and an older page appends at the top without moving rows.
                     layout: StackListLayout {
                         orientation: LayoutOrientation.BottomToTop
                     }
-                    // The newest card keeps the cards' gap above the composer.
                     bottomPadding: ui.du(1.5)
-                    // The beginning is the bottom: a new message is followed only when the list was
-                    // already there. Not in a window of history around the first unread message
-                    // (ctl.messages.window): its newer pages are inserted at the bottom (index 0), where the
-                    // policy would drag the view to them; None is the enum's "no particular behaviour".
+                    // A new message is followed only when the list was at the beginning; not in a window of history,
+                    // whose newer pages insert at index 0.
                     stickToEdgePolicy: (ctl.messages && ctl.messages.window) || page.slidePin ? ListViewStickToEdgePolicy.None
                                                                                              : ListViewStickToEdgePolicy.Beginning
-                    // The new message's slide (page.coming): the row whose card measures itself. In one go the list jumps to
-                    // the bottom (the rows move up by the row's height and the gap between cards) and is moved down as far,
-                    // so nothing moves on screen; then it comes back up in 110 ms. The composer, after the list, covers what is
-                    // moved below it.
+                    // The composer covers what the slide moves below the list.
                     property string slideId: ""
-                    // The row's latest height: the slide starts when it has held for 30 ms (slideSettle): a reused card reports its old height, and its new layout came within 17 ms (0.1.0.74's log).
+                    // The slide starts once the row's height has held 30 ms (slideSettle): a reused card reports its old height first.
                     property real slideH: 0
                     function slideMeasured(h) {
-                        slideGuard.stop() // the card is there: the slide waits for its height to hold
+                        slideGuard.stop()
                         slideH = h
                         slideSettle.start()
                         return true
                     }
-                    // What the slide's row doesn't push the rows up by: the foot of the card above it, which drops its
-                    // tail as the slide starts (Round mode's shared tail: MessageCard::show and onSlide). slideTail:
-                    // that tail hung right above the new row, which rises over it (MessageCard::joinIn). Summed until
-                    // a slide uses it.
+                    // The foot of the card above, which drops its tail as the slide starts. Summed until a slide uses it.
                     property real slideLoss: 0
                     property bool slideTail: false
                     function slideLost(h, tail) {
@@ -1317,8 +1138,7 @@ Page {
                             id: revealGuard
                             interval: 1500
                             singleShot: true
-                            // A model still loading has no rows: the spinner is up and the list stays hidden, so a slow first
-                            // page (a window waiting for chat.newer) isn't seen at the bottom before it is placed.
+                            // A model still loading has no rows: the list stays hidden so a slow first page isn't seen at the bottom.
                             onTimeout: {
                                 if (ctl.messages && ctl.messages.loading) {
                                     revealGuard.start()
@@ -1331,10 +1151,9 @@ Page {
                             id: slideAnim
                             target: list
                             toY: 0
-                            duration: 110 // 150 felt slow (the user, 0.1.0.73)
+                            duration: 110
                             easingCurve: StockCurve.CubicOut
-                            // The list sticks to the bottom again, put back at it first: a card that grew while the list was
-                            // pinned left it a few pixels off, and the next message then found it not at the bottom (0.1.0.72).
+                            // Back to the bottom first: a card that grew while pinned left the list a few pixels off.
                             onEnded: {
                                 list.scrollToPosition(ScrollPosition.Beginning, ScrollAnimation.None)
                                 page.slidePin = false
@@ -1352,8 +1171,7 @@ Page {
                                 list.slideIn(list.slideH)
                             }
                         },
-                        // A new row no card measured (a day's header, a card not made): the list goes to it at once. 1 s: the
-                        // first card a chat makes after opening came in after 650 ms, and 300 ms jumped it (0.1.0.72).
+                        // A new row no card measured (a day header, an unmade card): the list goes to it at once.
                         Timer {
                             id: slideGuard
                             interval: 1000
@@ -1367,10 +1185,8 @@ Page {
                         },
                         ListScrollStateHandler {
                             id: scrollState
-                            // Older pages are appends, so asking on every change can't cascade.
                             onFirstVisibleItemChanged: ctl.nearTop(firstVisibleItem)
-                            // The list runs bottom to top, so its beginning is the bottom. Once placed (see the
-                            // settle timer): the controller starts out not at the bottom.
+                            // Once placed (see settle): the controller starts out not at the bottom.
                             onAtBeginningChanged: {
                                 if (page.placed) {
                                     ctl.setAtBottom(atBeginning)
@@ -1378,7 +1194,6 @@ Page {
                             }
                         }
                     ]
-                    // The cards are C++ (MessageCards.cpp, step 8.6): they reach the page through these functions and properties.
                     listItemProvider: MessageCards {
                         id: cardsProvider
                     }
@@ -1388,9 +1203,7 @@ Page {
                     model: ctl.messages
                     placing: page.listHidden
                 }
-                // A window of history (a chat opened far back, a jump) has its newer page on its way: a spinner at the bottom edge, in a
-                // Container whose padding is the gap, since a docked control's margins are ignored. The top edge's spinner is a row of the
-                // list (MessageModel's loading row, LoadingCard).
+                // A window of history waiting for its newer page: a spinner at the bottom edge; the padding is the gap (a docked control's margins are ignored).
                 Container {
                     horizontalAlignment: HorizontalAlignment.Center
                     verticalAlignment: VerticalAlignment.Bottom
@@ -1401,23 +1214,14 @@ Page {
                         preferredHeight: ui.du(6)
                     }
                 }
-                // The jump buttons (JumpButton.qml), bottom to top as Telegram's: to the newest message, when the list is in a
-                // window of history or far above it; to the next unread mention or reply to us (@); to our next message with
-                // unread reactions (the heart). The @ and heart buttons are made when their count is above 0 (ControlDelegate), the down
-                // button always. The mention and reaction ones show while the chat (or the topic) has any, with
-                // the number; a tap jumps to the oldest, which the engine marks read (chat.mention, chat.reaction), so the next
-                // tap goes to the next (the user, 2026-11-20). 5 px in from the right and the bottom in both modes (the user,
-                // 2026-11-19): a docked control's margins are ignored, so the buttons sit in a transparent Container docked in
-                // the corner, whose padding is the gap.
-                // ponytail: entries, not pixels (~2 screens on the 720x720 Classic); measure in pixels if it
-                // misfires on tall photo runs.
+                // Jump buttons: newest message, next unread mention (@), next of our messages with unread reactions (heart);
+                // the @ and heart ones exist while their count is above 0.
+                // ponytail: far counts entries (~2 screens on 720x720), not pixels; measure pixels if it misfires on tall photo runs.
                 Container {
                     id: jumps
-                    // The list runs bottom to top: entry 0 is the newest, and the first visible item is the
-                    // lowest one on screen.
+                    // Entry 0 is the newest; the first visible item is the lowest on screen.
                     property bool far: scrollState.firstVisibleItem.length > 0 && scrollState.firstVisibleItem[0] > 12
-                    // Not while the list is placed out of sight (listHidden): the aims move it, `far` flips with them, and the
-                    // down button blinked over the spinner in a chat with many unread messages (the user, 1.0.0.98).
+                    // Hidden while the list is out of sight: the aims flip `far` and the button blinked over the spinner.
                     visible: !page.listHidden
                     horizontalAlignment: HorizontalAlignment.Right
                     verticalAlignment: VerticalAlignment.Bottom
@@ -1477,7 +1281,6 @@ Page {
                 name: ctl.replyName
                 quote: ctl.replyText
                 editing: ctl.editing
-                // A cancelled edit takes its text out of the composer, as WhatsApp does.
                 onCancelled: {
                     if (ctl.editing) {
                         composer.text = ""
@@ -1489,13 +1292,11 @@ Page {
                 id: stagedSlot
                 horizontalAlignment: HorizontalAlignment.Fill
             }
-            // Typing while recording leaves the recording alone: the text stays for later, and Send
-            // finishes the recording first.
+            // Typing while recording leaves it alone; Send finishes it first.
             RecordingBar {
                 visible: page.recording
                 clock: page.recorderObj ? page.recorderObj.clock : ""
             }
-            // Created at the first open and kept (delegateActive stays true).
             ControlDelegate {
                 id: pickerSlot
                 source: "EmojiPicker.qml"
@@ -1509,15 +1310,14 @@ Page {
                     }
                 }
             }
-            // Last: the picker above it takes the keyboard's place, as stock.
             Composer {
                 id: composerBar
                 mic: page.mic
                 recording: page.recording
-                // A channel; and a secret chat that can't take a message: pending (waiting for the other side) or closed.
+                // A channel, or a secret chat that can't take a message: pending or closed.
                 readOnly: page.chat ? page.chat.kind == 3 || page.secret == 1 || page.secret == 3 || page.notJoined : false
                 join: page.notJoined
-                onJoinTapped: engine.request("group.join", {"chat": page.chat.jid}) // main.qml's failedCmd words a refusal
+                onJoinTapped: engine.request("group.join", {"chat": page.chat.jid})
                 notice: page.secret == 1 ? qsTr("Waiting for %1 to get online…").arg(page.chat ? (chats.revision >= 0 && chats.chat(page.chat.jid).name) || page.chat.name : "")
                       : page.secret == 3 ? qsTr("Secret chat cancelled") : ""
                 onEmoji: page.picking = !page.picking
@@ -1533,9 +1333,7 @@ Page {
                     ctl.composing(text)
                 }
                 onMenu: page.openActionMenu()
-                // The Classic's trackpad: the field has the focus, so a swipe moves its cursor. With nothing typed, an up or
-                // down swipe scrolls the messages instead (the user, 2026-11-25); sideways it still reaches the buttons. The
-                // Passport's keyboard doesn't scroll a chat: the field keeps its touches, and the user wants none here.
+                // The field has the focus, so a swipe moves its cursor; with nothing typed, up and down swipes scroll the messages.
                 eventHandlers: TrackpadScroll {
                     list: list
                     bottomToTop: true
@@ -1546,7 +1344,7 @@ Page {
                 discuss: !!discussInfo.info.jid
                 onDiscussTapped: nav.openGroup(discussInfo.info.jid, discussInfo.info.name, "", "")
                 onSearchTapped: page.searchBar().open()
-                // Telegram's channel bar: on for good, or off; the chat list's menu has the timed mutes.
+                // On for good, or off; the chat list's menu has the timed mutes.
                 onMuteTapped: engine.request("chat.set", {"chat": page.chat.jid, "mute": muted ? 0 : -1})
             }
         }

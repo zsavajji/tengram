@@ -9,17 +9,14 @@
 
 class EngineLink;
 
-// The contact info page's reply (step 5.8), made by QML in the page's attachedObjects: the
-// request's owner dies with the page, so no connection to the engine outlives it.
+// Made by QML in the page's attachedObjects so no engine connection outlives the page.
 class ContactInfo : public QObject
 {
     Q_OBJECT
-    // The EngineLink, set as ChatController's link is.
     Q_PROPERTY(QObject *link READ link WRITE setLink)
-    // The request asked: the channel page asks channel.info through the same object.
+    // The channel page asks channel.info through the same object.
     Q_PROPERTY(QString command READ command WRITE setCommand)
-    // The last contact.info result {phone, about, groups}, each group with initials and color
-    // added; empty until it comes.
+    // {phone, about, groups}, each group with initials and color added.
     Q_PROPERTY(QVariantMap info READ info NOTIFY infoChanged)
 public:
     explicit ContactInfo(QObject *parent = 0);
@@ -30,22 +27,21 @@ public:
     void setCommand(const QString &command) { m_command = command; }
     QVariantMap info() const;
 
-    // Asks the engine about a person's chat (a chat list row's jid); nothing without an engine.
+    // The jid of a chat list row.
     Q_INVOKABLE void ask(const QString &jid);
-    // Blocks or unblocks the person asked about (step 5.8b); info.blocked follows once it's done.
+    // info.blocked follows once done.
     Q_INVOKABLE void block(bool on);
     // Writes the chat as a text file into Downloads; exported() says where.
     Q_INVOKABLE void exportChat();
-    // Opens the Contacts app's card to save the number in a new or an existing contact.
     Q_INVOKABLE void saveNumber(const QString &phone);
-    // Asks for a secret chat with the person asked about (secret.start); secretStarted() says its jid. byChat: the page's jid is
-    // a chat with the person (a secret chat's page), not the person's user id (a private chat's, or a contact picked with no chat).
+    // secret.start; secretStarted() gives its jid. byChat: the jid is a chat with the person (a secret chat's page), not a
+    // user id.
     Q_INVOKABLE void startSecret(bool byChat);
 
 signals:
     void infoChanged();
     void exported(const QString &path);
-    // The secret chat is in chats.db (pending until the other side comes online); main.qml opens it.
+    // In chats.db, pending until the other side comes online.
     void secretStarted(const QString &jid);
 
 private slots:
@@ -56,11 +52,11 @@ private:
     QPointer<EngineLink> m_engine;
     QVariantMap m_info;
     QString m_command;
-    QString m_jid; // the chat asked about
-    QString m_id; // the contact.info request we wait for
-    QString m_blockId; // the contact.block request we wait for
-    QString m_exportId; // the chat.export request we wait for
-    QString m_secretId; // the secret.start request we wait for
+    QString m_jid;
+    QString m_id;
+    QString m_blockId;
+    QString m_exportId;
+    QString m_secretId;
     bb::system::InvokeManager m_invoker;
 };
 

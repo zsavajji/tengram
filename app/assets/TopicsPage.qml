@@ -2,16 +2,13 @@ import bb.cascades 1.4
 import bb.system 1.2
 import tengram 1.0
 
-// A group with topics (docs/protocol.md, Forum topics): the chat list's rows over the group's topics, drawn by TopicModel
-// from chats.db before the engine answers; the engine's topics.list brings them up to date. A tap opens the chat page in
-// that topic, Back comes here. chat is a ChatListModel row, set right after createObject().
+// A group with topics: the chat list's rows over the group's topics, drawn by TopicModel from chats.db before the engine answers. chat is a ChatListModel row, set right after createObject().
 Page {
     id: page
     property variant chat
-    // A file or text shared to the group (main.qml's shareTo), or a message to forward, waiting for the topic it goes in.
+    // A file or text shared to the group, or a message to forward, waiting for the topic it goes in.
     property variant pending: ({})
-    // As ChatPage: a failure of the page's own request, once per failure. Not while the engine is down: the list is
-    // asked again when it is up.
+    // A failure of the page's own request, once per failure; not while the engine is down.
     property bool failed: engine.failure.cmd == "topics.list" && engine.failure.code != "no_engine"
     onFailedChanged: {
         if (failed) {
@@ -26,17 +23,16 @@ Page {
     function share(path, text) {
         pending = {"path": path, "text": text}
     }
-    // Several files from the Share menu (main.qml's shareTo) wait there too, for the topic's chat page to take.
     function openFiles(paths) {
         pending = {"paths": paths}
     }
-    // A message to forward ({chat, id}, main.qml's forwardTo) waits in the same place: Back without a tap sends nothing.
+    // A message to forward ({chat, id}) waits in the same place: Back without a tap sends nothing.
     function forward(fwd) {
         pending = {"forward": fwd}
     }
     function openTopic(topic) {
         if (pending.forward) {
-            // main.qml sends it to the topic and opens that topic's chat; cleared so a second tap can't send it twice
+            // Cleared so a second tap can't send it twice.
             var fwd = pending.forward
             pending = {}
             nav.forwardTo(chat, fwd, topic)
@@ -61,7 +57,7 @@ Page {
             id: topics
             link: engine
         },
-        // Group info's controller: no messages, only the group's info (ChatController.openInfo, from InfoAction).
+        // Group info's controller: no messages, only the group's info.
         ChatController {
             id: infoCtl
             link: engine
@@ -72,7 +68,6 @@ Page {
         }
     ]
     actions: [
-        // GroupInfoPage's own title and translations.
         InfoAction {
             title: qsTranslate("GroupInfoPage", "Group info")
             ActionBar.placement: ActionBarPlacement.InOverflow
@@ -93,12 +88,10 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 verticalAlignment: VerticalAlignment.Fill
-                // The app's bar colour, white text on it (PageBar's; the user, 2026-11-19).
                 background: Color.create(nav.headerColor)
                 leftPadding: ui.du(2)
                 rightPadding: ui.du(2)
                 layout: DockLayout {}
-                // The group's name, which may have emoji: the shared style, at the stock title's 125 %.
                 Label {
                     verticalAlignment: VerticalAlignment.Center
                     text: page.chat ? page.chat.name : ""
@@ -112,7 +105,6 @@ Page {
         }
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
         horizontalAlignment: HorizontalAlignment.Fill
@@ -125,7 +117,6 @@ Page {
             smallSize: nav.smallSize
             onChatTapped: page.openTopic(chat)
         }
-        // Until the first answer, with nothing cached to show; then, if there is still nothing, its note.
         ActivityIndicator {
             property bool waiting: topics.loading && topics.empty && !page.failed
             horizontalAlignment: HorizontalAlignment.Center

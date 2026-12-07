@@ -1,8 +1,6 @@
 import bb.cascades 1.4
 
-// ⋮ → Location: the send-location page (LocationPage.qml), out of ChatPage.qml to keep that file short. Added by the page for
-// every chat we write in. The location goes into the page's topic or thread and replies to the message the composer
-// replies to; `sent` comes once it went, so the page drops the reply and follows our row.
+// Sends into the page's topic or thread, replying as the composer does; `sent` comes once it went.
 ActionItem {
     id: action
     property string jid

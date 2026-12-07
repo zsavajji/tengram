@@ -3,16 +3,12 @@ import "errors.js" as Errors
 import "countries.js" as Countries
 import "phone.js" as Phone
 
-// Linking by phone number, the first step after the welcome page: pick the country, type the phone's number,
-// Telegram sends a code. Get code (or the QR button) opens the linking page (LinkPage.qml) over this one, when
-// the link state turns "code" (or "email", "emailCode", "register" or "premium", the sign-up of a number new
-// to Telegram); it asks for the rest, and Back from there comes back here.
-// A number typed or pasted with "+" or "00" picks its own country (user, 2026-10-31).
+// Get code (or QR) opens LinkPage over this page for the states "code", "email", "emailCode", "register", "premium"; Back returns.
+// A number typed or pasted with "+" or "00" picks its own country.
 Page {
     id: page
     property bool asking: false
-    // This page opened the linking page at least once. Until then a login TDLib kept waiting at a step (the password
-    // after a restart: the user, 2026-11-22, a user who couldn't enter the 2FA password) opens it by itself.
+    // Set once the linking page was opened; until then a login TDLib kept waiting at a step opens it by itself.
     property bool opened: false
     property bool atStep: linkState == "code" || linkState == "password" || linkState == "email" || linkState == "emailCode"
                           || linkState == "register" || linkState == "premium"
@@ -21,13 +17,11 @@ Page {
     // While a logout from "qr" runs, the state is "linking" or "qr": wait for the next one.
     property bool canAsk: linkState == "unlinked" || linkState == "code" || linkState == "password"
                              || linkState == "email" || linkState == "emailCode" || linkState == "register" || linkState == "premium"
-    // The chosen country, from phone.js; the phone's region to start with, then the country Telegram places our IP
-    // address in (the link body's `country`, the user, 2026-11-21) unless the user chose one meanwhile.
+    // The chosen country (phone.js): the phone's region, then our IP's country (link body) unless one was chosen.
     property variant country: Phone.byRegion(Phone.all(Countries.data, phoneLocale.language), phoneLocale.region)
     // The user picked a country, or typed a number that carries its own.
     property bool chosen: false
-    // The number field's text as it is typed: a TextField's text changes only when it loses focus, so Get code stayed off
-    // until the field was left (the user, 2026-11-21), and submit() could read it stale.
+    // The number field's text as typed: a TextField's text changes only on losing focus.
     property string typed: ""
     property string ipCountry: engine.link.country || ""
     // When the picker closed: the Enter that chose a country can reach the number field too.
@@ -78,7 +72,7 @@ Page {
         if (!canAsk || !country || text.replace(/\s/g, "") == "" || asking)
             return
         asking = true
-        // Still "+" or "00" at the start: detect() placed no country (a test server's 99966…), so it goes as typed.
+        // Still "+" or "00": detect() placed no country, so it goes as typed.
         var intl = /^\s*(\+|00)/.test(text)
         engine.request("link.phone", {"phone": intl ? "+" + text.replace(/^\s*00/, "").replace(/\D/g, "")
                                                     : Phone.international(country, text)})
@@ -94,8 +88,7 @@ Page {
         })
         nav.push(picker)
     }
-    // An international number, typed or pasted: its country goes to the row above, and the
-    // field keeps the rest.
+    // An international number typed or pasted: its country goes to the row above.
     function detect(text) {
         var t = text.replace(/^\s+/, "")
         if (t.charAt(0) != "+" && t.substr(0, 2) != "00")
@@ -119,7 +112,6 @@ Page {
             country = c
     }
     onIpCountryChanged: useIpCountry()
-    // The request ended in failure; on success the state change opens the linking page.
     onFailedCmdChanged: {
         if (failedCmd == "link.phone")
             asking = false
@@ -141,9 +133,7 @@ Page {
         useIpCountry()
         number.requestFocus()
     }
-    // Back here from the linking page (its Back, or its Link with phone number) while a QR code waits: TDLib takes no
-    // phone number then, so the wait ends (a logout ends nothing, there is no session yet) and the state goes back to
-    // "unlinked", where Get code works.
+    // Back from the linking page while a QR code waits: TDLib takes no number then, so the wait ends and the state returns to "unlinked".
     property bool onTop: nav.top == page
     onOnTopChanged: {
         if (onTop && linkState == "qr")
@@ -152,7 +142,6 @@ Page {
     }
 
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         Container {
             topPadding: ui.du(2)
@@ -179,9 +168,7 @@ Page {
                 layout: StackLayout {
                     orientation: LayoutOrientation.LeftToRight
                 }
-                // The country, at the number's start (user, 2026-10-31): a box like a button,
-                // as tall as the field, that opens the picker. The Classic's trackpad reaches it: FocusPolicy.Key, not KeyAndTouch,
-                // so a touch leaves the focus (and the keyboard) in the field; lit as while pressed, and a click (Enter) opens the picker.
+                // FocusPolicy.Key, not KeyAndTouch: a touch keeps the focus and keyboard in the field; lit as pressed; Enter opens the picker.
                 TapArea {
                     id: countryBox
                     property bool pressed: false
@@ -227,7 +214,6 @@ Page {
                 text: Errors.errorText(engine.failure)
             }
         }
-        // The wait takes the middle of the space left.
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill

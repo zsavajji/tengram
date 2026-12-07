@@ -2,57 +2,43 @@ import bb.cascades 1.4
 import bb.multimedia 1.4
 import tengram 1.0
 
-// A received video in the app, full screen on black, through MediaPlayer into a ForeignWindowControl as the story
-// viewer does. The stock action bar (Back) is overlaid on the picture (ChromeVisibility.Overlay), and above it a bar
-// of ours: the timeline (a touch or a drag seeks, a dot marks the place), play/pause and the time. After 3 s of
-// playing both go, ours sliding off the bottom, and a tap on the picture brings them back (a tap while they show
-// sends them away). A GIF (a video that plays by itself) loops and has only the stock bar. path is the file's
-// absolute path, ratio its height over its width and gif the kind, set right after createObject(); start() plays it,
-// once the page is pushed. When the player can't play, the system's app gets the file, as every video did before
-// this page.
+// A received video full screen on black (MediaPlayer into a ForeignWindowControl). Our bar (timeline, play/pause, time) sits above the stock Back bar;
+// both go after 3 s of playing. A GIF loops and has only the stock bar. path, ratio (height over width) and gif are set after createObject();
+// start() plays once pushed.
 Page {
     id: page
     property string path
     property real ratio: 0.75
     property bool gif: false
-    // The length in ms read from the file (start() sets it), for a file whose player reports none.
+    // Length in ms read from the file, for a player that reports none.
     property real fileMs: 0
-    // A fragmented MP4 (start() sets it): the player can't seek in it, so the timeline is hidden and the Open in player
-    // button shows.
+    // A fragmented MP4: the player can't seek in it, so the timeline is hidden and Open in player shows.
     property bool fragmented: false
-    // Read by main.qml's nav: no peeking while this page is on top, or a drag on the timeline slides the page away.
+    // No peeking while this page is on top (main.qml): a drag on the timeline would slide the page away.
     property bool noPeek: true
     property bool handedOver: false
-    // The bars are on screen (or sliding in). The stock bar is its own flag: on the way out ours goes first, behind
-    // it, and it follows when ours is gone (slideOut.onEnded).
+    // The bars are on screen. The stock bar has its own flag: on the way out ours goes first (slideOut.onEnded).
     property bool barShown: true
     property bool stockShown: true
-    // The timeline is under a finger, or was let go and the player hasn't reported its new place yet: the fill
-    // stays at `at` (0 to 1) instead of jumping back to the old position.
+    // The timeline is under a finger, or let go before the player reports its new place: the fill stays at `at` (0 to 1).
     property bool scrubbing: false
     property bool settling: false
     property real at: 0
-    // The video played to its end: the last position the player reports is a little short of it (the dot stopped at
-    // 96 % of a 6 s clip, the user's screenshot 2026-11-19), so the fill is full until it plays or seeks again.
+    // The video played to its end: the last reported position falls a little short, so the fill stays full.
     property bool ended: false
     property bool playing: player.mediaState == MediaState.Started
-    // The length in ms, 0 until the player knows it. A fragmented MP4 (moof boxes, the length only in mehd) has 0 in
-    // its track headers and the player never knows: the time stood at 0:00 / 0:00 and a touch on the timeline sought
-    // to 0 (the user, 2026-11-20, a 3:44 video). The file's own then (the message's was 0 too, as its sender gave none).
+    // Length in ms, 0 until the player knows it. A fragmented MP4 has 0 in its track headers: the file's own is read.
     property real dur: player.duration > 0 ? player.duration : page.fileMs
-    // The player takes a seek only in a file whose length it knows: in a fragmented one it answers UnsupportedOperation
-    // and stops (1.0.0.90, the user). The timeline then only shows the place: no dot, and a touch just wakes the bar.
+    // The player seeks only in a file whose length it knows (a fragmented one answers UnsupportedOperation and stops): the timeline only shows the place.
     property bool canSeek: player.duration > 0
-    // A seek was asked and the player hasn't moved since: an error now is the seek's refusal, not a file that can't
-    // play (it sent the file to the system's player, 1.0.0.90).
+    // A seek was asked and the player hasn't moved since: an error now is the seek's refusal, not an unplayable file.
     property bool seekAsked: false
     property real frac: page.scrubbing || page.settling ? page.at
                         : page.ended ? 1 : page.dur > 0 ? Math.min(player.position / page.dur, 1) : 0
-    // The bar's side padding and the timeline dot's size: the finger's x is measured inside the padding and half a dot, so
-    // the dot is under the finger.
+    // The bar's side padding and the timeline dot's size: the finger's x is measured inside them.
     property real side: ui.du(2)
     property real dot: ui.du(3)
-    // The stock action bar's height, which our bar stands above: 97 px on the Q10 (a screenshot of the Back / Install bar), 11 du, and a du of slack.
+    // The stock action bar's height, which our bar stands above.
     property real abar: ui.du(12)
     actionBarVisibility: page.stockShown ? ChromeVisibility.Overlay : ChromeVisibility.Hidden
 
@@ -62,10 +48,9 @@ Page {
         s = s % 60
         return m + ":" + (s < 10 ? "0" : "") + s
     }
-    // Called by nav.showVideo once the page is pushed. Not on the control's bind: the player creates the window when
-    // it prepares, and the control binds to it after, so waiting for the bind would never start anything.
+    // Called by nav.showVideo once pushed, not on the control's bind: the player creates the window when it prepares.
     function start() {
-        var info = opener.videoInfo(page.path) // one read of the file for both
+        var info = opener.videoInfo(page.path)
         page.fileMs = info.length
         page.fragmented = info.fragmented
         player.sourceUrl = "file://" + page.path
@@ -77,7 +62,7 @@ Page {
             page.fail("error " + e)
         }
     }
-    // The system's player gets the file (the button a fragmented video shows): ours pauses, so the two don't play at once.
+    // The system's player gets the file: ours pauses so the two don't play at once.
     function openOut() {
         if (page.playing) {
             page.check(player.pause())
@@ -95,7 +80,6 @@ Page {
         page.check(page.playing ? player.pause() : player.play())
         page.wake()
     }
-    // The bar is here, and goes again after 3 s.
     function wake() {
         if (!page.barShown) {
             page.barShown = true
@@ -123,9 +107,7 @@ Page {
             page.wake()
         }
     }
-    // A finger on the timeline; the player is asked at the end, not at every move. The drag goes on until the touch
-    // ends (up or cancel), wherever the finger drifts: a thumb leaves a thin bar at once, and the bar's touchExit
-    // is not an end (it was, in 0.1.0.290, and the dot stopped under the finger).
+    // A finger on the timeline; the player is asked at the end. The drag ends at up or cancel: the bar's touchExit is not an end.
     function scrub(event, width) {
         if (!page.canSeek) {
             if (event.isDown()) {
@@ -146,7 +128,6 @@ Page {
             page.release()
         }
     }
-    // The touch ended: one seek.
     function release() {
         stale.stop()
         if (!page.scrubbing) {
@@ -185,8 +166,7 @@ Page {
                                 + ", the file's " + page.fileMs)
                 }
             }
-            // The video's own shape, once the player has read it: mm-renderer stretches the picture to the window,
-            // and the message's width and height can be wrong (a TikTok clip came out square, the user 2026-11-17).
+            // mm-renderer stretches the picture to the window and the message's size can be wrong: use the video's own shape once read.
             onVideoDimensionsChanged: {
                 if (videoDimensions.width > 0 && videoDimensions.height > 0) {
                     page.ratio = videoDimensions.height / videoDimensions.width
@@ -202,14 +182,14 @@ Page {
                 }
             }
         },
-        // A drag whose end never came (no up, no cancel) ends 1.5 s after its last move, so the dot is never left stuck.
+        // A drag whose end never came ends 1.5 s after its last move, so the dot is never left stuck.
         Timer {
             id: stale
             interval: 1500
             singleShot: true
             onTimeout: page.release()
         },
-        // 3 s without a touch, while it plays and no finger is on the timeline: the bars go. Paused, they stay.
+        // The bars go after 3 s without a touch while it plays; paused, they stay.
         Timer {
             id: idle
             interval: 3000
@@ -229,7 +209,6 @@ Page {
         attachedObjects: LayoutUpdateHandler {
             id: area
         }
-        // The picture, at its own shape, as big as the screen lets it be.
         ForeignWindowControl {
             id: surface
             windowId: "chatVideo"
@@ -241,7 +220,7 @@ Page {
             visible: boundToWindow
             updatedProperties: WindowProperty.Size | WindowProperty.Position | WindowProperty.Visible
         }
-        // Taps: the bars away and back. Under our bar, which takes its own.
+        // A tap shows or hides the bars; our bar, above, takes its own taps.
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
@@ -249,8 +228,7 @@ Page {
                 onTapped: page.tapped()
             }
         }
-        // Our bar, over the picture, standing above the stock bar: the wrapper holds the stock bar's place as padding (a
-        // margin on a docked control wasn't honoured, 0.1.0.291: the stock bar covered the buttons) and slides as one.
+        // Our bar over the picture, above the stock bar: the wrapper holds the stock bar's place as padding (a docked control's margin isn't honoured).
         Container {
             id: bar
             property real h: 0
@@ -279,17 +257,13 @@ Page {
                     duration: 200
                 }
             ]
-            // The dark band, with the timeline, play/pause and the time, inset by side: as padding, since the timeline's
-            // children are docked and a margin there was ignored (the track and fill ran edge to edge, the user's
-            // screenshot 2026-11-19).
+            // Inset as padding: the timeline's children are docked and a margin there is ignored.
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: page.side
                 rightPadding: page.side
                 background: Color.create(0.0, 0.0, 0.0, 0.55)
-                // The timeline: the whole 8 du band takes the touch, the track is the thin line in it, the fill is the
-                // accent and the dot sits at its end. The finger's x is a window x (as CallSlider's), which is the
-                // bar's own as it spans the screen.
+                // The whole band takes the touch. The finger's x is a window x, the bar's own as it spans the screen.
                 Container {
                     id: line
                     property real w: 0
@@ -308,10 +282,8 @@ Page {
                         preferredHeight: ui.px(6)
                         background: Color.create(1.0, 1.0, 1.0, 0.25)
                     }
-                    // The fill, the dot and the rest share the width by quotas: the dot's own width is taken first, so
-                    // the fill ends at the dot's middle.
-                    // Without implicit layout animations: a change of quota is animated by default, and the dot trailed
-                    // the finger (the SDK's note on Control::implicitLayoutAnimationsEnabled).
+                    // Fill, dot and the rest share the width by quotas, the dot's own width taken first. No implicit layout animations:
+                    // a quota change animates by default and the dot trailed the finger.
                     Container {
                         horizontalAlignment: HorizontalAlignment.Fill
                         verticalAlignment: VerticalAlignment.Center
@@ -345,13 +317,12 @@ Page {
                         }
                     }
                 }
-                // Play/pause (a box 10 du square, the touch target) and the time.
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     layout: StackLayout {
                         orientation: LayoutOrientation.LeftToRight
                     }
-                    // The Classic's trackpad reaches it: it takes the focus, under a pale veil, and a click (Enter) plays or pauses.
+                    // Trackpad: takes the focus under a pale veil; Enter plays or pauses.
                     TapArea {
                         id: playBtn
                         verticalAlignment: VerticalAlignment.Center
@@ -380,7 +351,6 @@ Page {
                             spaceQuota: 1
                         }
                     }
-                    // Opens the file in the system's player (this one can't seek it): built as StagedBar's Edit button.
                     TapArea {
                         id: openBtn
                         visible: page.fragmented

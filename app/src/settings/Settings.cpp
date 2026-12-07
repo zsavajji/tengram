@@ -42,12 +42,9 @@ Settings::Settings(EngineLink *engine, QObject *parent)
 {
     Prefs::setStickerPlay(stickerPlay());
     Prefs::setStickerSize(stickerSize());
-    // Dark is the bar descriptor's theme (CASCADES_THEME): nothing to apply, and no reload.
     if (theme() == 1)
         applyTheme();
-    // Refused while the timer stands (2, 12292, at every start on the Q10), though navigator_invoke.h
-    // says a new one replaces the old. Harmless: it survived a reboot and about ten reinstalls. It
-    // should add the timer again if one is ever lost, which is unproven.
+    // Refused (2, 12292) while the timer stands: harmless.
     if (startAtBoot())
         applyBootTimer(true);
 }
@@ -69,13 +66,12 @@ bool Settings::earSensor() const { return m_file.value("earSensor", true).toBool
 bool Settings::keyboardScroll() const { return m_file.value("keyboardScroll", false).toBool(); }
 int Settings::cacheLimit() const { return qBound(64, m_file.value("cacheLimit", 64).toInt(), 512); }
 QString Settings::deliveryMode() const { return m_file.value("deliveryMode", "auto").toString(); }
-// Larger (3, 140 %) went at the user's word (2026-11-01); a saved 3 reads as Large.
+// A saved 3 (the old Larger) reads as Large.
 int Settings::textSize() const { return qBound(0, m_file.value("textSize", 1).toInt(), 2); }
 int Settings::videoQuality() const { return qBound(0, m_file.value("videoQuality", 0).toInt(), 3); }
 int Settings::stickerPlay() const { return qBound(0, m_file.value("stickerPlay", 0).toInt(), 2); }
 int Settings::stickerSize() const { return qBound(0, m_file.value("stickerSize", 1).toInt(), 2); }
 bool Settings::compact() const { return m_file.value("compact", false).toBool(); }
-// Round by default (the user, 2026-11-19; Square was until then): a saved choice stays.
 bool Settings::round() const { return m_file.value("round", true).toBool(); }
 bool Settings::darkGrey() const { return m_file.value("darkGrey", false).toBool(); }
 int Settings::callHints() const { return qMax(0, m_file.value("callHints", 0).toInt()); }
@@ -94,7 +90,6 @@ void Settings::store(const char *key, const QVariant &value)
     m_file.sync();
 }
 
-// With the primary colours of the bar descriptor's CASCADES_THEME, so a switch keeps them.
 void Settings::applyTheme()
 {
     using namespace bb::cascades;
@@ -142,7 +137,7 @@ void Settings::setNotifyPreview(bool on)
     if (on == notifyPreview())
         return;
     store("notifyPreview", on);
-    // Not connected: the hello path sends it on the next connect.
+    // The hello sends it on connect.
     if (m_engine->connected()) {
         QVariantMap prefs;
         prefs["notifyPreview"] = on;
@@ -156,7 +151,7 @@ void Settings::setHubDeleteChat(bool on)
     if (on == hubDeleteChat())
         return;
     store("hubDeleteChat", on);
-    // Not connected: the hello path sends it on the next connect.
+    // The hello sends it on connect.
     if (m_engine->connected()) {
         QVariantMap prefs;
         prefs["hubDeleteChat"] = on;
@@ -174,11 +169,9 @@ void Settings::setStartAtBoot(bool on)
     emit startAtBootChanged();
 }
 
-// Start at boot (step 8.2). It can't happen at boot itself: an unsigned app runs only once root is
-// up. So a recurring timer on the engine's headless target, which survives reboots
-// (navigator_invoke.h): the fires before root is up fail, the first after starts the engine, and one
-// that finds it running does nothing, so a killed engine comes back too. Every 6 minutes is the
-// shortest the service takes (InvokeRecurrenceRule.hpp).
+// An unsigned app runs only once root is up, so a recurring timer on the engine's headless target (it survives reboots)
+// starts it: fires before root fail, the first after starts the engine, later ones find it running. 6 minutes is the
+// service's shortest.
 static const char *const kBootTimer = "tengram-boot";
 
 void Settings::applyBootTimer(bool on)
@@ -224,7 +217,7 @@ bool Settings::storeData(const char *key, const QVariant &value)
     const QVariant now = Prefs::data(m_file)[key];
     if (now == before)
         return false;
-    // Not connected: the hello path sends it on the next connect.
+    // The hello sends it on connect.
     if (m_engine->connected()) {
         QVariantMap prefs;
         prefs[key] = now;
@@ -287,7 +280,7 @@ void Settings::setCacheLimit(int mb)
     if (mb == cacheLimit())
         return;
     store("cacheLimit", mb);
-    // Not connected: the hello path sends it on the next connect. The engine prunes, since it decodes.
+    // The hello sends it on connect. The engine prunes, since it decodes.
     if (m_engine->connected()) {
         QVariantMap prefs;
         prefs["cacheMB"] = mb;
@@ -301,8 +294,7 @@ void Settings::setDeliveryMode(const QString &mode)
     if (mode == deliveryMode())
         return;
     store("deliveryMode", mode);
-    // Not connected: the hello path sends it on the next connect. The engine keeps it in prefs.json and works
-    // by it while the UI is closed.
+    // The hello sends it on connect. The engine works by it while the UI is closed.
     if (m_engine->connected()) {
         QVariantMap prefs;
         prefs["mode"] = mode;
@@ -390,13 +382,12 @@ void Settings::setSyncContacts(bool on)
     emit syncContactsChanged();
 }
 
-// A pref the engine keeps too (prefs.set): stored here, and sent when connected.
 void Settings::setGoogleKey(const QString &key)
 {
     if (key == googleKey())
         return;
     store("googleKey", key);
-    // Not connected: the hello path sends it on the next connect.
+    // The hello sends it on connect.
     if (m_engine->connected()) {
         QVariantMap prefs;
         prefs["googleKey"] = key;
@@ -405,9 +396,8 @@ void Settings::setGoogleKey(const QString &key)
     emit googleKeyChanged();
 }
 
-// The cache is data/cache/ except upload/, which holds an upload in progress. Everything else in
-// it is made again when needed (a voice note's WAV on its next play, a photo's preview on its next
-// showing). Collected first, so nothing is deleted while the iterator is reading the directory.
+// All of data/cache/ except upload/ (an upload in progress). Collected first, so nothing is deleted while the iterator
+// reads.
 static QStringList cacheFiles()
 {
     const QString root = QDir::homePath() + "/cache";
@@ -421,7 +411,6 @@ static QStringList cacheFiles()
     return files;
 }
 
-// On Storage's worker: files only, nothing of the UI's.
 qint64 Settings::cacheBytes()
 {
     qint64 bytes = 0;
@@ -430,7 +419,7 @@ qint64 Settings::cacheBytes()
     return bytes;
 }
 
-// The size freed; a file that can't be removed is skipped. Empty directories stay. On Storage's worker.
+// Returns the size freed; a file that can't be removed is skipped. On Storage's worker.
 qint64 Settings::removeCache()
 {
     qint64 freed = 0;
@@ -453,7 +442,6 @@ void Settings::playLogo(QObject *view, int px)
     if (!image)
         return;
     const bb::cascades::Image still(QUrl("asset:///images/icon-288.png"));
-    // Animated stickers Off: the still alone, as a sticker's.
     if (Prefs::stickerPlay() == 2)
         image->setImage(still);
     else

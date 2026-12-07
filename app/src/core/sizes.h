@@ -4,8 +4,7 @@
 #include <QLocale>
 #include <QString>
 
-// Whole KB under 1 MB (at least 1), else MB with one decimal in the phone's region; "" when the
-// size is unknown (0 or less).
+// Whole KB under 1 MB (at least 1), else MB with one decimal; "" when unknown (0 or less).
 inline QString sizeText(qint64 bytes, const QLocale &locale)
 {
     if (bytes <= 0)

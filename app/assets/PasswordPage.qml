@@ -3,11 +3,8 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// Privacy and security > Two-step verification: the password Telegram asks for besides the code on a new device. With
-// none set, the form for one; with one set, changing it, the recovery e-mail and turning it off; and while Telegram waits
-// for the code it sent to an e-mail, the box for the code. What is shown follows info.password (docs/protocol.md). The
-// page asks the engine itself through its own Privacy, which starts from the settings page's info (`seed`) and keeps
-// info.password as the replies change it. A change that went through closes the page; PrivacyPage asks again.
+// Privacy and security > Two-step verification: the form for a new password or for changing it, the recovery e-mail and turning it off; while Telegram waits for an e-mail's code, the box for it.
+// What is shown follows info.password. The page asks the engine itself through its own Privacy, seeded from the settings page's info (`seed`). A change that went through closes the page; PrivacyPage asks again.
 Page {
     id: page
     // PrivacyPage's info, set right after createObject().
@@ -21,7 +18,7 @@ Page {
         title: qsTr("Two-step verification")
     }
     onCreationCompleted: {
-        // Not a Connections: Cascades' QML has none. The signals live and die with the page.
+        // Cascades' QML has no Connections: the signals live and die with the page.
         privacy.failed.connect(page.actionFailed)
         privacy.done.connect(page.actionDone)
     }
@@ -29,7 +26,6 @@ Page {
         notice.body = text
         notice.show()
     }
-    // The time Telegram wants us to wait, as "3 h" or "40 min".
     function waitText(secs) {
         return secs >= 3600 ? qsTr("%1 h").arg(Math.ceil(secs / 3600)) : qsTr("%1 min").arg(Math.ceil(secs / 60))
     }
@@ -41,7 +37,6 @@ Page {
         } else if (f.code == "bad_code") {
             return qsTr("Wrong code")
         } else if (f.code == "too_fresh") {
-            // The message holds the seconds when Telegram said them.
             var secs = /^\d+$/.test(f.message || "") ? parseInt(f.message, 10) : 0
             if (secs > 0) {
                 return qsTr("Telegram allows this change later: try again in %1").arg(waitText(secs))
@@ -57,7 +52,6 @@ Page {
         if (cmd == "password.resend") {
             toast(qsTr("Code sent again"))
         } else if (pending != "") {
-            // The change waits for the e-mail's code: the code box is up.
             toast(qsTr("A code was sent to %1").arg(pending))
         } else {
             if (cmd == "password.set") {
@@ -72,7 +66,6 @@ Page {
             nav.pop()
         }
     }
-    // A new password typed twice; the toast says what is wrong, and nothing is sent.
     function newOk(first, second) {
         if (first == "") {
             toast(qsTr("Type the new password"))
@@ -124,16 +117,14 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill // filled from the start: content-wide, it opened narrow and grew
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                // The code Telegram sent to the recovery e-mail, for a password or an address that waits for it.
                 Container {
                     visible: page.pending != ""
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -168,7 +159,6 @@ Page {
                         }
                     }
                 }
-                // No password yet, and no code to wait for.
                 Container {
                     visible: !page.isSet && page.pending == ""
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -213,7 +203,6 @@ Page {
                         onClicked: page.setNew()
                     }
                 }
-                // A password is set.
                 Container {
                     visible: page.isSet
                     horizontalAlignment: HorizontalAlignment.Fill

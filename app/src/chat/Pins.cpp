@@ -8,10 +8,9 @@
 #include <QSqlQuery>
 #include <QVariantMap>
 
-// MessageModel's read-only connection (ChatsDb opens it, if the select that is reading the row has not).
+// MessageModel's read-only connection.
 static const char *const kDb = "chats";
 
-// The line a message is listed by: its text's first line, else what kind it is.
 QString Pins::summary(int kind, const QString &text)
 {
     QString line = text.trimmed().section('\n', 0, 0).trimmed();

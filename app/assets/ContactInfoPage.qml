@@ -2,28 +2,22 @@ import bb.cascades 1.4
 import bb.system 1.2
 import tengram 1.0
 
-// A person's info (step 5.8), read-only but for the mute toggle and, in the action menu, the
-// account actions (step 5.8b). chat is a chat list row, set right after createObject(), or a row
-// built like the contact picker's for a person with no chat yet (a group's participant). The page
-// asks the engine itself (contact.info) through its own ContactInfo, so the answer goes with the
-// page.
+// chat is a chat list row, or one built like the contact picker's for a person with no chat yet.
+// Asks the engine itself (contact.info) through its own ContactInfo.
 Page {
     id: page
     property variant chat
     property variant info: contact.info
     property bool loaded: info.groups !== undefined
     property bool failed: !loaded && engine.failure.cmd == "contact.info"
-    // The full-size picture the engine fetched with the info; its file name has the picture's id.
     property bool hasPicture: !!info.picture
     // From info, not a method call: a binding isn't re-read when a method's result changes.
     property int groupCount: loaded ? info.groups.length : 0
     property bool muted: false
-    // The chat exists in chats.db. A person from a group, or the picker, may have none yet: then
-    // there is nothing to mute, export, clear or delete.
+    // The chat exists in chats.db; without it there is nothing to mute, export, clear or delete.
     property bool hasChat: false
-    // As ChatPage: a failure of the page's own requests, once per failure.
     property string failedCmd: engine.freshFailure.cmd || ""
-    // Start secret chat is asked once at a time: a second ask would make a second chat.
+    // One ask at a time: a second would make a second chat.
     property bool starting: false
     onFailedCmdChanged: {
         if (failedCmd == "contact.block" || failedCmd == "chat.export") {
@@ -38,7 +32,7 @@ Page {
         muted = !!chat.muted
         hasChat = !!chats.chat(chat.jid).jid
         contact.ask(chat.jid)
-        // Not for our own chat, Saved Messages (its id is our user id, link.me), which has no one to share a secret with.
+        // Not for Saved Messages.
         // ponytail: a bot is offered it too (the page doesn't know it is one); Telegram's answer is the toast.
         if (String(engine.link.me) != String(chat.jid)) {
             addAction(voiceAction, ActionBarPlacement.OnBar)
@@ -47,7 +41,7 @@ Page {
         }
     }
     onInfoChanged: fill()
-    // Not a Connections: Cascades' QML has none. Both live and die with the page.
+    // Cascades' QML has no Connections: both live and die with the page.
     onCreationCompleted: {
         contact.exported.connect(page.exported)
         contact.secretStarted.connect(page.secretStarted)
@@ -56,7 +50,6 @@ Page {
         title: qsTr("Contact info")
     }
     actions: [
-        // Opens the person's chat, which may not exist yet (nav.openRow).
         ActionItem {
             title: qsTr("Message")
             imageSource: "file:///usr/share/icons/bb_action_sendtextmessage.png"
@@ -81,7 +74,6 @@ Page {
                 clearDialog.show()
             }
         },
-        // Unblock asks nothing: it undoes the block, which is the confirmation.
         ActionItem {
             title: page.info.blocked ? qsTr("Unblock") : qsTr("Block")
             imageSource: "asset:///images/block_action.png"
@@ -109,8 +101,6 @@ Page {
             id: contact
             link: engine
         },
-        // The calls, as HyperBerry's contact page has them; added in onChatChanged for a person other than ourselves
-        // (the engine would answer bad_chat). call.start's failure is worded by main.qml's toast.
         ActionItem {
             id: voiceAction
             title: qsTr("Voice call")
@@ -127,8 +117,8 @@ Page {
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: engine.request("call.start", {"chat": page.chat.jid, "video": true})
         },
-        // Added in onChatChanged for a person other than ourselves (ActionItem has no visible). A secret chat's page
-        // names the chat itself (the person's id isn't its jid): a closed one is started again from it.
+        // Added in onChatChanged for another person (ActionItem has no visible).
+        // A secret chat's page names the chat itself; a closed one is started again from it.
         ActionItem {
             id: secretAction
             title: qsTr("Start secret chat")
@@ -140,24 +130,21 @@ Page {
                 contact.startSecret(page.chat.secret > 0)
             }
         },
-        // A group in common: the same row as a participant on the group info page.
         ComponentDefinition {
             id: groupDef
             TapArea {
                 id: row
                 property variant group
-                // The group's picture from the chat list (chats.db), over its initials; none when we left it.
                 property string photo: row.group ? chats.chat(row.group.jid).photo || "" : ""
                 property bool pressed: false
                 horizontalAlignment: HorizontalAlignment.Fill
-                // The Classic's trackpad reaches the row: it takes the focus, lit as while pressed, and a click (Enter) opens the group.
+                // Trackpad: takes the focus, lit as pressed; Enter opens the group.
                 focusPolicy: FocusPolicy.KeyAndTouch
                 background: pressed || focused ? Color.create(nav.pressColor) : Color.Transparent
                 onClicked: nav.openRequested(row.group.jid)
                 onTouch: row.pressed = event.isDown() || event.isMove()
                 onTouchExit: row.pressed = false
-                // A 7 du tile in a 9.4 du row; on the Passport (1440 px), unless Compact, 9 in 11.4 (the user, 2026-11-25: small
-                // there).
+                // Larger on the Passport (1440 px) unless Compact.
                 Container {
                     id: groupLine
                     property bool big: screenWidth >= 1440 && !settings.compact
@@ -200,7 +187,7 @@ Page {
         SystemDialog {
             id: clearDialog
             title: qsTr("Clear this chat?")
-            // Not "from this phone": the history goes from the account, on every device; an active secret chat's on both sides.
+            // The history goes from the account, on every device; a secret chat's on both sides.
             body: page.chat && (page.chat.secret == 1 || page.chat.secret == 2)
                   ? qsTr("Its messages will be deleted for both of you.")
                   : qsTr("Its messages will be deleted for you on all your devices. The others in the chat keep theirs.")
@@ -235,7 +222,6 @@ Page {
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     engine.request("chat.delete", {"chat": page.chat.jid})
-                    // The chat page under this one goes too: the chat is gone.
                     nav.backToList()
                 }
             }
@@ -260,11 +246,10 @@ Page {
         muted = on
         engine.request("chat.set", {"chat": chat.jid, "mute": on ? -1 : 0})
     }
-    // The secret chat is in chats.db: it opens, over the list (the pages above it go), as a notification's tap does.
+    // Opens over the list (the pages above go), as a notification's tap does.
     function secretStarted(jid) {
         nav.openRequested(jid)
     }
-    // The body is set when the export is done: it names the file.
     function exported(path) {
         exportedToast.body = qsTr("Saved to Downloads: %1").arg(path.substring(path.lastIndexOf("/") + 1))
         exportedToast.show()
@@ -281,28 +266,24 @@ Page {
     }
     // One scrolling column, groups included: a ListView inside a ScrollView misbehaves.
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill // Fill from the start: a content-sized view opens narrow and grows.
+            verticalAlignment: VerticalAlignment.Fill
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                // A ScrollView's content is as wide as its widest child, not the screen: with only the error text
-                // shown, everything centred in its width, off to the left (the user's screenshot, 2026-11-19).
+                // A ScrollView's content is as wide as its widest child: with only the error text it centres off left.
                 preferredWidth: ui.px(screenWidth)
-                // The tile, name and number; the chat's own until the engine answers.
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topPadding: ui.du(3)
-                    // Air under the number, which sat on the About header (the user's screenshot, 2026-11-19).
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(1.5)
                     rightPadding: ui.du(1.5)
-                    // A disc in Round mode, the picture asked at 400 px for its 20 du (the user, 2026-11-19).
-                    // The picture opens full size on a tap, and on the Classic's trackpad: focusable only when there is one.
+                    // Round: a disc, the picture asked at 400 px.
+                    // Opens full size on a tap or the trackpad: focusable only when there is one.
                     Tile {
                         id: bigPhoto
                         horizontalAlignment: HorizontalAlignment.Center
@@ -342,8 +323,7 @@ Page {
                         textStyle.fontSize: FontSize.PercentageValue
                         textStyle.fontSizeValue: nav.bodySize * 1.3
                     }
-                    // In the primary colour, as a link: a tap saves the number in the phone's contacts.
-                    // The Classic's trackpad reaches the number too: it takes the focus, dimmed, and a click (Enter) saves it.
+                    // A link in the primary colour: tap, or Enter on the trackpad, saves the number to contacts.
                     Label {
                         id: phoneLink
                         visible: !!page.info.phone
@@ -386,7 +366,7 @@ Page {
                     visible: page.loaded && !!page.info.about
                     title: qsTr("About")
                 }
-                // Padding, not margins: margins only space siblings, never from the container's edge.
+                // Padding, not margins: margins never space from the container's edge.
                 Container {
                     visible: page.loaded && !!page.info.about
                     horizontalAlignment: HorizontalAlignment.Fill

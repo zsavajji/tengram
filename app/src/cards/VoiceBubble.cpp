@@ -27,7 +27,6 @@ using namespace bb::cascades;
 
 namespace {
 
-// One of the two waveforms, the same size, laid over each other.
 ImageView *waveView()
 {
     ImageView *view = new ImageView();
@@ -37,7 +36,6 @@ ImageView *waveView()
     return view;
 }
 
-// m:ss
 QString clockText(int seconds)
 {
     return QString("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QChar('0'));
@@ -64,14 +62,12 @@ VoiceBubble::VoiceBubble(ListView *list)
     Container *root = new Container();
     root->setLayout(Card::across());
 
-    // The disc: the icon, or a spinner while the note is fetched. A tap plays it.
     Container *disc = new Container();
     disc->setLayout(new DockLayout());
     disc->setPreferredWidth(72);
     disc->setPreferredHeight(72);
-    // Its least size too: the disc and the 381 px waveform need 467 px, and beside a 12-hour time
-    // ("10:49 PM" and the ticks) the column is 427, which squeezed the disc to 52 px wide (Q10, 0.1.1.316).
-    // The waveform gives way instead, and loses its last bars.
+    // Its least size too: the disc and the 381 px waveform need 467 px, and beside a 12-hour time the column is 427, which would
+    // squeeze the disc to 52 px. The waveform gives way instead and loses its last bars.
     disc->setMinWidth(72);
     disc->setMinHeight(72);
     disc->setVerticalAlignment(VerticalAlignment::Center);
@@ -87,7 +83,6 @@ VoiceBubble::VoiceBubble(ListView *list)
     disc->addGestureHandler(tap);
     connect(tap, SIGNAL(tapped(bb::cascades::TapEvent *)), this, SLOT(onPlay()));
 
-    // The waveform over the length.
     Container *right = new Container();
     right->setLeftMargin(m_ui->du(1.5));
     right->setVerticalAlignment(VerticalAlignment::Center);
@@ -98,11 +93,9 @@ VoiceBubble::VoiceBubble(ListView *list)
     m_played->setVisible(false);
     waves->add(m_wave);
     waves->add(m_played);
-    // A touch on it seeks; its width is what the finger's share is of.
     connect(waves, SIGNAL(touch(bb::cascades::TouchEvent *)), this, SLOT(onWaveTouch(bb::cascades::TouchEvent *)));
     LayoutUpdateHandler::create(waves).onLayoutFrameChanged(this, SLOT(onWaveFrame(QRectF)));
 
-    // Under it the length at the left and the time's corner at the right, the waveform's width apart.
     Container *under = new Container();
     under->setTopMargin(m_ui->du(0.5));
     under->setHorizontalAlignment(HorizontalAlignment::Fill);
@@ -133,7 +126,6 @@ VoiceBubble::VoiceBubble(ListView *list)
     root->add(right);
     setRoot(root);
 
-    // The player's state, as the QML bound it.
     const char *const live[] = { SIGNAL(playingIdChanged()), SIGNAL(loadingIdChanged()), SIGNAL(pausedChanged()),
                                  SIGNAL(posMsChanged()), SIGNAL(durMsChanged()) };
     for (unsigned i = 0; i < sizeof(live) / sizeof(live[0]); ++i)
@@ -156,7 +148,6 @@ void VoiceBubble::show(const QVariantMap &msg)
     refresh();
 }
 
-// What the player's state decides: the disc, the played bars and the clock.
 void VoiceBubble::refresh()
 {
     if (m_msg.isEmpty())
@@ -168,8 +159,7 @@ void VoiceBubble::refresh()
     const int posMs = m_list->property("posMs").toInt();
     const int duration = m_msg.value("duration").toInt();
 
-    // The finger's place while it drags, and after its let-go until the player's position moves (the seek
-    // lands): the bars and the clock go there instead of the player's.
+    // The finger's place while it drags, and after its let-go until the player's position moves: the bars and the clock go there.
     if (m_settling && (!playing || posMs != m_settlePos))
         m_settling = false;
     const bool held = (m_scrubbing && m_scrubMoved) || m_settling;
@@ -187,7 +177,6 @@ void VoiceBubble::refresh()
 
     m_played->setVisible(bars > 0);
     if (bars > 0 && (id != m_playedId || bars != m_bars)) {
-        // As ChatController::playedWave: the bars' values as bytes.
         QByteArray bytes;
         foreach (const QVariant &v, m_msg.value("waveData").toList())
             bytes.append(char(v.toInt()));
@@ -216,9 +205,8 @@ void VoiceBubble::onWaveFrame(const QRectF &frame)
     m_waveWidth = frame.width();
 }
 
-// A touch on the waveform: it seeks, at the let-go or where a drag ends. The first move past 1 du decides: a drag
-// more up or down than along is the list's to scroll, and the card's swipe to reply stays off a scrub (it
-// asks scrubbing(); this sees the touch first, as the deepest control).
+// A touch on the waveform seeks, at the let-go or where a drag ends. The first move past 1 du decides: a drag more up or down than
+// along is the list's to scroll. The card's swipe to reply stays off a scrub (scrubbing()).
 void VoiceBubble::onWaveTouch(TouchEvent *event)
 {
     const float x = event->windowX(); // the window's: the card's own coordinates move with it
@@ -253,8 +241,8 @@ void VoiceBubble::onWaveTouch(TouchEvent *event)
         refresh();
         return;
     }
-    // Up, or cancel: as the swipe's, a cancel after the drag began is the list taking the touch on a drift, a let-go.
-    // A press held still past 500 ms is the long press that opens the card's menu, not a tap.
+    // Up, or cancel: a cancel after the drag began is the list taking the touch, a let-go. A press held past 500 ms is the long press
+    // that opens the card's menu, not a tap.
     const bool seek = m_scrubMoved || (event->isUp() && m_downAt.elapsed() < 500);
     if (event->isUp())
         m_scrubFrac = fractionAt(x);

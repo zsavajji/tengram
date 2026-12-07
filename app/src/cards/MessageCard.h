@@ -37,30 +37,20 @@ class MediaBubble;
 class PollBubble;
 class VoiceBubble;
 
-// One message as a BBM-style card (PLAN.md §7), mirroring MessageItem.qml (rich) and TextCard.qml
-// (plain, what a chat is mostly made of), both gone since step 8.6: flat, on the black page, theirs at the left and
-// ours at the right, as wide as what they hold, with BBM's accent bar and tail under them. In Round mode one person's
-// consecutive cards share the tail, which only the newest keeps (fillFoot). Built once, with the body text and the time
-// and ticks, and filled by show() on each recycle. Every other part is made the first time a message
-// needs it, then kept and hidden when the next one doesn't, since rows are recycled; each goes into
-// the card's column at its QML place. The column holds, in order: sender, quote, [the voice, media
-// and album bubbles], label, text, [link preview], invite button, [poll]. The sender is a line: the name, which only
-// the oldest message of a person's run shows, and at its right end the person's tag (an admin's). In a group, an
-// incoming message also has a tile before the card, the chat list's square, bottom aligned: the sender's picture over
-// their initials on their colour for the run's newest message, an empty spacer of the same width for the others,
-// so the run's cards line up. The picture card (a photo
-// or video) is a frame instead: a head with the sender and quote, the picture across the card's
-// width, and the card with the caption; with no caption the time sits on the picture. Elsewhere the time is
-// at the end of the text's last line, under a voice note's waveform, or else beside the column.
+// One message as a BBM-style card, mirroring MessageItem.qml: theirs at the left and ours at the right, as wide as what they
+// hold, with an accent bar and tail under them. Built once and filled by show() on each recycle; other parts are made the first
+// time a message needs them, then kept and hidden. The column holds, in order: sender, quote, [voice, media and album bubbles],
+// label, text, [link preview], invite button, [poll]. A group's incoming message has a tile before the card: the picture over the
+// initials for the run's newest, an empty spacer for the others. The picture card (photo or video) is a frame: a head with the
+// sender and quote, the picture across the width, and the card with the caption; with no caption the time sits on the picture.
 class MessageCard : public bb::cascades::CustomControl, public bb::cascades::ListItemListener
 {
     Q_OBJECT
 public:
     MessageCard(bb::cascades::ListView *list, bool rich, bool picture = false);
 
-    // msg is a "text", "msg" or "picture" row of MessageModel.
     void show(const QVariantMap &msg);
-    // Reports this card's last laid-out height to the page when it shows row id (ChatPage's slide; MessageCards::slideRow).
+    // Reports the last laid-out height to the page when this card shows row id (ChatPage's slide; MessageCards::slideRow).
     void reportSlide(const QString &id);
 
     // ListItemListener: a press tints the card; selection isn't used.
@@ -105,13 +95,12 @@ private:
     void makeTile();
     void fillTile(bool on);
     float tileSpace() const;
-    // The name line shows: a group's incoming message that is the oldest of its run (MessageModel's showName; in Round
-    // mode roundName, the tails' runs).
+    // A group's incoming message that is the oldest of its run (MessageModel's showName; in Round mode roundName).
     bool named() const;
-    // The tile shows the sender: the newest message of the run (showTile; in Round mode roundTile).
+    // The newest message of the run (showTile; in Round mode roundTile).
     bool pictured() const;
-    // The card has the tail: the newest of its run (MessageModel's showTail), or one that just stopped being it and holds
-    // the tail until the page's slide starts (show, onSlide). Round mode asks; Square mode's cards all have one.
+    // The newest of its run (showTail), or one that just stopped being it and holds the tail until the page's slide starts (show,
+    // onSlide). Square mode's cards all have one.
     bool tailed() const { return m_holdTail || m_msg.value("showTail", true).toBool(); }
     void makeForwarded();
     void makeQuote();
@@ -154,12 +143,10 @@ private:
     QVariantMap m_msg;
     bool m_pressed;
     int m_timePlace; // where m_timeBox is: -1 nowhere yet, 0 beside the column, 1 at the text's end, 2 on the picture, 3 under the voice note, 4 on the sticker, 5 on the album
-    float m_timeTop; // m_timeBox's top padding as last set, -1 for none
-    float m_colMax; // m_col's maxWidth as last set, -1 for none
+    float m_timeTop;
+    float m_colMax;
     int m_tick; // the picture m_ticks has: -1 none yet, 0 the clock, 1 one tick, 2 two
-    // What a filling set last, so the next one sets only what changed (a recycled card's row is mostly as the last one's;
-    // HyperBerry's 30a2a23): the background's inputs (paintBackground), the time's text, and the time's and the ticks'
-    // colour (fillFoot). The colours count only once their flag is set.
+    // What a filling set last, so the next sets only what changed: the background's inputs, the time's text, the time's and ticks' colour.
     QString m_bgKey;
     QString m_timeText;
     bb::cascades::Color m_timeTint;
@@ -171,8 +158,8 @@ private:
     bool m_holdTail; // the tail is kept though a newer card of the run has it now, until the page's slide starts (show)
     bool m_sliding;  // this card shows the row the page's slide brings in (reportSlide)
 
-    // Swipe to reply: where the finger went down, and whether this touch is a swipe (1), not one (-1)
-    // or not yet known (0). m_slide holds translationX's implicit animation off while the finger drives it.
+    // Swipe to reply: where the finger went down, and whether this touch is a swipe (1), not one (-1) or not yet known (0). m_slide
+    // holds translationX's implicit animation off while the finger drives it.
     float m_downX;
     float m_downY;
     int m_swipe;
@@ -180,7 +167,7 @@ private:
 
     // What the styling was last set from: restyle() runs again when one of them changes.
     bool m_styled;
-    bool m_restyledOut; // the side restyle() last styled: a recycled card changes it
+    bool m_restyledOut;
     bool m_round; // and the Shape (Round has other corners)
     float m_scale;
     int m_body;
@@ -188,27 +175,23 @@ private:
     bb::cascades::Color m_plain;
 
     bb::cascades::Container *m_root;
-    // Around m_root, so that the tail of the card above can stay under this card while it rises over it (joinIn):
-    // m_ghost is that tail's copy, in m_ghostBox at the card's top. Both 0 until a card first rises over a tail.
+    // Around m_root, so the tail of the card above can stay under this card while it rises over it (joinIn): m_ghost is that tail's
+    // copy, in m_ghostBox at the card's top. Both 0 until needed.
     bb::cascades::Container *m_shell;
     bb::cascades::Container *m_ghostBox;
     bb::cascades::ImageView *m_ghost;
-    // The spacers beside the card: the left one shows for ours, the right one for theirs.
     bb::cascades::Container *m_gapL;
     bb::cascades::Container *m_gapR;
-    // What carries the background: the card, or in the picture card the frame around the head, the
-    // picture and the card. m_head is there only in the picture card.
+    // What carries the background: the card, or in the picture card the frame around head, picture and card.
     bb::cascades::Container *m_frame;
-    // The card's colour and rounded corners, behind m_frame: m_bg is the one shown, of m_bgs, one per shape (fillFoot's
-    // m_shape), each made the first time the card has that shape and then kept, hidden when another shows. Swapping one
-    // view's nine-slice was 4 to 9 ms a filling while scrolling (1.0.5.206's profile), and a run's cards change shape often.
-    bb::cascades::Container *m_bgBox; // m_bgs' parent, under m_frame
+    // The card's colour and rounded corners, behind m_frame: m_bg is the one shown, of m_bgs, one per shape (m_shape), each made on
+    // first use and kept: swapping a view's nine-slice is dear while scrolling.
+    bb::cascades::Container *m_bgBox;
     bb::cascades::ImageView *m_bg;
     bb::cascades::ImageView *m_bgs[9];
     bb::cascades::Container *m_head;
     bb::cascades::Container *m_card;
     bb::cascades::Container *m_col;
-    // The row: the tile, the spacers and the card. The tile is made the first time a group's incoming message needs it.
     bb::cascades::Container *m_row;
     bb::cascades::Container *m_avatar;
     bb::cascades::ImageView *m_photo;
@@ -216,14 +199,12 @@ private:
     bb::cascades::Label *m_initials;
     QString m_photoPath; // what m_photo was last given, "" for none; in Round mode the picture's round copy
     QString m_tileKey; // what fillTile last showed, so a filling that shows the same sets nothing
-    // The name line: the name and, docked at its right end, the tag. m_tagRoom is a transparent copy of the tag after
-    // the name, which keeps the two apart when the line is as narrow as both.
+    // The name and, docked at its right end, the tag; m_tagRoom is a transparent copy of the tag after the name that keeps them apart.
     bb::cascades::Container *m_nameLine;
     bb::cascades::Container *m_names;
     bb::cascades::Label *m_sender;
     bb::cascades::Label *m_tagRoom;
     bb::cascades::Label *m_tag;
-    // "Forwarded", or "Forwarded many times", under the sender: an arrow and a grey italic word.
     bb::cascades::Container *m_fwd;
     bb::cascades::ImageView *m_fwdIcon;
     bb::cascades::Label *m_fwdText;
@@ -236,10 +217,9 @@ private:
     bb::cascades::ImageView *m_quoteThumb;
     bb::cascades::Label *m_label;
     bb::cascades::Container *m_blocks; // a text's code blocks and the text before each (fillBlocks), made when a message first has one
-    bb::cascades::Container *m_words; // the text, and the time over its last line's end
+    bb::cascades::Container *m_words;
     bb::cascades::Label *m_text;
     bb::cascades::Button *m_join;
-    // The rich card's bubbles, made as m_sender is (VoiceBubble.cpp and the others).
     VoiceBubble *m_voice;
     MediaBubble *m_media;
     AlbumBubble *m_album;
@@ -250,17 +230,15 @@ private:
     bb::cascades::Label *m_time;
     bb::cascades::ImageView *m_ticks;
     bb::cascades::Label *m_bang;
-    // The foot: a tail either side of the accent bar, one shown; the bar is one of two, as the tails are,
-    // so the fill only toggles them (theirs m_barL, ours m_barR; restyle() tints them).
-    // Both 0 until a card first shows one (makeBars): Round mode never does.
+    // A tail either side of the accent bar, one shown; the bar is one of two (m_barL theirs, m_barR ours). Both 0 until a card first
+    // shows one: Round mode never does.
     bb::cascades::Container *m_foot;
     bb::cascades::ImageView *m_tailL;
     bb::cascades::ImageView *m_barL;
     bb::cascades::ImageView *m_barR;
     bb::cascades::ImageView *m_tailR;
-    // The reactions: m_chip is the area under the card, holding rows of chips (a row ends where the column's width
-    // does). The chips are a pool, kept and moved between the rows as cards are recycled; the ones a message does not
-    // use wait in m_chipSpare, which is hidden. m_chipAt is the row each chip is in, -1 for the spare.
+    // m_chip is the area under the card, holding rows of chips; the chips are a pool moved between rows as cards are recycled, the
+    // unused wait in the hidden m_chipSpare. m_chipAt: the row of each chip, -1 for the spare.
     bb::cascades::Container *m_chip;
     bb::cascades::Container *m_chipSpare;
     QList<bb::cascades::Container *> m_chipRows;
@@ -268,14 +246,14 @@ private:
     QList<bb::cascades::Label *> m_chipLabels;
     QList<bb::cascades::ImageView *> m_chipPills; // Round mode: each chip's colour, a pill under it
     QList<int> m_chipAt;
-    // A channel post's comments line, under the chips (the last child of m_root): one label, a speech balloon and "12
-    // comments" or "Leave a comment", which a tap turns into onComments(). Both 0 until a card first shows one (makeComments).
+    // A channel post's comments line, under the chips (the last child of m_root): a speech balloon and "12 comments" or "Leave a
+    // comment"; a tap calls onComments(). Both 0 until first shown.
     bb::cascades::Container *m_comments;
     bb::cascades::Label *m_commentsLabel;
     bb::cascades::ActivityIndicator *m_commentsSpin; // beside the line while its thread is asked for; 0 until first shown
 
-    QString m_edited; // "edited ", translated
-    QString m_starMark; // the star (U+2605) and a space, before the time of a starred message
+    QString m_edited;
+    QString m_starMark;
     QString m_trMark; // U+21C4 and a space, before the time of a message shown translated
     float m_laidHeight;  // the height of the last layout (onLaidOut), 0 before the first: the slide's distance
     bb::cascades::ActionSet *m_menu;

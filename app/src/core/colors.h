@@ -4,9 +4,8 @@
 #include <QString>
 #include <QStringList>
 
-// One of n colours for a key (a jid, a sender), the same on every run. Not qHash: Qt 4's string
-// hash keeps the last character in its low bits, so every "…@s.whatsapp.net" got one colour
-// (Q10, 2026-10-31). FNV-1a spreads them.
+// Same colour on every run. Not qHash: Qt 4's string hash keeps the last character in its low bits, so keys with a common
+// suffix got one colour.
 inline const char *pickColor(const QString &key, const char *const *colors, int n)
 {
     uint h = 2166136261u;
@@ -17,22 +16,18 @@ inline const char *pickColor(const QString &key, const char *const *colors, int 
     return colors[h % n];
 }
 
-// Sender name and tile colours (tiles since the user's ask, 2026-11-18; a tile's is picked by a hash of the jid, so a
-// chat keeps its colour in the list, the contact picker and the title bar): Telegram's seven peer colours, in the
-// order of its accent ids (0 red, 1 orange, 2 violet, 3 green, 4 cyan, 5 blue, 6 pink), so the engine's senders.get names one by its index. Until it answers, a sender
-// has the one pickColor gives their id. Shared by the chat's cards and the group info page, so a member has one
-// colour in both.
+// Telegram's seven peer colours in accent id order (0 red, 1 orange, 2 violet, 3 green, 4 cyan, 5 blue, 6 pink), so the
+// engine's senders.get names one by index.
 static const char *const kSenders[] = { "#E17076", "#FAA774", "#A695E7", "#7BC862", "#6EC9CB", "#65AADD",
                                         "#EE7AAE" };
 static const int kSenderCount = sizeof kSenders / sizeof *kSenders;
 
-// The first character of a word, a whole surrogate pair when it's one.
 inline QString firstChar(const QString &word)
 {
     return word.left(word.at(0).isHighSurrogate() ? 2 : 1).toUpper();
 }
 
-// Up to two initials for a tile; "#" for a bare number.
+// "#" for a bare number.
 inline QString initials(const QString &name)
 {
     const QStringList words = name.split(' ', QString::SkipEmptyParts);

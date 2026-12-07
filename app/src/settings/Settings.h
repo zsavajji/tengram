@@ -9,19 +9,17 @@
 
 class EngineLink;
 
-// The user's settings (step 5.4), in settings.ini, which EngineLink reads with its own QSettings:
-// each write is synced at once. QML takes them as `settings`.
+// settings.ini, which EngineLink reads with its own QSettings: each write is synced at once. QML takes it as `settings`.
 class Settings : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(int theme READ theme WRITE setTheme NOTIFY themeChanged)             // 0 Dark, 1 Bright
+    Q_PROPERTY(int theme READ theme WRITE setTheme NOTIFY themeChanged)
     Q_PROPERTY(bool enterSends READ enterSends WRITE setEnterSends NOTIFY enterSendsChanged)
     Q_PROPERTY(bool notifyPreview READ notifyPreview WRITE setNotifyPreview NOTIFY notifyPreviewChanged)
     Q_PROPERTY(bool hubDeleteChat READ hubDeleteChat WRITE setHubDeleteChat NOTIFY hubDeleteChatChanged)
     Q_PROPERTY(bool startAtBoot READ startAtBoot WRITE setStartAtBoot NOTIFY startAtBootChanged)
-    // Data and storage (docs/protocol.md): each is the engine's prefs.set field of the same name, sent as it changes and
-    // at every connect. autoNet is "none", "wifi" or "all"; the MB values are sizes (0: never, for the auto-download
-    // ones; no limit, for keepMB).
+    // Each is the engine's prefs.set field of the same name, sent as it changes and at every connect. autoNet is "none",
+    // "wifi" or "all"; MB values are sizes (0 is never for the auto-downloads, no limit for keepMB).
     Q_PROPERTY(QString autoNet READ autoNet WRITE setAutoNet NOTIFY autoNetChanged)
     Q_PROPERTY(bool autoPhotos READ autoPhotos WRITE setAutoPhotos NOTIFY autoPhotosChanged)
     Q_PROPERTY(int autoVideoMB READ autoVideoMB WRITE setAutoVideoMB NOTIFY autoVideoMBChanged)
@@ -32,35 +30,31 @@ class Settings : public QObject
     Q_PROPERTY(int keepMB READ keepMB WRITE setKeepMB NOTIFY keepMBChanged)
     // Off for a phone whose proximity sensor misreads: voice notes stay on the speaker, the call screen never blanks.
     Q_PROPERTY(bool earSensor READ earSensor WRITE setEarSensor NOTIFY earSensorChanged)
-    // The Passport, on: an opened chat leaves its composer unfocused, so the keyboard scrolls the messages (ChatPage.qml).
+    // On the Passport: an opened chat leaves its composer unfocused, so the keyboard scrolls the messages.
     Q_PROPERTY(bool keyboardScroll READ keyboardScroll WRITE setKeyboardScroll NOTIFY keyboardScrollChanged)
-    Q_PROPERTY(int cacheLimit READ cacheLimit WRITE setCacheLimit NOTIFY cacheLimitChanged)         // MB
-    // "auto", "instant" or "batched" (every 5 minutes): the engine's prefs.set mode.
+    Q_PROPERTY(int cacheLimit READ cacheLimit WRITE setCacheLimit NOTIFY cacheLimitChanged)
+    // "auto", "instant" or "batched" (every 5 minutes).
     Q_PROPERTY(QString deliveryMode READ deliveryMode WRITE setDeliveryMode NOTIFY deliveryModeChanged)
-    Q_PROPERTY(int textSize READ textSize WRITE setTextSize NOTIFY textSizeChanged) // 0..2
+    Q_PROPERTY(int textSize READ textSize WRITE setTextSize NOTIFY textSizeChanged)
     Q_PROPERTY(qreal textScale READ textScale NOTIFY textSizeChanged)
-    // Video calls: 0 follows the network (resolution by steps), 1 is 1280x720, 2 is 640x480, 3 is 320x240 (CallVideo's quality).
-    // The bit rate follows the network either way. Not sent to the engine: the UI's camera is what it sets.
-    Q_PROPERTY(int videoQuality READ videoQuality WRITE setVideoQuality NOTIFY videoQualityChanged) // 0..3
-    // Animated stickers (docs/stickers-plan.md, G2): 0 Loop, as stock Telegram, 1 Play once (a tap plays it again), 2 Off, shown
-    // still. MediaBubble reads it through stickerPlayMode(); StickerPlayer stops when it turns to Off.
-    Q_PROPERTY(int stickerPlay READ stickerPlay WRITE setStickerPlay NOTIFY stickerPlayChanged) // 0..2
-    // Settings > Chats > Sticker size (the user's ask, 2026-11-20): 0 Small (x0.7), 1 Normal (30 du, as so far), 2 Big (x1.2).
-    Q_PROPERTY(int stickerSize READ stickerSize WRITE setStickerSize NOTIFY stickerSizeChanged) // 0..2
-    // Interface: Normal (false) has the chat rows' bigger pictures and padding, Compact the old rows (ChatRows.cpp).
+    // 0 follows the network (resolution by steps), 1 is 1280x720, 2 640x480, 3 320x240. UI camera only: not sent to the
+    // engine.
+    Q_PROPERTY(int videoQuality READ videoQuality WRITE setVideoQuality NOTIFY videoQualityChanged)
+    // 0 Loop, 1 Play once (a tap replays), 2 Off (still).
+    Q_PROPERTY(int stickerPlay READ stickerPlay WRITE setStickerPlay NOTIFY stickerPlayChanged)
+    // 0 Small (x0.7), 1 Normal (30 du), 2 Big (x1.2).
+    Q_PROPERTY(int stickerSize READ stickerSize WRITE setStickerSize NOTIFY stickerSizeChanged)
+    // Normal has the chat rows' bigger pictures and padding; Compact the smaller rows.
     Q_PROPERTY(bool compact READ compact WRITE setCompact NOTIFY compactChanged)
-    // Shape (the user's ask, 2026-11-19): Square (false) is the look so far; Round has the pictures in the lists as discs, the
-    // buttons as discs and pills, and the message cards with 20 px corners (roundPhoto and the images of scripts/gen-round.py).
+    // Square (false), or Round: discs, pills and 20 px message corners.
     Q_PROPERTY(bool round READ round WRITE setRound NOTIFY roundChanged)
-    // The Dark theme's page background (the user's ask, 2026-11-19): pure black (false, the look so far) or #181818, like Android's.
-    // main.qml's pageColor reads it; the Bright theme has no such choice.
+    // Dark theme's page background: pure black (false) or #181818. Bright has no such choice.
     Q_PROPERTY(bool darkGrey READ darkGrey WRITE setDarkGrey NOTIFY darkGreyChanged)
-    // How many group calls showed the people drawer's first-time hint (CallDrawer.qml shows it in the first 2).
+    // Group calls that showed the people drawer's hint (shown in the first 2).
     Q_PROPERTY(int callHints READ callHints WRITE setCallHints NOTIFY callHintsChanged)
-    // Privacy and security > Sync contacts: the phone's address book goes to Telegram (contacts.book) only while this
-    // is on. Off by default: uploading the address book is a setting the user turns on (ContactBook acts on it).
+    // The address book goes to Telegram (contacts.book) only while on. Off by default.
     Q_PROPERTY(bool syncContacts READ syncContacts WRITE setSyncContacts NOTIFY syncContactsChanged)
-    // Settings > Translation: a Google Cloud Translation API key, "" for none (Telegram translates then). The engine's pref.
+    // A Google Cloud Translation API key, "" for none (Telegram translates then). The engine's pref.
     Q_PROPERTY(QString googleKey READ googleKey WRITE setGoogleKey NOTIFY googleKeyChanged)
 
 public:
@@ -120,21 +114,18 @@ public:
     void setCallHints(int count);
     void setSyncContacts(bool on);
     void setGoogleKey(const QString &key);
-    // The size of data/cache/ and its clearing: both walk thousands of files (the previews, the round pictures), which took the
-    // Data and storage page 3 s to open on the UI thread (the user, 0.1.0.81). Storage runs them on a worker: they touch files
-    // only. forgetRound() is the clearing's part on the UI thread, before it starts.
+    // Both walk thousands of files, so Storage runs them on a worker. forgetRound() is the clearing's UI-thread part,
+    // before it starts.
     static qint64 cacheBytes();
     static qint64 removeCache();
     static void forgetRound();
-    // Called by main.qml's nav when the top page changes: true while no chat page is on top, and the animated stickers pause.
-    // Here because Settings is the QML object that already has the sticker settings.
+    // Called by main.qml's nav when the top page changes: true while no chat page is on top, and the animated stickers
+    // pause.
     Q_INVOKABLE void coverStickers(bool covered);
-    // Plays images/welcome.tgs (scripts/gen-welcome.py: the tangram square springing into the icon) once in a logo, an
-    // ImageView (WelcomePage's, AboutPage's), at px; icon-288.png, its last frame, is the still. Again from the start
-    // when called again: a tap.
+    // Plays images/welcome.tgs once in a logo ImageView at px; icon-288.png is the still. Plays again from the start when
+    // called again.
     Q_INVOKABLE void playLogo(QObject *view, int px);
-    // The round copy of a picture's file for Round mode (the free function below), "" when it can't be made: QML falls back to
-    // the square picture. Two overloads, not a default argument: QML calls either by its argument count (160 px, or `size`).
+    // "" when it can't be made: QML falls back to the square picture. Two overloads: QML calls by argument count.
     Q_INVOKABLE QString roundPhoto(const QString &path);
     Q_INVOKABLE QString roundPhoto(const QString &path, int size);
 
@@ -157,7 +148,7 @@ signals:
     void cacheLimitChanged();
     void deliveryModeChanged();
     void textSizeChanged();
-    void videoQualityChanged(int quality); // the new value, for CallVideo::setQuality (main.cpp connects them)
+    void videoQualityChanged(int quality);
     void stickerPlayChanged();
     void stickerSizeChanged();
     void compactChanged();
@@ -174,11 +165,11 @@ private:
     void applyTheme();
     void applyBootTimer(bool on);
     void store(const char *key, const QVariant &value);
-    // Stores one of the Data and storage prefs and sends it to the engine; true when what Prefs::data reads back has changed.
+    // True when what Prefs::data reads back changed.
     bool storeData(const char *key, const QVariant &value);
     QSettings m_file;
     EngineLink *m_engine;
-    bb::system::LocaleHandler m_region; // for the size text, as the chat models have it
+    bb::system::LocaleHandler m_region;
 };
 
 #endif

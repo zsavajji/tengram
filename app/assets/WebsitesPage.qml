@@ -3,9 +3,8 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// Privacy and security > Connected websites: the sites we signed in to with Telegram, each with its bot, browser, place
-// and last use; a tap asks to disconnect it, and the action to disconnect them all. The page asks the engine itself
-// (websites.list) through its own Privacy, so the answer goes with the page.
+// Privacy and security > Connected websites: a tap asks to disconnect one, the action disconnects all.
+// The page asks the engine itself (websites.list) through its own Privacy.
 Page {
     id: page
     property variant list: privacy.websites
@@ -18,15 +17,13 @@ Page {
     }
     onListChanged: fill()
     onCreationCompleted: {
-        // Not a Connections: Cascades' QML has none. The signal lives and dies with the page.
+        // Cascades' QML has no Connections: the signal lives and dies with the page.
         privacy.failed.connect(page.actionFailed)
-        // Not linked, there is no account to ask about.
         if (engine.linked) {
             privacy.askWebsites()
         }
     }
     function actionFailed(cmd) {
-        // The list shows its own failure.
         if (cmd != "websites.list") {
             failedToast.body = Errors.errorText(engine.failure)
             failedToast.show()
@@ -42,7 +39,6 @@ Page {
         rows.append(list)
     }
     actions: [
-        // Nothing to disconnect when there are none.
         DeleteActionItem {
             title: qsTr("Disconnect all")
             enabled: page.list.length > 0
@@ -82,17 +78,14 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ListView {
-            // Filling the page: in a dock, a list without an alignment sat small in its corner and never grew (the user,
-            // 2026-11-20).
+            // Filling the page: in a dock, a list without an alignment sat small in its corner.
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            // The rows reach the press colour through the view, as the chat list's do.
             property string pressColor: nav.pressColor
             dataModel: ArrayDataModel {
                 id: rows
@@ -100,7 +93,6 @@ Page {
             onTriggered: page.askDisconnect(dataModel.data(indexPath))
             listItemComponents: ListItemComponent {
                 type: ""
-                // A website: its domain, then its bot, browser and system, and place and day, each when it has text.
                 Container {
                     id: item
                     horizontalAlignment: HorizontalAlignment.Fill

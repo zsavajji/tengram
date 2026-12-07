@@ -26,7 +26,7 @@ QObject *ChatSearch::link() const
     return m_engine;
 }
 
-// A QPointer, as Privacy's: at app exit the page may outlive the EngineLink.
+// A QPointer: at app exit the page may outlive the EngineLink.
 void ChatSearch::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -40,7 +40,7 @@ void ChatSearch::setLink(QObject *link)
     }
 }
 
-// What is out, and what is shown, is for another tab or text: a reply for it is dropped, and the rows of the other tab go.
+// What is out and shown is for another tab or text: a reply for it is dropped, and the rows of the other tab go.
 void ChatSearch::setTab(const QString &tab)
 {
     if (tab == m_tab)
@@ -67,7 +67,6 @@ void ChatSearch::setQuery(const QString &query)
     m_msgId.clear();
     m_next.clear();
     m_searched = false;
-    // The suggestions and the results are two lists: the one shown is not for the other's text.
     if (modeChanged) {
         m_results->clear();
         m_chatRows = 0;
@@ -93,7 +92,6 @@ void ChatSearch::onEngine()
         send();
 }
 
-// No engine, or no account yet: nothing is sent, and the page shows no rows.
 void ChatSearch::send()
 {
     m_timer.stop();
@@ -102,8 +100,7 @@ void ChatSearch::send()
         args["query"] = m_query;
         args["tab"] = m_tab;
         m_id = m_engine->request("search.chats", args);
-        // Telegram's message search follows the chats' on the Chats tab, as in its app: another request, which comes
-        // back on its own and is put under the chats.
+        // The Chats tab adds Telegram's message search: another request, which comes back on its own and goes under the chats.
         m_next.clear();
         if (!m_query.isEmpty() && m_tab == "chats") {
             QVariantMap find;
@@ -115,7 +112,6 @@ void ChatSearch::send()
     emit stateChanged();
 }
 
-// The list reached its end: the next page of the messages, from the offset the last one gave.
 void ChatSearch::more()
 {
     if (m_tab != "chats" || m_query.isEmpty() || !m_msgId.isEmpty() || m_next.isEmpty() || !m_engine ||
@@ -147,7 +143,6 @@ void ChatSearch::clearRecent()
     emit stateChanged();
 }
 
-// What ContactRow and the strip's tile draw: the tile's initials, and the colour a chat has in every list.
 QVariantMap ChatSearch::base(const QVariantMap &chat) const
 {
     QVariantMap row;
@@ -163,7 +158,8 @@ QVariantMap ChatSearch::base(const QVariantMap &chat) const
     return row;
 }
 
-// The line under a name: a person's or a bot's @username, a group's members and a channel's subscribers (a 0 count is
+// A person's or a bot's @username, a group's members and a channel's subscribers (a 0 count is left out), then the @username of a
+// public one.
 // left out), with the @username of a public one after them.
 QString ChatSearch::sub(const QVariantMap &chat) const
 {
@@ -180,7 +176,6 @@ QString ChatSearch::sub(const QVariantMap &chat) const
     return text;
 }
 
-// A header row and the chats under it; nothing for no chats.
 void ChatSearch::addRows(QVariantList &rows, const QString &header, bool clear, const QVariantList &chats) const
 {
     if (chats.isEmpty())
@@ -196,9 +191,8 @@ void ChatSearch::addRows(QVariantList &rows, const QString &header, bool clear, 
     }
 }
 
-// The line under a message found: the text around the word that matched, so the word shows in the one line, as Telegram's
-// "…ovviamente sotto claude ma è mega"; the whole query when the text has it, else its first word (Telegram's matching is
-// fuzzier than ours).
+// The text around the word that matched: the whole query when the text has it, else its first word (Telegram's matching is fuzzier
+// than ours).
 static QString snippet(const QString &text, const QString &query)
 {
     QString t = text;
@@ -213,15 +207,14 @@ static QString snippet(const QString &text, const QString &query)
     return t.left(120);
 }
 
-// The message rows go: what follows the chats' rows.
 void ChatSearch::dropMessages()
 {
     while (m_results->size() > m_chatRows)
         m_results->removeAt(m_results->size() - 1);
 }
 
-// A page of search.messages: under the chats, behind a "Messages" header when it is the first page. Each row opens its chat
-// at the message (SearchPage.open); the engine gives the chat's name and picture, and the sender's name in a group.
+// A page of search.messages, under the chats, behind a "Messages" header when first. Each row opens its chat at the message
+// (SearchPage.open).
 void ChatSearch::takeMessages(const QVariantMap &r)
 {
     const bool first = m_msgFirst;
@@ -292,7 +285,6 @@ void ChatSearch::onReplied(const QString &id, const QString &cmd, const QVariant
         m_results->clear();
         m_results->append(rows);
     } else {
-        // Only the chats' rows: the messages under them stay (or come after).
         for (int i = 0; i < m_chatRows; ++i)
             m_results->removeAt(0);
         m_results->insert(0, rows);

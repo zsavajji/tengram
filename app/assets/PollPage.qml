@@ -1,9 +1,7 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// Create poll (step 6.6e): the question, the options (two to start, up to WhatsApp's 12) and whether
-// several can be picked. The engine checks Telegram's limits (poll.create); a failure to send shows
-// as a toast on the chat page (ReactBar), which this page has gone back to by then.
+// Create poll: the question, the options (two to start, up to 12) and whether several can be picked. The engine checks Telegram's limits (poll.create); a failure toasts on the chat page, which this page has gone back to.
 Page {
     id: page
     property string jid
@@ -12,13 +10,12 @@ Page {
         title: qsTr("Create poll")
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill // filled from the start: content-wide, it opened narrow and grew
             Container {
                 topPadding: ui.du(2)
                 bottomPadding: ui.du(2)
@@ -104,7 +101,7 @@ Page {
     function focusQuestion() {
         question.requestFocus()
     }
-    // A new option field, to WhatsApp's 12. Returns it, so Add option can focus it.
+    // A new option field, up to 12. Returns it, so Add option can focus it.
     function addOption() {
         var f = optionDef.createObject()
         f.hintText = qsTr("Option %1").arg(options.count() + 1)

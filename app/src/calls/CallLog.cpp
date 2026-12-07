@@ -10,7 +10,6 @@
 
 using namespace bb::utility::i18n;
 
-// The calls asked for at the start, and each time the list is scrolled to its end.
 static const int FirstPage = 15;
 static const int MorePage = 30;
 
@@ -29,7 +28,6 @@ QObject *CallLog::link() const
     return m_engine;
 }
 
-// A QPointer, as Sessions': at app exit the page may outlive the EngineLink.
 void CallLog::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -41,8 +39,6 @@ void CallLog::setLink(QObject *link)
     }
 }
 
-// A page opened while the engine (re)starts asks before it's there: the request fails with
-// no_engine and nothing would ask again. So it's asked again on connecting.
 void CallLog::onConnected()
 {
     if (m_engine && m_engine->connected() && m_wanted && !m_loaded)
@@ -80,8 +76,6 @@ void CallLog::askMore()
     m_moreIds.insert(id);
 }
 
-// When a call was made, as the chat list words a time: the clock today, "Yesterday" or the weekday
-// within a week, else the date.
 QString CallLog::whenText(qint64 stamp) const
 {
     const QLocale locale = m_region.locale();
@@ -95,7 +89,7 @@ QString CallLog::whenText(qint64 stamp) const
     return locale.toString(when.date(), QLocale::ShortFormat);
 }
 
-// A call's length as the stock phone shows it: m:ss, h:mm:ss from an hour.
+// As the stock phone shows it: m:ss, h:mm:ss from an hour.
 static QString clock(int secs)
 {
     const QString s = QString::number(secs % 60).rightJustified(2, '0');
@@ -116,7 +110,7 @@ QVariantMap CallLog::row(const QVariantMap &c) const
     r["out"] = out;
     r["missed"] = !out && duration <= 0 && !declined;
     r["video"] = video;
-    // A video call is worded as such, each phrase whole: a language may inflect the noun.
+    // Each phrase whole: a language may inflect the noun.
     if (duration > 0 && video)
         r["detail"] = (out ? tr("Outgoing video, %1") : tr("Incoming video, %1")).arg(clock(duration));
     else if (duration > 0)
@@ -136,7 +130,6 @@ void CallLog::onReplied(const QString &id, const QString &cmd, const QVariant &r
     Q_UNUSED(cmd);
     if (m_sent.take(id).isEmpty())
         return;
-    // The newest page replaces the list, a next page goes after it.
     if (!m_moreIds.remove(id))
         m_list.clear();
     m_from = m_list.size();
@@ -148,13 +141,12 @@ void CallLog::onReplied(const QString &id, const QString &cmd, const QVariant &r
     m_more = !m_next.isEmpty();
     m_loaded = true;
     emit listChanged();
-    // A page can hold no calls (TDLib's page, less what isn't a call), and the scroll would never ask again.
+    // A page can hold no calls (TDLib's page minus non-calls), and the scroll would never ask again.
     if (m_list.size() == m_from && m_more)
         askMore();
 }
 
-// The failure carries no id: the first of our requests with its cmd is the one that failed. A list
-// that fails leaves the page as it was.
+// The failure carries no id: the first request with its cmd is the one that failed.
 void CallLog::onFailure()
 {
     if (!m_engine)

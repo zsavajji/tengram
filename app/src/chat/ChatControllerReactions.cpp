@@ -2,9 +2,8 @@
 
 #include "core/EngineLink.h"
 
-// The reaction bar's request: which emoji the long-pressed message allows (TDLib refuses the others, "The reaction isn't
-// available for the message", the user, 2026-11-22), so the bar shows only those. The connections are made at the first use,
-// so a chat that never reacts carries none.
+// Which emoji the long-pressed message allows (TDLib refuses the others), so the bar shows only those. Connections are made at
+// the first use.
 
 bool ChatController::reactionsFor(const QString &id)
 {

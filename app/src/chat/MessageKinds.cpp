@@ -14,8 +14,7 @@
 using namespace bb::data;
 using namespace bb::utility::i18n;
 
-// Kind 13's text is a code, not English (docs/protocol.md); a call line ends with its time, as a
-// service line shows none of its own.
+// Kind 13's text is a code, not English; a call line ends with its time, as a service line shows none of its own.
 static QString notice(const QString &code, int secs, bool out, const QString &sender,
                       const QString &time)
 {
@@ -67,7 +66,7 @@ bool MessageKinds::fill(int kind, const QString &chat, const QString &text,
                         const QVariantMap &extra, bool out, const QString &sender, const QString &time,
                         const QLocale &locale, QVariantMap &data, QString &label, QString &shown)
 {
-    // A text's link preview (step 6.5f), drawn by LinkPreview; always set, so QML never reads undefined.
+    // A text's link preview, drawn by LinkPreview; always set, so QML never reads undefined.
     const bool preview = kind == 0 && !extra.value("title").toString().isEmpty();
     data["linkTitle"] = preview ? extra.value("title").toString() : QString();
     data["linkDesc"] = preview ? extra.value("desc").toString() : QString();
@@ -81,11 +80,10 @@ bool MessageKinds::fill(int kind, const QString &chat, const QString &text,
     data["spoiler"] = extra.value("spoiler").toBool() && (kind == 1 || kind == 2); // MessageRows takes it off once tapped
     data["invite"] = kind == 14 && !out ? chat : QString(); // the chat of an invite card we can join, for its button
     data["poll"] = kind == 11; // always set, so QML never reads undefined
-    // And an empty options list: a recycled card's PollBubble reads msg.options for its new row
-    // before the delegate holding it goes (Q10 ui.log, 2026-11-02 and 11-04, six TypeErrors).
+    // A recycled card's PollBubble reads msg.options for its new row before the delegate holding it goes: an empty list.
     data["options"] = QVariantList();
-    // A live location's (docs/protocol.md, kind 9): when it ends (unix s, 0 none), its last position's time and our
-    // proximity alert's metres. Set for every kind, as poll is; liveOn is MessageModel::data()'s, false here.
+    // A live location's: when it ends (unix s, 0 none), its last position's time and our proximity alert's metres. Set for every kind;
+    // liveOn is MessageModel::data()'s, false here.
     const bool live = kind == 9 && extra.value("live").toBool();
     data["live"] = live;
     data["liveUntil"] = live ? extra.value("until").toLongLong() : qint64(0);
@@ -96,13 +94,13 @@ bool MessageKinds::fill(int kind, const QString &chat, const QString &text,
     case 6:
         shown = text;
         return true;
-    case 7: // from before step 6.5: "Location", "Poll: …"
+    case 7: // an older row's: "Location", "Poll: …"
         label = text;
         shown = QString();
         break;
     case 9:
-        // The map picture alone says what it is (MediaBubble); a venue's title and address stay the text. A live location's
-        // label is worded when the row is drawn (MessageModel::liveLabel): this one stands until then.
+        // The map picture says what it is (MediaBubble); a venue's title and address stay the text. A live location's label is worded when
+        // the row is drawn (MessageModel::liveLabel).
         label = live ? QCoreApplication::translate("MessageKinds", "Live location") : QString();
         // What a tap on the card opens (MapChooser); the name is the text's first line.
         data["lat"] = extra.value("lat").toDouble();
@@ -110,9 +108,8 @@ bool MessageKinds::fill(int kind, const QString &chat, const QString &text,
         data["place"] = text.section('\n', 0, 0);
         break;
     case 10: {
-        // MediaBubble draws the card: the names are MediaData's summary, contactInfo the second line (the
-        // first number, or the count). No label and no text, so Copy is off. A tap hands vcard to the
-        // Contacts app (MediaOpener::importContact): every card, as one stream.
+        // MediaBubble draws the card: names are MediaData's summary, contactInfo the second line (the first number, or the count). No
+        // label and no text, so Copy is off. A tap hands vcard (every card, as one stream) to the Contacts app (MediaOpener::importContact).
         const QVariantList cards = extra.value("contacts").toList();
         QStringList vcards;
         QString tel;
@@ -146,7 +143,6 @@ bool MessageKinds::fill(int kind, const QString &chat, const QString &text,
         lines << text;
         const uint start = extra.value("start").toLongLong();
         if (start > 0) {
-            // The day as a day's header words it, and the time as a message's.
             const QDateTime when = QDateTime::fromTime_t(start);
             lines << capitalized(locale.toString(when.date(), QLocale::LongFormat)) + QString::fromUtf8(" · ")
                          + locale.toString(when.time(), timeFormat(locale, DateFormat::Short));

@@ -21,8 +21,7 @@
 
 using namespace bb::utility::i18n;
 
-// On while recording: the idle lock minimises the app, which drops the recording (Q10,
-// 2026-11-01: a note was lost 34 s in). Checked, since the page may outlive the window at exit.
+// Recording needs the screen on: the idle lock minimises the app, which drops it. Checked: the page may outlive the window at exit.
 static void keepAwake(bool on)
 {
     bb::cascades::Application *app = bb::cascades::Application::instance();
@@ -45,15 +44,14 @@ ChatController::ChatController(QObject *parent)
     , m_composing(false)
     , m_region(bb::system::LocaleType::Region)
 {
-    // WhatsApp's typing has no guaranteed end: clear it after 25 s without an update.
+    // Typing has no guaranteed end: cleared after 25 s without an update.
     m_idle.setSingleShot(true);
     m_idle.setInterval(25000);
     connect(&m_idle, SIGNAL(timeout()), this, SLOT(typingIdle()));
-    // WhatsApp's typing state times out on the other side: re-send "on" at most every 5 s while
-    // typing continues (step 3.2).
+    // Typing times out on the other side: "on" is re-sent at most every 5 s while it continues.
     m_composeRepeat.setSingleShot(true);
     m_composeRepeat.setInterval(5000);
-    // After 5 s without a key, send "off" so the other side never shows a stale "typing…".
+    // After 5 s without a key "off" is sent, so the other side never shows a stale "typing...".
     // Reading down a chat reports at most once a second: a scroll changes the bottom row many times.
     m_readSoon.setSingleShot(true);
     m_readSoon.setInterval(1000);
@@ -186,8 +184,7 @@ void ChatController::askPins()
     m_pinsId = m_engine->request("chat.pins", args);
 }
 
-// The search bar's search runs on Telegram's server (chat.find), not over the cache: the whole history, fuzzy as Telegram's
-// app. The connections are made at the first search, so a chat that is never searched carries none.
+// Runs on Telegram's server (chat.find), over the whole history, not the cache.
 bool ChatController::find(const QString &text)
 {
     if (!m_engine) {
@@ -201,7 +198,7 @@ bool ChatController::find(const QString &text)
     args["chat"] = m_jid;
     args["query"] = text;
     addTopic(args);
-    // Not connected, request() fails at once, inside the call: the "-" is there for onFindFailure.
+    // Not connected: request() fails at once, inside the call; "-" is there for onFindFailure.
     m_findId = "-";
     m_findId = m_engine->request("chat.find", args);
     if (m_findId.isEmpty()) {
@@ -262,7 +259,7 @@ void ChatController::onTopics(const QString &chat)
 
 void ChatController::readMentions()
 {
-    // A comment thread has no counts of its own: the group's are for the group's chat, not for one post's comments.
+    // A comment thread has no counts of its own: the group's are the group's chat's.
     QSqlDatabase db = ChatsDb::open("chats");
     if (!db.isOpen() || !m_thread.isEmpty())
         return;
@@ -285,7 +282,6 @@ void ChatController::readMentions()
     }
 }
 
-// The topic's own requests carry it (docs/protocol.md, Forum topics), and a comment thread's its thread (Comments).
 void ChatController::addTopic(QVariantMap &args) const
 {
     if (m_topic)
@@ -319,8 +315,7 @@ void ChatController::open(const QVariantMap &chat, int topic, const QString &thr
     connect(m_engine, SIGNAL(topicsChanged(QString)), this, SLOT(onTopics(QString)));
     connect(m_messages, SIGNAL(incoming()), this, SLOT(onIncoming()));
     connect(m_messages, SIGNAL(wantOpen()), this, SLOT(onWantOpen()));
-    // From chats.db, not the row we were given: a contact from the picker has no unread, and
-    // a notification tap (step 5.1) won't either. Marked unread is -1 (step 5.3).
+    // From chats.db, not the row given: a contact from the picker or a notification tap has no unread. Marked unread is -1.
     m_unseen = m_messages->unread() != 0;
     m_engine->setOpenChat(m_jid);
     readMentions();
@@ -330,8 +325,7 @@ void ChatController::open(const QVariantMap &chat, int topic, const QString &thr
     addTopic(draft);
     m_draftId = m_engine->requestQuiet("draft.get", draft);
     askGroupInfo();
-    // A chat with unread messages opens at the first one, not at the newest, and is read once the list's
-    // bottom is on screen: the page says so (setAtBottom) when it has positioned the list. Not before.
+    // A chat with unread messages opens at the first one and is read once the list's bottom is on screen (setAtBottom).
     m_atBottom = false;
     markRead();
 }
@@ -365,7 +359,6 @@ void ChatController::onIncoming()
 }
 
 // A message is read only when its card can be seen: at the bottom of a chat that is on screen.
-// This is what keeps a badge from showing for a chat that's open.
 void ChatController::markRead()
 {
     if (!m_atBottom || !m_engine || !m_engine->connected() || !m_engine->fullscreen())
@@ -373,8 +366,7 @@ void ChatController::markRead()
     QVariantMap args;
     args["chat"] = m_jid;
     addTopic(args);
-    // In window mode the list's bottom is the newest loaded message, not the chat's: reading it reads up to it
-    // and no further (the messages below haven't been shown), and m_unseen is left for the live end.
+    // In window mode the list's bottom is the newest loaded message: read up to it only; m_unseen is left for the live end.
     if (m_messages && m_messages->window()) {
         const QString newest = m_messages->newestLoaded();
         if (newest.isEmpty() || newest.toLongLong() <= m_readUpto)
@@ -390,10 +382,8 @@ void ChatController::markRead()
     m_engine->request("chat.read", args);
 }
 
-// Minimised: stop our typing and unsubscribe; back: subscribe again, and read what came meanwhile.
 void ChatController::onFullscreenChanged()
 {
-    // A recording doesn't survive minimising (step 4.4b); the page resets its recorder.
     if (m_engine && !m_engine->fullscreen() && !m_voicePath.isEmpty()) {
         cancelVoice();
         emit voiceCancelled();
@@ -418,8 +408,7 @@ void ChatController::nearTop(const QVariantList &firstVisible)
     if (!m_messages)
         return;
     m_messages->nearTop(firstVisible);
-    // Telegram reads what was shown: reading down a chat that opened at its first unread message (or a window
-    // far back) marks read up to the bottom-most message on screen, not only once the newest is reached.
+    // Scrolling down a chat that opened at its first unread message (or a far window) marks read up to the bottom-most message on screen.
     if (!m_placed || firstVisible.isEmpty())
         return;
     const QString shown = m_messages->shownUpTo(firstVisible.value(0).toInt());
@@ -439,29 +428,27 @@ void ChatController::sendReadUpto()
     QVariantMap args;
     args["chat"] = m_jid;
     addTopic(args);
-    args["upto"] = m_pendingUpto; // a string: ids exceed 2^53
+    args["upto"] = m_pendingUpto;
     m_pendingUpto.clear();
     m_engine->request("chat.read", args);
 }
 
-// A msg.send that failed (the engine's error, or the engine going down before it answered): the local rows its text put in the
-// list never get a row, so they go now rather than at their 15 s. The failure doesn't say which chat or which of several sends,
-// so they all go; the engine's rows for the sends that did go in come as new rows (slid in, as without a local row).
+// A msg.send failed (or the engine went down): the local rows its text put in never get a row, so they go. The failure doesn't
+// say which send, so all go; the engine's rows for sends that went in come as new rows.
 void ChatController::onFailure()
 {
     const QString cmd = m_engine ? m_engine->failure().value("cmd").toString() : QString();
     if (m_messages && cmd == "msg.send")
         m_messages->dropLocals();
     if (cmd == "chat.mention" || cmd == "chat.reaction")
-        m_mentionId.clear(); // the next tap asks again
+        m_mentionId.clear();
 }
 
 bool ChatController::send(const QString &text, const QVariantList &mentions, bool instant)
 {
     if (!m_engine || !m_engine->connected())
         return false;
-    // From a window far back our own message would be dropped (it is beyond the loaded rows): go to the newest
-    // first, as Telegram does. An edit adds no row.
+    // From a window far back our own message would be dropped (beyond the loaded rows): go to the newest first. An edit adds no row.
     if (m_messages && m_editId.isEmpty())
         m_messages->toLiveEnd();
     setComposing(false);
@@ -471,15 +458,13 @@ bool ChatController::send(const QString &text, const QVariantList &mentions, boo
     if (!m_quoteId.isEmpty())
         args["quote"] = m_quoteId;
     if (m_editId.isEmpty())
-        addTopic(args); // an edit names its message
+        addTopic(args);
     else
         args["id"] = m_editId;
     if (!mentions.isEmpty())
         args["mentions"] = mentions;
-    // The row is in the list before the request goes, so it shows at once and the page slides it in; the engine's row takes
-    // its place when it comes. After toLiveEnd: the window is gone, which addLocal won't add into. m_quoteId is read before
-    // cancelReply clears it. A text of one emoji goes in as the sticker TDLib makes of it, still on its way: never the emoji's
-    // text, which showed before the sticker took its place (the user, 2026-11-26: never the text heart).
+    // The row is in the list before the request goes, so the page slides it in; after toLiveEnd (addLocal won't add into a window).
+    // m_quoteId is read before cancelReply clears it. One emoji goes in as the sticker TDLib makes of it, never as text.
     QString local;
     if (instant && m_messages && m_editId.isEmpty())
         local = m_messages->addLocal(text, m_quoteId, bigEmoji(text) == 1);
@@ -515,7 +500,7 @@ void ChatController::sendVoice()
     if (m_voicePath.isEmpty() || !m_engine)
         return;
     if (m_messages)
-        m_messages->toLiveEnd(); // as send()
+        m_messages->toLiveEnd();
     QVariantMap args;
     args["chat"] = m_jid;
     args["path"] = m_voicePath;
@@ -563,8 +548,7 @@ void ChatController::reply(const QVariantMap &msg)
     m_replyText = msg["text"].toString();
     if (m_replyText.isEmpty()) // a photo or file with no caption has its summary (MediaData)
         m_replyText = msg.value("summary", msg["label"]).toString();
-    // A voice note has neither (it is no MediaData media): the words a card's quote of one has (Pins::summary), so the bar
-    // is not a name over an empty line (the user's screenshot, 2026-11-27).
+    // A voice note is no MediaData media: it has the words a card's quote of one has (Pins::summary).
     if (m_replyText.isEmpty() && msg["voice"].toBool())
         m_replyText = QCoreApplication::translate("Pins", "Voice message");
     emit replyChanged();
@@ -636,10 +620,8 @@ void ChatController::undoDelete()
     m_pending.clear();
 }
 
-// A committed id stays hidden for the page's life, so the card doesn't flash back before the
-// engine's msgs event removes it.
-// ponytail: with the engine down the request fails and the card stays hidden until the page is
-// reopened; the failure shows in engine.failure.
+// A committed id stays hidden for the page's life, so the card doesn't flash back before the engine's msgs event removes it.
+// ponytail: with the engine down the request fails and the card stays hidden until the page is reopened (engine.failure shows it).
 void ChatController::commitDelete()
 {
     if (m_pending.isEmpty())
@@ -720,16 +702,14 @@ void ChatController::sendOpen()
         m_messages->expectOpen(id);
 }
 
-// The model left window mode and has no floor: chat.open sets it, as at a first open. Not connected: the
-// onConnected below sends it.
+// The model left window mode and has no floor: chat.open sets it. Not connected: onConnected sends it.
 void ChatController::onWantOpen()
 {
     if (m_engine && m_engine->connected())
         sendOpen();
 }
 
-// An engine restart loses the presence subscription, and at a cold start the first chat.open
-// failed with no_engine.
+// An engine restart loses the presence subscription, and at a cold start the first chat.open failed with no_engine.
 void ChatController::onConnected()
 {
     if (m_engine && m_engine->connected()) {
@@ -750,7 +730,7 @@ void ChatController::setTyping(const QString &text)
 // ponytail: in a group only the last one typing shows; keep a set of names if it matters.
 void ChatController::onTyping(const QString &chat, const QString &who, bool on, bool voice, int topic)
 {
-    // A topic's page shows only its own; a comment thread's none (the engine's typing event names forum topics only).
+    // A topic's page shows only its own typing; a comment thread's none (the engine's typing event names forum topics only).
     if (chat != m_jid || topic != m_topic || !m_thread.isEmpty())
         return;
     if (!on) {
@@ -770,7 +750,6 @@ void ChatController::typingIdle()
     setTyping(QString());
 }
 
-// A group's status line is "N participants", set when group.info arrives.
 void ChatController::onPresence(const QString &chat, bool online, qint64 lastSeen)
 {
     if (chat != m_jid || m_group)

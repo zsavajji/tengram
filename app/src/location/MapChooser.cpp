@@ -20,7 +20,6 @@ MapChooser::MapChooser(QObject *parent)
 {
 }
 
-// QString::number formats in the C locale: a dot, never the Italian comma.
 static QString degrees(double value)
 {
     return QString::number(value, 'f', 6);
@@ -36,16 +35,15 @@ void MapChooser::choose(double lat, double lon, const QString &name)
     InvokeQueryTargetsRequest request;
     request.setAction("bb.action.OPEN");
     request.setUri(QString("geo:%1,%2").arg(m_lat, m_lon));
-    // No Self in the types: the system leaves Tengram out. Services and headless apps have no screen.
+    // The system leaves Tengram out of the types. Services and headless apps have no screen.
     request.setTargetTypes(InvokeTarget::Application | InvokeTarget::Card);
     m_reply = m_invoker.queryTargets(request);
     if (m_reply)
         connect(m_reply, SIGNAL(finished()), this, SLOT(onTargets()));
     else
-        offer(); // the web maps alone
+        offer();
 }
 
-// The apps the system found, each once, then the dialog. A failed query offers the web maps alone.
 void MapChooser::onTargets()
 {
     InvokeQueryTargetsReply *reply = qobject_cast<InvokeQueryTargetsReply *>(sender());
@@ -53,14 +51,13 @@ void MapChooser::onTargets()
         return;
     reply->deleteLater();
     if (reply != m_reply)
-        return; // a newer choose() asked again
+        return;
     m_reply = 0;
     if (reply->error() != InvokeReplyError::None) {
         qWarning() << "map: target query failed, error" << reply->error();
     } else {
         foreach (const InvokeAction &action, reply->actions()) {
             foreach (const InvokeTarget &target, action.targets()) {
-                // An app can answer as an application and as a card, under one label.
                 const QString label = target.label().isEmpty() ? target.name() : target.label();
                 if (target.name().isEmpty() || m_targets.contains(target.name()) || m_labels.contains(label))
                     continue;
@@ -72,7 +69,6 @@ void MapChooser::onTargets()
     offer();
 }
 
-// A tap on an item chooses (dismissOnSelection), so the confirm button goes: no label, no button.
 void MapChooser::offer()
 {
     SystemListDialog *dialog = new SystemListDialog(this);
@@ -94,8 +90,8 @@ void MapChooser::onChosen(bb::system::SystemUiResult::Type result)
     if (!dialog)
         return;
     dialog->deleteLater();
-    // A tap on an item ends as ItemSelection; Cancel and a dismissal leave the list alone. No header or
-    // separator is appended, so an index is the item's place.
+    // A tap ends as ItemSelection; Cancel and a dismissal leave the list alone. No header or separator, so an index is the
+    // item's place.
     const QList<int> picked = dialog->selectedIndices();
     if ((result != SystemUiResult::ItemSelection && result != SystemUiResult::ConfirmButtonSelection)
         || picked.isEmpty())
@@ -108,7 +104,6 @@ void MapChooser::onChosen(bb::system::SystemUiResult::Type result)
                                                : "(" + QString::fromLatin1(QUrl::toPercentEncoding(m_name)) + ")";
         open(m_targets[i], "geo:" + at + "?q=" + at + place);
     } else if (i == m_targets.size()) {
-        // The browser is named: the maps app may claim Google Maps links too.
         open("sys.browser", "https://www.google.com/maps/search/?api=1&query=" + at);
     } else {
         open("sys.browser", "https://www.openstreetmap.org/?mlat=" + m_lat + "&mlon=" + m_lon

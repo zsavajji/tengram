@@ -9,21 +9,18 @@
 
 class EngineLink;
 
-// The audio of the live call (docs/protocol.md, "Calls"): the microphone and the
-// speaker belong to the UI process, the engine keeps the codec. start() opens a second loopback
-// connection to the engine, says hello with the call's id, then two threads move raw PCM (16 kHz
-// mono s16le, 60 ms frames of 1920 bytes) between that socket and libasound. Nothing here runs or
-// blocks on the UI thread except stop(), which joins the threads (at most about one frame).
+// The call's audio: the microphone and speaker belong to the UI process, the engine keeps the codec. start() opens a second
+// loopback connection, says hello with the call's id, then two threads move raw PCM (16 kHz mono s16le, 60 ms frames of
+// 1920 bytes) between it and libasound. Only stop() blocks the UI thread (it joins).
 class CallAudio : public QObject
 {
     Q_OBJECT
-    // While true the microphone's frames are sent as zeros.
+    // Microphone frames are sent as zeros.
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
-    // Route to the loudspeaker; false is the earpiece (the handset, voice calls' default).
+    // false is the earpiece (the handset, the voice calls' default).
     Q_PROPERTY(bool speaker READ speaker WRITE setSpeaker NOTIFY speakerChanged)
-    // True from the engine's hello reply until both threads have ended.
+    // From the engine's hello reply until both threads have ended.
     Q_PROPERTY(bool running READ running NOTIFY runningChanged)
-    // The call the audio belongs to; "" when not running.
     Q_PROPERTY(QString callId READ callId NOTIFY runningChanged)
 public:
     explicit CallAudio(EngineLink *engine, QObject *parent = 0);
@@ -36,9 +33,8 @@ public:
     void setMuted(bool on);
     void setSpeaker(bool on);
 
-    // Replaces any earlier audio. Returns at once: the connection and the devices open on the thread.
+    // Replaces any earlier audio. Returns at once: the connection and devices open on the thread.
     Q_INVOKABLE void start(const QString &callId);
-    // Safe to call twice, and when nothing runs.
     Q_INVOKABLE void stop();
 
 signals:
@@ -50,7 +46,6 @@ private slots:
     void setRunning(bool on);
 
 private:
-    // One QThread type for both loops; run() calls back into the owner.
     class Worker : public QThread
     {
     public:
@@ -63,11 +58,10 @@ private:
     };
     friend class Worker;
 
-    void session();       // the playback thread: connects, then plays; ends the capture thread too
+    void session();
     void captureLoop();
     bool openLink();
     void closeLink();
-    // Opens the PCM of one direction; false after logging why. frag is the fragment size in bytes.
     bool openPcm(bool capture, void **pcm, unsigned int *handle, int *frag);
     void closePcm(bool capture, void **pcm, unsigned int *handle);
     void applyRoute(unsigned int handle);
@@ -76,10 +70,10 @@ private:
     Worker m_play;
     Worker m_cap;
     QString m_callId;
-    int m_fd;                 // the audio link; -1 when none
+    int m_fd;
     QAtomicInt m_stopping;
-    QMutex m_fdLock;          // so stop()'s shutdown never meets a closed, reused descriptor
-    QMutex m_route;           // guards the handles below against setSpeaker() on the UI thread
+    QMutex m_fdLock; // so stop()'s shutdown never meets a reused descriptor
+    QMutex m_route;
     unsigned int m_capHandle;
     unsigned int m_playHandle;
     bool m_muted;

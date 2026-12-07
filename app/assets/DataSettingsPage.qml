@@ -3,10 +3,7 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// Settings > Data and storage, laid out as Telegram Android's page: the disk and network usage, the automatic download,
-// the media kept on the phone, the copy to the gallery and the app cache. The settings are saved as they change, each in
-// `settings`, which sends them to the engine; the usage figures come from the engine (storage.get, network.get) through
-// the page's own Storage, so the answer goes with the page.
+// Settings save as they change, each in `settings`. Usage figures come through the page's own Storage (storage.get, network.get).
 Page {
     id: page
     property string cacheText: "\u2026"
@@ -28,27 +25,24 @@ Page {
     property bool failed: !loaded && engine.failure.cmd == "storage.get"
     // The automatic download's other settings only count while it is on.
     property bool autoOn: settings.autoNet != "none"
-    // True while the drop-downs are set from `settings`, which they would send back as a change. Also true until the
-    // page is made, whose drop-downs choose their first option on their own.
+    // True while the drop-downs are set from `settings` (they would send it back as a change), and until the page is made.
     property bool filling: true
     titleBar: PageBar {
         title: qsTr("Data and storage")
     }
     onCreationCompleted: {
-        // Not a Connections: Cascades' QML has none. The signals live and die with the page.
+        // Cascades' QML has no Connections: the signals live and die with the page.
         storage.failed.connect(page.actionFailed)
         storage.done.connect(page.actionDone)
         fill()
-        // Measured on a worker when the page opens and after a clear (storage.measureCache): "…" until then.
+        // Measured on a worker (storage.measureCache): "…" until then.
         storage.cacheMeasured.connect(page.cacheMeasured)
         storage.cacheCleared.connect(page.cacheCleared)
         storage.measureCache()
-        // Not linked, there is no account to ask about.
         if (engine.linked) {
             storage.ask()
         }
     }
-    // The place of value in list, -1 when it is not there.
     function indexIn(list, value) {
         for (var i = 0; i < list.length; i++) {
             if (list[i] == value) {
@@ -57,8 +51,6 @@ Page {
         }
         return -1
     }
-    // Sets the drop-downs from `settings`. A value that is not in a list (a settings file edited by hand) leaves the
-    // drop-down as it is.
     function fill() {
         filling = true
         var at = indexIn(["none", "wifi", "all"], settings.autoNet)
@@ -93,7 +85,6 @@ Page {
     }
     function actionFailed(cmd) {
         if (cmd == "storage.get" || cmd == "network.get") {
-            // The page shows it by itself, and an engine that is down is asked again when it is up.
             return
         }
         toast.body = Errors.errorText(engine.failure)
@@ -140,13 +131,12 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill // Fill from the start: a content-sized view opens narrow and grows.
+            verticalAlignment: VerticalAlignment.Fill
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 bottomPadding: ui.du(2)
@@ -199,8 +189,6 @@ Page {
                                 bottomMargin: 0
                             }
                             Label {
-                                // What Telegram keeps of the photos, videos and files opened or downloaded, stickers and
-                                // profile pictures with them.
                                 text: storage.bytesText(page.used.files) + " · " + qsTr("%Ln files", "", page.used.count || 0)
                                 multiline: true
                                 topMargin: 0
@@ -228,7 +216,7 @@ Page {
                     topPadding: ui.du(2)
                     leftPadding: ui.du(2)
                     rightPadding: ui.du(2)
-                    bottomPadding: ui.du(2) // before the next header (the user, 2026-11-20)
+                    bottomPadding: ui.du(2)
                     layout: StackLayout {
                         orientation: LayoutOrientation.LeftToRight
                     }
@@ -276,7 +264,6 @@ Page {
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    // Air under the header's line and before the next one (the user, 2026-11-20: the controls touched them).
                     topPadding: ui.du(1.5)
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(2)
@@ -350,7 +337,6 @@ Page {
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    // Air under the header's line and before the next one (the user, 2026-11-20: the controls touched them).
                     topPadding: ui.du(1.5)
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(2)
@@ -384,7 +370,6 @@ Page {
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    // Air under the header's line and before the next one (the user, 2026-11-20: the controls touched them).
                     topPadding: ui.du(1.5)
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(2)
@@ -417,13 +402,11 @@ Page {
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    // Air under the header's line and before the next one (the user, 2026-11-20: the controls touched them).
                     topPadding: ui.du(1.5)
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(2)
                     rightPadding: ui.du(2)
-                    // Automatic follows the network: the picture sharpens when it can and softens when it can't. The others
-                    // keep their size whatever the network does; the bit rate follows it either way.
+                    // Automatic follows the network: sharpens when it can, softens when it can't; the others keep their size.
                     DropDown {
                         id: qualityDrop
                         title: qsTr("Video calls")
@@ -451,12 +434,11 @@ Page {
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    // Air under the header's line and before the next one (the user, 2026-11-20: the controls touched them).
                     topPadding: ui.du(1.5)
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(2)
                     rightPadding: ui.du(2)
-                    // What data/cache/ may hold. The engine prunes it, the oldest first (step 8.3).
+                    // What data/cache/ may hold; the engine prunes it, the oldest first.
                     DropDown {
                         title: qsTr("Cache limit")
                         options: [
@@ -488,7 +470,7 @@ Page {
                             text: qsTr("Clear cache")
                             enabled: !page.clearing
                             onClicked: {
-                                // Nothing in the cache is lost, so no confirmation. The toast comes when it's done (cacheCleared).
+                                // Nothing is lost, so no confirmation; the toast comes at cacheCleared.
                                 page.clearing = true
                                 page.cacheText = "\u2026"
                                 storage.clearCache()

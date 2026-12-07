@@ -12,30 +12,24 @@
 
 class EngineLink;
 
-// The search page's lists (SearchPage.qml; docs/protocol.md, search.chats): Telegram's own search, as its Android app
-// has it. Made by QML in the page's attachedObjects, as Privacy is: the request's owner dies with the page, so no
-// connection to the engine outlives it.
+// The search page's lists: Telegram's own search. Made by QML in the page's attachedObjects, so no engine connection outlives the page.
 class ChatSearch : public QObject
 {
     Q_OBJECT
-    // The EngineLink, set as Privacy's link is.
     Q_PROPERTY(QObject *link READ link WRITE setLink)
     // The tab searched: chats, channels or apps. A change searches again.
     Q_PROPERTY(QString tab READ tab WRITE setTab)
-    // What the user typed. A change searches 300 ms after the last one, an empty one at once.
+    // A change searches 300 ms after the last one, an empty one at once.
     Q_PROPERTY(QString query READ query WRITE setQuery)
-    // The list under the field, a row for each ContactRow draws, {jid, kind, name, initials, color, photo, username,
-    // member, sub}, under header rows {header, clear}. A model, so that a photo that arrives later replaces its row alone.
-    // With no text: the recent chats, under "Recent" (clear: true); with text: the local results, then the global ones. On
-    // the Chats tab with text, Telegram's message search follows them (search.messages), under "Messages": rows {msg: true,
-    // jid, id, name, initials, color, photo, sub, time}, `sub` the sender's name and the line around the word found; more()
-    // adds the next page at the end.
+    // The list under the field: rows {jid, kind, name, initials, color, photo, username, member, sub} under header rows {header, clear}.
+    // A model, so a photo that arrives later replaces its row alone. No text: the recent chats under "Recent" (clear: true). With
+    // text: local results, then global ones, then (Chats tab) message search under "Messages": rows {msg: true, jid, id, name,
+    // initials, color, photo, sub, time}, `sub` the sender's name and the line around the word found; more() adds the next page.
     Q_PROPERTY(bb::cascades::DataModel *results READ results CONSTANT)
-    // The strip of suggested people (or channels, or bots) shown with no text: {jid, kind, name, first, initials, color,
-    // photo, username, member}. Empty while there is text.
+    // The suggested people (or channels, or bots) shown with no text: {jid, kind, name, first, initials, color, photo, username,
+    // member}. Empty while there is text.
     Q_PROPERTY(bb::cascades::DataModel *top READ top CONSTANT)
-    // A search is out (the chats' or the messages', a next page too); true once a reply came for the current text and tab,
-    // the messages' as well; the two models have no rows (empty, hasTop).
+    // busy: a search is out (a next page too). searched: a reply came for the current text and tab. empty, hasTop: the models have no rows.
     Q_PROPERTY(bool busy READ busy NOTIFY stateChanged)
     Q_PROPERTY(bool searched READ searched NOTIFY stateChanged)
     Q_PROPERTY(bool empty READ empty NOTIFY stateChanged)
@@ -62,7 +56,6 @@ public:
     Q_INVOKABLE void more();
     // The chat was opened from a result: Telegram puts it first among the recent ones.
     Q_INVOKABLE void remember(const QString &jid);
-    // "Clear all" of the recent chats.
     Q_INVOKABLE void clearRecent();
 
 signals:
@@ -87,9 +80,9 @@ private:
     QString m_query;
     bb::cascades::ArrayDataModel *m_results;
     bb::cascades::ArrayDataModel *m_top;
-    QString m_id; // the search.chats we wait for; "" for none, and what was sent for an older text or tab is dropped
+    QString m_id; // the search.chats awaited; "" for none, and what was sent for an older text or tab is dropped
     int m_chatRows; // how many rows at the model's start are search.chats's; the "Messages" header and its rows follow
-    QString m_msgId; // the search.messages we wait for; "" for none, dropped as m_id is
+    QString m_msgId; // the search.messages awaited; "" for none, dropped as m_id is
     bool m_msgFirst; // the one out is the first page: it replaces the message rows, a next one adds to them
     QString m_next; // the offset of the messages' next page; "" when there is none
     bool m_searched;

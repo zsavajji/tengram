@@ -5,37 +5,29 @@
 #include <QObject>
 #include <QSet>
 
-// The proximity sensor, for the call screen: when the phone is at the ear the screen goes black
-// and takes no touch. On while someone needs it: acquire() and release() count, the sensor's events
-// are requested on the first acquire and stopped on the last release. The screen also stays awake
-// while held, because an idle lock during a call would minimise the app and drop the audio (the
-// same reason as while recording, step 4.4b). Lives on the UI thread, where BPS delivers.
-// The black cover the pages draw at the ear stops the touches inside the page only: the system's gestures and whatever is
-// not under it still answered a cheek (the user, 2026-11-27: "the screen stays reactive to touch and i can trigger things").
-// guard() turns on the system's own Screen Input Guard (bps/screen_input_guard.h, what the phone's call screen uses): while
-// a holder asks for it, the system turns the display off and the touchscreen with it when a face is near, and back on when
-// it leaves; not with the phone lying face up. The cover stays, for when the guard does not act.
+// The proximity sensor for the call screen: at the ear the screen goes black and takes no touch. acquire() and release()
+// count; events start on the first acquire and stop on the last release. Holds the screen awake: an idle lock during a call
+// would minimise the app and drop the audio. UI thread only.
+// The black cover blocks touches inside the page only. guard() turns on the system's Screen Input Guard, which switches
+// display and touchscreen off when a face is near and not when the phone lies face up. The cover stays for when the guard
+// doesn't act.
 class Proximity : public QObject, public bb::AbstractBpsEventHandler
 {
     Q_OBJECT
-    // True while an object is close to the sensor; false when released or the sensor is far.
     Q_PROPERTY(bool near READ isNear NOTIFY nearChanged)
 public:
     explicit Proximity(QObject *parent = 0);
     ~Proximity();
 
     bool isNear() const { return m_near; }
-    // By holder, the object that needs the sensor: a holder destroyed while it holds is released
-    // by itself (a voice note's player goes with its chat page, and Cascades QML has no
-    // Component.onDestruction to release it there). Twice by one holder counts once. No default
-    // argument: moc's per-arity clones are a known Qt 4 trap (pitfalls.md).
+    // By holder: one destroyed while holding is released by itself (Cascades QML has no Component.onDestruction). Twice by
+    // one holder counts once. No default argument: moc's per-arity clones are a Qt 4 trap.
     Q_INVOKABLE void acquire(QObject *holder);
     Q_INVOKABLE void release(QObject *holder);
-    // The Screen Input Guard, on while any holder wants it: a page asks while the ear is where its sound would go (a voice
-    // note playing, a call not on the speaker, and Settings' ear sensor on). A holder destroyed while it asks stops asking.
+    // A page asks while the ear is where its sound goes (a voice note playing, a call not on the speaker, Settings' ear
+    // sensor on). A destroyed holder stops asking.
     Q_INVOKABLE void guard(QObject *holder, bool on);
-    // The ear: an audio_manager handle routed to the handset, made on first use and kept for the
-    // app's run (a MediaPlayer's audioManagerHandle; 0 if audio_manager refused).
+    // An audio_manager handle routed to the handset, made on first use and kept for the run (0 if refused).
     Q_INVOKABLE unsigned int earHandle();
 
     void event(bps_event_t *event);
@@ -53,7 +45,7 @@ private:
 
     int m_users;
     QSet<QObject *> m_holders;
-    QSet<QObject *> m_guards; // the holders that want the Screen Input Guard
+    QSet<QObject *> m_guards;
     bool m_near;
     unsigned int m_ear;
 };

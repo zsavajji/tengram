@@ -2,8 +2,7 @@ import bb.cascades 1.4
 import bb.system 1.2
 import tengram 1.0
 
-// New group (step 6.6): name it, tick the contacts, Create. created fires once Telegram made the
-// group and the engine has its chat in chats.db; ChatsPage opens it.
+// New group: name it, tick the contacts, Create. created fires once Telegram made the group and the engine has its chat in chats.db.
 Page {
     id: page
     signal created(string jid, int refused)
@@ -45,7 +44,7 @@ Page {
         }
     ]
     onCreationCompleted: picker.load()
-    // Called after the push, so on the Q10 typing names the group at once (as NewChatPage.focusSearch).
+    // Called after the push, so on the Q10 typing names the group at once.
     function focusName() {
         name.requestFocus()
     }
@@ -61,7 +60,6 @@ Page {
         creating = true
     }
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
         horizontalAlignment: HorizontalAlignment.Fill
@@ -69,7 +67,7 @@ Page {
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            // Padding, not margins: margins only space siblings, never from the container's edge.
+            // Padding, not margins: margins never space from the container's edge.
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(1.5)
@@ -93,12 +91,11 @@ Page {
                 }
             }
             ListView {
-                // The rows reach the shared emoji style and sizes through the view, as the chat list's do.
                 property variant emojiStyle: nav.emojiStyle
                 property int bodySize: nav.bodySize
                 property int smallSize: nav.smallSize
                 property string pressColor: nav.pressColor
-                property variant look: settings // the tiles' Shape (Tile.qml)
+                property variant look: settings
                 dataModel: picker.model
                 onTriggered: picker.toggle(indexPath)
                 listItemComponents: ListItemComponent {

@@ -1,9 +1,6 @@
 .pragma library
-// The languages a message or a chat can be translated into (TranslatePicker and TranslateDialog's "Translate to"):
-// Google Translate's, as TDLib's translateText lists them (Telegram's service accepts no other), one code each where
-// TDLib has aliases (he not iw, id not in, yi not ji, zh-CN and zh-TW not zh, pt not pt-BR). The code, then the
-// language's name in its own language (never translated); Latin script first, alphabetical, then the other scripts.
-// A function, not a variable: the list stays a plain JS array when it crosses into QML properties.
+// Google Translate's languages as TDLib's translateText lists them, one code each (he not iw, id not in, yi not ji, zh-CN/zh-TW not zh, pt not pt-BR).
+// Code, then the name in its own language (never translated). A function so the list stays a plain JS array across QML properties.
 function list() {
     return [["af", "Afrikaans"], ["az", "Azərbaycan"], ["id", "Bahasa Indonesia"], ["ms", "Bahasa Melayu"],
         ["jv", "Basa Jawa"], ["su", "Basa Sunda"], ["bs", "Bosanski"], ["ca", "Català"], ["ceb", "Cebuano"],

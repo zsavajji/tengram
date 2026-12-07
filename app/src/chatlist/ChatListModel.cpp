@@ -29,10 +29,9 @@
 using namespace bb::cascades;
 using namespace bb::utility::i18n;
 
-// The connection to chats.db (ChatsDb), read-only: only the engine writes it (PLAN.md §12).
+// chats.db, read-only: only the engine writes it.
 static const char *const kDb = "chats";
 
-// A chat with no name yet, by docs/protocol.md's chats.kind.
 static QString placeholder(int kind)
 {
     switch (kind) {
@@ -46,7 +45,6 @@ static QString placeholder(int kind)
     return ChatListModel::tr("Unknown");
 }
 
-// The row's fields from a SELECT of kRowColumns, all but the time, which depends on the list.
 static const char *const kRowColumns =
     "jid, kind, name, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, photo, forum, secret, mentions, translate, draft";
 
@@ -66,23 +64,21 @@ static QVariantMap baseRow(const QSqlQuery &q, qint64 now)
     row["state"] = q.value(6).toInt();
     row["unread"] = q.value(7).toInt();
     row["muted"] = q.value(8).toLongLong() > now;
-    // chats.pinned is 0, or the main list's position order while pinned (larger is higher): an int64 that a double
-    // would round (TDLib's pins sit near 2^63), so it stays a qint64 for the comparisons below; QML reads pinned.
+    // chats.pinned: 0, or the list position while pinned (larger is higher); a qint64, which a double would round.
     const qint64 pinOrder = q.value(9).toLongLong();
     row["pinned"] = pinOrder != 0;
     row["pinOrder"] = pinOrder;
     row["ts"] = q.value(3).isNull() ? qint64(-1) : q.value(3).toLongLong(); // the sort key, with pinned
     row["photo"] = q.value(10).toString(); // the engine's preview file's path, "" when none
     row["forum"] = q.value(11).toInt() != 0; // a group with topics: a tap opens its TopicsPage
-    row["secret"] = q.value(12).toInt(); // 0 not a secret chat, 1 pending, 2 ready, 3 closed (docs/protocol.md, Secret chats)
+    row["secret"] = q.value(12).toInt(); // 0 not a secret chat, 1 pending, 2 ready, 3 closed
     row["mentions"] = q.value(13).toInt(); // unread mentions and replies to us: the row's @ beside the count
     row["translate"] = q.value(14).toString(); // the language incoming messages are shown in, "" for off
     row["draft"] = q.value(15).toString(); // Telegram's draft of the chat, "" for none
     return row;
 }
 
-// The list's order, pinned first (in the order the user gave them: the same as SQL's pinned DESC) and then
-// newest: positive when a sorts before b, negative when after, 0 for a tie.
+// Pinned first (by pin order), then newest: positive when a sorts before b, negative when after.
 static int byKey(const QVariantMap &a, const QVariantMap &b)
 {
     const bool pa = a.value("pinned").toBool();
@@ -104,10 +100,8 @@ RowClock::RowClock(const QLocale &l)
     , today(QDate::currentDate())
     , now(QDateTime::currentMSecsSinceEpoch() / 1000)
 {
-    // Only the last week's days are named (and tomorrow, for a phone whose clock is behind): eight labels, of which
-    // BB10's formatter gives three ("Today", "Yesterday", tomorrow's) and the locale the weekdays. Asked here, on the
-    // UI thread, so place() can run on the reader's thread; and once a day, not once a clock: the formatter is dear
-    // (milliseconds a label), and a history sync makes a clock for every patch, four a second.
+    // Days of the last week plus tomorrow (a phone whose clock is behind), labelled once a day: the formatter is dear and a history
+    // sync makes a clock per patch. Asked on the UI thread so place() can run on the reader's thread.
     static QDate labelled;
     static QString labelledIn;
     static QHash<int, QString> labels;
@@ -128,16 +122,11 @@ QString RowClock::place(QVariantMap *row, const QVariant &lastTs, bool pinned) c
 {
     const bool hasTime = !lastTs.isNull();
     const QDateTime when = QDateTime::fromTime_t(lastTs.toUInt());
-    // The last week goes by day: "Today" and "Yesterday" from BB10's formatter, then the
-    // weekday (the formatter names only two or three days back, and dates the rest). Older
-    // chats go by month, so a long tail of old chats isn't a header each.
     QString day, header;
     int age = 0;
     if (hasTime) {
         const QDate date = when.date();
         age = date.daysTo(today);
-        // Only the last week's days are named. The formatter was asked for every older day too, a label
-        // nothing showed, and it is dear: most of a reload's 65 to 165 ms for 40 chats (Q10, 0.1.1.306).
         if (age < 7) {
             day = days.value(date.toJulianDay());
             if (day.isEmpty()) // a date beyond tomorrow
@@ -147,14 +136,13 @@ QString RowClock::place(QVariantMap *row, const QVariant &lastTs, bool pinned) c
         if (age >= 7 && date.year() != today.year())
             header += " " + QString::number(date.year());
     }
-    // The time under a day's header; the day, or the date, where no header says it.
     if (hasTime)
         (*row)["time"] = age == 0 || (age < 7 && !pinned) ? locale.toString(when.time(), clock)
                        : age < 7 ? day : locale.toString(when.date(), QLocale::ShortFormat);
     return pinned ? ChatListModel::tr("Pinned") : hasTime ? header : ChatListModel::tr("No messages");
 }
 
-// By the start of any word of the name, ignoring case, as ContactPicker::filter does. An empty filter matches all.
+// By the start of any word of the name, ignoring case. An empty filter matches all.
 static bool nameMatches(const QString &filter, const QString &name)
 {
     if (filter.isEmpty())
@@ -183,18 +171,14 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     , m_again(false)
     , m_loaded(false)
 {
-    // During a history sync the engine sends a chats event every 50 ms; a reload at most every
-    // 250 ms keeps the UI thread free.
+    // A history sync sends a chats event every 50 ms; reload at most every 250 ms.
     m_soon.setSingleShot(true);
     m_soon.setInterval(250);
     connect(&m_soon, SIGNAL(timeout()), this, SLOT(update()));
     connect(engine, SIGNAL(chatsChanged(QStringList)), this, SLOT(onChats(QStringList)));
     // Events sent while the link was down are lost; the database has what they said.
     connect(engine, SIGNAL(connectedChanged()), this, SLOT(onConnected()));
-    // Nobody sees the frame while the app is fullscreen: it's computed when the app leaves it. And
-    // the list is read only in front: coming back reads it if anything changed meanwhile.
     connect(engine, SIGNAL(fullscreenChanged()), this, SLOT(onFullscreenChanged()));
-    // A chat's round picture made on a worker (ChatRow's roundPhotoSoon): the rows that show it are drawn again.
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPictures(QStringList)));
     qRegisterMetaType<ChatListRequest>("ChatListRequest");
     qRegisterMetaType<ChatListRead>("ChatListRead");
@@ -205,8 +189,6 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     connect(reader, SIGNAL(done(ChatListRead)), this, SLOT(onRead(ChatListRead)));
     connect(reader, SIGNAL(rounds(QHash<QString,QString>,int)), this, SLOT(onRounds(QHash<QString,QString>,int)));
     m_thread->start();
-    // A cold start asks for what chats.db already has before the engine answers (PLAN.md §12); the rows are there
-    // when the event loop first runs.
     reload();
 }
 
@@ -214,8 +196,7 @@ ChatListModel::~ChatListModel()
 {
     m_thread->quit();
     m_thread->wait(2000);
-    // The thread (and the reader on it) is deliberately not deleted: a QThread destroyed while it still runs aborts
-    // the process, as it would if the reader is in a long read, and this object lasts as long as the app does.
+// Not deleted: a QThread destroyed while running aborts the process, and this object lives as long as the app.
 }
 
 int ChatListModel::childCount(const QVariantList &indexPath)
@@ -237,9 +218,7 @@ QString ChatListModel::itemType(const QVariantList &indexPath)
     return indexPath.size() == 1 ? "header" : "item";
 }
 
-// PreviewMaker made these files (any of its jobs, for any page): for a chat's round picture ("round:<path>"), the
-// worker has told roundPhotoSoon the file (roundKnown), and the rows of the chats with that picture are drawn again.
-// itemUpdated doesn't move the list.
+// A round picture made by PreviewMaker ("round:<path>") redraws the rows that show it.
 void ChatListModel::onPictures(const QStringList &ids)
 {
     foreach (const QString &id, ids) {
@@ -284,8 +263,7 @@ QVariantMap ChatListModel::chat(const QString &jid)
     return baseRow(q, QDateTime::currentMSecsSinceEpoch() / 1000);
 }
 
-// Every pinned chat of the main list in their order, top first, read from the table and not from the rows so a filter
-// does not hide any: chat.pinOrder takes them all. Empty on the Archived page.
+// Read from the table so a filter hides none. Empty on Archived.
 QStringList ChatListModel::pinnedJids()
 {
     QStringList jids;
@@ -326,7 +304,6 @@ void ChatListModel::onConnected()
     reloadSoon();
 }
 
-// Both calls can come twice in a row: a second one finds nothing new to do.
 void ChatListModel::onFullscreenChanged()
 {
     if (m_engine->fullscreen()) {
@@ -337,19 +314,17 @@ void ChatListModel::onFullscreenChanged()
     }
 }
 
-// The 250 ms timer. In the background reload() only notes that the list is stale.
+// In the background reload() only marks the list stale.
 void ChatListModel::update()
 {
-    // While a read is out a patch would be overwritten by its older rows, so the change waits for the read (reload()
-    // notes it).
+    // A patch during a read would be overwritten by the read's older rows: reload() queues the change instead.
     if (m_reading || !m_engine->fullscreen() || m_full || m_groups.isEmpty() || !patch())
         reload();
     m_changed.clear();
     m_full = false;
 }
 
-// The row next to [g, i] in the order of all groups' rows (step -1 or 1), as the patches leave it;
-// 0 past either end. A group is never empty.
+// The row next to [g, i] across all groups (step -1 or 1) as patched; 0 past either end.
 const QVariantMap *ChatListModel::adjacent(int g, int i, int step, const Patches &patched) const
 {
     i += step;
@@ -363,8 +338,7 @@ const QVariantMap *ChatListModel::adjacent(int g, int i, int step, const Patches
     return it != patched.constEnd() ? &it.value() : &m_groups.at(g).rows.at(i);
 }
 
-// Updates the rows of the changed chats in place. False when one can't be: a chat that appears,
-// goes, changes group or moves in the order, which only a reload (with its moves) shows.
+// False when a row can't be patched in place: it appears, goes, changes group or moves, which only a reload shows.
 bool ChatListModel::patch()
 {
     if (m_changed.isEmpty())
@@ -372,7 +346,6 @@ bool ChatListModel::patch()
     QSqlDatabase db = ChatsDb::open(m_dbName);
     if (!db.isOpen())
         return false;
-    // Where the changed chats sit now, in one pass over the rows.
     QHash<QString, QPair<int, int> > at;
     for (int g = 0; g < m_groups.size(); ++g) {
         const QList<QVariantMap> &rows = m_groups.at(g).rows;
@@ -393,7 +366,6 @@ bool ChatListModel::patch()
             qWarning() << "chat:" << q.lastError().text();
             return false;
         }
-        // Does the chat belong in this list now?
         QVariantMap row;
         bool here = false;
         if (q.next() && (q.value(16).toInt() != 0) == (m_mode == Archived)) {
@@ -412,7 +384,6 @@ bool ChatListModel::patch()
             return false; // another group
         patched.insert(*was, row);
     }
-    // It keeps its place only if it still sorts between its neighbours, as they will be.
     for (Patches::const_iterator it = patched.constBegin(); it != patched.constEnd(); ++it) {
         const QVariantMap *before = adjacent(it.key().first, it.key().second, -1, patched);
         const QVariantMap *after = adjacent(it.key().first, it.key().second, 1, patched);
@@ -431,7 +402,6 @@ bool ChatListModel::patch()
     return true;
 }
 
-// By the start of any word of the name, ignoring case, as ContactPicker::filter does.
 bool ChatListModel::matches(const QString &name) const
 {
     return nameMatches(m_filter, name);
@@ -446,14 +416,11 @@ void ChatListModel::setFilter(const QString &text)
     reload();
 }
 
-// A chats event patches the rows it names in place when they keep their place (patch()). A chat that
-// moves, appears or goes still re-reads every chat, with the moves for the list: the read itself happens on the
-// reader's thread, and onRead() shows it.
+// Patches what it can (patch()); otherwise reads every chat on the reader's thread and onRead() shows it.
 // ponytail: move the rows with itemMoved if reloads still show in the log.
 void ChatListModel::reload()
 {
-    // Nobody sees the list: the next time the app is in front reads it. The frame's numbers are
-    // what the change is for now.
+    // Nobody sees the list: the next time the app is in front reads it.
     if (!m_engine->fullscreen()) {
         m_stale = true;
         m_changed.clear();
@@ -462,7 +429,7 @@ void ChatListModel::reload()
             updateFrame();
         return;
     }
-    // One read at a time: what changes while it is out is read again when it is back.
+    // One read at a time; changes meanwhile are read when it returns.
     if (m_reading) {
         m_again = true;
         return;
@@ -486,8 +453,7 @@ ChatListReader::ChatListReader(const QString &connectionName)
 {
 }
 
-// The chats whose picture the reader looks up before handing the rows over: more than a screen holds, so the first screen
-// shows its pictures at once; the others follow at once after (rounds()).
+// Chats whose round picture the reader looks up before handing the rows over: more than a screen holds; rounds() does the rest.
 static const int kFirstRounds = 20;
 
 QString ChatListReader::roundOf(const QString &path)
@@ -508,7 +474,6 @@ void ChatListReader::read(const ChatListRequest &request)
     QElapsedTimer timer;
     timer.start();
     QSqlDatabase db = ChatsDb::open(m_dbName);
-    // Before the first link the engine hasn't made chats.db: try again at the next event.
     if (!db.isOpen()) {
         emit done(out);
         return;
@@ -522,8 +487,6 @@ void ChatListReader::read(const ChatListRequest &request)
     }
     const RowClock &clock = request.clock;
 
-    // Where a reload's time goes (the user, 2026-11-24: a cold start reads 500 chats twice, 293 and 278 ms on the
-    // Classic): the query, SQLCipher's fetching and decrypting of the rows (next()), and building them.
     const qint64 execNs = timer.nsecsElapsed();
     qint64 fetchNs = 0;
     QElapsedTimer step;
@@ -552,8 +515,7 @@ void ChatListReader::read(const ChatListRequest &request)
     out.fetchMs = int(fetchNs / 1000000);
     out.rowsMs = int((builtNs - execNs - fetchNs) / 1000000);
     out.ok = true;
-    // The pictures' round copies: the paths not looked at yet, in the rows' order, once each. A cache clear since the last
-    // read took the files: what was found then is forgotten.
+    // Round copies for paths not looked at yet; a cache clear forgets what was found.
     const int generation = roundGeneration();
     if (generation != m_roundGen) {
         m_rounds.clear();
@@ -591,8 +553,7 @@ void ChatListReader::read(const ChatListRequest &request)
         emit rounds(found, generation);
 }
 
-// On the UI thread: what the reader found after handing the rows over. No redraw: a row on screen without its picture has
-// asked PreviewMaker, which draws it when done; the others take it when they are drawn.
+// UI thread: the reader's later finds. No redraw: a visible row without its picture has asked PreviewMaker.
 void ChatListModel::onRounds(const QHash<QString, QString> &found, int generation)
 {
     if (generation != roundGeneration())
@@ -601,7 +562,7 @@ void ChatListModel::onRounds(const QHash<QString, QString> &found, int generatio
         roundKnown(it.key(), it.value());
 }
 
-// On the UI thread: swaps the rows in and tells the list.
+// UI thread.
 void ChatListModel::onRead(const ChatListRead &read)
 {
     QElapsedTimer timer;
@@ -610,8 +571,7 @@ void ChatListModel::onRead(const ChatListRead &read)
     const bool shownEmpty = empty();
     m_loaded = true;
     if (read.ok) {
-        // The reader's finds first, so the rows drawn now show their pictures with no file looked at here; not ones found
-        // before a cache clear, whose files are gone.
+        // The reader's finds first, so the rows drawn show their pictures with no file access here; none from before a cache clear.
         for (QHash<QString, QString>::const_iterator it = read.rounds.constBegin();
              read.roundGen == roundGeneration() && it != read.rounds.constEnd(); ++it)
             roundKnown(it.key(), it.value());
@@ -634,13 +594,11 @@ void ChatListModel::onRead(const ChatListRead &read)
             emit itemsChanged(DataModelChangeType::Init);
         } else {
             emit itemsChanged(DataModelChangeType::AddRemove, QSharedPointer<IndexMapper>(moves));
-            // The rows that stayed may have new text: the list reads its cached rows again.
             emit itemsChanged(DataModelChangeType::Update);
         }
         ++m_revision;
         emit revisionChanged();
         if (m_mode == Chats) {
-            // Once per run: with "ui: main" and the Hub tap's line it times a cold start.
             static bool first = true;
             if (first) {
                 first = false;
@@ -648,15 +606,12 @@ void ChatListModel::onRead(const ChatListRead &read)
             }
             updateFrame();
         }
-        // A phone run decides whether insertions and moves need a patch too. The read is off the UI thread now: only
-        // "list" (the emits and the frame, here) is on it, and the rest of the total is the answer's wait for the UI
-        // thread, which at a cold start is busy loading main.qml.
         const int total = int(m_readTimer.elapsed());
         if (total > 50)
             qDebug("chat list: reload, %d chats in %d ms (off the UI thread: query %d, fetch %d, rows %d; on it: list %d)",
                    read.chats, total, read.queryMs, read.fetchMs, read.rowsMs, int(timer.elapsed()));
     } else {
-        // chats.db could not be read: the next event reads everything again instead of patching.
+        // chats.db unreadable: the next event reads everything again instead of patching.
         m_full = true;
     }
     if (shownEmpty != empty())
@@ -665,10 +620,8 @@ void ChatListModel::onRead(const ChatListRead &read)
         reload();
 }
 
-// A chat marked unread (unread < 0, step 5.3) counts as 1. 2^40 in muted_until is forever. A muted chat counts only
-// its unread mentions and replies to us (chats.mentions, none while chats.mentions_off says they don't notify), which the Hub
-// notifies too; marked unread, it counts nothing. Each row names its chats, newest first, and shows no message text:
-// the newest line showed after it was read, and with the notification preview off (Q10, 0.0.1.88).
+// Unread counts and names per frame row. unread < 0 (marked unread) counts as 1; a muted chat counts only its unread mentions and
+// replies to us (none when mentions_off), as the Hub does. Names are newest first, never message text.
 void ChatListModel::updateFrame()
 {
     if (m_engine->fullscreen())
@@ -697,7 +650,6 @@ void ChatListModel::updateFrame()
             }
         }
     }
-    // The missed calls still unread, by caller, newest first (the user, 2026-11-25: a calls row on the Passport's frame).
     QSqlQuery calls(db);
     if (calls.exec("SELECT c.name, c.jid, COUNT(*) FROM messages m JOIN chats c ON c.jid = m.chat "
                    "WHERE m.kind = 13 AND m.out = 0 AND m.deleted = 0 AND m.text IN ('missed_call', 'missed_video_call') "

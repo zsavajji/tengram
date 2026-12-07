@@ -11,16 +11,14 @@
 #include <QtConcurrentRun>
 #include <QUrl>
 
-// At most this many pictures are downloaded or decoded at once: the engine is under a 30 MB cap and the phone has two cores.
+// Pictures downloaded or decoded at once (the engine's memory cap, two cores).
 static const int kJobs = 4;
-// At most this many sets' stickers are asked at once: each answer is a list of up to 120 stickers, and the engine holds it
-// only while it answers.
+// Sets asked at once: each answer lists up to 120 stickers, held by the engine only while it answers.
 static const int kSetJobs = 4;
-// The grid's cells are 128 px (a sticker's thumbnail); the preview shows the sticker's own file at 360, still.
+// The grid's cells are 128 px; the preview shows the sticker's own file at 360.
 static const int kGridSide = 128;
 static const int kPreviewSide = 360;
-// A download the engine hasn't answered in this long is given up: requestQuiet tells nothing of a failure, and four that
-// failed would take every place.
+// A download unanswered this long is given up (requestQuiet reports no failure).
 static const int kStallMs = 20000;
 
 static QVariantList at(int group, int item = -1)
@@ -32,7 +30,7 @@ static QVariantList at(int group, int item = -1)
     return path;
 }
 
-// The grid's model: the picker's groups, which it reads in place. The signals are protected (Qt 4), so it sends them.
+// Qt 4's signals are protected, so the model sends them for the picker.
 class StickerModel : public bb::cascades::DataModel
 {
 public:
@@ -54,8 +52,7 @@ public:
     void removed(const QVariantList &path) { emit itemRemoved(path); }
     void updated(const QVariantList &path) { emit itemUpdated(path); }
     void reset() { emit itemsChanged(bb::cascades::DataModelChangeType::Init); }
-    // Moves maps where each held header and cell went, so the grid keeps them: a bare AddRemove made every cell on screen
-    // again, and the page blinked each 250 ms while sets came in (the user, 0.1.0.73).
+    // Moves keeps the cells the grid holds: a bare AddRemove remade every cell and the page blinked.
     void changed(Moves *moves)
     {
         emit itemsChanged(bb::cascades::DataModelChangeType::AddRemove,
@@ -66,7 +63,6 @@ private:
     StickerPicker *m_picker;
 };
 
-// The one picker, once made.
 static StickerPicker *s_picker = 0;
 
 StickerPicker *StickerPicker::shared(EngineLink *engine)
@@ -76,8 +72,7 @@ StickerPicker *StickerPicker::shared(EngineLink *engine)
     return s_picker;
 }
 
-// The pictures are files in data/cache, which Clear cache deletes: forget them, and the cells and the strip read again and
-// ask again. Nothing when the picker was never made.
+// Nothing if the picker was never made.
 void StickerPicker::forgetPictures()
 {
     if (!s_picker)
@@ -92,7 +87,6 @@ void StickerPicker::forgetPictures()
     emit s_picker->stripChanged();
 }
 
-// A QPointer for the engine, as ChatSearch's: at app exit the picker may outlive the EngineLink.
 StickerPicker::StickerPicker(EngineLink *engine)
     : QObject(QCoreApplication::instance())
     , m_engine(engine)
@@ -159,7 +153,6 @@ QList<StickerPicker::Item> StickerPicker::parseItems(const QVariant &stickers)
     return list;
 }
 
-// The same stickers in the same order: a list the engine sends again unchanged leaves the group alone.
 bool StickerPicker::sameStickers(const QList<Item> &a, const QList<Item> &b)
 {
     if (a.size() != b.size())
@@ -171,8 +164,6 @@ bool StickerPicker::sameStickers(const QList<Item> &a, const QList<Item> &b)
     return true;
 }
 
-// Everything held is for the engine's earlier run: its file ids are gone, and what a worker is still decoding is dropped
-// when it ends (m_gen).
 void StickerPicker::reset()
 {
     ++m_gen;
@@ -221,8 +212,6 @@ QString StickerPicker::askGet(const QString &set)
     return m_engine ? m_engine->request("stickers.get", args) : QString();
 }
 
-// The engine (re)connected: what is held is for its earlier run, its file ids are gone. A page that is open asks again; with
-// none open the next to open does.
 void StickerPicker::onConnected()
 {
     if (!m_engine || !m_engine->connected())
@@ -233,9 +222,7 @@ void StickerPicker::onConnected()
         load();
 }
 
-// A page opened while the engine (re)starts asks before it's there: it asks again on connecting (onConnected). Otherwise
-// the sets, covers and pictures held are still good, so they show at once and only Recent and Favourites are asked again:
-// the two the user changes by sending and faving. A full load that failed at stickers.sets is not held.
+// A full load that failed at stickers.sets is not held.
 void StickerPicker::load()
 {
     m_wanted = true;
@@ -261,8 +248,7 @@ void StickerPicker::release()
     settle();
 }
 
-// The sets, up to kSetJobs at once: the next is asked whenever one answers. A request that failed names no id (see
-// dropLost), so a place is taken by a request out that did not fail.
+// A failed request names no id (see dropLost).
 void StickerPicker::nextSets()
 {
     while (m_engine && m_engine->connected() && m_next < m_sets.size()
@@ -274,11 +260,10 @@ void StickerPicker::nextSets()
     }
 }
 
-// The failure of a stickers.get carries no id (EngineLink::failure), so it is only counted: which of the requests out it was
-// is not known. When nothing is left to ask and no more are out than failed, those left will never answer: they are dropped,
-// and the set or list among them is skipped (Recent and Favourites are asked again by the next page).
-// ponytail: a failed Recent or Favourites is counted as a set's: one more set is asked at once, and loading lasts to the end;
-// asking it again means opening the page again.
+// A stickers.get failure names no id, so it is only counted; when nothing is left to ask and no more are out than failed,
+// the rest are dropped and their set skipped.
+// ponytail: a failed Recent or Favourites counts as a set's, so one more set is asked at once; open the page again to
+// retry.
 void StickerPicker::dropLost()
 {
     const int out = (m_idRecent.isEmpty() ? 0 : 1) + (m_idFaves.isEmpty() ? 0 : 1) + m_setIds.size();
@@ -290,9 +275,7 @@ void StickerPicker::dropLost()
     m_lost = 0;
 }
 
-// A group waits in m_pending, and flush() puts every waiting one in at once, at most every 250 ms. Telling the grid of each
-// sticker (an itemAdded each, ~45 sets of up to 120) held the UI thread half a second a set: 5.8 s stalls, the list black
-// while scrolled, and the next set asked only after (the Classic, 0.1.0.67, 2026-11-20).
+// flush() inserts the waiting groups at most every 250 ms: telling the grid of each sticker stalled the UI thread.
 void StickerPicker::insertGroup(const Group &group)
 {
     m_pending.append(group);
@@ -301,8 +284,6 @@ void StickerPicker::insertGroup(const Group &group)
     ask(group.cover.pic, group.cover.picPath);
 }
 
-// The waiting groups go in by their order (a group of the same order is replaced), and the grid and the strip read everything
-// again: one change for the lot.
 QString StickerPicker::groupKey(const Group &g)
 {
     return QString::number(g.order);
@@ -331,7 +312,7 @@ void StickerPicker::flush()
         while (pos < m_groups.size() && m_groups.at(pos).order < group.order)
             ++pos;
         if (pos < m_groups.size() && m_groups.at(pos).order == group.order)
-            m_groups[pos] = group; // Recent or Favourites again: no hole where it was
+            m_groups[pos] = group;
         else
             m_groups.insert(pos, group);
     }
@@ -350,14 +331,13 @@ void StickerPicker::flush()
     settle();
 }
 
-// Recent and Favourites are the engine's list again, at each page and when the user changes one. A list that is the same as
-// the group's leaves it alone; an empty one takes the group out; else the new group waits for flush(), which replaces the old
-// one in place (the grid saw a hole while it waited, when the old group was removed first).
+// An equal list leaves the group alone, an empty one removes it, else it replaces the old in place (removing first showed a
+// hole).
 void StickerPicker::setList(int order, const QString &title, const QString &icon, const QList<Item> &items)
 {
     for (int g = 0; g < m_pending.size(); ++g) {
         if (m_pending.at(g).order == order) {
-            m_pending.removeAt(g); // an earlier answer, not shown yet
+            m_pending.removeAt(g);
             break;
         }
     }
@@ -384,7 +364,6 @@ void StickerPicker::setList(int order, const QString &title, const QString &icon
     insertGroup(g);
 }
 
-// The flag of every sticker that went into Favourites or out of it is read again.
 void StickerPicker::setFaves(const QList<Item> &list)
 {
     QSet<QString> now;
@@ -453,7 +432,6 @@ void StickerPicker::onReplied(const QString &id, const QString &cmd, const QVari
         m_previewId.clear();
         const QString path = r["path"].toString();
         if (m_previewView && !path.isEmpty()) {
-            // Still, a TGS too (its frame 0): nothing animates on the sticker page (the user, 2026-11-20).
             decode(QString(), path, kPreviewSide);
         }
     }
@@ -461,8 +439,7 @@ void StickerPicker::onReplied(const QString &id, const QString &cmd, const QVari
     settle();
 }
 
-// The failure carries no id, only its cmd: a failed stickers.get is counted (dropLost) and the next set goes on. A failed
-// stickers.sets leaves no sets, and the next page asks for everything again.
+// The failure carries no id, only its cmd.
 void StickerPicker::onFailure()
 {
     if (!m_engine)
@@ -493,7 +470,6 @@ void StickerPicker::fave(const QString &file, bool on)
         m_faveIds.insert(id);
 }
 
-// The row of a cell. Reading a sticker's row is what asks for its picture, so only the cells the grid shows cost anything.
 QVariant StickerPicker::rowData(const QVariantList &indexPath)
 {
     const int g = indexPath.value(0).toInt();
@@ -516,8 +492,8 @@ QVariant StickerPicker::rowData(const QVariantList &indexPath)
     return row;
 }
 
-// A sticker's picture is asked once, the first time a cell wants it, and waits in a queue for a place. A sticker with no
-// picture (a WebM without a thumbnail) shows its emoji.
+// Asked once, when a cell first wants it, then queued. With no picture (a WebM without a thumbnail) the cell shows its
+// emoji.
 void StickerPicker::ask(const QString &pic, const QString &path)
 {
     if (pic.isEmpty() || m_asked.contains(pic))
@@ -528,8 +504,7 @@ void StickerPicker::ask(const QString &pic, const QString &path)
     pump();
 }
 
-// Starts what the places allow. The last asked goes first: it is the cell the user is looking at. A file TDLib has is
-// decoded; any other is downloaded first (stickers.file), and decoded when it comes.
+// The last asked goes first (the cell on screen). A file TDLib has is decoded; any other is downloaded first.
 void StickerPicker::pump()
 {
     while (m_files.size() + m_decoding < kJobs && !m_queue.isEmpty()) {
@@ -543,7 +518,7 @@ void StickerPicker::pump()
         args["file"] = pic;
         const QString id = m_engine ? m_engine->requestQuiet("stickers.file", args) : QString();
         if (id.isEmpty()) {
-            m_asked.remove(pic); // the engine is down: the next read of the cell asks again
+            m_asked.remove(pic);
             break;
         }
         Download d;
@@ -560,7 +535,7 @@ void StickerPicker::sweep()
     const qint64 old = QDateTime::currentMSecsSinceEpoch() - kStallMs;
     for (QHash<QString, Download>::iterator it = m_files.begin(); it != m_files.end();) {
         if (it.value().since < old) {
-            m_asked.remove(it.value().pic); // a cell that is read again asks again
+            m_asked.remove(it.value().pic);
             it = m_files.erase(it);
         } else {
             ++it;
@@ -571,8 +546,7 @@ void StickerPicker::sweep()
     pump();
 }
 
-// Decodes on a worker thread (a TGS takes 20 to 60 ms to parse); onDecoded takes the result on this one. key is the pic
-// of a grid picture, "" for the preview's.
+// key is the pic of a grid picture, "" for the preview's.
 void StickerPicker::decode(const QString &key, const QString &path, int side)
 {
     QFutureWatcher<QString> *watcher = new QFutureWatcher<QString>(this);
@@ -591,7 +565,7 @@ void StickerPicker::onDecoded()
     watcher->deleteLater();
     if (watcher->property("gen").toInt() != m_gen)
         return;
-    const QString file = watcher->result(); // the picture's PNG, "" when it failed
+    const QString file = watcher->result();
     const QString key = watcher->property("key").toString();
     if (key.isEmpty()) {
         if (watcher->property("tok").toInt() == m_previewTok && m_previewView && !file.isEmpty())
@@ -606,8 +580,7 @@ void StickerPicker::onDecoded()
     pump();
 }
 
-// A picture is ready: every cell that has it is read again (a sticker may be in Recent and in its set), and the strip when
-// it is a set's cover.
+// Every cell that has it is read again (a sticker may be in Recent and in its set), and the strip when it is a cover.
 void StickerPicker::shown(const QString &pic)
 {
     bool cover = false;
@@ -619,14 +592,13 @@ void StickerPicker::shown(const QString &pic)
         }
     }
     if (cover) {
-        m_stripDirty = true; // the strip too is sent at most every 250 ms
+        m_stripDirty = true;
         if (!m_flush.isActive())
             m_flush.start();
     }
 }
 
-// The sticker's own file, for the view: the grid's picture is there already. A WebM keeps it (no VP9 decoder). An answer
-// after endPreview, or for another sticker, finds m_previewId changed and is dropped (onReplied); so is a decode (m_previewTok).
+// A WebM keeps the grid picture (no VP9 decoder). An answer or decode for an earlier preview is dropped.
 void StickerPicker::preview(QObject *imageView, const QString &file, const QString &format)
 {
     m_previewView = qobject_cast<bb::cascades::ImageView *>(imageView);

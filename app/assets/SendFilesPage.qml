@@ -1,22 +1,17 @@
 import bb.cascades 1.4
 
-// Several files picked to send (the user's ask, 2026-11-18): a carousel of them, one large at a time with the next
-// peeking (a 3-column grid made them small on the Classic, and the checkboxes under it didn't fit), a cross on each
-// that drops it, a tap on a picture or a video opens the system's editor. Under it two square toggles, Album and As files, on one
-// row, and the caption. No title bar: it didn't fit with one.
-// The page only collects: send() goes to the chat page (ChatPage.sendFiles), which sends and pops this one.
-// items are {path, png, info} (png: the PNG a JPEG was made from, "" for none; info: MediaOpener.fileInfo's), caption
-// the composer's text, media the chat page's MediaOpener (the editor's answer comes to its pictureEdited). All three
-// are set right after createObject(), media first.
+// Several files picked to send: a carousel (one large at a time, the next peeking) with a cross that drops each and a tap that opens the system's editor,
+// then the Album and As files toggles and the caption. No title bar: it didn't fit with one.
+// The page only collects: send() goes to ChatPage.sendFiles, which sends and pops it. items are {path, png, info} (png: the PNG a JPEG was made from, "" for none;
+// info: MediaOpener.fileInfo), caption the composer's text, media the chat page's MediaOpener. Set after createObject(), media first.
 Page {
     id: page
     property variant items
     property string caption: ""
     property variant media
-    // The cell the editor was opened on, until it hands a file back (edited).
+    // The cell the editor was opened on, until it hands a file back.
     property int editing: -1
     signal send(variant items, bool group, bool asFile, string caption)
-    // No title bar: on the Classic the page didn't fit with one (the user, 2026-11-18).
     // kind: 0 a picture (with its preview), 1 a video, 2 anything else. info keeps no image: the model holds plain maps.
     function entry(path, png, info) {
         var ext = path.substring(path.lastIndexOf(".") + 1).toLowerCase()
@@ -31,7 +26,6 @@ Page {
             files.append(entry(items[i].path, items[i].png, items[i].info))
         }
     }
-    // The cross: the file goes; the last one takes the page with it.
     function drop(index) {
         files.removeAt(index)
         if (files.size() == 0 && nav.top == page) {
@@ -43,7 +37,6 @@ Page {
         var item = files.value(index)
         media.editPicture(item.png != "" ? item.png : item.path)
     }
-    // The editor's file takes the place of the one it was opened on, a PNG made a JPEG as ChatPage.stage does.
     function edited(path) {
         if (editing < 0 || editing >= files.size()) {
             return
@@ -69,39 +62,32 @@ Page {
         }
         return list
     }
-    // A square toggle: the primary colour when on (the UI is square, the user); a pill in Round mode (the user's ask, 2026-11-19).
-    // `lit` is the Classic's trackpad focus: the grey darker (the accent, when on, is dimmed by the chip's opacity).
+    // `lit` is the trackpad focus.
     function chipColor(on, lit) {
         return on ? ui.palette.primary : Color.create(lit ? "#80808080" : "#40808080")
     }
     property bool group: true
     property bool asFile: false
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
-        // The carousel takes a share of the page, a little under all that's left (the user, 2026-11-18): 58 % left
-        // 140 px empty on the Classic, too small; the toggles and the caption take about 22 %.
         attachedObjects: LayoutUpdateHandler {
             onLayoutFrameChanged: carousel.preferredHeight = Math.round(layoutFrame.height * 0.72)
         }
         ListView {
             id: carousel
-            // A cell is the list's height and its width less a strip where the next file shows. The last cell is wider
-            // by that strip, so it too can line up with the list's leading edge: narrower, the snap couldn't reach it
-            // and pulled it back, a jump at every step with two files (the user, 2026-11-18).
+            // The last cell is wider by the strip where the next file shows, so it can line up with the leading edge: narrower, the snap pulled it back.
             property real peek: ui.du(7)
-            // A list item has its own context, without nav (ReferenceError on the phone): the cells read these.
+            // A list item has its own context without nav (ReferenceError): the cells read these.
             property variant emojiStyle: nav.emojiStyle
             property real bodySize: nav.bodySize
             property real smallSize: nav.smallSize
             property real cellWidth: 0
             property int count: 0
-            // The pencil and the cross are discs in Round mode: a list item reaches settings only through its view.
+            // A list item reaches settings only through its view.
             property bool round: settings.round
             attachedObjects: LayoutUpdateHandler {
                 onLayoutFrameChanged: carousel.cellWidth = layoutFrame.width - carousel.peek
             }
-            // The cells reach the page through this list (ListItem.view).
             function drop(index) {
                 page.drop(index)
             }
@@ -140,7 +126,6 @@ Page {
                             layout: DockLayout {
                             }
                             background: Color.create("#20808080")
-                            // The whole picture, from the cached preview (MediaOpener.composePreview).
                             ImageView {
                                 visible: ListItemData.kind == 0
                                 horizontalAlignment: HorizontalAlignment.Fill
@@ -152,7 +137,6 @@ Page {
                                     onTapped: cell.ListItem.view.edit(cell.ListItem.indexPath[0])
                                 }
                             }
-                            // A video, a document or an audio file: its mark, name and size. A tap edits a video.
                             Container {
                                 visible: ListItemData.kind != 0
                                 gestureHandlers: TapHandler {
@@ -164,7 +148,6 @@ Page {
                                 rightPadding: ui.du(2)
                                 Label {
                                     horizontalAlignment: HorizontalAlignment.Center
-                                    // U+1F3AC, the clapper board, or U+1F4CE, the paperclip.
                                     text: ListItemData.kind == 1 ? "🎬" : "📎"
                                     textFormat: TextFormat.Plain
                                     textStyle.base: cell.ListItem.view.emojiStyle
@@ -192,7 +175,6 @@ Page {
                                     textStyle.color: ui.palette.secondaryTextOnPlain
                                 }
                             }
-                            // Which file of how many, in the lower left corner.
                             Container {
                                 horizontalAlignment: HorizontalAlignment.Left
                                 verticalAlignment: VerticalAlignment.Bottom
@@ -207,13 +189,8 @@ Page {
                                     textStyle.fontSizeValue: cell.ListItem.view.bodySize
                                 }
                             }
-                            // A tap edits a picture or a video: a pencil, a square in the lower right corner, says so (the user, 2026-11-18).
-                            // The padded box is inside a Container of its own, so that the disc of Round mode covers the padding too.
-                            // The pencil and the cross are reached by the Classic's trackpad: a separate button in the item, so it takes
-                            // the focus itself (FocusPolicy.Key: a touch leaves the focus, and the caption's keyboard, alone), lit in the
-                            // primary colour, and a click (Enter) does what a tap does. The picture's tap, and a video's, are the pencil's.
-                            // Both boxes have a size: with none, Round mode's disc (circle.png) made each 256 px, two big discs over the
-                            // picture (the user, 2026-11-21; a preferred size of 0 on the disc did not stop it, on 1.0.0.108).
+                            // A separate button so the trackpad reaches it: FocusPolicy.Key (a touch leaves the focus and the caption's keyboard alone), lit in the primary colour, Enter taps.
+                            // The padded box is its own Container so Round mode's disc covers the padding; both boxes need a size: circle.png's disc made each 256 px.
                             TapArea {
                                 id: editBtn
                                 visible: ListItemData.kind <= 1
@@ -243,7 +220,7 @@ Page {
                                     }
                                 }
                             }
-                            // The cross, a square in the corner, as the pencil is; a sibling of the picture, so its tap isn't the picture's.
+                            // The cross is a sibling of the picture so its tap isn't the picture's.
                             TapArea {
                                 id: dropBtn
                                 preferredWidth: ui.du(7)
@@ -273,7 +250,6 @@ Page {
                 }
             ]
         }
-        // The two choices, square toggles on one row; pills in Round mode.
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             leftPadding: ui.du(1)
@@ -282,8 +258,7 @@ Page {
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
-            // The toggles are reached by the Classic's trackpad: FocusPolicy.Key, not KeyAndTouch, so a touch leaves the focus (and
-            // the keyboard) in the caption; the one with the focus is darker (dimmed when on), and a click (Enter) taps it.
+            // FocusPolicy.Key, not KeyAndTouch: a touch leaves the focus (and the keyboard) in the caption.
             TapArea {
                 id: albumChip
                 rightMargin: ui.du(1)

@@ -1,21 +1,17 @@
 import bb.cascades 1.4
 
-// The emoji picker (PLAN.md §7, step 4.2): a strip of the categories over a grid of three rows.
-// Cells are PNGs, never text: scrolling shows emoji not seen before, which churned the glyph
-// cache (step 0.7). emojis is the EmojiModel; picked is emitted per tap.
+// A strip of the categories over a grid of three rows. Cells are PNGs, never text: scrolling shows unseen emoji, which churned the glyph cache.
+// emojis is the EmojiModel; picked is emitted per tap.
 Container {
     id: picker
     signal picked(string emoji)
-    // The strip's last cell: the sticker page (StickersPage.qml). The chat opens it.
     signal stickers()
     horizontalAlignment: HorizontalAlignment.Fill
     layout: StackLayout {
         orientation: LayoutOrientation.TopToBottom
     }
-    // The Passport (1440 px): nine 160 px cells showed small emoji, a row and a half (the user, 2026-12-01: "more columns
-    // + bigger emoji, like 150% on passport"). There 14 columns of 103 px, the emoji and strip at 150%, three rows still.
+    // Passport (1440 px): 14 columns of 103 px at 150 %; nine 160 px cells looked small.
     property real k: screenWidth >= 1440 ? 1.5 : 1
-    // The strip's cells, to move the underline.
     property variant cells: []
     function go(k) {
         list.scrollToItem([k], ScrollAnimation.None)
@@ -41,10 +37,7 @@ Container {
     }
     attachedObjects: ComponentDefinition {
         id: cellDef
-        // 64 px, ten across the Q10's 720 beside the Stickers button: the icon 54 px, the group under the list's first
-        // item underlined in the primary colour. This and the Stickers button are reached by the Classic's trackpad:
-        // FocusPolicy.Key, not KeyAndTouch, so a touch leaves the focus (the composer's keyboard) where it is; the one with the
-        // focus is lit as the pressed colour, and a click (Enter) does what a tap does. The grid's cells are the list's own.
+        // FocusPolicy.Key, not KeyAndTouch: a touch keeps the composer's keyboard; the focused cell is lit as pressed and Enter taps.
         TapArea {
             id: cell
             property int index
@@ -74,8 +67,7 @@ Container {
             }
         }
     }
-    // The first row: the groups, then the Stickers button fixed at its end, apart from them (the user, 2026-11-20): it opens
-    // the sticker page (the chat does, on stickers()), it isn't a group of this grid.
+    // Fixed at the end of the first row: it opens the sticker page, it is not a group.
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         layout: StackLayout {
@@ -110,7 +102,6 @@ Container {
                 verticalAlignment: VerticalAlignment.Center
                 preferredWidth: ui.px(54 * picker.k)
                 preferredHeight: ui.px(54 * picker.k)
-                // Telegram's sticker mark, drawn by scripts/gen-sticker-icon.py: white, tinted as the theme's quiet text.
                 imageSource: "asset:///images/stickers.png"
                 filterColor: ui.palette.secondaryTextOnPlain
             }
@@ -118,11 +109,9 @@ Container {
     }
     ListView {
         id: list
-        // Three rows of square cells: 720 / 9 = 80 on the Q10, 1440 / 14 = 103 on the Passport.
         preferredHeight: ui.px(screenWidth >= 1440 ? 308 : 240)
         dataModel: emojis
-        // headerMode must be set: a grid's default (None) shows only the groups, as cells, and
-        // never their emoji (Q10, 2026-10-31). StackListLayout's default is Standard.
+        // headerMode must be set: a grid's default (None) shows only the groups, as cells, never their emoji.
         layout: GridListLayout {
             columnCount: screenWidth >= 1440 ? 14 : 9
             cellAspectRatio: 1.0
@@ -135,7 +124,6 @@ Container {
                 }
             }
         }
-        // An empty Recent shows just its header.
         listItemComponents: [
             ListItemComponent {
                 type: "header"

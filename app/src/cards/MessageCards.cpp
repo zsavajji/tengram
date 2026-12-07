@@ -34,16 +34,14 @@ VisualNode *MessageCards::createItem(ListView *list, const QString &type)
         if (!connect(list, SIGNAL(roundChanged()), this, SIGNAL(itemUpdatesNeeded())))
             qWarning("cards: the list has no roundChanged");
     }
-    // Telegram's floating date pill, for the day headers too (the user's ask, 2026-11-18).
     if (type == "header")
         return new ServiceCard(list);
     if (type == "service")
         return new ServiceCard(list);
-    // Not a MessageCard, so not in m_cards (that list is for slideRow, which casts nothing but those).
+    // Not a MessageCard, so not in m_cards (slideRow casts them all).
     if (type == "loading")
         return new LoadingCard(list);
-    // "text" is the light card; "picture" the full one with a photo, video or map across it; "msg", and
-    // anything else, the full one.
+    // "text" is the light card; "picture" the full one with a photo, video or map across it; "msg", and anything else, the full one.
     MessageCard *card = new MessageCard(list, type != "text", type == "picture");
     m_cards << card;
     return card;
@@ -73,12 +71,10 @@ void MessageCards::updateItem(ListView *, VisualNode *listItem, const QString &t
         static_cast<MessageCard *>(listItem)->show(data.toMap());
 }
 
-// A list item is as wide as its content, so Center alone left it on the left: the spacers'
-// spaceQuota stretches the row across the list, as the cards' text column does. Telegram's pill: one
-// square container in the list's serviceColor with white text (the user's ask, 2026-11-18; it had a
-// 2 px border), the colour set in show() so a theme change shows. In Round mode (the user's ask, 2026-11-19) it is a pill:
-// Cascades has no corner radius, so the colour is pill.amd stretched under the text (m_pill, tinted), and the Container's
-// own background is off; the text's paddings are on an inner Container, so the pill covers them too.
+// A list item is as wide as its content, so Center alone left it on the left: the spacers' spaceQuota stretches the row across the
+// list. The colour is set in show() so a theme change shows. In Round mode Cascades has no corner radius, so the colour is
+// pill.amd stretched under the text (m_pill, tinted) and the Container's own background is off; the paddings are on an inner
+// Container, so the pill covers them too.
 ServiceCard::ServiceCard(ListView *list)
     : m_list(list)
 {
@@ -146,10 +142,9 @@ void ServiceCard::showText(const QString &text)
     m_text->setText(text);
 }
 
-// A list item is as wide as its content: Fill alone left the row the spinner's width, at the screen's left edge (the user's
-// screenshot, 2026-11-28). So the spinner is between two spacers whose quotas stretch the row across the list, as the day
-// header's pill is (ServiceCard). No background: the page's colour shows. The spinner runs for as long as the row exists
-// (the model drops the row when the wait ends).
+// A list item is as wide as its content: Fill alone leaves the row the spinner's width, at the screen's left edge, so the spinner
+// is between two spacers whose quotas stretch the row. The spinner runs as long as the row exists (the model drops it when the
+// wait ends).
 LoadingCard::LoadingCard(ListView *list)
 {
     UIConfig *ui = list->ui();

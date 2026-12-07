@@ -15,19 +15,16 @@ class UIConfig;
 }
 }
 
-// The options of a poll in a card (step 6.5e), under its question: per option a mark (● ○ for one
-// choice, ☑ ☐ for several), the name, the count, and a bar of the share of the voters who chose it.
-// A tap on an option votes (the page's vote), unless the poll is closed.
-// Mirrors PollBubble.qml (gone since step 8.6). Cascades has no Repeater: the rows are made again whenever the vote changes,
-// since list items are recycled, and removeAll() deletes the old rows (container.h: it "frees up
-// their memory").
+// The options of a poll in a card, under its question: per option a mark (● ○ one choice, ☑ ☐ several), the name, the count, and
+// a bar of the share of the voters who chose it. A tap on an option votes (the page's vote) unless the poll is closed. Cascades
+// has no Repeater: the rows are made again whenever the vote changes, and removeAll() deletes the old rows.
 class PollBubble : public bb::cascades::CustomControl
 {
     Q_OBJECT
 public:
     explicit PollBubble(bb::cascades::ListView *list);
 
-    // msg is a "msg" row of MessageModel (max, mine, voted, options, pollClosed, readOnly, id: see Polls.h).
+    // msg is a "msg" row of MessageModel (see Polls.h).
     void show(const QVariantMap &msg);
 
 private slots:
@@ -54,7 +51,7 @@ private:
     bb::cascades::UIConfig *m_ui;
     bb::cascades::Container *m_root;
     QVariantMap m_msg;
-    // False until the first show, which makes the rows whatever msg holds.
+    // False until the first show.
     bool m_built;
     QList<Row> m_rows;
 };

@@ -1,14 +1,7 @@
 import bb.cascades 1.4
 
-// The Passport's touch keyboard: an up or down swipe on the keys scrolls `list`, the content following the finger as on
-// the screen (the user, 2026-11-25). It sends TouchKeyboardEvents, not trackpad ones, from the focused control up to the
-// page's root, so the handler sits on that control or around it. A key's own touch moves less than the slop and scrolls
-// nothing; a sideways swipe (the keyboard's delete-word) neither. A list whose layout runs bottom to top (the chat's)
-// says so.
-// One finger at a time (TouchKeyboardEvent.fingerId): the keyboard reports every finger on the keys, and following them
-// all made the list jump up and down between them (the user, 2026-11-28: "no inertia and goes up and down"). A swipe ends
-// with Up or Cancel (TouchKeyboardHandler's docs); at an Up, the finger's speed carries the list on (Cascades' smooth
-// scroll).
+// Passport touch keyboard: a swipe scrolls `list`. TouchKeyboardEvents go from the focused control up to the page's root.
+// One finger at a time (fingerId): following all made the list jump. Up (speed carries on) or Cancel ends a swipe.
 TouchKeyboardHandler {
     property variant list
     property bool on: true
@@ -41,7 +34,6 @@ TouchKeyboardHandler {
         }
         if (event.touchType == TouchType.Up || event.touchType == TouchType.Cancel) {
             finger = -1
-            // A finger that stopped before lifting doesn't fling.
             if (on && moving && event.touchType == TouchType.Up && now - lastT < 80 && Math.abs(speed) > 0.3) {
                 var px = Math.max(-500, Math.min(500, speed * flingMs))
                 list.scroll(px * gain * (bottomToTop ? -1 : 1), ScrollAnimation.Smooth)

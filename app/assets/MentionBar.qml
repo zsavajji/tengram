@@ -1,12 +1,9 @@
 import bb.cascades 1.4
 
-// The "@" picker of a group chat, above the reply bar: typing "@" at the end of the composer's text
-// lists the members who have a name starting with what follows it; a tap writes "@name " and
-// remembers who, and ChatPage's send hands the engine the people the text still names (take).
-// people are the group's participants (jid, name, me, ...), field the composer (its TextArea;
-// not named composer, which a binding `composer: composer` could read as its own).
-// ponytail: only an "@" typed at the end of the text is matched, not one in the middle, and the
-// caption of a staged file gets no mentions; a cursor-aware match if either is missed.
+// The "@" picker of a group chat, above the reply bar: typing "@" at the end of the composer's text lists the members whose name starts with what follows;
+// a tap writes "@name " and remembers who, and ChatPage's send hands the engine the people the text still names (take). people: the group's participants (jid, name, me, ...),
+// field: the composer's TextArea (not named composer: `composer: composer` could read as its own).
+// ponytail: only an "@" at the end of the text is matched, and a staged file's caption gets no mentions; a cursor-aware match if either is missed.
 Container {
     id: bar
     property variant people: []
@@ -22,8 +19,7 @@ Container {
             id: matches
         }
     ]
-    // Members not us with a word of the name starting with what follows the "@", any case: all of
-    // them for a bare "@" (ContactPicker::filter's rule).
+    // Members not us with a word of the name starting with what follows the "@", any case; all for a bare "@".
     function find(text) {
         var m = /(^|\s)@([^\s@]*)$/.exec(text)
         matches.clear()
@@ -31,7 +27,6 @@ Container {
             var start = m[2].toLowerCase()
             for (var i = 0; i < people.length; i++) {
                 var p = people[i]
-                // A member with no name has nothing to write after the "@".
                 var words = !p.me && p.name ? p.name.split(" ") : []
                 for (var k = 0; k < words.length; k++) {
                     if (words[k].toLowerCase().indexOf(start) == 0) {
@@ -42,8 +37,7 @@ Container {
             }
         }
         count = matches.size()
-        // Nothing typed any more (sent, or cleared): forget who was picked. Not in take: a send that
-        // failed keeps its text, and must keep its mentions.
+        // Nothing typed any more (sent, or cleared): forget who was picked. Not in take: a failed send keeps its text and its mentions.
         if (text == "") {
             mentioned = []
         }
@@ -61,7 +55,6 @@ Container {
         field.requestFocus()
         field.editor.cursorPosition = field.text.length
     }
-    // The picked people whose "@name" the text still has.
     function take(text) {
         var out = []
         for (var i = 0; i < mentioned.length; i++) {
@@ -75,7 +68,6 @@ Container {
         property variant emojiStyle: nav.emojiStyle
         property int bodySize: nav.bodySize
         property string pressColor: nav.pressColor
-        // At most four rows (a row and its hairline); the rest scroll.
         preferredHeight: Math.min(bar.count, 4) * (ui.du(9.4) + ui.px(2))
         dataModel: matches
         onTriggered: bar.pick(matches.data(indexPath))

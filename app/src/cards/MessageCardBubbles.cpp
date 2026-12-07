@@ -29,10 +29,8 @@
 
 using namespace bb::cascades;
 
-// The rich card's bubbles: where each goes in the column, and when it shows.
 
-// Puts a part made late in its place in the column: before the first of the parts that follow it
-// there, or last.
+// Puts a part made late in its place in the column: before the first of the parts that follow it there, or last.
 void MessageCard::place(Control *part, Control *a, Control *b, Control *c, Control *d)
 {
     Control *const next[] = { a, b, c, d };
@@ -45,10 +43,8 @@ void MessageCard::place(Control *part, Control *a, Control *b, Control *c, Contr
     m_col->add(part);
 }
 
-// The bubbles this message needs and the card hasn't made yet, each built only for the rows that
-// need it, as MessageItem.qml's ControlDelegates were (step 8.6 removed it): a bubble in every card would weigh down every
-// row (4.1). In the column: voice, media, album, [label, text], link preview, [invite], poll. An
-// album's media is "", so MediaBubble isn't made for it.
+// The bubbles this message needs and the card hasn't made yet. In the column: voice, media, album, [label, text], link preview,
+// [invite], poll. An album's media is "", so no MediaBubble is made for it.
 void MessageCard::makeBubbles()
 {
     const bool deleted = flag("deleted");
@@ -57,7 +53,6 @@ void MessageCard::makeBubbles()
         place(m_voice, m_media, m_album, m_label, m_words);
     }
     if (!str("media").isEmpty() && !m_media) {
-        // In the picture card it spans the card, between the head and the caption.
         m_media = new MediaBubble(m_list, m_head != 0);
         if (m_head)
             m_frame->insert(1, m_media);
@@ -78,7 +73,6 @@ void MessageCard::makeBubbles()
     }
 }
 
-// Each bubble shows this message, or hides when it has none of its kind.
 void MessageCard::fillBubbles()
 {
     const bool deleted = flag("deleted");
@@ -111,12 +105,9 @@ void MessageCard::fillBubbles()
     }
 }
 
-// A text's code blocks (data parts: MessageRows, Markup::parts), each a box of its own above the card's text, as
-// Telegram's: an accent bar at its left, its language and a copy mark over the code when it has a language, the code in
-// the phone's monospace font; the text before a block is a label like the card's own. A tap on a box copies its code
-// (onBlock). Made again at each fill, and only by a message that has a block.
-// As wide as what it holds, or as the text around it when that is wider: docked and filled, with no share of a row's free
-// space anywhere in it, which made the bubble as wide as it may be for two short lines (the user's screenshot, 1.0.5.199).
+// A text's code blocks (data parts: MessageRows, Markup::parts), each a box above the card's text: an accent bar, its language and a
+// copy mark over the code, in the phone's monospace font; a tap copies the code (onBlock). Made again at each fill. Docked and
+// filled with no share of a row's free space, which would make it as wide as it may be.
 void MessageCard::fillBlocks(const QVariantList &parts)
 {
     if (m_blocks) {
@@ -133,11 +124,8 @@ void MessageCard::fillBlocks(const QVariantList &parts)
         m_col->insert(m_col->indexOf(m_words), m_blocks);
     }
     const Color ink = m_ui->palette()->textOnPlain();
-    // The air around a box (the user's screenshot, 1.0.5.200: "pad it correctly"): above the card's first one as much as
-    // the card leaves at its sides, where a line of text has its own; under the last one none when no text follows, as
-    // the time's line is there; and inside it 1 du above and below the code, as a quote's box has.
-    // As the column's own padding: a top margin on its first box did nothing (the user's screenshot, 1.0.5.201: "top
-    // edge still close", the 10 px of 1.0.5.200).
+    // The air around a box: above the first as much as the card leaves at its sides; under the last none when no text follows (the
+    // time's line is there); inside 1 du above and below the code. A top margin on the first box does nothing.
     const float above = qMax(0.0f, Card::side(m_ui, m_scale, m_round) - m_ui->du(1 * m_scale));
     m_blocks->setTopPadding(parts.first().toMap().value("code").toBool() ? above : 0);
     for (int i = 0; i < parts.size(); ++i) {

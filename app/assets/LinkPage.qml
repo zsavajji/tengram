@@ -2,9 +2,7 @@ import bb.cascades 1.4
 import tengram 1.0
 import "errors.js" as Errors
 
-// The linking page, pushed over LinkNumberPage (PLAN.md §7), for the step after the number or for the QR code: a QR code to scan, the code Telegram
-// sent to type, the two-step password, or the sign-up of a number new to Telegram (a login e-mail and its
-// code, a name, or a Premium purchase that can't be made here), by what the engine's link state says.
+// By the link state: QR code, the code sent, the two-step password, or sign-up (e-mail and code, name, or a Premium purchase that can't be made here).
 Page {
     id: page
     property bool up: engine.connected
@@ -15,13 +13,10 @@ Page {
     // Set by LinkNumberPage's QR button; only then does this page ask Telegram for a QR code.
     property bool wantQr: false
     property bool shown: false
-    // No login on an engine under the stock 30 MB headless cap (the user, 2026-11-17): the first sync would
-    // die against it. memMB is the engine's limit at its start (0: none); the memory addon raises it to 128,
-    // and the engine it restarts reports that. Until then nothing here asks Telegram for anything.
+    // No login under the stock 30 MB headless cap: the first sync would die. memMB is the engine's limit at its start (0: none);
+    // the memory addon raises it to 128.
     property bool memBlocked: (engine.link.memMB || 0) > 0 && engine.link.memMB < 128
-    // The code another way, for a user without the device it went to (the user, 2026-11-21: "if i have no access to the
-    // other device, can we get an sms after a wait?"): Telegram's next way (`next`, an SMS or a call), allowed from
-    // resendAt. A Firebase or Fragment way can't be used here, so only those are offered. left: seconds to wait.
+    // The code another way: `next` (SMS or call), allowed from resendAt; left: seconds to wait. Firebase and Fragment ways can't be used.
     property string next: linkState == "code" ? (engine.link.next || "") : ""
     property bool canResend: next == "sms" || next == "call" || next == "missedCall"
     property int resendAt: canResend ? (engine.link.resendAt || 0) : 0
@@ -46,10 +41,7 @@ Page {
     titleBar: PageBar {
         title: qsTr("Link to Telegram")
     }
-    // The step's own action at the bottom (the user, 2026-11-21): Log in for the code and the password, Next for the login
-    // e-mail and its code, Sign up for a new account. No other action: Back goes to the number page, which also has the
-    // QR code. ActionItem has no visible, so showStep() adds it the first time a state has a step and it stays, off where
-    // there is none (the QR code, a Premium purchase) and while a step is checked.
+    // The step's action (Log in, Next, Sign up): ActionItem has no visible, so showStep() adds it once and it stays, off where there is no step.
     property bool hasStep: linkState == "code" || linkState == "password" || linkState == "email" || linkState == "emailCode"
                            || linkState == "register"
     attachedObjects: [
@@ -87,14 +79,13 @@ Page {
     }
     onWantQrChanged: ask()
 
-    // The engine makes codes only on request; ask once per run, and again after a restart.
+    // The engine makes codes only on request: ask once per run, and again after a restart.
     function ask() {
         if (wantQr && up && !memBlocked && linkState == "unlinked" && !asked) {
             asked = true
             engine.request("link.qr", {})
         }
     }
-    // Where the code went, by the type TDLib reports.
     function codeWhere() {
         var phone = engine.link.phone || ""
         if (phone != "" && phone.charAt(0) != "+")
@@ -169,7 +160,6 @@ Page {
     }
 
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
         ScrollView {
@@ -182,9 +172,7 @@ Page {
                 rightPadding: ui.du(2)
                 horizontalAlignment: HorizontalAlignment.Fill
 
-                // The engine under the 30 MB cap: install the memory addon first (main.qml asks too). The same
-                // install also helps when the addon is there but hasn't patched yet (about 4 minutes after a
-                // restart): it patches now and restarts the engine.
+                // Under the 30 MB cap: install the memory addon first.
                 Container {
                     visible: page.up && page.memBlocked
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -230,8 +218,7 @@ Page {
                         input.submitKey: SubmitKey.Submit
                         input.onSubmitted: page.sendCode()
                     }
-                    // The code went to the app and Telegram gives no other way (no `next`): said, so the missing
-                    // button isn't a mystery.
+                    // The code went to the app and there is no `next`: said, so the missing button isn't a mystery.
                     Label {
                         visible: !page.canResend && engine.link.codeType == "app"
                         multiline: true

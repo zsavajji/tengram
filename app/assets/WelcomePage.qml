@@ -1,12 +1,9 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// The first page while not linked, the root then (main.qml's show; the user, 2026-11-21): the logo big, the name and what
-// Tengram is. Start messaging (with a ">") opens the phone number page (LinkNumberPage.qml), the main route, whose
-// Log in with QR code button is the alternative. A login under way when the app was reopened goes on to the linking page at once.
-// Back from there comes here. Under the 30 MB headless cap the memory addon is installed here first (as LinkPage's
-// block, the user, 2026-11-22): Start messaging asks to install it until the engine reports 128 MB, so no number goes
-// to Telegram from an engine that can't hold a login.
+// The first page while not linked: logo, name, what Tengram is. Start messaging opens the phone number page; Log in with QR code is the alternative.
+// A login under way at reopening goes to the linking page at once.
+// Under the 30 MB headless cap the memory addon is installed first: Start messaging asks until the engine reports 128 MB, so no login runs on an engine that can't hold it.
 Page {
     id: page
     property bool memBlocked: (engine.link.memMB || 0) > 0 && engine.link.memMB < 128
@@ -41,7 +38,6 @@ Page {
     function next() {
         if (nav.top != page || memPatch.busy)
             return
-        // Without root there is nothing to install: main.qml's rootDialog says so.
         if (memBlocked) {
             if (memPatch.rootAvailable)
                 installAsk.show()
@@ -57,7 +53,6 @@ Page {
     }
 
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
@@ -67,9 +62,7 @@ Page {
             verticalAlignment: VerticalAlignment.Center
             leftPadding: ui.du(2)
             rightPadding: ui.du(2)
-            // 32 du is icon-288.png's own size on the Q10 (scripts/gen-icon.py). The tangram square springs into the
-            // icon once (images/welcome.tgs, scripts/gen-welcome.py), drawn at the view's own px; a tap plays it again.
-            // icon-288.png, its last frame, is what it shows when it isn't playing.
+            // The tangram square springs into the icon once (welcome.tgs), drawn at the view's own px; a tap plays it again. icon-288.png, its last frame, shows when it isn't playing.
             ImageView {
                 id: logo
                 horizontalAlignment: HorizontalAlignment.Center

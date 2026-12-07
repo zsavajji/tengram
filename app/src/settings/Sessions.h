@@ -11,19 +11,14 @@
 
 class EngineLink;
 
-// The devices page's and the QR scan page's replies, made by QML in each page's attachedObjects: the
-// request's owner dies with the page, so no connection to the engine outlives it.
+// The devices page's and the QR scan page's requests, made by QML in each page's attachedObjects.
 class Sessions : public QObject
 {
     Q_OBJECT
-    // The EngineLink, set as Profile's link is.
     Q_PROPERTY(QObject *link READ link WRITE setLink)
-    // The last sessions.list result, a row for each session with its lines ready for the page:
-    // {id, current, unconfirmed, title, device, place}; this device first. Empty until it comes.
+    // Rows {id, current, unconfirmed, title, device, place}; this device first.
     Q_PROPERTY(QVariantList list READ list NOTIFY listChanged)
-    // True once a list has come.
     Q_PROPERTY(bool loaded READ loaded NOTIFY listChanged)
-    // How many of the sessions are not this device.
     Q_PROPERTY(int others READ others NOTIFY listChanged)
 public:
     explicit Sessions(QObject *parent = 0);
@@ -34,17 +29,15 @@ public:
     bool loaded() const { return m_loaded; }
     int others() const { return m_others; }
 
-    // Asks the engine for the sessions (sessions.list); nothing without an engine.
     Q_INVOKABLE void ask();
-    // Each sends its request; terminating asks again when it is done, and failed() follows a failure.
+    // Terminating asks again when done.
     Q_INVOKABLE void terminate(const QString &id);
     Q_INVOKABLE void terminateOthers();
-    // Signs in the device that shows the QR code with this tg://login?token= link; confirmed() when done.
+    // Signs in the device that shows the QR code (a tg://login?token= link); confirmed() when done.
     Q_INVOKABLE void confirmQr(const QString &link);
 
 signals:
     void listChanged();
-    // A terminate or a confirmQr failed (the engine's failure is the reason); the cmd is the request's.
     void failed(const QString &cmd);
     void confirmed();
 
@@ -62,8 +55,8 @@ private:
     QVariantList m_list;
     bool m_loaded;
     int m_others;
-    bool m_wanted; // the page asked; asked again when the engine connects, until it answers
-    QHash<QString, QString> m_sent; // the requests we wait for: id to cmd
+    bool m_wanted;
+    QHash<QString, QString> m_sent;
     bb::system::LocaleHandler m_region;
 };
 

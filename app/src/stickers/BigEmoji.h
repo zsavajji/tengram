@@ -7,14 +7,11 @@
 #include <QString>
 #include <QVector>
 
-// How many emoji `text` is when it is one to three emoji and nothing else (white space aside), which Telegram's apps draw
-// big; 0 otherwise. An emoji starts with one of emojiTable.h's first code points and takes its skin tone, variation
-// selectors, tags and ZWJ-joined parts; a flag (two regional indicators) and a keycap count as one.
-// Test: app/tests/bigemoji_test.cpp.
+// 1 to 3 when text is only that many emoji (spaces aside); 0 otherwise. A flag and a keycap count as one.
 inline int bigEmoji(const QString &text)
 {
-    // The first code point of each emoji in the picker's table: the ones an emoji can start with. ASCII ones (a keycap's
-    // digit, # or *) count only before U+20E3, below.
+    // The first code point of each emoji in the picker's table. ASCII ones (a keycap's digit, # or *) count only before
+    // U+20E3.
     static QSet<uint> starts;
     if (starts.isEmpty()) {
         for (unsigned g = 0; g < sizeof kEmojiTable / sizeof kEmojiTable[0]; ++g) {
@@ -25,8 +22,8 @@ inline int bigEmoji(const QString &text)
             }
         }
     }
-    // Not text.toUcs4(): the phone's Qt leaves a 0 at the end of its vector for each surrogate pair (ui.log on the Classic,
-    // 2026-11-26: "1f525 0" for 🔥), so every emoji past U+FFFF read as an emoji and a character that is none.
+    // Not toUcs4(): the phone's Qt leaves a 0 after each surrogate pair, so every emoji past U+FFFF also read as a stray
+    // character.
     QVector<uint> cps;
     for (int i = 0; i < text.size(); ++i) {
         const QChar c = text.at(i);
@@ -38,8 +35,8 @@ inline int bigEmoji(const QString &text)
         }
     }
     int n = 0;
-    bool joined = false; // after a ZWJ: the next one is part of the same emoji
-    bool flagOpen = false; // after a flag's first regional indicator
+    bool joined = false;
+    bool flagOpen = false;
     for (int i = 0; i < cps.size(); ++i) {
         const uint c = cps.at(i);
         if (c == 0x200D) {
@@ -48,7 +45,6 @@ inline int bigEmoji(const QString &text)
             joined = true;
             continue;
         }
-        // Variation selectors, skin tones and a subdivision flag's tags belong to the emoji before them.
         if (c == 0xFE0F || c == 0xFE0E || (c >= 0x1F3FB && c <= 0x1F3FF) || (c >= 0xE0020 && c <= 0xE007F)) {
             if (n == 0)
                 return 0;
@@ -61,7 +57,7 @@ inline int bigEmoji(const QString &text)
         if (c >= 0x1F1E6 && c <= 0x1F1FF) {
             flagOpen = !flagOpen;
             if (!flagOpen)
-                continue; // a flag's second letter
+                continue;
         } else if ((c >= '0' && c <= '9') || c == '#' || c == '*') {
             int j = i + 1;
             if (j < cps.size() && cps.at(j) == 0xFE0F)

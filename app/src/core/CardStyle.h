@@ -20,29 +20,22 @@
 #include <QUrl>
 #include <QVariant>
 
-// What the C++ cards (MessageCards.cpp, step 8.6) read from the chat page's list, which QML's
-// ListItem.view gave the QML cards, and the few setters every card repeats.
+// Reads the chat page's list properties the cards depend on, and setters every card repeats.
 namespace Card {
 
-// The list's properties (ChatPage.qml): the text sizes in percent of the emoji style, the scale
-// they come from, and the colours as strings.
+// Text sizes in percent of the emoji style.
 inline int bodySize(bb::cascades::ListView *list) { return list->property("bodySize").toInt(); }
 inline int smallSize(bb::cascades::ListView *list) { return list->property("smallSize").toInt(); }
 inline float textScale(bb::cascades::ListView *list) { return list->property("textScale").toFloat(); }
-// Round mode (Settings > Appearance > Shape): the cards' corners, the tiles beside them.
 inline bool isRound(bb::cascades::ListView *list) { return list->property("round").toBool(); }
 inline QString quoteTint(bb::cascades::ListView *list) { return list->property("quoteTint").toString(); }
 inline QString pressColor(bb::cascades::ListView *list) { return list->property("pressColor").toString(); }
-// Telegram's secret green for the theme (main.qml's nav.secretColor): a secret chat's lock and name.
 inline QString secretColor(bb::cascades::ListView *list) { return list->property("secretColor").toString(); }
-// Telegram's bubble and pill colours (main.qml's nav.inColor and the rest, the user's ask, 2026-11-18): theirs, ours,
-// the time and ticks on ours, and the date and service pills.
 inline QString inColor(bb::cascades::ListView *list) { return list->property("inColor").toString(); }
 inline QString outColor(bb::cascades::ListView *list) { return list->property("outColor").toString(); }
 inline QString outMeta(bb::cascades::ListView *list) { return list->property("outMeta").toString(); }
 inline QString serviceColor(bb::cascades::ListView *list) { return list->property("serviceColor").toString(); }
-// The page's own colour behind the cards (main.qml's nav.pageColor, the user's ask, 2026-11-19: the Dark theme's black or grey):
-// a picture's corner masks take it where the picture is at the card's rounded corner.
+// The page colour behind the cards: picture corner masks take it.
 inline QString pageColor(bb::cascades::ListView *list) { return list->property("pageColor").toString(); }
 inline QString foundId(bb::cascades::ListView *list) { return list->property("foundId").toString(); }
 inline bb::cascades::TextStyle emojiStyle(bb::cascades::ListView *list)
@@ -50,7 +43,7 @@ inline bb::cascades::TextStyle emojiStyle(bb::cascades::ListView *list)
     return list->property("emojiStyle").value<bb::cascades::TextStyle>();
 }
 
-// "#RRGGBB", or "#AARRGGBB" as QML's Color.create takes it; six digits are opaque.
+// "#RRGGBB" or "#AARRGGBB"; six digits are opaque.
 inline bb::cascades::Color color(const QString &hex)
 {
     bool ok = false;
@@ -62,7 +55,6 @@ inline bb::cascades::Color color(const QString &hex)
     return bb::cascades::Color::fromARGB(argb);
 }
 
-// A text in the list's emoji style at a percentage of its size, plain: the card's labels all start so.
 inline void style(bb::cascades::Label *label, bb::cascades::ListView *list, int percent)
 {
     bb::cascades::TextStyleDefinition *s = label->textStyle();
@@ -72,16 +64,14 @@ inline void style(bb::cascades::Label *label, bb::cascades::ListView *list, int 
     label->setTextFormat(bb::cascades::TextFormat::Plain);
 }
 
-// Without U+20E3, a keycap's frame: the renderer draws a digit and its marks from one font, and none
-// has both, so a keycap one lost its "1" (Q10, 2026-10-31). Only the shown text: Copy keeps it.
+// Strips U+20E3: the renderer draws a keycap's digit and frame from different fonts and loses the digit. Display only.
 inline QString noKeycaps(QString text)
 {
     text.remove(QChar(0x20E3));
     return text;
 }
 
-// Calls one of the page's functions on the list. QML functions take and return a QVariant, and
-// the caller passes as many arguments as the function has: none, one, two or three.
+// QML functions take and return a QVariant; up to three arguments.
 inline QVariant call(bb::cascades::ListView *list, const char *fn, const QVariant &a = QVariant(),
                      const QVariant &b = QVariant(), const QVariant &c = QVariant())
 {
@@ -99,19 +89,17 @@ inline QVariant call(bb::cascades::ListView *list, const char *fn, const QVarian
     return result;
 }
 
-// The translation of what the QML file of that name had in qsTr, so its .ts entries still apply.
+// Keeps the .ts entries of the QML file that had the qsTr.
 inline QString tr(const char *context, const char *source)
 {
     return QCoreApplication::translate(context, source);
 }
 
-// An image or icon's URL, "asset:///..." or "file:///...", as QML's imageSource takes it.
 inline QUrl url(const char *source)
 {
     return QUrl(QString::fromLatin1(source));
 }
 
-// The share of a stack's free space a control takes (StackLayoutProperties' spaceQuota).
 inline void quota(bb::cascades::Control *control, float share)
 {
     bb::cascades::StackLayoutProperties *p = new bb::cascades::StackLayoutProperties();
@@ -119,7 +107,6 @@ inline void quota(bb::cascades::Control *control, float share)
     control->setLayoutProperties(p);
 }
 
-// A stack that lays its children out from the left.
 inline bb::cascades::StackLayout *across()
 {
     bb::cascades::StackLayout *layout = new bb::cascades::StackLayout();
@@ -127,21 +114,17 @@ inline bb::cascades::StackLayout *across()
     return layout;
 }
 
-// The screen's width at start.
-// ponytail: a phone that rotates would want the list's.
+// ponytail: the width at start; a rotating phone would want the list's.
 inline int screen()
 {
     static const int width = bb::device::DisplayInfo().pixelSize().width();
     return width;
 }
 
-// A card's width at most, and a picture's: 80 % of the screen. A card is as wide as what it holds,
-// up to this (the user, 2026-11-14: on the Passport a one-letter message spanned the screen).
+// 80 % of the screen.
 inline float width(bb::cascades::UIConfig *) { return 0.8f * screen(); }
 
-// The card's padding at each side, growing with the text size: 2 px over 1.5 du at 100 %, 2 du in Round mode, where the
-// round corners crowd the text and the sides looked tighter than the top and bottom, whose line has air of its own (the
-// user, 2026-11-19).
+// Grows with the text size; wider in Round mode, where the corners crowd the text.
 inline float side(bb::cascades::UIConfig *ui, float scale, bool round)
 {
     return ui->du((round ? 2 : 1.5) * scale) + ui->px(2);

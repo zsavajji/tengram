@@ -17,7 +17,6 @@ QObject *ContactInfo::link() const
     return m_engine;
 }
 
-// A QPointer, as ChatController's: at app exit the page may outlive the EngineLink.
 void ContactInfo::setLink(QObject *link)
 {
     m_engine = qobject_cast<EngineLink *>(link);
@@ -28,7 +27,6 @@ void ContactInfo::setLink(QObject *link)
     }
 }
 
-// As Profile's: a page opened while the engine (re)starts is asked again once it's connected.
 void ContactInfo::onConnected()
 {
     if (m_engine && m_engine->connected() && !m_jid.isEmpty() && m_info.isEmpty())
@@ -78,8 +76,7 @@ void ContactInfo::startSecret(bool byChat)
     m_secretId = m_engine->request("secret.start", args);
 }
 
-// The card the phone app's "Add to contacts" opens: new contact or an existing one, the number
-// filled in. Its target and type are from the Contacts app's manifest on the Q10 (2026-11-01).
+// The card of the phone app's "Add to contacts"; target and type are from the Contacts app's manifest.
 void ContactInfo::saveNumber(const QString &phone)
 {
     bb::system::InvokeRequest request;
@@ -92,11 +89,10 @@ void ContactInfo::saveNumber(const QString &phone)
         connect(reply, SIGNAL(finished()), reply, SLOT(deleteLater()));
 }
 
-// Gives each group the tile the chat list gives it: initials and the jid's colour.
 void ContactInfo::onReplied(const QString &id, const QString &cmd, const QVariant &result)
 {
     if (cmd == "contact.block" && id == m_blockId) {
-        ask(m_jid); // info.blocked is read again with the rest
+        ask(m_jid);
         return;
     }
     if (cmd == "secret.start" && id == m_secretId) {

@@ -1,15 +1,12 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// ⋮ → Pinned message (step 6.5h), out of ChatPage.qml to keep that file short. Telegram's pins come from the
-// engine (ChatController.askPins, then pinsReady), newest message first: none says so in a toast, one is jumped to,
-// several are listed by their previews to pick from. It is always in the menu: ActionItem has no visible, and
-// following the pins as they change isn't worth it.
+// ⋮ → Pinned message. The pins come from the engine (ChatController.askPins, then pinsReady), newest first: none toasts, one is jumped to, several are listed.
+// Always in the menu: ActionItem has no visible.
 ActionItem {
     id: action
     // The chat page's ChatController. Not named ctl: in `ctl: ctl` QML would read this property.
     property variant chatCtl
-    // The page scrolls to the message and tints it (ChatPage.jump).
     signal jump(string id)
     title: qsTr("Pinned message")
     imageSource: "file:///usr/share/icons/bb_action_flag.png"
@@ -23,7 +20,6 @@ ActionItem {
             pinsFailed.show()
         }
     }
-    // The pins are maps of id and preview.
     function listed(pins) {
         if (pins.length == 0) {
             noPins.show()
@@ -34,15 +30,13 @@ ActionItem {
             chooser.pins = pins
             chooser.clearList()
             for (var i = 0; i < pins.length; i++) {
-                // A message this phone doesn't hold has no preview; a tap on "…" says so.
                 chooser.appendItem(pins[i].preview || "…")
             }
             chooser.show()
         }
     }
-    // The preview is "" when chats.db doesn't hold the message; reveal is -1 when it can't be shown.
-    // In a window far back (MessageModel.window) the page's jump leaves it first and jumps once the chat is
-    // regular again, so reveal's -1 there is not "not on this phone".
+    // The preview is "" when chats.db doesn't hold the message; reveal is -1 when it can't be shown (in a window far back the page's jump leaves it first,
+    // so -1 there is not "not on this phone").
     function go(pin) {
         if (pin.preview == "" || (!chatCtl.messages.window && chatCtl.messages.reveal(pin.id) < 0)) {
             notHere.show()
@@ -63,7 +57,7 @@ ActionItem {
             id: notHere
             body: qsTr("This pinned message isn't on this phone")
         },
-        // A tap chooses (dismissOnSelection, as MapChooser's), so the confirm button goes: no label, no button.
+        // A tap chooses (dismissOnSelection): no confirm button, so no label.
         SystemListDialog {
             id: chooser
             property variant pins: []

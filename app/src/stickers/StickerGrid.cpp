@@ -35,8 +35,6 @@
 
 using namespace bb::cascades;
 
-// The strings are StickersPage.qml's (tengram_it.ts and the rest): translate() takes the context its qsTr had.
-
 StickerGrid::StickerGrid(Container *parent)
     : CustomControl(parent)
     , m_marked(0)
@@ -51,7 +49,6 @@ StickerGrid::StickerGrid(Container *parent)
     m_root->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_root->setVerticalAlignment(VerticalAlignment::Fill);
 
-    // The column: the strip, the spinner while the first groups come, the grid.
     Container *column = new Container();
     column->setHorizontalAlignment(HorizontalAlignment::Fill);
     column->setVerticalAlignment(VerticalAlignment::Fill);
@@ -68,14 +65,14 @@ StickerGrid::StickerGrid(Container *parent)
     m_spin->setPreferredSize(ui->du(8), ui->du(8));
     m_spin->setVisible(false);
 
-    // headerMode must be set: a grid's default (None) shows only the groups, as cells, and never their items (EmojiPicker.qml).
+    // headerMode must be set: the grid default (None) shows the groups as cells and never their items.
     m_list = new ListView();
     GridListLayout *cells = new GridListLayout();
     cells->setColumnCount(4);
     cells->setCellAspectRatio(1.0f);
     cells->setHeaderMode(ListHeaderMode::Standard);
     m_list->setLayout(cells);
-    m_list->setListItemProvider(new StickerCells(this)); // the list owns it
+    m_list->setListItemProvider(new StickerCells(this));
     Card::quota(m_list, 1);
     connect(m_list, SIGNAL(triggered(QVariantList)), this, SLOT(onTriggered(QVariantList)));
     ListScrollStateHandler *scroll = new ListScrollStateHandler(m_list);
@@ -98,8 +95,7 @@ StickerGrid::StickerGrid(Container *parent)
                                                  "No stickers yet. Add sticker sets in Telegram on another device."));
     m_empty->setVisible(false);
 
-    // The preview: over the page, dimmed. A tap on the dim closes it; the dim is a sibling of the column of buttons, so their
-    // taps never reach it.
+    // A tap on the dim closes it; the dim is a sibling of the buttons' column so their taps never reach it.
     m_overlay = new Container();
     m_overlay->setLayout(new DockLayout());
     m_overlay->setHorizontalAlignment(HorizontalAlignment::Fill);
@@ -147,7 +143,6 @@ StickerGrid::StickerGrid(Container *parent)
     setRoot(m_root);
 }
 
-// The page closed: the preview ends, and the picker, which stays for the next page, is told nobody is looking.
 StickerGrid::~StickerGrid()
 {
     if (m_picker) {
@@ -156,8 +151,8 @@ StickerGrid::~StickerGrid()
     }
 }
 
-// A QPointer, as ChatSearch's link: at app exit the page may outlive the EngineLink. The data is the app's (shared): what an
-// earlier page loaded is in the model and the strip already.
+// A QPointer: at app exit the page may outlive the EngineLink. The data is shared, so an earlier page's load is already in
+// the model.
 void StickerGrid::setLink(QObject *link)
 {
     EngineLink *engine = qobject_cast<EngineLink *>(link);
@@ -167,20 +162,17 @@ void StickerGrid::setLink(QObject *link)
     m_picker = StickerPicker::shared(engine);
     connect(m_picker, SIGNAL(stripChanged()), this, SLOT(syncStrip()));
     connect(m_picker, SIGNAL(loadingChanged()), this, SLOT(syncState()));
-    m_list->setDataModel(m_picker->model()); // the picker's: the list doesn't take it
+    m_list->setDataModel(m_picker->model());
     syncStrip();
     m_picker->load();
 }
 
-// "#RRGGBB": main.qml's nav.pageColor.
 void StickerGrid::setPageColor(const QString &color)
 {
     m_pageColor = color;
     m_root->setBackground(Card::color(color));
 }
 
-// The groups come and their covers arrive one by one: a cell is made for each new group, and a cell's picture is set only
-// when it changed.
 void StickerGrid::syncStrip()
 {
     const QVariantList groups = m_picker->strip();
@@ -202,7 +194,6 @@ void StickerGrid::syncStrip()
     syncState();
 }
 
-// The spinner while the first groups come; the empty state when none came.
 void StickerGrid::syncState()
 {
     const bool none = m_cells.isEmpty();
@@ -230,7 +221,7 @@ void StickerGrid::onFirstVisible(const QVariantList &path)
         mark(path.first().toInt());
 }
 
-// A long press that opened the preview ends in a release, which may count as a tap.
+// A long press that opened the preview ends in a release that may count as a tap.
 void StickerGrid::onTriggered(const QVariantList &path)
 {
     if (m_previewing || path.size() != 2 || !m_picker)
@@ -238,7 +229,6 @@ void StickerGrid::onTriggered(const QVariantList &path)
     emit picked(m_picker->model()->data(path).toMap().value("file").toString());
 }
 
-// The grid's picture is in the view at once; the sticker's own file, sharper, replaces it when it arrives.
 void StickerGrid::openPreview(const QVariantMap &sticker)
 {
     if (m_previewing || !m_picker)
@@ -308,7 +298,6 @@ StickerCell::StickerCell(StickerGrid *grid)
     m_root->setLayout(new DockLayout());
     m_root->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_root->setVerticalAlignment(VerticalAlignment::Fill);
-    // 90 % of the cell (180 px at 720).
     m_root->setLeftPadding(ui->px(9));
     m_root->setRightPadding(ui->px(9));
     m_root->setTopPadding(ui->px(9));
@@ -323,7 +312,6 @@ StickerCell::StickerCell(StickerGrid *grid)
     m_image->setScalingMethod(ScalingMethod::AspectFit);
     m_image->setLoadEffect(ImageViewLoadEffect::None);
 
-    // A sticker with no picture (a WebM with no thumbnail).
     m_emoji = new Label();
     m_emoji->setHorizontalAlignment(HorizontalAlignment::Center);
     m_emoji->setVerticalAlignment(VerticalAlignment::Center);
@@ -371,7 +359,6 @@ void StickerCell::onLongPress()
     m_grid->openPreview(m_sticker);
 }
 
-// 72 px, as EmojiPicker's were (the strip scrolls here): the picture 54 px, the group under the grid's first item underlined.
 StripCell::StripCell(int index, UIConfig *ui)
     : m_index(index)
 {
@@ -401,7 +388,6 @@ StripCell::StripCell(int index, UIConfig *ui)
     setRoot(root);
 }
 
-// An asset's path, or an Image (a set's cover).
 void StripCell::show(const QVariantMap &row)
 {
     const QString key = row.value("key").toString();

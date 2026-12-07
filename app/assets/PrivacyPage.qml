@@ -3,10 +3,8 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// Settings > Privacy and security, laid out as Telegram Android's page: security (the two-step verification, auto-delete,
-// the blocked users), who sees what, the account's time to live, bots and websites, and contacts. The page
-// asks the engine itself (privacy.get) through its own Privacy, so the answer goes with the page; the password, blocked
-// users and websites pages each ask for theirs, and this one asks again when they are closed (uncovered).
+// Settings > Privacy and security. The page asks the engine itself (privacy.get) through its own Privacy; the password, blocked users and websites pages ask for theirs,
+// and this one asks again when they close (uncovered).
 Page {
     id: page
     property variant info: privacy.info
@@ -15,7 +13,6 @@ Page {
     property bool failed: !loaded && engine.failure.cmd == "privacy.get"
     // True while the drop-downs and the switch are set from info, which they would send back as a change.
     property bool filling: false
-    // The rows of the privacy rules, made in onCreationCompleted.
     property variant ruleRows: []
     titleBar: PageBar {
         title: qsTr("Privacy and security")
@@ -40,7 +37,6 @@ Page {
         ]
         var made = []
         for (var i = 0; i < rules.length; i++) {
-            // Who finds us by our number is Everybody or My contacts only.
             var row = (rules[i].key == "phoneFind" ? findDef : ruleDef).createObject()
             row.key = rules[i].key
             row.heading = rules[i].title
@@ -48,13 +44,11 @@ Page {
             made.push(row)
         }
         ruleRows = made
-        // Not linked, there is no account to ask about.
         if (engine.linked) {
             privacy.ask()
         }
     }
-    // The page over this one went (main.qml): the password, blocked users or websites page, which may have changed what
-    // is shown here. The push of this page counts too, with the first answer still to come.
+    // The password, blocked users or websites page went (main.qml) and may have changed what is shown; the push of this page counts too.
     function uncovered() {
         if (loaded) {
             privacy.ask()
@@ -71,13 +65,11 @@ Page {
     }
     function actionFailed(cmd) {
         if (cmd == "privacy.get") {
-            // The page shows it by itself, and an engine that is down is asked again when it is up.
             return
         }
         failedToast.body = Errors.errorText(engine.failure)
         failedToast.show()
     }
-    // The place of value in list, -1 when it is not there.
     function indexIn(list, value) {
         for (var i = 0; i < list.length; i++) {
             if (list[i] == value) {
@@ -86,8 +78,7 @@ Page {
         }
         return -1
     }
-    // Sets the drop-downs and the switch from info. After a failed change info comes again, and this puts the drop-down
-    // that was changed back.
+    // Sets the drop-downs and the switch from info; after a failed change this puts the changed drop-down back.
     function fill() {
         if (!loaded) {
             return
@@ -101,7 +92,7 @@ Page {
                 row.selectedIndex = at
             }
             row.exceptions = !!info.exceptions[row.key]
-            // Android asks "who can find me by my number" only when the number is not shown to everybody.
+            // Android asks who can find me by my number only when the number is not shown to everybody.
             row.visible = row.key != "phoneFind" || !phoneShown
         }
         var deleteAt = indexIn([0, 86400, 604800, 2678400], info.autoDelete)
@@ -138,7 +129,6 @@ Page {
             id: websitesDef
             source: "WebsitesPage.qml"
         },
-        // One privacy rule: its drop-down, and under it the note when Telegram has people in an exception list.
         ComponentDefinition {
             id: ruleDef
             Container {
@@ -231,13 +221,12 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill // filled from the start: content-wide, it opened narrow and grew
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 Busy {
@@ -270,14 +259,12 @@ Page {
                     Header {
                         title: qsTr("Security")
                     }
-                    // Without Telegram's answer there is no state to open.
                     SettingRow {
                         visible: page.info.password !== undefined
                         title: qsTr("Two-step verification")
                         subtitle: !page.info.password ? "" : page.info.password.set ? qsTr("On") : qsTr("Off")
                         onTapped: {
                             var p = passwordDef.createObject()
-                            // The page starts from what this one has, and asks for nothing.
                             p.seed = page.info
                             nav.push(p)
                         }
@@ -313,7 +300,6 @@ Page {
                     Header {
                         title: qsTr("Privacy")
                     }
-                    // The rules' rows are added under this line (onCreationCompleted).
                     Container {
                         id: rulesBox
                         horizontalAlignment: HorizontalAlignment.Fill
@@ -404,7 +390,7 @@ Page {
                                 textStyle.color: ui.palette.secondaryTextOnPlain
                             }
                         }
-                        // Off by default: the address book goes to Telegram only when the user turns this on (ContactBook).
+                        // Off by default: the address book goes to Telegram only when this is turned on (ContactBook).
                         ToggleButton {
                             verticalAlignment: VerticalAlignment.Center
                             checked: settings.syncContacts

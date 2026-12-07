@@ -1,8 +1,7 @@
 import bb.cascades 1.4
 import tengram 1.0
 
-// Settings > Translation: Telegram translates the messages; a Google Cloud Translation API key makes Google do it
-// instead. Saved as it changes: a text is saved 300 ms after the last key (start() on a running QTimer starts it over),
+// Settings > Translation: Telegram translates the messages; a Google Cloud Translation API key makes Google do it instead. A text is saved 300 ms after the last key (start() on a running QTimer restarts it),
 // and at once when its field loses the focus or Enter is pressed, so the engine isn't told once per letter.
 Page {
     id: page
@@ -21,7 +20,6 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill

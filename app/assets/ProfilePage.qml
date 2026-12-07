@@ -3,17 +3,15 @@ import bb.cascades.pickers 1.0
 import bb.system 1.2
 import tengram 1.0
 
-// My profile (step 5.9), from the swipe-down menu's Profile, laid out as ContactInfoPage: the
-// picture, name and number, then the about. A tap on the picture, the name or the about edits it.
-// The page asks the engine itself through its own Profile, so the answer goes with the page.
+// My profile, laid out as ContactInfoPage; a tap on the picture, the name or the about edits it.
+// The page asks the engine itself through its own Profile.
 Page {
     id: page
     property variant info: profile.info
     property bool loaded: info.phone !== undefined
     property bool failed: !loaded && engine.failure.cmd == "profile.get"
     property bool hasPicture: !!info.picture
-    // Bumped on each reply: the picture's path is always the same, and the ImageView would
-    // otherwise show the first one it loaded.
+    // Bumped on each reply: the picture's path never changes, and the ImageView would keep the first one it loaded.
     property int rev: 0
     onInfoChanged: rev++
     titleBar: PageBar {
@@ -22,7 +20,6 @@ Page {
     onCreationCompleted: {
         // Not a Connections: Cascades' QML has none. The signal lives and dies with the page.
         profile.failed.connect(profileFailedToast.show)
-        // Not linked, there is no profile to ask for.
         if (engine.linked) {
             profile.ask()
         }
@@ -122,30 +119,24 @@ Page {
         }
     ]
     Container {
-        // The page colour the user picked (Settings > Appearance > Dark background).
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         ScrollView {
-            horizontalAlignment: HorizontalAlignment.Fill // filling the page from the start: as wide as its
-            verticalAlignment: VerticalAlignment.Fill     // content, it opened narrow and grew (the user, 2026-11-20)
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill // filled from the start: content-wide, it opened narrow and grew
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                // A ScrollView's content is as wide as its widest child, not the screen: with only the error text
-                // shown, everything centred in its width, off to the left (as on the contact's page, 2026-11-19).
+                // A ScrollView's content is as wide as its widest child, not the screen: with only the error text shown everything centred off to the left.
                 preferredWidth: ui.px(screenWidth)
-                // The picture or the tile, the name and the number.
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topPadding: ui.du(3)
-                    // Air under the number, which sat on the About header, as on the contact's page (the user, 2026-11-19).
                     bottomPadding: ui.du(2)
                     leftPadding: ui.du(1.5)
                     rightPadding: ui.du(1.5)
-                    // A disc in Round mode, the picture asked at 400 px for its 20 du (the user, 2026-11-19); before the engine answers it
-                    // is the stock plain grey, as the palette's (#323232 dark, #F0F0F0 bright).
-                    // The Classic's trackpad reaches the picture, the name and the about: each takes the focus, lit as while pressed
-                    // (the picture dims), and a click (Enter) does what a tap does.
+                    // The picture is asked at 400 px; before the engine answers, the stock plain grey. The trackpad reaches the picture, the name and the about:
+                    // each takes the focus, lit as while pressed, Enter taps.
                     Tile {
                         id: bigPhoto
                         horizontalAlignment: HorizontalAlignment.Center
@@ -165,13 +156,12 @@ Page {
                         }
                         keyListeners: KeyListener {
                             onKeyReleased: {
-                                if (event.key == 13 || event.key == 10) { // Enter: the trackpad's click
+                                if (event.key == 13 || event.key == 10) {
                                     page.changePhoto()
                                 }
                             }
                         }
                     }
-                    // The name and its hint are one target.
                     TapArea {
                         id: nameBox
                         property bool pressed: false
@@ -227,12 +217,11 @@ Page {
                     textStyle.color: ui.palette.secondaryTextOnPlain
                     text: qsTr("Couldn't load your profile. Check the connection and try again.")
                 }
-                // Shown even when empty, so there is always something to tap.
                 Header {
                     visible: page.loaded
                     title: qsTr("About")
                 }
-                // Padding, not margins: margins only space siblings, never from the container's edge.
+                // Padding, not margins: margins never space from the container's edge.
                 TapArea {
                     id: aboutBox
                     property bool pressed: false
@@ -264,8 +253,6 @@ Page {
                     onTouch: aboutBox.pressed = event.isDown() || event.isMove()
                     onTouchExit: aboutBox.pressed = false
                 }
-                // Last: the one action that ends the link. In a padded container, since margins never
-                // space from the edge of the page's own container.
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topMargin: ui.du(4)

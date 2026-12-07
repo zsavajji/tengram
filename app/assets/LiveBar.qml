@@ -1,9 +1,7 @@
 import bb.cascades 1.4
 
-// At the chat page's top while we share our live location in this chat (the engine's `live` event, EngineLink.sharingIn):
-// a line that says so and Stop, which ends it (stopTapped: the page's LiveActions.stop, its toasts with it). No clock: the card's
-// label says how long it has left. The Classic's trackpad reaches Stop: FocusPolicy.Key, not KeyAndTouch, so a touch leaves
-// the composer's keyboard up; the focused pill is darker, and a click (Enter) taps it.
+// At the chat page's top while we share our live location here (EngineLink.sharingIn): a line and Stop (stopTapped).
+// FocusPolicy.Key, not KeyAndTouch: a touch leaves the composer's keyboard up; the focused pill is darker, Enter taps.
 Container {
     id: bar
     property string jid
@@ -32,7 +30,6 @@ Container {
         textStyle.fontSizeValue: nav.smallSize
         textStyle.color: ui.palette.textOnPlain
     }
-    // A pill in Round mode, a square otherwise, as the staged bar's buttons.
     TapArea {
         id: stopBtn
         verticalAlignment: VerticalAlignment.Center
