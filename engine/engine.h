@@ -130,6 +130,12 @@ void messages_translated(std::int64_t chat, std::int64_t id, const std::string &
 void queue_reply(std::uint64_t conn, const std::string &id, const std::string &result_json);
 
 bool requests_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// msg.send, media.send, media.album, msg.edit, draft.set (send.cpp).
+bool send_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// chat.open, chat.history, chat.newer (history.cpp).
+bool history_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// media.get, media.cancel (media.cpp).
+bool media_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // The `media.progress` event, at most every 200 ms; an upload's last one (done = size) is never held back.
 void media_progress(const td_api::file &f);
 // A message of ours TDLib is sending: its upload is reported by media.progress with `up`.
@@ -211,6 +217,17 @@ void with_chat(std::uint64_t conn, const std::string &id, std::int64_t chat,
                std::function<void(const td_api::chat &)> next);
 
 bool manage_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// search.chats, search.messages, search.recentAdd, search.recentClear (search.cpp).
+bool search_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// invite.info, invite.accept, link.open, group.join (invites.cpp).
+bool invites_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// chat.export (export.cpp).
+bool export_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// manage.cpp's replies, shared with search.cpp, invites.cpp and export.cpp: a td error answered as `td`.
+void manage_td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e);
+bool manage_has(const td_api::error &e, const char *part);  // the error's message holds `part`
+// An error of ours, worded as the td error is: TDLib's code and message.
+void manage_refuse(std::uint64_t conn, const std::string &id, const char *code, const td_api::error &e);
 
 bool account_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 

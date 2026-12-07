@@ -164,9 +164,11 @@ void handle_update(Obj update) {
 
 void handle_request(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
   mode_note_request();
-  if (link_request(conn, id, cmd, req) || requests_handle(conn, id, cmd, req) || voice_handle(conn, id, cmd, req) ||
+  if (link_request(conn, id, cmd, req) || requests_handle(conn, id, cmd, req) || send_handle(conn, id, cmd, req) ||
+      history_handle(conn, id, cmd, req) || media_handle(conn, id, cmd, req) || voice_handle(conn, id, cmd, req) ||
       profile_handle(conn, id, cmd, req) || sessions_handle(conn, id, cmd, req) || pages_handle(conn, id, cmd, req) ||
-      manage_handle(conn, id, cmd, req) || account_handle(conn, id, cmd, req) || data_handle(conn, id, cmd, req) ||
+      manage_handle(conn, id, cmd, req) || search_handle(conn, id, cmd, req) || invites_handle(conn, id, cmd, req) ||
+      export_handle(conn, id, cmd, req) || account_handle(conn, id, cmd, req) || data_handle(conn, id, cmd, req) ||
       topics_handle(conn, id, cmd, req) || stickers_handle(conn, id, cmd, req) || calls_handle(conn, id, cmd, req) ||
       translate_handle(conn, id, cmd, req) || location_handle(conn, id, cmd, req) ||
       mode_request(conn, id, cmd, req)) {

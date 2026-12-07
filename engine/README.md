@@ -10,12 +10,19 @@ for the UI and answers the UI over a loopback socket. The contract is `docs/prot
 | `link.cpp` | login states and `link.*` |
 | `chats.cpp`, `body.cpp` | the chat list mirrored into `chats`, previews |
 | `messages.cpp`, `requests.cpp` | the `messages` table, `chat.*`, `msg.*`, `media.get` |
+| `send.cpp` | `msg.send`, `media.send`, `media.album`, `msg.edit`, `draft.set`: texts, files and captions, `send_content` |
+| `history.cpp` | `chat.open`, `chat.history`, `chat.newer`: pages of history reconciled with the rows |
+| `media.cpp` | `media.get`, `media.cancel`, the `media.progress` events of downloads and uploads |
+| `request_fields.cpp` | the request fields every chat request reads: chat, message ids, quote, topic, thread, files |
+| `manage.cpp` | `contact.block`, `group.*`, `poll.create`, `secret.start`, `chat.ttl`, `chat.pinOrder`, `chat.readAll` |
+| `search.cpp`, `invites.cpp`, `export.cpp` | `search.*`; `invite.*`, `link.open`, `group.join`; `chat.export` |
 | `topics.cpp` | the `topics` table (forum topics): `topics.list`, and the rows kept current |
 | `voice.cpp`, `opus_ogg.cpp` | `voice.*`: the recording's requests; the WAV / OGG Opus codec (no TDLib in it) |
 | `data.cpp` | `storage.*`, `network.*`; automatic download, the gallery copy, the cap on downloaded media |
 | `mode.cpp` | delivery mode (instant, batched, auto), `ui.state`, `prefs.set` |
 | `notifier.cpp`, `hub*.cpp` | notifications from TDLib's groups to the Hub (or to the log) |
 | `location.cpp` | `location.*`, `map.get`: the phone's position (BPS, on a thread of its own) and our live locations kept current |
+| `map_preview.cpp` | the map picture of a location message, for `media.get` with `preview` |
 | `bb10.cpp` | `--service` only: navigator and network events |
 | `db.cpp`, `server.cpp` | encrypted `chats.db`, the socket |
 
