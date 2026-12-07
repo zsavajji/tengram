@@ -1,8 +1,5 @@
-// msg.translate: the text of messages through Telegram's own translation (translateMessageText), as HyperBerry's
-// handleTranslate does for its services (docs/protocol.md, "Translation"). The answer is kept in messages.tr, so the
-// next ask for the same language costs nothing; chats.cpp's and messages.cpp's inserts keep it when a row is written
-// again with the same text. With a Google API key (the googleKey preference) the text goes to Google's Cloud Translation
-// v2 instead, in batches, from one thread per request (https.cpp); the answers are handled back on the main thread.
+// msg.translate: message text through translateMessageText, kept in messages.tr (a row rewritten with the same text keeps
+// it). With the googleKey preference the text goes to Google's Cloud Translation v2 instead, in batches, one thread per request.
 
 #include "engine.h"
 #include "https.h"
@@ -61,7 +58,7 @@ int retry_told(const std::string &message) {
   return at == std::string::npos ? 0 : std::atoi(message.c_str() + at + 12);
 }
 
-// From any thread: runs on the main thread, in translate_drain(), as calls.cpp's.
+// Posted from any thread; runs on the main thread, in translate_drain().
 int wake_fd = -1;
 std::mutex mu;
 std::vector<std::function<void()>> queue;  // guarded by mu
@@ -145,7 +142,7 @@ std::string base_of(const std::string &lang) {  // "pt-BR" or "pt_BR": the base
   return base;
 }
 
-// What a failed answer of Google's means, as HyperBerry's googleAPIFail has it: a limit is rate_limited, a bad key or
+// What a failed answer of Google's means: a limit is rate_limited, a bad key or
 // any other 403 (the API is not enabled for the key) no_key, any other 400 unsupported.
 std::string google_code(int status, std::string body) {
   bool limited = status == 429, bad_key = false;

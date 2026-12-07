@@ -1,9 +1,6 @@
-// The real Hub backend: the Unified Data Source library (BB10's BlackBerry Hub). Ported from
-// ../hyperberry/engine/hub_qnx.go, which is proven on the Q10: read its comments for the pitfalls.
-//
-// libunifieddatasourcec drags QtCore and QtGui into the process, so it is not linked: hubuds_open() loads it
-// with dlopen, and only a run with --service gets there. Everything here runs on the main thread, as the UDS
-// calls must all come from one thread.
+// The real Hub backend: the Unified Data Source library (BB10's BlackBerry Hub).
+// libunifieddatasourcec drags QtCore and QtGui into the process, so it is not linked: hubuds_open() loads it with
+// dlopen, and only a run with --service gets there. Main thread only: the UDS calls must all come from one thread.
 
 #include "engine.h"
 #include "hub.h"
@@ -16,7 +13,7 @@ namespace {
 constexpr uds_account_key_t kAccount = 1413960269;  // "TENM"
 const char *const kMime = "application/vnd.zsavajji.tengram.chat";
 
-// Every UDS function used. The pointer types come from the header, the names from this list.
+// Every UDS function used: the pointer types come from the header, the names from this list.
 #define UDS_FUNCTIONS(X)                                                                                       \
   X(init) X(close) X(register_client) X(get_service_status) X(account_added) X(account_updated)               \
   X(account_removed) X(account_data_create) X(account_data_destroy) X(account_data_set_id)                     \
@@ -40,7 +37,7 @@ struct Uds {
 
 uds_context_t context = nullptr;
 bool fresh = false;
-bool lost = false;  // the Hub came back without our account: nothing more goes to it this run (hub.h, hub_lost)
+bool lost = false;  // the Hub came back without our account: nothing more goes to it this run
 
 bool load() {
   void *lib = dlopen("libunifieddatasourcec.so.1", RTLD_NOW);
@@ -60,15 +57,14 @@ bool load() {
   return all;
 }
 
-// The Hub reads the app's public assets (the icons) from /apps/<pkg>/public/. The data folder is
-// /accounts/1000/appdata/<pkg>/data on the phone, so <pkg> is the name of its parent.
+// The Hub reads the app's icons from /apps/<pkg>/public/; <pkg> is the parent folder's name of the data folder.
 std::string assets_path() {
   const std::string parent = data_dir.substr(0, data_dir.rfind('/'));
   return "/apps/" + parent.substr(parent.rfind('/') + 1) + "/public/";
 }
 
-// One of the item menu's actions, shown for the items whose context state has a bit of `mask`. They go to the
-// app's headless target.
+// One of the item menu's actions, shown for the items whose context state has a bit of `mask`; they go to the headless
+// target.
 int register_action(const char *action, const char *title, const char *image, unsigned int mask,
                     uds_placement_type_t placement) {
   uds_item_action_data_t *a = uds.item_action_data_create();
@@ -85,7 +81,7 @@ int register_action(const char *action, const char *title, const char *image, un
   return rc;
 }
 
-// The two action titles, as the UI's translations have them; English for a language it has none of.
+// The two action titles in the phone's language; English when there is no translation.
 void action_titles(const char *&read, const char *&unread) {
   static const struct {
     const char *lang, *read, *unread;
@@ -113,18 +109,16 @@ void action_titles(const char *&read, const char *&unread) {
   }
 }
 
-// Adds the account with its two item actions. An account that is already there is updated, and its actions are
-// left as they are (the Hub refuses to change them: uds 501 on the Q10).
-// The titles are in the phone's language as of now; the Hub keeps them, so notifier.cpp re-adds the account when the
-// language changes.
+// Adds the account with its two item actions. An account that is already there is updated, and its actions are left
+// as they are (the Hub refuses to change them: uds 501). The Hub keeps the titles, so a language change re-adds it.
 int add_account() {
   uds_account_data_t *a = uds.account_data_create();
   uds.account_data_set_id(a, kAccount);
   uds.account_data_set_name(a, "Tengram");
   uds.account_data_set_description(a, "Telegram");
   uds.account_data_set_icon(a, "hub_account2.png");  // white: the lock screen and the instant preview draw it
-  // The Hub's Mark Prior Read invokes the account's target; an application target opens a window, so it is the
-  // headless service. Item taps are unaffected (found by unbound brokering on action + MIME).
+  // The Hub's Mark Prior Read invokes the account's target; an application target would open a window, so it is the
+  // headless service. Item taps are unbound (action + MIME).
   uds.account_data_set_target_name(a, "com.zsavajji.tengram.service");
   uds.account_data_set_supports_compose(a, false);
   uds.account_data_set_type(a, UDS_ACCOUNT_TYPE_IM);
@@ -141,8 +135,7 @@ int add_account() {
                             UDS_PLACEMENT_DEFAULT)) != 0) {
     return rc;
   }
-  // No Delete of ours: the Hub always shows its own, which invokes bb.action.DELETE (app/bar-descriptor.xml); a
-  // registered one showed beside it as a second Delete (the user, 2026-12-01).
+  // No Delete of ours: the Hub always shows its own (bb.action.DELETE), and a registered one is a second Delete.
   return register_action("com.zsavajji.tengram.MARKUNREAD", unread_title, "markunread_action.png", 2,
                          UDS_PLACEMENT_DEFAULT);
 }
@@ -166,16 +159,15 @@ bool connect() {
   return true;
 }
 
-// The Hub (sys.pim.messages) restarts now and then, and UDS is a PPS object it serves: every call after that fails
-// with errno 6 (ENXIO) and the library never reconnects. The Classic's engine sent nothing to the Hub for two days
-// after the Hub restarted on 2026-12-01 at 10:28 (the user, 2026-12-03: "on my Q20 i don't get all the notifications in
-// hub"). An errno (below UDS's own codes, which start at 501) or UDS_ERROR_DISCONNECTED means the connection is gone.
+// The Hub restarts now and then, and UDS is a PPS object it serves: every call after that fails with errno 6 (ENXIO)
+// and the library never reconnects. An errno (below UDS's own codes, which start at 501) or UDS_ERROR_DISCONNECTED
+// means the connection is gone.
 bool dead(int rc) {
   return rc == UDS_ERROR_DISCONNECTED || (rc > 0 && rc < 500);
 }
 
-// Registers again and runs `call` once more. A Hub that comes back without our data (registration new) is not
-// filled again (the user, 2026-12-03: a restart of the phone does it, and the UI says so): the Hub is lost.
+// Registers again and runs `call` once more. A Hub that comes back without our data (registration new) is not filled
+// again: it is lost until the phone restarts.
 template <class F>
 int with_reconnect(F call) {
   int rc = call();
@@ -231,11 +223,10 @@ void hubuds_item(const HubItem &item, bool is_new) {
   uds.inbox_item_data_set_user_data(i, source.c_str());
   uds.inbox_item_data_set_name(i, item.title.c_str());
   uds.inbox_item_data_set_description(i, item.body.c_str());
-  // The Hub is light (a white glyph vanished, Q10) and tints nothing: yellow unread, grey read.
+  // The Hub is light and tints nothing, so a white glyph vanishes: yellow unread, grey read.
   uds.inbox_item_data_set_icon(i, item.unread > 0 ? "hub_unread2.png" : "hub_read2.png");
   uds.inbox_item_data_set_mime_type(i, kMime);
-  // 1, not the notifications: the Hub adds the items' counts, and it counts chats, as it shows a row per chat (5 for one
-  // person's five messages, the user, 2026-11-20).
+  // 1, not the notifications: the Hub adds the items' counts, and it counts chats, as it shows a row per chat.
   uds.inbox_item_data_set_unread_count(i, item.unread > 0 ? 1 : 0);
   uds.inbox_item_data_set_total_count(i, 1);
   uds.inbox_item_data_set_timestamp(i, item.ts_ms);

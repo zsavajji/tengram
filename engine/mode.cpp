@@ -1,10 +1,6 @@
-// The delivery mode (docs/protocol.md): how long the connection to Telegram stays open while the UI is not
-// in front. Instant keeps it open. Batched closes it with setNetworkType(None) and opens it every `batchSecs`
-// for a sync: until TDLib is ready and has been quiet for 2 s (60 s at most), then closes it again. This is
-// the probe's --batch cycle (probe/tdprobe.cpp). Also here: ui.state, prefs.set and prefs.json.
-//
-// The only timer is mode_deadline(): the next sync, or the end of the running one. With the network on and no
-// sync running there is none, and the engine sleeps in poll().
+// The delivery mode, while the UI is not in front: instant keeps the connection open; batched sets the network to
+// None and opens it every batchSecs for a sync that lasts until TDLib is ready and quiet for kQuiet (kSyncMax at
+// most). Also ui.state, prefs.set and prefs.json.
 
 #include "engine.h"
 
@@ -21,8 +17,7 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-// The test build (-DMODE_TEST_FAST) shortens these so that a test does not take minutes. The shipped build never
-// defines it, and then the limits are the protocol's.
+// MODE_TEST_FAST: shortened for tests; never defined in the shipped build.
 #ifdef MODE_TEST_FAST
 constexpr int kBatchMin = 1;
 constexpr auto kQuiet = std::chrono::milliseconds(300);
@@ -39,15 +34,12 @@ constexpr int kBatchMax = 3600;
 struct Prefs {
   std::string mode = "auto";  // auto, instant or batched
   int batch_secs = 300;
-  bool notify_preview = true;  // the Hub's items say what the message says
-  bool hub_delete_chat = false;  // the Hub's Delete on an item also deletes the conversation (else the item only)
-  // HyperBerry's two, which the UI sends on every connect. The engine keeps them and does nothing with them yet:
-  // previews are worded in English (language), and TDLib's file cache is not pruned by it (cacheMB; the pruning is
-  // data.keepMB).
+  bool notify_preview = true;  // Hub items show the message text
+  bool hub_delete_chat = false;  // the Hub's Delete also deletes the conversation, not only the item
   std::string language;
-  std::string google_key;  // translate.cpp's optional Google API key; never logged
-  int cache_mb = 64;
-  DataPrefs data;  // automatic download, the gallery copy, the media kept (data.cpp)
+  std::string google_key;  // never logged
+  int cache_mb = 64;  // kept and saved, unused: the media cap is data.keep_mb
+  DataPrefs data;
 } prefs;
 
 struct Ui {
@@ -55,13 +47,13 @@ struct Ui {
   std::string open_chat;  // the chat the UI has open, "" for none
 };
 std::map<std::uint64_t, Ui> ui;  // by connection: the authenticated ones that sent ui.state
-bool front_seen = false;         // whether the UI was in front at the last look
+bool front_seen = false;         // the UI was in front at the last look
 
 bool online_elsewhere = false;  // our own account is online on another device
-bool network_on = true;         // what we last told TDLib: it starts with the network on
+bool network_on = true;         // the mode's choice; a new client starts with the network on
 bool syncing = false;
 bool conn_ready = false;  // TDLib's connection is ready now
-bool sync_ready = false;  // it was ready since the sync started
+bool sync_ready = false;  // it has been ready since the sync started
 std::size_t sync_updates = 0;
 Clock::time_point next_sync, sync_start, last_update;
 
@@ -74,9 +66,8 @@ bool front() {
   return false;
 }
 
-// The engine is doing something a client asked for: a request came in the last 10 s, or TDLib still owes an
-// answer (a download, a history page). The network stays on meanwhile, whoever asked (a UI that is not in
-// front, a Hub action), and our own account showing as online is our own doing (sending marks it online).
+// A request came within kBusy or TDLib still owes an answer: the network stays on, whoever asked, and our account
+// showing online is our own doing (sending marks it online).
 bool requested = false;
 Clock::time_point last_request;
 
@@ -84,7 +75,7 @@ bool busy() {
   return tdlib.pending() > 0 || (requested && Clock::now() - last_request < kBusy);
 }
 
-// What the mode asks for, leaving aside whether the engine is busy.
+// What the mode asks for, busy or not.
 bool mode_batched() {
   if (!link_ready() || front() || calls_live() || location_live() || prefs.mode == "instant") {
     return false;
@@ -96,7 +87,7 @@ bool wants_batched() {
   return mode_batched() && !busy();
 }
 
-// Why the network is on (or goes on).
+// For the log.
 const char *why_online() {
   if (!link_ready()) {
     return "not logged in";
@@ -113,10 +104,9 @@ const char *why_online() {
   return prefs.mode == "instant" ? "instant" : "not online elsewhere";
 }
 
-// What TDLib is told about the network: none when the mode wants it off or the system has none, else the type.
 enum class Net { None, WiFi, Mobile };
-Net sent = Net::WiFi;  // what TDLib was last told. A new client starts with the network on: as good as Wi-Fi
-bool net_available = true, net_wifi = true;  // the system's word (--service); a plain run keeps these forever
+Net sent = Net::WiFi;  // what TDLib was last told; a new client's default counts as Wi-Fi
+bool net_available = true, net_wifi = true;  // the system's network (--service only; constant otherwise)
 
 Net effective() {
   if (!network_on || !net_available) {
@@ -135,7 +125,7 @@ void apply_network() {
   if (now == Net::None) {
     type = td_api::make_object<td_api::networkTypeNone>();
   } else if (now == Net::WiFi) {
-    type = td_api::make_object<td_api::networkTypeWiFi>();  // the probe's choice
+    type = td_api::make_object<td_api::networkTypeWiFi>();
   } else {
     type = td_api::make_object<td_api::networkTypeMobile>();
   }
@@ -157,7 +147,6 @@ void end_sync() {
       sync_ready ? "" : " (never ready)");
 }
 
-// Brings the network in line with what the mode wants now.
 void evaluate() {
   const bool want = wants_batched();
   if (want && network_on && !syncing) {
@@ -176,19 +165,17 @@ void begin_sync() {
   set_network(true);
   syncing = true;
   sync_ready = false;
-  sync_ready = conn_ready;  // a sync that starts on a connection that is already up has no Ready coming
+  sync_ready = conn_ready;  // a connection already up sends no Ready
   sync_updates = 0;
   sync_start = last_update = Clock::now();
   say("mode: sync");
 }
 
-// When the running sync ends: ready and quiet for kQuiet, never later than kSyncMax after its start.
+// Ready and quiet for kQuiet, never later than kSyncMax after the start.
 Clock::time_point sync_end_at() {
   const auto cap = sync_start + kSyncMax;
   return sync_ready ? std::min(last_update + kQuiet, cap) : cap;
 }
-
-// ---- prefs.json
 
 std::string prefs_path() {
   return data_dir + "/prefs.json";
@@ -222,7 +209,6 @@ bool valid_mode(const std::string &m) {
   return m == "auto" || m == "instant" || m == "batched";
 }
 
-// A whole number from lo to hi in a JSON number.
 bool whole_in(const td::JsonValue &v, int lo, int hi, int &out) {
   char *end = nullptr;
   const std::string text = v.get_number().str();
@@ -236,14 +222,14 @@ bool valid_language(const td::JsonValue &v, std::string &out) {
   return out.size() <= 16;
 }
 
-// "" (none) or 1 to 256 bytes of printable ASCII with no space.
+// "" (none) or up to 256 bytes of printable ASCII, no space.
 bool valid_google_key(const td::JsonValue &v, std::string &out) {
   out = v.get_string().str();
   return out.size() <= 256 && std::all_of(out.begin(), out.end(), [](char c) { return c >= 0x21 && c <= 0x7E; });
 }
 
-// The data preferences in `obj`, merged into `d`: how many there were, or -1 when one has the wrong type or a value
-// out of range (`d` is then half changed: the caller drops it). Takes the fields out of obj.
+// Merges into `d` and returns how many were given, or -1 for a bad type or value (`d` is then half changed: drop it).
+// Takes the fields out of obj.
 int data_prefs_read(td::JsonObject &obj, DataPrefs &d) {
   int given = 0;
   auto add = [&](int has) { given = has < 0 || given < 0 ? -1 : given + has; };
@@ -255,7 +241,7 @@ int data_prefs_read(td::JsonObject &obj, DataPrefs &d) {
     }
     add(has);
   };
-  // 0, or a whole number from lo to hi.
+  // 0, or lo to hi.
   auto number = [&](const char *name, int lo, int hi, int &out) {
     td::JsonValue v;
     int has = optional_field(obj, name, td::JsonValue::Type::Number, v);
@@ -405,7 +391,7 @@ void mode_init() {
   if (optional_field(obj, "cacheMB", td::JsonValue::Type::Number, cache) == 1 && whole_in(cache, 64, 512, cache_mb)) {
     prefs.cache_mb = cache_mb;
   }
-  DataPrefs data = prefs.data;  // a file with a wrong value keeps the defaults; mediaOnMobile of an old file is ignored
+  DataPrefs data = prefs.data;  // one bad value keeps every data default
   if (data_prefs_read(obj, data) >= 0) {
     prefs.data = data;
   }
@@ -471,7 +457,6 @@ void mode_conn_closed(std::uint64_t conn) {
   }
 }
 
-// The UI may have come to the front or left it: TDLib's online option follows, and the mode is looked at again.
 void mode_conn_changed() {
   const bool now_front = front();
   if (now_front != front_seen) {
@@ -479,7 +464,7 @@ void mode_conn_changed() {
     say("ui: %s", now_front ? "in front" : "not in front");
     if (now_front) {
       online_elsewhere = false;  // our own status is our doing while the UI is in front
-      evaluate();                // the network first: TDLib then connects at once (see NOTES.md)
+      evaluate();                // the network before `online`, so TDLib connects at once
     }
     if (link_ready()) {
       tdlib.set_bool_option("online", now_front);
@@ -505,8 +490,7 @@ void mode_ready() {
   apply_network();  // the system's word may have come before TDLib was ready for it
   tdlib.set_bool_option("online", front());  // what the UI says, from the start
   if (mode_batched() && network_on && !syncing) {  // busy or not: the chat list load is usually still out
-    // The engine has just started: what came in while it was away, and the chat list, are fetched now, not
-    // after batchSecs. The network goes off when this first sync ends.
+    // At start, sync now rather than after batchSecs; the network goes off when it ends.
     begin_sync();
   } else {
     evaluate();
@@ -578,7 +562,7 @@ bool mode_deadline(std::chrono::steady_clock::time_point &due) {
     due = next_sync;
     return true;
   }
-  if (mode_batched()) {  // the network is on only because the engine is busy: look again when it may be done
+  if (mode_batched()) {  // on only because busy: look again when it may be done
     const auto now = Clock::now();
     if (!busy()) {
       due = now;  // done: mode_tick takes the network off

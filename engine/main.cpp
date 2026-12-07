@@ -1,11 +1,5 @@
-// tengramd: the engine of Tengram, a Telegram client for BlackBerry 10. The UI reads chats.db and talks to
-// the engine over a loopback socket (docs/protocol.md). Usage: tengramd <data-dir>, with TG_API_ID and
-// TG_API_HASH in the environment.
-//
-// This thread owns everything (the database, the sockets, all state) and sleeps in poll(). The TDLib thread
-// (td.cpp) only receives and queues; a third thread waits for signals. The engine has no timer of its own:
-// idle, it wakes only for TDLib or the UI. The exceptions are the 5 s limit of a stop, the flush, which
-// comes 50 ms after something changed, and the pruning of downloaded media every 6 hours (data.cpp).
+// tengramd, Tengram's engine. The main thread owns all state and sleeps in poll(); the TDLib thread only receives
+// and queues; a third thread waits for signals. Idle, it wakes only for TDLib, the UI or a part's deadline.
 
 #include "engine.h"
 
@@ -56,7 +50,7 @@ void usage(std::FILE *to) {
                    "  --service: the packaged app's headless service (BlackBerry Hub, navigator, network status)\n");
 }
 
-// mkdir -p. Whether it worked is for the caller to see.
+// mkdir -p; the caller checks the result.
 void make_dirs(const std::string &path) {
   for (std::size_t i = 1; i <= path.size(); ++i) {
     if (i == path.size() || path[i] == '/') {
@@ -65,7 +59,7 @@ void make_dirs(const std::string &path) {
   }
 }
 
-// Reads what is waiting in the wake socket. True if one of the bytes was the signal thread's 'q'.
+// True if the signal thread's 'q' was among the bytes.
 bool drain_wake(int fd) {
   bool quit = false;
   char buf[64];
@@ -75,8 +69,7 @@ bool drain_wake(int fd) {
   return quit;
 }
 
-// The rows that changed, written in one transaction, and only then their events: what the UI is told to
-// re-read is already in chats.db.
+// Events only after the commit: what the UI is told to re-read is already in chats.db.
 void flush() {
   flush_pending = false;
   db.begin();
@@ -118,15 +111,13 @@ bool write_file(const std::string &path, const std::string &data) {
   return close(fd) == 0 && ok;
 }
 
-// Only -1 is a failure: QNX's F_SETFD returns the previous flags (1 on a socket that already had FD_CLOEXEC), which
-// made the audio link's second call here fail.
+// Only -1 is a failure: QNX's F_SETFD returns the previous flags.
 bool set_nonblock(int fd) {
   int flags = fcntl(fd, F_GETFL);
   return flags >= 0 && fcntl(fd, F_SETFL, flags | O_NONBLOCK) != -1 && fcntl(fd, F_SETFD, FD_CLOEXEC) != -1;
 }
 
-// How many updates of each type came, for the log line a stop writes: what wakes the engine is what costs
-// battery. The name is worked out once per type (to_string of a whole update is not cheap).
+// Updates per type, logged at stop (wake-ups cost battery). The name is taken once per type: to_string is costly.
 std::map<std::int32_t, std::pair<std::string, long>> update_counts;
 
 void log_update_counts() {
@@ -157,7 +148,7 @@ void handle_update(Obj update) {
     case td_api::updateConnectionState::ID:
       link_conn(*static_cast<td_api::updateConnectionState &>(*update).state_);
       break;
-    default:  // the parts that mirror state take what is theirs and ignore the rest
+    default:  // each part takes what is its own and ignores the rest
       chats_update(*update);
       messages_update(*update);
       topics_update(*update);
@@ -184,10 +175,8 @@ void handle_request(std::uint64_t conn, const std::string &id, const std::string
   server.reply_error(conn, id, "unknown_cmd", "unknown cmd " + cmd);
 }
 
-// The headless service runs under limits the launcher sets (RLIMIT_DATA from launcher.cfg's
-// headless_heapsize_limit_mb, and QNX's RLIMIT_FREEMEM, a share of the whole phone's memory): the first sync
-// after a login died with bad_alloc in 0.1.0.3. They are logged, and each soft limit is raised to its hard one,
-// which a process may do for itself. RLIM_INFINITY prints as "inf".
+// The launcher caps a headless service (RLIMIT_DATA, QNX's RLIMIT_FREEMEM) low enough for a first sync to hit
+// bad_alloc: each soft limit is raised to its hard one, which a process may do for itself.
 void limits(bool raise) {
   static const struct { int id; const char *name; } kLimits[] = {
       {RLIMIT_DATA, "DATA"}, {RLIMIT_AS, "AS"}, {RLIMIT_STACK, "STACK"},
@@ -210,7 +199,7 @@ void limits(bool raise) {
       done = setrlimit(l.id, &up) == 0 ? ", raised to the hard limit" : std::string(", raise: ") + std::strerror(errno);
     }
     say("rlimit %s: soft %s, hard %s%s", l.name, show(r.rlim_cur).c_str(), show(r.rlim_max).c_str(), done.c_str());
-    // The UI reads this (the link body's memMB): the limit the engine really runs under, after the raise.
+    // The link body's memMB: the limit actually in force after the raise.
     if (raise && l.id == RLIMIT_DATA) {
       struct rlimit now;
       mem_mb = getrlimit(RLIMIT_DATA, &now) == 0 && now.rlim_cur != RLIM_INFINITY ? static_cast<int>(now.rlim_cur >> 20) : 0;
@@ -218,7 +207,7 @@ void limits(bool raise) {
   }
 }
 
-// The first failed allocation says when, with the limits as they are then; the next one throws as usual.
+// Logs the first failed allocation with the limits then; the handler is removed so the next one throws as usual.
 void out_of_memory() {
   std::set_new_handler(nullptr);
   say("out of memory: an allocation failed");
@@ -230,10 +219,8 @@ int main(int argc, char **argv) {
     usage(stdout);
     return 0;
   }
-  // A test run names its data folder (--data). Without it this is the packaged service, started by the
-  // navigator with no arguments we choose (docs/ui-fork.md §5): its folder is the sandbox's, HOME, where the UI
-  // looks for engine.json (QDir::homePath()). Anything else on its command line is logged and ignored, as
-  // HyperBerry's Go flags did: 0.1.0.2 took a stray argument for the folder and exited unseen in 60 ms.
+  // Without --data this is the packaged service: the navigator picks its arguments, its folder is HOME (where the UI
+  // looks for engine.json). Unknown arguments are logged and ignored, never taken for the folder.
   const char *dir = nullptr;
   std::string ignored;
   for (int i = 1; i < argc; ++i) {
@@ -248,8 +235,7 @@ int main(int argc, char **argv) {
   if (!dir) {
     dir = std::getenv("HOME");
     service = true;
-    // A headless app's stderr goes nowhere: the log is a file in the data folder, the previous one kept once
-    // it passes 1 MB. Before anything else, so an early failure is seen too.
+    // A headless app's stderr goes nowhere: log to a file, rotated at 1 MB. First, so an early failure is seen.
     if (dir && *dir) {
       const std::string logs = std::string(dir) + "/logs";
       mkdir(logs.c_str(), 0700);
@@ -271,8 +257,7 @@ int main(int argc, char **argv) {
   }
   limits(true);
   std::set_new_handler(out_of_memory);
-  // The API id and hash are compiled in from the build's environment (scripts/build-app.sh), never kept in a
-  // file of the repository; TG_API_ID and TG_API_HASH in the environment override them (test runs under /root).
+  // Compiled in from the build's environment, never kept in the repository; the environment overrides them.
 #ifdef TENGRAM_API_ID
   api_id = TENGRAM_API_ID;
   api_hash = TENGRAM_API_HASH;
@@ -288,8 +273,8 @@ int main(int argc, char **argv) {
     return 2;
   }
 
-  // Signals are blocked in every thread (TDLib's inherit the mask) and TERM, INT and HUP are taken by one
-  // sigwait thread, because QNX has no usable sigaltstack or SA_RESTART. SIGPIPE is ignored and blocked.
+  // Blocked before any thread starts so all inherit the mask; one sigwait thread takes TERM, INT and HUP, because
+  // QNX has no usable sigaltstack or SA_RESTART. SIGPIPE is ignored and blocked.
   sigset_t set;
   sigemptyset(&set);
   sigaddset(&set, SIGTERM);
@@ -300,7 +285,7 @@ int main(int argc, char **argv) {
   signal(SIGPIPE, SIG_IGN);
   sigdelset(&set, SIGPIPE);
 
-  umask(077);  // chats.db and everything else the engine makes: this user only
+  umask(077);  // everything the engine makes: this user only
   make_dirs(data_dir = dir);
   char real[PATH_MAX];
   if (!realpath(data_dir.c_str(), real)) {
@@ -310,8 +295,7 @@ int main(int argc, char **argv) {
   data_dir = real;
   say("tengramd, data in %s", data_dir.c_str());
 
-  // One engine per data folder: a second one would replace engine.json and then fail on TDLib's own lock.
-  // The lock goes with the process, so nothing is left behind after a crash.
+  // One engine per folder: a second would replace engine.json before failing on TDLib's lock. Released on crash.
   const int lock_fd = open((data_dir + "/engine.lock").c_str(), O_WRONLY | O_CREAT, 0600);
   struct flock lock = {};
   lock.l_type = F_WRLCK;
@@ -356,7 +340,6 @@ int main(int argc, char **argv) {
     fds.clear();
     fds.push_back({wake[0], POLLIN, 0});
     server.fill(fds);
-    // Sleep until something happens, or until the nearest of the stop, the flush and the delivery mode's timer.
     int timeout = -1;
     if (stop_asked && Clock::now() >= stop_by) {
       say("TDLib did not close in 5 s");
@@ -435,8 +418,7 @@ int main(int argc, char **argv) {
     }
   }
 
-  // TDLib has flushed its databases (or the 5 s ran out). _Exit: the TDLib thread may still be in
-  // receive(), and the destructors of the globals must not run beside it.
+  // _Exit: the TDLib thread may still be in receive(), and the globals' destructors must not run beside it.
   if (flush_pending) {
     flush();
   }

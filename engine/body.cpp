@@ -1,5 +1,4 @@
-// What a message says, as one piece of text: the body of a chat's preview now, and the text of a row of
-// `messages` in the next step.
+// What a message says, as one piece of text: a chat preview's body and a `messages` row's text.
 
 #include "engine.h"
 
@@ -9,7 +8,6 @@ namespace {
 
 using td_api::object_ptr;
 
-// A caption, when there is one.
 const std::string &caption(const object_ptr<td_api::formattedText> &t) {
   static const std::string none;
   return t ? t->text_ : none;
@@ -19,8 +17,7 @@ std::string or_default(const std::string &text, const char *fallback) {
   return text.empty() ? fallback : text;
 }
 
-// A timer as Telegram's apps word it: the largest unit that divides it, "5 seconds", "1 day", "1 month" (31 days: the
-// longest auto-delete time).
+// A timer in the largest unit that divides it, as Telegram words it; a month is 31 days, the longest auto-delete time.
 std::string span(int secs) {
   static const struct {
     int length;
@@ -94,7 +91,6 @@ std::string service_text(const td_api::message &m, const std::string &who, std::
     case td_api::messageProximityAlertTriggered::ID: {
       const auto &alert = static_cast<const td_api::messageProximityAlertTriggered &>(*m.content_);
       const std::int64_t me = link_me_id();
-      // A sender is us when it is a user with our id; a chat's name is its title.
       auto is_me = [me](const td_api::MessageSender *s) {
         return s && s->get_id() == td_api::messageSenderUser::ID &&
                static_cast<const td_api::messageSenderUser &>(*s).user_id_ == me;

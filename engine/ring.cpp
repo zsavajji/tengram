@@ -1,7 +1,5 @@
-// What an incoming call does until it stops ringing: the phone's ringtone, and the Hub's call item (notifier_call).
-// Ported from ../hyperberry/engine/calls_ring.go and ringtone_qnx.go, which are proven on the Q10. The tone plays
-// through mm-renderer, the system's player service, so the engine holds no audio. It runs on a thread of its own: no
-// call into mm-renderer is made on the main thread except by the join in ring_stop, and the thread's calls are fast.
+// What an incoming call does until it stops ringing: the phone's ringtone (through mm-renderer, on a thread of its own)
+// and the Hub's call item (notifier_call).
 
 #include "engine.h"
 
@@ -22,12 +20,11 @@ using std::chrono::milliseconds;
 using std::chrono::seconds;
 using std::chrono::steady_clock;
 
-// The notify service's status says whether the phone's mode lets a call ring. The user's own ringtone (cat.phone) and
-// the mode's name (global) are in /pps/services/notify/settings, which an app can't read (an ACL; the Q10, 2026-11-19),
-// so a call rings with the stock tone (the user: fine), and Phone only mode, whose status says sound off, doesn't ring.
+// The user's own ringtone is in /pps/services/notify/settings, which an app can't read (an ACL), so a call rings with
+// the stock tone; the notify service's status says whether the phone's mode lets it ring.
 const char *const kStatus = "/pps/services/notify/status";
 const char *const kTone = "/usr/share/sounds/notification_phone_ringer.wav";
-// The tone ends after this whatever happens: WhatsApp stops ringing sooner.
+// The tone ends after this whatever happens.
 constexpr seconds kMax(60);
 
 std::mutex mu;
@@ -35,8 +32,7 @@ std::condition_variable cv;
 bool stopping = false;  // guarded by mu: the tone is to end
 std::thread player;     // the main thread's; joinable from ring_start until the next ring_stop
 
-// The value of key in a PPS object ("key:type:value" lines, the type often empty), "" when the object or the key is
-// missing.
+// The value of key in a PPS object ("key:type:value" lines, the type often empty), "" when the object or the key is missing.
 std::string pps_value(const char *path, const std::string &key) {
   std::ifstream in(path);
   std::stringstream text;
@@ -54,14 +50,11 @@ std::string pps_value(const char *path, const std::string &key) {
   return "";
 }
 
-// Whether the phone's notification mode lets a call ring (the user's call, 2026-11-07: Silent must not ring). The
-// notify service's status says sound off in Silent, Vibrate, Alerts off and the like. Unreadable, it rings. The Hub
-// item's own alert follows the mode by itself, vibration included.
+// Whether the phone's notification mode lets a call ring: the status says sound off in Silent, Vibrate, Alerts off and
+// the like. Unreadable, it rings. The Hub item's own alert follows the mode by itself.
 bool ring_allowed() {
   return pps_value(kStatus, "sound") != "off";
 }
-
-// ---- mm-renderer
 
 // One ringtone: the connection and the context it plays in.
 struct Ring {
@@ -104,9 +97,8 @@ int open_ring(Ring &r, const std::string &url) {
   return 0;
 }
 
-// Starts the tone over once mm-renderer has stopped at its end: on the Q10 the repeat parameter didn't loop it
-// (HyperBerry 0.0.1.185 rang once). It drains the pending events; the last, MMR_EVENT_NONE, still carries the
-// context's state. True when it started over.
+// Starts the tone over once mm-renderer has stopped at its end (the repeat parameter doesn't loop it). It drains the
+// pending events; the last, MMR_EVENT_NONE, still carries the context's state. True when it started over.
 bool play_again(Ring &r) {
   const mmr_event_t *ev;
   do {
@@ -130,8 +122,6 @@ void close_ring(Ring &r) {
   r = Ring();
 }
 
-// ---- the thread
-
 // False when the tone is to end, true after t of it.
 bool ringing_after(steady_clock::duration t) {
   std::unique_lock<std::mutex> lock(mu);
@@ -154,7 +144,7 @@ void play() {
   const auto end = steady_clock::now() + kMax;
   auto last = steady_clock::time_point();
   int quick = 0;
-  // A look every half second whether the tone has ended, to start it over.
+  // Every half second: has the tone ended?
   while (ringing_after(milliseconds(500)) && steady_clock::now() < end) {
     if (!play_again(r)) {
       continue;

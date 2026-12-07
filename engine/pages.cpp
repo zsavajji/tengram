@@ -1,7 +1,6 @@
-// The requests behind the info pages: contact.info, channel.info, channel.discuss, group.info, contacts.list, senders.get, chat.clear,
-// chat.delete and channel.unfollow (docs/protocol.md). Each is a chain of TDLib calls with one reply at the end;
-// what the pages show of people and chats comes from the mirror in chats.cpp (user_name, chat_title) where TDLib
-// guarantees it is there already: an updateUser or updateNewChat comes before any answer names the user or the chat.
+// The requests behind the info pages (contact.info, channel.info, channel.discuss, group.info, contacts.list, senders.get,
+// chat.clear, chat.delete, channel.unfollow): each a chain of TDLib calls with one reply at the end. user_name and chat_title
+// are safe there: an updateUser or updateNewChat comes before any answer names the user or the chat.
 
 #include "engine.h"
 
@@ -31,8 +30,7 @@ void bad_chat(std::uint64_t conn, const std::string &id, const char *what) {
 
 }  // namespace
 
-// chat_lookup (engine.h), then `next` gets the chat. A chat TDLib does not know is bad_chat. These and the three helpers below are
-// outside the anonymous namespace because manage.cpp uses them too (engine.h).
+// chat_lookup (engine.h) and the helpers below it are outside the anonymous namespace: manage.cpp uses them too.
 td_api::object_ptr<td_api::Function> chat_lookup(std::int64_t chat) {
   if (chat > 0) {
     return make_object<td_api::createPrivateChat>(chat, true);
@@ -50,9 +48,8 @@ void with_chat(std::uint64_t conn, const std::string &id, std::int64_t chat,
   });
 }
 
-// ---- what a chat is. The ids are TDLib's positive ones (a user, a basic group, a supergroup): 0 says it is not that.
+// What a chat is. The ids are TDLib's positive ones (a user, a basic group, a supergroup): 0 says it is not that.
 
-// The user a private or a secret chat is with.
 std::int64_t person_of(const td_api::chat &c) {
   if (c.type_ && c.type_->get_id() == td_api::chatTypePrivate::ID) {
     return static_cast<const td_api::chatTypePrivate &>(*c.type_).user_id_;
@@ -83,8 +80,6 @@ std::int64_t supergroup_of(const td_api::chat &c, bool channel) {
 
 namespace {
 
-// ---- photos of people, which come after the reply
-
 // Asks for the small photos that a reply left out, at most `cap` of them; each arrives as a `photo` event. Called
 // after the reply is written: a page that gets the event before the list drops it.
 void ask_photos(const std::vector<std::int64_t> &users, int cap) {
@@ -95,12 +90,10 @@ void ask_photos(const std::vector<std::int64_t> &users, int cap) {
   }
 }
 
-// ---- contact.info
-
 struct Contact {
   std::string phone, about, picture;
   bool blocked = false;
-  std::vector<std::int64_t> groups;  // the chats we have in common
+  std::vector<std::int64_t> groups;
 };
 
 void contact_reply(std::uint64_t conn, const std::string &id, const Contact &c) {
@@ -120,7 +113,6 @@ void contact_reply(std::uint64_t conn, const std::string &id, const Contact &c) 
                   })));
 }
 
-// getUserFullInfo for the bio and the block list, then the groups in common.
 void contact_full(std::uint64_t conn, const std::string &id, std::int64_t user, const std::shared_ptr<Contact> &c) {
   tdlib.send(make_object<td_api::getUserFullInfo>(user), [conn, id, user, c](Obj o) {
     if (auto e = as_error(o)) {
@@ -164,8 +156,6 @@ void contact_info(std::uint64_t conn, const std::string &id, std::int64_t chat) 
   });
 }
 
-// ---- channel.info
-
 void channel_info(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   with_chat(conn, id, chat, [conn, id](const td_api::chat &c) {
     const std::int64_t channel = supergroup_of(c, true);
@@ -189,11 +179,8 @@ void channel_info(std::uint64_t conn, const std::string &id, std::int64_t chat) 
   });
 }
 
-// ---- channel.discuss
-
-// The channel's discussion group, where its posts' comments are, for the chat page's Discuss button: the id and the title,
-// "" for both when the channel has none, or when TDLib can't give the group (only logged). No picture is fetched, as
-// channel.info's is: it is asked at every open of a channel.
+// The channel's discussion group, where its posts' comments are: the id and the title, "" for both when the channel has none,
+// or TDLib can't give the group (only logged). No picture: this is asked at every open of a channel.
 void channel_discuss(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   with_chat(conn, id, chat, [conn, id](const td_api::chat &c) {
     const std::int64_t channel = supergroup_of(c, true);
@@ -225,8 +212,6 @@ void channel_discuss(std::uint64_t conn, const std::string &id, std::int64_t cha
     });
   });
 }
-
-// ---- group.info
 
 struct Member {
   std::int64_t user;
@@ -350,8 +335,6 @@ void group_info(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   });
 }
 
-// ---- contacts.list
-
 struct Person {
   std::int64_t user;
   std::string name, key;  // key: the name in lower case, what the list is sorted by
@@ -397,10 +380,8 @@ void contacts_list(std::uint64_t conn, const std::string &id) {
   });
 }
 
-// ---- senders.get
-
 // What a group chat's cards show of each sender: the colour of the name, an admin's tag, the small photo. Everything
-// comes from the mirror in chats.cpp except the tags, which TDLib gives for the chat as a whole.
+// comes from the mirror except the tags, which TDLib gives for the chat as a whole.
 struct Senders {
   std::vector<std::int64_t> users;
   std::unordered_map<std::int64_t, std::string> tags;  // an administrator's tag; the others have none
@@ -471,18 +452,14 @@ void senders_get(std::uint64_t conn, const std::string &id, td::JsonObject &req,
   });
 }
 
-// ---- chat.clear, chat.delete, channel.unfollow
-
-// What deleteChatHistory's revoke has to be for TDLib to take it. The history goes for us alone (revoke false), which
-// TDLib allows for every chat but an active secret chat: that one is only ever deleted for both sides, and
-// chat.can_be_deleted_only_for_self says so. Nothing else is ever revoked.
+// What deleteChatHistory's revoke has to be for TDLib to take it: false (the history goes for us alone), except for an active
+// secret chat, which is only ever deleted for both sides (chat.can_be_deleted_only_for_self says so).
 bool revoke_of(const td_api::chat &c) {
   return c.type_ && c.type_->get_id() == td_api::chatTypeSecret::ID && !c.can_be_deleted_only_for_self_;
 }
 
-// Deleting a group is leaving it. A basic group that we left stays in the list with its messages, and TDLib lets its
-// history be deleted from the list after that. A supergroup's or a channel's it does not (deleteChatHistory is only
-// for a member of a private supergroup), so there leaving is all, and whether the chat then leaves the list is TDLib's.
+// Deleting a group is leaving it. A basic group we left stays in the list, and TDLib then lets its history be deleted; a
+// supergroup's or channel's it does not (deleteChatHistory is for a member of a private supergroup), so leaving is all.
 void leave(std::uint64_t conn, const std::string &id, std::int64_t chat, bool basic_group) {
   tdlib.send(make_object<td_api::leaveChat>(chat), [conn, id, chat, basic_group](Obj o) {
     if (!basic_group || as_error(o)) {
@@ -498,7 +475,7 @@ void chat_clear(std::uint64_t conn, const std::string &id, std::int64_t chat) {
     if (!c.can_be_deleted_only_for_self_ && !c.can_be_deleted_for_all_users_) {
       return server.reply_error(conn, id, "cant_clear", "Telegram allows no clearing of this chat's history");
     }
-    // The chat stays in the list; the messages go with TDLib's updateDeleteMessages, as msg.delete's do.
+    // The chat stays in the list; the messages go with TDLib's updateDeleteMessages.
     tdlib.send(make_object<td_api::deleteChatHistory>(chat, false, revoke_of(c)), [conn, id, chat](Obj o) {
       if (!as_error(o)) {
         chats_rewrite(chat, true);  // the old preview goes: TDLib's empty last message alone looks like a loading chat
@@ -522,11 +499,9 @@ void channel_unfollow(std::uint64_t conn, const std::string &id, std::int64_t ch
 void chat_delete(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   with_chat(conn, id, chat, [conn, id, chat](const td_api::chat &c) {
     if (revoke_of(c)) {
-      // An active (pending or ready) secret chat. deleteChatHistory would only flush its history and take it from the
-      // list: the secret chat itself would stay open on Telegram (MessageQueryManager::delete_dialog_history_on_server
-      // does SecretChatsManager::delete_all_messages and nothing else), and the other side's next message would bring
-      // it back. deleteChat closes it (SecretChatActor::cancel_chat: messages.discardEncryption with delete_history, so
-      // the other side's history goes too) and then takes the chat out (DialogManager::delete_dialog).
+      // An active (pending or ready) secret chat. deleteChatHistory would only flush its history and leave it open on
+      // Telegram, and the other side's next message would bring it back. deleteChat discards the encryption with the
+      // history and removes the chat.
       tdlib.send(make_object<td_api::deleteChat>(chat), [conn, id](Obj o) { answer(conn, id, o); });
     } else if (person_of(c)) {
       tdlib.send(make_object<td_api::deleteChatHistory>(chat, true, false), [conn, id](Obj o) { answer(conn, id, o); });

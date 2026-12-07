@@ -17,7 +17,7 @@ bool ok(td::Status s, const char *what) {
   return true;
 }
 
-// The 32 key bytes from the 64 hex characters in the file, or "" when the file is missing or wrong.
+// The 32 key bytes from 64 hex characters; "" when the file is missing or malformed.
 std::string read_key(const std::string &path) {
   std::FILE *f = std::fopen(path.c_str(), "r");
   if (!f) {
@@ -33,13 +33,8 @@ std::string read_key(const std::string &path) {
   return n == 64 && raw.is_ok() ? raw.move_as_ok() : "";
 }
 
-// The version-10 schema: HyperBerry's migrations (engine/db.go) as one step, without the stories tables, and
-// without its reactions and poll_votes tables (a message's reactions and a poll's counts are in messages.extra),
-// and with the engine's own messages.sig, chats.read_inbox, chats.forum, chats.secret, chats.mentions, chats.mentions_off, chats.reactions, chats.translate, chats.draft, messages.topic, messages.tr and messages.tr_lang (and, in kTopics
-// and kPeople below, its own tables).
-// Column order is theirs, in case the UI reads by position; the engine's own come last, where ALTER TABLE
-// puts them in a migrated file. The first line removes the table that SqliteDb::change_key leaves in a
-// database it has just encrypted.
+// Added columns come last, where ALTER TABLE puts them in a migrated file, in case the UI reads by position.
+// The DROP removes the table SqliteDb::change_key leaves in a database it has just encrypted.
 const char *const kSchema = R"(
 DROP TABLE IF EXISTS encryption_dummy_table;
 CREATE TABLE chats(
@@ -83,7 +78,6 @@ CREATE INDEX messages_by_kind ON messages(kind, ts);
 CREATE TABLE engine_state(key TEXT PRIMARY KEY, value INTEGER NOT NULL);
 )";
 
-// What version 4 added besides the two columns: the forum topics and the index on messages.topic.
 const char *const kTopics = R"(
 CREATE TABLE topics(
   chat TEXT NOT NULL, topic INTEGER NOT NULL,
@@ -98,24 +92,19 @@ CREATE TABLE topics(
 CREATE INDEX messages_by_topic ON messages(chat, topic, ts);
 )";
 
-// What version 9 added to `topics`: an ALTER, not a column of kTopics, since migrate_3_to_4 makes the table from kTopics and
-// migrate_8_to_9 then adds this.
+// ALTERs, not columns of kTopics: migrate_3_to_4 makes the table from kTopics and later migrations add these.
 const char *const kTopicReactions = "ALTER TABLE topics ADD COLUMN reactions INTEGER NOT NULL DEFAULT 0";
-// And what version 11 added: the topic's draft text, NULL for none.
 const char *const kTopicDraft = "ALTER TABLE topics ADD COLUMN draft TEXT";
 
-// What version 7 added: the people the UI draws beside a group's messages. messages.sender is a user's id in decimal, so is
-// `user`; `color` is the index senders.get gives (0 to 6, user_color in chats.cpp); `photo` is the local path of the small
-// picture, NULL until it is downloaded. The UI joins it to messages, so a group opens with the colours and pictures that
-// are final, not the hash of the id that senders.get then replaces.
+// user: decimal id as in messages.sender; color: 0 to 6 as user_color; photo: local path, NULL until downloaded.
+// The UI joins it to messages so a group opens with its final colours and pictures.
 const char *const kPeople = R"(
 CREATE TABLE people(user TEXT PRIMARY KEY, color INTEGER NOT NULL, photo TEXT);
 )";
 
 }  // namespace
 
-// The key of both databases, 32 bytes: read from <dir>/db.key (64 hex characters, this user only), or made
-// from /dev/random at the first launch. `fresh` says it was made now.
+// From <dir>/db.key, or made from /dev/random at the first launch (`fresh`).
 bool load_db_key(const std::string &dir, bool &fresh) {
   const std::string path = dir + "/db.key";
   fresh = false;
@@ -154,7 +143,7 @@ bool Db::open(const std::string &dir, bool fresh_key) {
 }
 
 bool Db::try_open(const std::string &raw_key) {
-  // change_key, not open_with_key: only it can create the file (as TDLib creates its own database).
+  // change_key, not open_with_key: only it can create the file.
   auto r = td::SqliteDb::change_key(path_, true, td::DbKey::raw_key(raw_key), td::DbKey::empty());
   if (r.is_error()) {
     say("chats.db: open: %s", r.error().message().c_str());
@@ -187,24 +176,19 @@ bool Db::try_open(const std::string &raw_key) {
 }
 
 bool Db::create_schema() {
-  // One transaction, user_version inside it: a crash leaves either nothing or all of it.
+  // user_version inside the transaction: a crash leaves nothing or all of it. The migrations do the same.
   return ok(db_.begin_write_transaction(), "begin") && exec(kSchema) && exec(kTopics) && exec(kTopicReactions) && exec(kTopicDraft) && exec(kPeople) &&
          ok(db_.set_user_version(11), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 2 had no chats.read_inbox. One transaction with user_version inside it, as create_schema: a crash
-// leaves version 2 or version 3. The rows keep 0 until the engine writes them again (chats.cpp). A failure
-// closes the file and open() deletes it and starts again.
+// A failed migration closes the file; open() then deletes it and starts again.
 bool Db::migrate_2_to_3() {
   return ok(db_.begin_write_transaction(), "begin") &&
          exec("ALTER TABLE chats ADD COLUMN read_inbox INTEGER NOT NULL DEFAULT 0") &&
          ok(db_.set_user_version(3), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 3 had no chats.forum, messages.topic or topics. Same shape as migrate_2_to_3. The messages go: their rows
-// have no topic, and a forum's topic pages would never find them. They are a cache that TDLib refills when a chat
-// opens (the UI's chat.open writes the newest page again). The tables of reactions and poll votes are still there
-// for the next step to drop.
+// The messages go: rows without a topic would never show in a forum's topic pages. chat.open refills them.
 bool Db::migrate_3_to_4() {
   return ok(db_.begin_write_transaction(), "begin") &&
          exec("ALTER TABLE chats ADD COLUMN forum INTEGER NOT NULL DEFAULT 0") &&
@@ -213,42 +197,35 @@ bool Db::migrate_3_to_4() {
          ok(db_.set_user_version(4), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 4 kept reactions and poll votes in tables of their own (always empty); version 5 has them in messages.extra
-// (`reactions`, a poll's `votes`). Same shape as the others. The old rows get theirs when the engine writes them again
-// (a chat's newest page on chat.open, or any update of the message): the extra changes their sig.
+// Reactions and poll votes live in messages.extra; old rows get them when next rewritten (the extra changes the sig).
 bool Db::migrate_4_to_5() {
   return ok(db_.begin_write_transaction(), "begin") &&
          exec("DROP TABLE IF EXISTS reactions; DROP TABLE IF EXISTS poll_votes") &&
          ok(db_.set_user_version(5), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 5 had no chats.secret. Same shape as the others. Every row keeps 0, which is right: the engine ran with secret
-// chats off until version 6, so no chat in the file is one.
+// 0 is right for every row: secret chats were off before version 6, so no chat in the file is one.
 bool Db::migrate_5_to_6() {
   return ok(db_.begin_write_transaction(), "begin") &&
          exec("ALTER TABLE chats ADD COLUMN secret INTEGER NOT NULL DEFAULT 0") &&
          ok(db_.set_user_version(6), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 6 had no `people`. Same shape as the others. The table starts empty: the engine writes a user's row when TDLib
-// first tells it of them (chats.cpp), and until then a group's messages from that user have the hash colour, as before.
+// Starts empty: a user's row is written when TDLib first reports them; until then the UI uses the hash colour.
 bool Db::migrate_6_to_7() {
   return ok(db_.begin_write_transaction(), "begin") && exec(kPeople) && ok(db_.set_user_version(7), "user_version") &&
          ok(db_.commit_transaction(), "commit");
 }
 
-// Version 7 had no chats.mentions. Same shape as the others. Every row keeps 0 until the engine writes it again, which the
-// next start does for every chat whose count is not 0 (its row differs from the one written).
+// Rows keep 0 until rewritten; the next start rewrites every chat whose count is not 0.
 bool Db::migrate_7_to_8() {
   return ok(db_.begin_write_transaction(), "begin") &&
          exec("ALTER TABLE chats ADD COLUMN mentions INTEGER NOT NULL DEFAULT 0") &&
          ok(db_.set_user_version(8), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 8's chats.mentions was 0 while the chat's mention notifications were off; version 9 keeps the count whatever
-// they are (the chat page's @ button) and says whether they are off in chats.mentions_off, and adds the unread reactions
-// to our messages (chats.reactions, topics.reactions; the chat page's reactions button). The next start writes every
-// chat row that differs, as for version 8; a topic's row, when the UI next lists the forum's topics.
+// chats.mentions counts whatever mentions_off says; reactions are the unread reactions to our messages. Chat rows are
+// rewritten at the next start, topic rows when the forum's topics are next listed.
 bool Db::migrate_8_to_9() {
   return ok(db_.begin_write_transaction(), "begin") &&
          exec("ALTER TABLE chats ADD COLUMN mentions_off INTEGER NOT NULL DEFAULT 0") &&
@@ -256,8 +233,7 @@ bool Db::migrate_8_to_9() {
          ok(db_.set_user_version(9), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 9 had no translation: messages.tr and tr_lang (NULL until a message is translated) and chats.translate (the language
-// the chat's incoming messages are shown in, '' off). Same shape as the others.
+// tr and tr_lang: NULL until translated. chats.translate: the incoming messages' language, '' off.
 bool Db::migrate_9_to_10() {
   return ok(db_.begin_write_transaction(), "begin") && exec("ALTER TABLE messages ADD COLUMN tr TEXT") &&
          exec("ALTER TABLE messages ADD COLUMN tr_lang TEXT") &&
@@ -265,8 +241,7 @@ bool Db::migrate_9_to_10() {
          ok(db_.set_user_version(10), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
-// Version 10 had no drafts: chats.draft and topics.draft, NULL until the engine writes the row again (the next start does for
-// each chat with one; a topic's at its next fetch).
+// Drafts, NULL for none: rewritten at the next start for chats, at the next fetch for topics.
 bool Db::migrate_10_to_11() {
   return ok(db_.begin_write_transaction(), "begin") && exec("ALTER TABLE chats ADD COLUMN draft TEXT") && exec(kTopicDraft) &&
          ok(db_.set_user_version(11), "user_version") && ok(db_.commit_transaction(), "commit");

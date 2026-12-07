@@ -1,9 +1,5 @@
-// The `messages` table (docs/protocol.md): a row from a TDLib message, the updates that change rows, and the
-// writes. Nothing is written when an update arrives: it queues an operation, and flush() (main.cpp) runs the
-// queue in one transaction, then sends the `msgs` events and the replies that waited for the commit.
-//
-// A row is written only when the table does not already hold the same one: `sig`, a hash of the row's other
-// values, is compared first.
+// The `messages` table. An update only queues an operation; flush() runs the queue in one transaction, then sends the
+// `msgs` events and the replies that waited for the commit. A row is written only when its `sig` (a hash) differs.
 
 #include "engine.h"
 
@@ -41,8 +37,6 @@ struct Row {
   std::int64_t chat = 0, id = 0;
   Val v[kCols];
 };
-
-// ---- the row of a message
 
 void set_text(Row &r, Col c, const std::string &s) {  // "" is NULL
   if (!s.empty()) {
@@ -87,8 +81,7 @@ Val extra_of(F &&fill) {
   return s == "{}" ? Val() : Val(std::move(s));
 }
 
-// The code of an entity type we keep (docs/protocol.md, `extra.ent`) and its argument, if it has one. False for the
-// types that are left out.
+// The `extra.ent` code of an entity type and its argument, if any; false for a type left out.
 bool entity_code(const td_api::TextEntityType &t, const char *&code, std::string &argument, bool &has_argument) {
   has_argument = false;
   switch (t.get_id()) {
@@ -155,8 +148,7 @@ bool entity_code(const td_api::TextEntityType &t, const char *&code, std::string
   }
 }
 
-// Adds one member (`"key":value`, already JSON) to the row's extra. extra is a JSON object this file has just
-// encoded (never "{}": that is NULL), so the member goes in before its closing brace.
+// Adds one member (`"key":value`, already JSON) before extra's closing brace; extra is never "{}" (that is NULL).
 void append_extra(Row &r, const std::string &member) {
   if (auto *old = std::get_if<std::string>(&r.v[kExtra])) {
     old->pop_back();
@@ -223,9 +215,8 @@ void add_reactions(Row &r, const td_api::message &m) {
   }
 }
 
-// A channel post whose channel has a discussion group carries the count of its comments as `comments` (0 too: the UI
-// shows the button when the member is there). TDLib sends reply_info only then, and updateMessageInteractionInfo
-// rewrites the row when the count changes.
+// A channel post with a discussion group carries its comment count as `comments`, 0 too: the UI shows the button by
+// the member. TDLib sends reply_info only then.
 void add_comments(Row &r, const td_api::message &m) {
   if (m.is_channel_post_ && m.interaction_info_ && m.interaction_info_->reply_info_) {
     append_extra(r, "\"comments\":" + std::to_string(m.interaction_info_->reply_info_->reply_count_));
@@ -280,8 +271,8 @@ const td_api::photoSize *largest(const td_api::photo &p) {
   return best;
 }
 
-// The shorter side, in px, a photo's display size reaches at least. 400, not 480: a 16:9 photo's 800 px size is
-// 450 high, and missing it meant downloading the whole photo for the bubble.
+// The shorter side, in px, a photo's display size reaches at least: 400 lets a 16:9 photo's 800 px size (450 high)
+// qualify, instead of the whole photo.
 constexpr int kDisplaySide = 400;
 
 // The size of a photo a bubble shows before the photo is opened: the smallest whose shorter side is at least
@@ -498,7 +489,7 @@ void content(Row &r, const td_api::message &m) {
       } else if (c.get_id() == td_api::messageLiveLocation::ID) {
         live = static_cast<const td_api::messageLiveLocation &>(c).location_.get();
         where = live ? live->location_.get() : nullptr;
-        r.v[kEdited] = 0;  // row_of set kEdited before it called us: a live location is edited at every move, not "edited"
+        r.v[kEdited] = 0;  // a live location is edited at every move: not "edited" (overrides row_of's)
       } else if (const auto *v = static_cast<const td_api::messageVenue &>(c).venue_.get()) {
         where = v->location_.get();
         r.v[kText] = v->title_ + "\n" + v->address_;
@@ -563,9 +554,8 @@ void content(Row &r, const td_api::message &m) {
               }
             }));
           o("max", poll->allows_multiple_answers_ ? 0 : 1);
-          // The counts TDLib gives (0 for a poll we have not voted in and that is open, unless we made it), our own
-          // answers as option positions, and how many people voted. No voters' names: Telegram's polls are anonymous
-          // here.
+          // TDLib's counts (0 in an open poll we have not voted in, unless ours), our answers as option positions,
+          // and how many voted. No voters' names: polls are anonymous here.
           o("votes", td::json_array([&](auto &list) {
               for (const auto &option : poll->options_) {
                 list(option ? option->voter_count_ : 0);
@@ -614,8 +604,8 @@ void content(Row &r, const td_api::message &m) {
   }
   const td_api::file *full = message_file(m);
   set_file(r, full);
-  // extra.preview of a location is the map picture media.get with preview fetched (location_map) for this point: a live
-  // location that moved has none until the UI asks for the new point's.
+  // extra.preview of a location: the map location_map fetched for this point; a moved live location has none until
+  // the UI asks for the new point's.
   if (has_point) {
     const std::string map = map_path(point_lat, point_lon);
     if (access(map.c_str(), F_OK) == 0) {
@@ -635,9 +625,8 @@ void content(Row &r, const td_api::message &m) {
   if (m.media_album_id_ != 0) {
     append_extra(r, "\"album\":\"" + std::to_string(m.media_album_id_) + "\"");
   }
-  // A self-destructing message (a secret chat's, or a private chat's photo with a timer): the timer it carries, and when
-  // it ends once the countdown runs, as unix seconds, so the UI counts down without the row being written again. Rounded
-  // up: TDLib never says 0 for a countdown that has not ended.
+  // A self-destruct timer, and when its running countdown ends in unix seconds so the UI counts down without rewrites.
+  // Rounded up: TDLib never says 0 before the end.
   if (m.self_destruct_type_ && m.self_destruct_type_->get_id() == td_api::messageSelfDestructTypeTimer::ID) {
     const auto &timer = static_cast<const td_api::messageSelfDestructTypeTimer &>(*m.self_destruct_type_);
     append_extra(r, "\"ttl\":" + std::to_string(timer.self_destruct_time_));
@@ -661,9 +650,8 @@ std::int32_t topic_of(const td_api::message &m) {
   return chat_brief(m.chat_id_, chat) && chat.forum ? 1 : 0;
 }
 
-// What the topic column holds: the forum topic, or in a supergroup that is not a forum the comment thread the message
-// is in (its root's id). A thread's root carries its own id: TDLib gives it messageTopicThread(its id) when it has
-// reply_info, and a root whose topic_id_ is null is taken for its own thread all the same.
+// The topic column: the forum topic, or in a non-forum supergroup the comment thread's root id. A root with
+// reply_info is its own thread even when its topic_id_ is null.
 std::int64_t column_topic(const td_api::message &m) {
   if (const std::int32_t topic = topic_of(m)) {
     return topic;
@@ -697,9 +685,8 @@ std::string origin_name(const td_api::MessageOrigin &o) {
 
 std::set<std::pair<std::int64_t, std::int64_t>> refresh;   // (chat, id) edited: fetched again at the next flush
 
-// A reply to a message of another chat (docs/protocol.md, extra.qname and qkind). TDLib's reply object carries the
-// origin and the part quoted, if the user chose one, but not the message, so getRepliedMessage asks for it once; its
-// sender, kind and text are kept here by the replying message (chat, id), and the row is written again from them.
+// A reply to another chat's message (extra.qname, qkind), by the replying (chat, id). TDLib's reply carries the origin
+// and any quote but not the message, so getRepliedMessage fetches it once and the row is written again from it.
 // ponytail: never pruned, one small entry per cross-chat reply seen since the engine started.
 struct Foreign {
   std::string name, text;
@@ -808,8 +795,6 @@ Row row_of(const td_api::message &m) {
   content(r, m);
   return r;
 }
-
-// ---- the table
 
 enum Stmt {
   kInsert, kSelSig, kSelText, kSelKind, kSelPlayed, kSelTopic, kDelete, kIdsInRange, kIdsRead, kSetRead, kSetPlayed,
@@ -951,8 +936,8 @@ Val quote_preview(const Row &r) {
   return out;
 }
 
-// The `"local":"local-n"` member of a row's extra: msg.send's name for the UI's local row (msg_send keeps it to [a-z0-9-]), ""
-// when there is none. A quote inside a JSON string is escaped, so the search can't match a text.
+// The `"local":"local-n"` member of extra: msg.send's name for the UI's local row ([a-z0-9-]), "" for none. JSON
+// escapes a quote inside a string, so the search can't match a text.
 std::string local_member(const std::string &extra) {
   const std::string tag = "\"local\":\"";
   const auto at = extra.find(tag);
@@ -967,9 +952,8 @@ std::string stored_local(bool row) {
                                                                           : std::string();
 }
 
-// The temporary ids of ours swapped for their message's own id in this run (updateMessageSendSucceeded or Failed). A late answer
-// that still names one, a media.get's getMessage asked while the message was sending, wrote its row again after the swap had
-// erased it: a sticker that stayed "sending" beside the sent one (the user, 2026-11-26, 🥹 on the Classic).
+// Our temporary ids swapped for their message's own id this run: a late answer naming one (a getMessage asked while
+// sending) must not write its row back.
 // ponytail: never pruned, one pair per message sent in a run.
 std::set<std::pair<std::int64_t, std::int64_t>> swapped;
 
@@ -984,8 +968,8 @@ void put(Row r) {
   bool row = false;
   check(step_once(kSelSig, key, row), "sig");
   auto &old = stmts[kSelSig];
-  // A row of ours keeps the UI's name for its local row (extra.local, msg.send's answer) through any rewrite of the same id (a
-  // media.get, a refresh, a history page), which comes untagged: the UI pairs the two only by it.
+  // A row keeps extra.local through untagged rewrites of the same id (media.get, refresh, a history page): the UI
+  // pairs it with its local row only by it.
   const std::string keep = stored_local(row);
   const auto *now = std::get_if<std::string>(&r.v[kExtra]);
   if (!keep.empty() && (!now || local_member(*now).empty())) {
@@ -1016,8 +1000,8 @@ void put(Row r) {
   }
 }
 
-// Writes a translation. AND text: an edit that landed meanwhile keeps its cleared columns. A chat with its own language keeps
-// its rows in that language when the dialog asks for another one: that translation is only the reply.
+// AND text: an edit that landed meanwhile keeps its cleared columns. A chat with its own language keeps its rows in it;
+// a translation to another language is only the reply.
 void translated(std::int64_t chat, std::int64_t id, const std::string &source, const std::string &tr,
                 const std::string &lang) {
   const Key key(chat, id);
@@ -1111,8 +1095,7 @@ void reconcile(std::int64_t chat, std::int64_t topic, const std::vector<Row> &ro
   }
 }
 
-// Our messages that were sent (state 1) up to `upto` are read now (state 3). sig becomes NULL for them, so
-// that the next time the message comes from TDLib its row is compared with nothing and written again.
+// Our sent messages (state 1) up to `upto` become read (state 3), with sig NULL so TDLib's next copy rewrites the row.
 void read_outbox(std::int64_t chat, std::int64_t upto) {
   const std::vector<std::int64_t> ids =
       ids_of(kIdsRead, chat, [&](td::SqliteStatement &s) { return s.bind_int64(2, upto); }, "read");
@@ -1188,8 +1171,7 @@ const td_api::file *message_file(const td_api::message &m) {
 }
 
 // The file a bubble shows before the message's own file is opened (`extra.preview`, `media.get` with `preview`): a
-// photo's display size, the JPEG thumbnail of a video, animation or video note. nullptr for the rest, and when
-// there is none.
+// photo's display size, a video's, animation's or video note's JPEG thumbnail; else nullptr.
 const td_api::file *message_preview_file(const td_api::message &m) {
   if (!m.content_) {
     return nullptr;
@@ -1238,8 +1220,6 @@ int message_kind(std::int64_t chat, std::int64_t id) {
   return kind;
 }
 
-// ---- queueing
-
 void messages_queue(const td_api::message &m, const std::string &local) {
   Row row = row_of(m);
   if (!local.empty()) {
@@ -1280,10 +1260,8 @@ void messages_update(td_api::Object &update) {
           messages_queue(*u.message_);
           topics_note(u.message_->chat_id_, topic_of(*u.message_));
         } else {
-          // Just sent here: the row is written by the request's answer (send_content, msg.album, the forward), which TDLib
-          // gives right after this update, msg.send's tagged with the UI's local row (extra.local). Written here too, the
-          // untagged row could reach the UI first, and one the UI can't pair by its words became a second message beside
-          // the local row (the user, 2026-11-26: a heart sent as text, which TDLib turns into its animated sticker).
+          // The request's answer, right after this update, writes the row tagged with extra.local. An untagged row
+          // reaching the UI first can't be paired with the local row (a one-emoji text becomes a sticker).
           upload_watch(*u.message_);  // media.progress while its file goes up
         }
       }
@@ -1300,14 +1278,12 @@ void messages_update(td_api::Object &update) {
         break;
       }
       upload_forget(sent->chat_id_, old_id);
-      // extra.was: the temporary id this row replaces, so the UI swaps exactly that row for it (several sends in one event
-      // were paired in order, and swapped places, the user's burst, 0.1.0.77).
+      // extra.was: the temporary id this row replaces, so the UI swaps exactly that row (order alone mixes up a burst).
       Row row = row_of(*sent);
       append_extra(row, "\"was\":\"" + std::to_string(old_id) + "\"");
       ops.push_back([chat = sent->chat_id_, old_id, row = std::move(row)]() mutable {
-        // And the temporary row's extra.local: the UI may read this row before it ever read the temporary one (sent within
-        // the moment between the two), and the name is all that pairs it with the local row (the user, 2026-11-26: 👀 to Elia
-        // showed twice, the sticker beside the emoji's text).
+        // And the temporary row's extra.local: the UI may read this row before the temporary one, and the name is
+        // all that pairs it with the local row.
         bool had = false;
         check(step_once(kSelSig, Key(chat, old_id), had), "local");
         const std::string keep = stored_local(had);
@@ -1370,8 +1346,6 @@ void messages_update(td_api::Object &update) {
   }
 }
 
-// ---- flush
-
 void messages_write() {
   if (ops.empty() && refresh.empty()) {
     return;
@@ -1381,9 +1355,7 @@ void messages_write() {
     refresh.clear();
     return;
   }
-  // ponytail: nothing prunes old rows, so every message of every chat is kept: chats.db grows with the history
-  // the UI has opened and with every message that arrives. A prune of the oldest rows per chat goes here once
-  // the file's size matters.
+  // ponytail: nothing prunes old rows, chats.db grows with all history; prune the oldest per chat here if size matters.
   auto todo = std::move(ops);
   ops.clear();
   for (auto &op : todo) {

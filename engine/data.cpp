@@ -1,7 +1,5 @@
-// Data and storage (docs/protocol.md, "Data and storage"): the automatic download of new messages' media, the copy of
-// downloaded photos and videos to the gallery, the cap on the media TDLib keeps on the phone, and the requests
-// storage.get, storage.clear, network.get and network.reset. The preferences are mode.cpp's (DataPrefs).
-//
+// Data and storage: automatic download of new messages' media, the copy of downloaded photos and videos to the gallery,
+// the cap on the media TDLib keeps, and storage.get, storage.clear, network.get and network.reset.
 // The only timer is data_deadline(): the next pruning, while the cap is on and the account is logged in.
 
 #include "engine.h"
@@ -24,8 +22,6 @@ void td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e
   say("td error: %d %s", e.code_, e.message_.c_str());
   reply_td_error(conn, id, e);
 }
-
-// ---- automatic download
 
 struct Started {
   std::int64_t chat, message;
@@ -98,8 +94,7 @@ void auto_download(const td_api::message &m) {
   started[file_id] = {m.chat_id_, m.id_};
   say("auto download: chat %lld message %lld, %lld bytes", static_cast<long long>(m.chat_id_),
       static_cast<long long>(m.id_), static_cast<long long>(f->size_ ? f->size_ : f->expected_size_));
-  // Priority 1: below a preview's 8 and a tap's 16. Asynchronous: the answer is the file's state, the end comes as an
-  // updateFile.
+  // Priority 1, below a preview's 8 and a tap's 16. The answer is the file's state; the end comes as an updateFile.
   tdlib.send(make_object<td_api::downloadFile>(file_id, 1, 0, 0, false), [file_id](Obj o) {
     if (auto e = as_error(o)) {
       say("auto download: file %d: %d %s", file_id, e->code_, e->message_.c_str());
@@ -112,8 +107,6 @@ void auto_download(const td_api::message &m) {
     }
   });
 }
-
-// ---- the gallery copy
 
 std::string extension(const std::string &path) {
   const std::size_t dot = path.rfind('.'), slash = path.rfind('/');
@@ -152,7 +145,7 @@ bool copy_file(const std::string &from, const std::string &to) {
     close(in);
   }
   if (out >= 0) {
-    ok = fchmod(out, 0644) == 0 && ok;  // as the chat export's file
+    ok = fchmod(out, 0644) == 0 && ok;
     ok = close(out) == 0 && ok;
   }
   ok = ok && rename(part.c_str(), to.c_str()) == 0;
@@ -164,18 +157,14 @@ bool copy_file(const std::string &from, const std::string &to) {
 
 namespace {
 
-// ---- pruning
-
 constexpr auto kFirstPrune = std::chrono::minutes(2);
 constexpr auto kPruneEvery = std::chrono::hours(6);
 Clock::time_point next_prune = Clock::now() + kFirstPrune;
 
-// optimizeStorage for the media the chats show: photos, videos, GIFs, documents, audio files, voice notes and round
-// videos. Not profile photos, stickers or thumbnails (chats.db rows point at them), and not wallpapers, which TDLib
-// keeps by default too. `bytes` is the size the files may keep. Its ttl and count are INT32_MAX, no limit: TDLib's -1
-// means its own defaults (23 hours and 40000 files), FileGcParameters.cpp:23-30. Files younger than `immunity` seconds
-// stay (FileGcWorker.cpp:119: by modification time, which is the download's); the oldest-used of the others go first
-// (:139, sorted by access time). The answer is the statistics of what was deleted.
+// optimizeStorage for the media the chats show (not profile photos, stickers, thumbnails or wallpapers). `bytes` is the size
+// the files may keep; ttl and count are INT32_MAX, no limit, because TDLib's -1 means its own defaults (23 hours, 40000 files).
+// Files younger than `immunity` seconds stay (by modification time); the oldest-used of the others go first. The answer is
+// the statistics of what was deleted.
 td_api::object_ptr<td_api::optimizeStorage> optimize(std::int64_t bytes, std::int32_t immunity) {
   std::vector<td_api::object_ptr<td_api::FileType>> types;
   types.push_back(make_object<td_api::fileTypePhoto>());
@@ -188,8 +177,6 @@ td_api::object_ptr<td_api::optimizeStorage> optimize(std::int64_t bytes, std::in
   return make_object<td_api::optimizeStorage>(bytes, INT32_MAX, INT32_MAX, immunity, std::move(types),
                                               std::vector<std::int64_t>{}, std::vector<std::int64_t>{}, true, 0);
 }
-
-// ---- the requests
 
 void storage_get(std::uint64_t conn, const std::string &id) {
   tdlib.send(make_object<td_api::getStorageStatisticsFast>(), [conn, id](Obj o) {
@@ -348,10 +335,9 @@ void gallery_save(const td_api::message &m, const std::string &path) {
   say(copy_file(path, to) ? "gallery: %s" : "gallery: could not copy to %s", to.c_str());
 }
 
-// Another app opens a document or audio file only from where it can read, and File Manager shows only the shared
-// folders: the engine's files are neither (the user, 2026-11-18: a file sent to Saved Messages couldn't be found or
-// moved). So the menu's Download copies it (the user's ask, 2026-11-18: optional, not at every open). Ours too: in
-// Saved Messages what the user sent from another device is outgoing. "" when it can't be saved.
+// Another app opens a file only from where it can read, and File Manager shows only the shared folders: the engine's files
+// are neither, so the menu's Download copies it. Ours too: in Saved Messages what the user sent from another device is
+// outgoing. "" when it can't be saved.
 std::string downloads_copy(const td_api::message &m, const std::string &path) {
   if (!m.content_ || !m.can_be_saved_ || m.self_destruct_type_) {
     return "";

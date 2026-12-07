@@ -1,8 +1,7 @@
 # tengramd
 
 The engine: the only process that talks to Telegram (through TDLib). It keeps `chats.db` current
-for the UI and answers the UI over a loopback socket. The contract is `docs/protocol.md`; the
-decisions and measurements are in `NOTES.md`.
+for the UI and answers the UI over a loopback socket. The contract is `docs/protocol.md`.
 
 | file | what |
 |---|---|

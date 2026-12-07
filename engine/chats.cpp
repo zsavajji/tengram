@@ -1,6 +1,5 @@
-// The mirror of Telegram's chat list in the `chats` table (docs/protocol.md). What TDLib says about each chat
-// is kept here; a change marks the chat dirty, and flush() (main.cpp) writes the dirty ones at most every 50 ms
-// and then names them in `chats` events.
+// The mirror of Telegram's chat list in the `chats` table. A change marks the chat dirty; flush() writes the dirty
+// ones at most every 50 ms and names them in `chats` events.
 
 #include "engine.h"
 
@@ -20,7 +19,7 @@ constexpr std::int64_t kForever = std::int64_t{1} << 40;  // muted_until of a ch
 constexpr std::int64_t kForeverFrom = 366 * 86400;       // a mute this long (seconds) counts as for good
 constexpr std::size_t kEventJids = 200;                    // most jids in one `chats` event
 
-// The columns of a row, as they are or will be in `chats`.
+// A `chats` row's columns.
 struct Row {
   int kind = 0;
   std::string name, photo;  // photo "" is NULL
@@ -39,8 +38,8 @@ struct Row {
   std::string draft;     // the draft's text, "" is NULL (none)
 };
 
-// muted_until is the time the mute was learned plus what was left of it, so the same mute learned again a
-// second later differs by a second or so: that is not a change.
+// muted_until is when the mute was learned plus what was left of it: the same mute learned again can differ by a
+// second or so, which is not a change.
 bool same(const Row &a, const Row &b) {
   const bool timed = a.muted_until > 0 && b.muted_until > 0 && a.muted_until < kForever && b.muted_until < kForever;
   const std::int64_t gap = std::max(a.muted_until, b.muted_until) - std::min(a.muted_until, b.muted_until);
@@ -116,8 +115,7 @@ bool flag_pending = false;                        // chatlist_complete is to be 
 bool flag_written = false;                        // ... and was, in the flush that is committing now
 Clock::time_point load_start;
 
-// What the `people` table holds of a user, as the UI reads it (docs/protocol.md): the colour index senders.get gives and the
-// small photo's path ("" is NULL).
+// A `people` row: the colour index senders.get gives and the small photo's path ("" is NULL).
 struct Person {
   int color = 0;
   std::string photo;
@@ -353,9 +351,8 @@ void set_scope(const td_api::updateScopeNotificationSettings &u) {
   }
 }
 
-// people_written starts as the table: a user whose colour and picture are what an earlier run wrote costs no write, so
-// the second start's thousands of updateUser write nothing. Read once, at the first user. ponytail: nothing prunes the
-// table or this map (a user is about a hundred bytes with the picture's path, and the people TDLib tells of are the ones the account has seen).
+// people_written starts as the table, so a user an earlier run wrote costs no write. Read once, at the first user.
+// ponytail: nothing prunes the table or this map (~100 bytes a user the account has seen); prune if it grows.
 void people_load() {
   if (people_loaded) {
     return;
@@ -380,9 +377,8 @@ void people_load() {
   }
 }
 
-// The user's row in `people` is to be written, unless the table already has this colour and picture. Called with every
-// updateUser (the first sync sends thousands, nearly all of them for a user whose row is as it should be) and when the user's
-// small photo is here; marks dirty only for a change, so an update that changes nothing does not wake the flush.
+// Queues the user's `people` row unless the table already has this colour and picture. Marks dirty only for a change,
+// so the thousands of unchanged updateUser of a sync do not wake the flush.
 void people_note(std::int64_t id) {
   Person p;
   if (!user_color(id, p.color)) {
@@ -411,8 +407,8 @@ td::Status write_person(std::int64_t id, const Person &p) {
   return status;
 }
 
-// flush() runs it with the chats, in their transaction. A row that can't be written is forgotten in people_written, so the
-// next update of that user queues it again.
+// Runs in the chats' flush transaction. A row that can't be written is forgotten in people_written, so the user's next
+// update queues it again.
 void people_write() {
   if (people_todo.empty()) {
     return;
@@ -449,7 +445,7 @@ void set_accent_colors(const td_api::updateAccentColors &u) {
       accent_colors[c->id_] = c->built_in_accent_color_id_;
     }
   }
-  // A user with a server colour that came before this list was given a guess (user_color): their row says the real one now.
+  // Users with a server colour seen before this list got a guess (user_color): their rows get the real one.
   for (const auto &entry : users) {
     if (entry.second.accent > 6 || entry.second.accent < 0) {
       people_note(entry.first);
@@ -495,8 +491,7 @@ int secret_of(const Chat &c) {
 Row row_of(const Chat &c) {
   Row r;
   r.kind = c.kind;
-  // The chat with ourselves is titled with our own name by TDLib; Telegram's apps call it Saved Messages. English, as
-  // the previews are.
+  // TDLib titles the chat with ourselves with our name; Telegram's apps call it Saved Messages (English, as previews).
   r.name = c.id != 0 && c.id == link_me_id() ? "Saved Messages" : c.title;
   r.photo = c.photo_path;
   r.has_last = c.has_last;
@@ -627,7 +622,7 @@ void load_list(bool main_list) {
     if (!e) {
       return load_list(main_list);  // another page was loaded
     }
-    if (e->code_ != 404) {  // 404 is "no more"; anything else is a load that failed: try again at the next start
+    if (e->code_ != 404) {  // 404 is "no more"
       say("loadChats: %d %s; the chat list stays partly loaded", e->code_, e->message_.c_str());
       link_syncing(false);  // the UI goes on with what there is; the next start tries again
       return;
@@ -812,9 +807,8 @@ void chats_update(td_api::Object &update) {
       if (Chat *c = find(u.chat_id_)) {
         set_last(*c, u.last_message_.get());
         set_positions(*c, u.positions_);
-        // Not ours still sending: the send's answer writes that row, tagged with the UI's local row (extra.local), as
-        // messages_update's updateNewMessage leaves it to. TDLib gives this update before that answer, and an untagged row
-        // that reaches the UI first can't be paired with the local row (a one-emoji text, which TDLib turns into a sticker).
+        // A message still sending is left to the send's answer, which tags the row with the UI's local row: TDLib
+        // sends this update first, and an untagged row can't pair with the local one (a one-emoji text is a sticker).
         if (u.last_message_ && !u.last_message_->sending_state_) {
           messages_queue(*u.last_message_);
         }
@@ -992,8 +986,8 @@ void chats_update(td_api::Object &update) {
 void chats_start() {
   auto flag = db.prepare("SELECT value FROM engine_state WHERE key = 'chatlist_complete'");
   if (!flag.empty() && flag.step().is_ok() && flag.has_row()) {
-    // The whole list was loaded before. Loading the first page is all: with the list not in memory TDLib
-    // needs 9 MB instead of 47, and chats further down still send updates when something happens in them.
+    // The whole list was loaded before: the first page is enough. Not holding the whole list saves TDLib most of its
+    // memory, and chats further down still send updates.
     tdlib.send(td_api::make_object<td_api::loadChats>(td_api::make_object<td_api::chatListMain>(), 20), [](Obj o) {
       if (auto e = as_error(o)) {
         if (e->code_ != 404) {
@@ -1069,10 +1063,8 @@ void chats_write() {
       if (!c.has_last && c.stored == Chat::Stored::Present && c.emptied) {
         r.last_ts = c.written.last_ts;  // cleared here: no preview, and the chat keeps its place in the list
       } else if (!c.has_last && c.stored == Chat::Stored::Present) {
-        // TDLib announces a chat it is still loading with no last message, and sends the message a moment
-        // later: the row keeps what it has, so the list does not flicker and the page is not written twice.
-        // ponytail: a chat whose history became empty elsewhere (another device's clear) keeps its old preview until
-        // its next message; chat.clear here says so (chats_rewrite).
+        // TDLib announces a loading chat without its last message, which follows: the row keeps its own, no flicker.
+        // ponytail: a history cleared on another device keeps its old preview until its next message.
         r.has_last = c.written.has_last;
         r.last_ts = c.written.last_ts;
         r.preview = c.written.preview;

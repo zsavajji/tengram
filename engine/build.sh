@@ -1,10 +1,10 @@
 #!/bin/sh
-# Builds build/tengramd (stripped), build/tengramd.unstripped, build/dbq, build/voice_check and build/https_check for BB10 inside the
-# tengram-build image. Run from the Mac after scripts/build-deps.sh. With TG_API_ID and TG_API_HASH in the environment they are
-# compiled in (the packaged service gets no environment of ours); they are never written to a file. Same link line as probe/build.sh. TD_LTO= (empty) if the
-# libraries were built with TD_LTO=OFF. TG_TEST_DC=1 builds an engine on Telegram's test servers (numbers 99966XYYYY, X the
-# DC 1 to 3, sign in or up with the code XXXXX), for trying the sign-up without a new number; its TDLib database is not the
-# real servers' one, so log out before installing such a build, and again before going back.
+# Builds build/tengramd (stripped), build/tengramd.unstripped, build/dbq, build/voice_check and build/https_check for BB10
+# inside the tengram-build image. Run from the Mac after scripts/build-deps.sh. TG_API_ID and TG_API_HASH are compiled in
+# when set (the packaged service gets no environment); they are never written to a file. TD_LTO= (empty) if the libraries
+# were built with TD_LTO=OFF. TG_TEST_DC=1 builds an engine on Telegram's test servers (numbers 99966XYYYY, X the DC 1 to
+# 3, code XXXXX); its TDLib database is not the real servers' one, so log out before installing such a build and again
+# before going back.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 docker run --rm -e TD_LTO="${TD_LTO-1}" -e TG_API_ID="${TG_API_ID-}" -e TG_API_HASH="${TG_API_HASH-}" -e TG_TEST_DC="${TG_TEST_DC-}" -v "$ROOT:/src" -w /src tengram-build sh -c '

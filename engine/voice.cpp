@@ -1,6 +1,5 @@
-// voice.start, voice.send, voice.cancel and voice.play (docs/protocol.md): recording a voice note and playing one. The
-// recorder writes a WAV in the data dir; voice.send encodes it to an OGG Opus file and sends that. A note to play is
-// decoded to a WAV, in a cache. The codec is opus_ogg.cpp's.
+// voice.start, voice.send, voice.cancel and voice.play: the recorder writes a WAV in the data dir, voice.send encodes it to
+// an OGG Opus file and sends it; a note to play is decoded to a WAV in a cache.
 
 #include "engine.h"
 #include "opus_ogg.h"
@@ -110,8 +109,8 @@ void voice_send(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
   const std::int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                                std::chrono::system_clock::now().time_since_epoch()).count();
   const std::string ogg = make_dir(data_dir, "voice") + "/" + std::to_string(now) + ".ogg";
-  // ponytail: the whole note is encoded here, on the engine thread, which answers nothing else meanwhile: about a
-  // second per minute of audio on the phone. Encode as the file grows (HyperBerry did) if notes get long.
+  // ponytail: the whole note is encoded on the engine thread, which answers nothing else meanwhile (about a second per
+  // minute of audio); encode as the file grows if notes get long.
   if (!ogg_opus_encode(mono, rate, ogg, why)) {
     say("voice.send: %s", why.c_str());
     end_recording(path);

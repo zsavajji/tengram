@@ -1,5 +1,4 @@
-// The requests about our own account: profile.get and profile.set (docs/protocol.md). They name no chat, so they do
-// not go through requests_handle, which starts by reading one.
+// profile.get and profile.set: the requests about our own account; they name no chat.
 
 #include "engine.h"
 
@@ -19,7 +18,7 @@ void td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e
   reply_td_error(conn, id, e);
 }
 
-// ---- profile.get: getMe, then the photo if it is not here yet, then getUserFullInfo for the bio
+// profile.get: getMe, then the photo if it is not here yet, then getUserFullInfo for the bio
 
 struct Profile {
   std::string name, about, phone, picture;
@@ -59,7 +58,7 @@ void profile_get(std::uint64_t conn, const std::string &id) {
   });
 }
 
-// ---- profile.set: the requests one after another, the first error answers
+// profile.set: the requests run one after another; the first error answers
 
 using Step = std::function<void(Td::Callback)>;  // sends one request and hands TDLib's answer to the callback
 

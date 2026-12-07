@@ -1,7 +1,5 @@
-// The notifier. TDLib decides what deserves a notification (mutes, mentions in muted chats, silent messages,
-// messages read on another device, the delay while another device is active). This mirrors its notification
-// groups into the Hub, one item per chat, through hub.h. hub.json records what is already in the Hub, because
-// the Hub keeps its items when the engine restarts.
+// The notifier: TDLib decides what deserves a notification; this mirrors its notification groups into the Hub, one item
+// per chat, through hub.h. hub.json records what is already in the Hub, which keeps its items when the engine restarts.
 
 #include "engine.h"
 #include "hub.h"
@@ -29,17 +27,10 @@ struct ChatState {
 std::map<std::int64_t, ChatState> chats;
 bool usable = false;  // the Hub opened
 bool account = false;
-// The Hub keeps an account's icon from when it was added: a new glyph shows only on an account added again. hub.json
-// says which glyph its account has; another number re-adds the account once (the inverted glyphs, 2026-11-17).
-// Re-adding isn't enough: the Hub caches the picture by file name (the old grey one stayed, the lock screen showed
-// the new), so a new glyph also needs a new file name (hub_account2.png, glyph 3; 2026-11-18).
-// The items' glyphs too: they kept the old plane (hub_read2.png, hub_unread2.png, glyph 4; 2026-11-18).
-// The Hub also keeps the account's target name from its first registration, so glyph 5 re-adds the account for its new
-// target name (the service, for Mark Prior Read; 2026-12-01). It also drops our own Delete action, which the Hub
-// shows as a second Delete: item actions are fixed when the account is added (2026-12-01).
-// The same re-add brings the envelope icons of Mark as read and Mark as unread (markread_action.png; 2026-12-01).
-// Those actions' titles are in the phone's language when the account is added, and the Hub keeps them: hub.json also
-// says which base language they are in, and another language re-adds the account too.
+// The Hub keeps an account's icon, target name, item actions and their titles (the phone's language) from when the
+// account was added, and caches pictures by file name, so a change of any of them needs a new file name and a re-add.
+// hub.json records the account's glyph number (kGlyph, raised with each such change) and the base language of its
+// action titles; another value re-adds the account once.
 constexpr int kGlyph = 5;
 int glyph = 0;
 std::string lang;  // the base language of the account's action titles (mode_base_language() when it was added)
@@ -51,7 +42,7 @@ std::string path() {
   return data_dir + "/hub.json";
 }
 
-// A lost Hub (hub_lost) is written as forgotten: no account, no items, so the next start adds the account again.
+// A lost Hub is written as forgotten (no account, no items), so the next start adds the account again.
 void save() {
   static const std::map<std::int64_t, ChatState> none;
   const bool lost = hub_lost();
@@ -96,7 +87,7 @@ void load() {
               : 0;
   td::JsonValue has_lang;
   lang = optional_field(obj, "lang", td::JsonValue::Type::String, has_lang) == 1 ? has_lang.get_string().str() : "";
-  // An item not in "read" (any item, in a hub.json older than "read") may show unread: 1 until the start says.
+  // An item not in "read" may show unread: 1 until the start says.
   if (optional_field(obj, "chats", td::JsonValue::Type::Array, list) == 1) {
     for (const td::JsonValue &item : list.get_array()) {
       if (item.type() == td::JsonValue::Type::String) {
@@ -120,8 +111,7 @@ void load() {
 }
 
 // 0 for a Messages group, 1 for Mentions, -1 for the others (a call's), logged once each. A new secret chat's group is
-// the chat's Messages group under another type (MessagesManager.cpp: message_notification_group_), so it counts as 0:
-// its one notification says "New secret chat" (body_of), and the first message of the chat replaces it.
+// the chat's Messages group under another type, so it counts as 0.
 int group_index(const td_api::NotificationGroupType *type) {
   if (type && (type->get_id() == td_api::notificationGroupTypeMessages::ID ||
                type->get_id() == td_api::notificationGroupTypeSecretChat::ID)) {
@@ -148,8 +138,7 @@ const td_api::notification *newest(const std::vector<td_api::object_ptr<td_api::
 }
 
 // A column of the chat's row in chats.db, "" when there is none. The mirror in memory is empty for the first seconds
-// of a run (and holds only the chats TDLib has sent since), while the last run's items are rewritten at once: every
-// one said "Telegram / New message" after an engine restart (the user, 2026-11-17).
+// of a run, while the last run's items are rewritten at once.
 std::string stored(std::int64_t chat, const char *sql) {
   const std::string jid = std::to_string(chat);  // bound by reference: it must outlive the step
   auto s = db.prepare(sql);
@@ -200,8 +189,8 @@ std::string last_body(std::int64_t chat, const ChatState &s) {
   return body.empty() || !mode_notify_preview() || secret_chat(chat) ? "New message" : body;
 }
 
-// Adds or updates the chat's item. The account goes in before the first item ever; hub.json is written when
-// that, the set of chats with an item, or whether an item shows read changes.
+// Adds or updates the chat's item. The account goes in before the first item; hub.json is written when that, the set of
+// chats with an item, or whether an item shows read changes.
 void put_item(std::int64_t chat, ChatState &s, const std::string &title, const std::string &body, int unread,
               std::int64_t ts_ms, bool alert) {
   bool changed = false;
@@ -225,7 +214,7 @@ void put_item(std::int64_t chat, ChatState &s, const std::string &title, const s
 }
 
 // What an item says: the notifications TDLib counts, else 1 for a chat marked as unread, else 0. TDLib sends no
-// notification update for Mark as unread, so the flag is what turns the item unread (the user, 2026-12-01).
+// notification update for Mark as unread, so the flag is what turns the item unread.
 int shown_count(std::int64_t chat, const ChatState &s) {
   const int sum = s.total[0] + s.total[1];
   return sum > 0 ? sum : chat_marked_unread(chat) ? 1 : 0;
@@ -292,8 +281,8 @@ void active_update(const td_api::updateActiveNotifications &u) {
                entry.second ? std::int64_t{entry.second->date_} * 1000 : now_ms, false);
     }
   }
-  // Items the last run left unread in the Hub, for chats with nothing to show any more, are read now; hub.json then
-  // says they are, so the next start leaves them (each is a Hub call of about 100 ms on this thread, 2026-11-20).
+  // Items the last run left unread in the Hub, for chats with nothing to show any more, are read now (each is a slow
+  // Hub call on this thread); hub.json then says they are, so the next start leaves them.
   for (auto &entry : chats) {
     if (entry.second.has_item && entry.second.unread != 0 && !with_group.count(entry.first) &&
         !chat_marked_unread(entry.first)) {
@@ -426,9 +415,8 @@ void notifier_tick() {
   }
 }
 
-// A ringing call's item, apart from the chat's own. It lasts as long as the ringing and isn't kept in hub.json, so an
-// engine that dies while a call rings leaves it in the Hub, and the add for the next call from that chat may fail
-// (the log line says so). A video call's item says so, as its ringing screen does.
+// A ringing call's item, apart from the chat's own. It isn't kept in hub.json, so an engine that dies while a call
+// rings leaves it in the Hub, and the add for the next call from that chat may fail (the log line says so).
 void notifier_call(std::int64_t chat, bool ringing, bool video) {
   if (!usable) {
     return;

@@ -1,5 +1,4 @@
-// chats.db: what the UI shows. SQLCipher, WAL, a cache the engine rebuilds when it can't use it.
-// Main thread only.
+// chats.db, what the UI shows: SQLCipher, WAL, a cache rebuilt when unusable. Main thread only.
 #pragma once
 
 #include "td/db/SqliteDb.h"
@@ -8,20 +7,19 @@
 
 class Db {
  public:
-  // Opens <dir>/chats.db with db_key, making it when missing, and deleting and recreating it when it can't be
-  // opened, has another user_version, or the key is new. False if even that fails.
+  // Recreates <dir>/chats.db when missing, unopenable, of an unknown user_version, or older than a fresh key.
+  // False if even that fails.
   bool open(const std::string &dir, bool fresh_key);
   void close();
 
   bool exec(const char *sql);                    // false, after a log line, on failure
   td::SqliteStatement prepare(const char *sql);  // empty() after a log line on failure
 
-  // Writes batch in one transaction: begin() is a no-op while one is open, and the main loop commits
-  // once per round (commit() is a no-op when none is open).
+  // Each a no-op when a transaction is already open / not open: writes batch until flush() commits.
   void begin();
   void commit();
 
-  // Deletes every row of every table (logout).
+  // Every row of every table (logout).
   void wipe();
 
  private:

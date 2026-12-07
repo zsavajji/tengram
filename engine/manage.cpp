@@ -1,9 +1,6 @@
-// The requests that act on people, groups, invite links and Telegram links, the secret chats and the chat's timer, the
-// chat's export to a text file, the order of the pinned chats and the search page's lists: contact.block,
-// group.participants, group.create, poll.create, invite.info, invite.accept, link.open, group.join, secret.start,
-// chat.ttl, chat.export, chat.pinOrder, chat.readAll, search.chats, search.messages, search.recentAdd and search.recentClear
-// (docs/protocol.md).
-// What a chat is comes from pages.cpp (with_chat, person_of, basic_group_of, supergroup_of).
+// The requests that act on people, groups, invite links and Telegram links, secret chats, the chat timer and export, the pinned
+// chats' order and the search page: contact.block, group.*, poll.create, invite.*, link.open, secret.start, chat.ttl,
+// chat.export, chat.pinOrder, chat.readAll, search.*.
 
 #include "engine.h"
 
@@ -22,12 +19,10 @@ namespace {
 using td_api::make_object;
 
 constexpr std::size_t kGroupName = 128;  // Telegram's longest group name, in characters (TDLib cuts a longer one without a word)
-// poll_answer_count_max in OptionManager.cpp: 12 until Telegram's config says otherwise, and then TDLib refuses.
+// poll_answer_count_max: 12 until Telegram's config says otherwise, and then TDLib refuses.
 constexpr std::size_t kPollOptions = 12;
-// ponytail: an export keeps its lines in memory (the history comes newest first and the file is oldest first), so it
-// stops at the newest 200 000 messages or 24 MiB of text, whichever comes first: the engine's cap is 128 MiB with the
-// rlimit-patch addon, and TDLib also holds the messages a walk loads until it unloads them. A longer one would page into
-// a temporary file and be reversed on the way out.
+// ponytail: an export keeps its lines in memory (the history comes newest first), so it stops at the newest 200 000 messages or
+// 24 MiB of text (the engine's cap is 128 MiB); a longer one would page into a temporary file and be reversed on the way out.
 constexpr std::size_t kExportMessages = 200000;
 constexpr std::size_t kExportBytes = std::size_t{24} << 20;
 
@@ -50,8 +45,6 @@ void refuse(std::uint64_t conn, const std::string &id, const char *code, const t
   server.reply_error(conn, id, code, std::to_string(e.code_) + " " + e.message_);
 }
 
-// ---- contact.block
-
 void contact_block(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   td::JsonValue block;
   if (optional_field(req, "block", td::JsonValue::Type::Boolean, block) != 1) {
@@ -72,9 +65,7 @@ void contact_block(std::uint64_t conn, const std::string &id, td::JsonObject &re
   });
 }
 
-// ---- group.participants
-
-// The refusals GroupInfoPage words (refused: 403 their privacy settings, 409 they are in already); the rest is `td`.
+// The refusals the UI words (refused: 403 their privacy settings, 409 they are in already); the rest is `td`.
 void participants_failed(std::uint64_t conn, const std::string &id, const td_api::error &e) {
   if (has(e, "USER_PRIVACY_RESTRICTED")) {
     say("td error: %d %s", e.code_, e.message_.c_str());
@@ -88,7 +79,7 @@ void participants_failed(std::uint64_t conn, const std::string &id, const td_api
 }
 
 // What Telegram's apps give a new administrator: the rights of a moderator, none to add administrators or stay hidden.
-// (can_manage_chat is implied by any other, TDLib sets it: DialogParticipant.cpp.)
+// (can_manage_chat is implied by any other; TDLib sets it.)
 td_api::object_ptr<td_api::chatAdministratorRights> default_rights() {
   auto rights = make_object<td_api::chatAdministratorRights>();
   rights->can_change_info_ = rights->can_delete_messages_ = rights->can_invite_users_ = true;
@@ -146,8 +137,6 @@ void group_participants(std::uint64_t conn, const std::string &id, td::JsonObjec
   });
 }
 
-// ---- group.create
-
 // The characters of a UTF-8 string: the bytes that do not continue one.
 std::size_t characters(const std::string &s) {
   return static_cast<std::size_t>(std::count_if(s.begin(), s.end(), [](char c) { return (c & 0xC0) != 0x80; }));
@@ -191,8 +180,6 @@ void group_create(std::uint64_t conn, const std::string &id, td::JsonObject &req
   });
 }
 
-// ---- chat.pinOrder
-
 // The main list's pinned chats in their new order, top first. TDLib answers with an updateChatPosition for each chat
 // that moved (chats.pinned is the position's order), so the rows change with that, not with this reply.
 void chat_pin_order(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
@@ -219,8 +206,6 @@ void chat_pin_order(std::uint64_t conn, const std::string &id, td::JsonObject &r
                server.reply_ok(conn, id);
              });
 }
-
-// ---- poll.create
 
 void poll_create(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   auto question = string_field(req, "question");
@@ -256,10 +241,9 @@ void poll_create(std::uint64_t conn, const std::string &id, td::JsonObject &req,
     for (const std::string &option : options) {
       choices.push_back(make_object<td_api::inputPollOption>(text(option), nullptr));
     }
-    // Anonymous as Telegram's apps make it in a group, and a channel takes no other (MessageContent.cpp: "Non-anonymous
-    // polls can't be sent to channel chats"). In a chat with a person it is not: nothing is hidden between two people.
-    // TDLib takes a poll there only in a chat with a bot or Saved Messages, and answers "Polls can't be sent to the
-    // private chat" (a td error) in any other.
+    // Anonymous as Telegram's apps make it in a group, and a channel takes no other. In a chat with a person it is not:
+    // nothing is hidden between two people. TDLib takes a poll there only in a chat with a bot or Saved Messages, and
+    // answers "Polls can't be sent to the private chat" (a td error) in any other.
     auto content = make_object<td_api::inputMessagePoll>(
         text(ask), std::move(choices), nullptr, nullptr, !person_of(c), multiple, true, false,
         std::vector<std::string>(), false, false, make_object<td_api::inputPollTypeRegular>(false), 0, 0, false);
@@ -267,10 +251,8 @@ void poll_create(std::uint64_t conn, const std::string &id, td::JsonObject &req,
   });
 }
 
-// ---- invite.info and invite.accept
-
-// A link Telegram does not have (any more): the server's INVITE_HASH_* or TDLib's own "Wrong invite link", which is
-// what it says before asking when it can't read a hash out of the text (DialogInviteLinkManager.cpp).
+// A link Telegram does not have (any more): the server's INVITE_HASH_* or TDLib's own "Wrong invite link",
+// which it says before asking when it can't read a hash out of the text.
 bool invite_invalid(const td_api::error &e) {
   return has(e, "INVITE_HASH_") || has(e, "Wrong invite link");
 }
@@ -285,7 +267,6 @@ void invite_failed(std::uint64_t conn, const std::string &id, const td_api::erro
   }
 }
 
-// checkChatInviteLink of a link, and the reply invite.info and link.open both give.
 void invite_check(std::uint64_t conn, const std::string &id, const std::string &link) {
   tdlib.send(make_object<td_api::checkChatInviteLink>(link), [conn, id, link](Obj o) {
     if (auto e = as_error(o)) {
@@ -293,7 +274,7 @@ void invite_check(std::uint64_t conn, const std::string &id, const std::string &
     }
     const auto &info = static_cast<const td_api::chatInviteLinkInfo &>(*o);
     // chat_id is set for a chat we can read already. accessible_for is set when that is only a look (an invite that
-    // shows a channel for a while without joining it): not a member then (DialogInviteLinkManager.cpp).
+    // shows a channel for a while without joining it): not a member then.
     const bool member = info.chat_id_ != 0 && info.accessible_for_ == 0;
     // After the flush, as a chat the UI may open from chats.db.
     queue_reply(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
@@ -345,8 +326,6 @@ void invite_accept(std::uint64_t conn, const std::string &id, td::JsonObject &re
   });
 }
 
-// ---- link.open and group.join
-
 // The reply for a link that is not for the app: the UI opens it in the browser.
 void link_browser(std::uint64_t conn, const std::string &id) {
   server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) { r("open", "browser"); })));
@@ -365,14 +344,14 @@ void link_failed(std::uint64_t conn, const std::string &id, const td_api::error 
 // from chats.db, so after the flush), or a public group or channel we are not in, to offer to join.
 void link_chat(std::uint64_t conn, const std::string &id, const td_api::chat &c, std::int64_t msg) {
   const std::string jid = std::to_string(c.id_);
-  if (c.type_ && c.type_->get_id() == td_api::chatTypePrivate::ID) {  // a user or a bot
+  if (c.type_ && c.type_->get_id() == td_api::chatTypePrivate::ID) {
     return server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
                              r("person", jid);
                              r("name", c.title_);
                            })));
   }
-  // chats.cpp writes a row for each chat that is in the main or the archive list, which TDLib says in chat_lists_ (a chat
-  // with no message has no position yet).
+  // A row exists for each chat in the main or the archive list, which TDLib says in chat_lists_ (a chat with no message has
+  // no position yet).
   if (!c.chat_lists_.empty()) {
     return queue_reply(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
                          r("member", td::JsonBool(true));
@@ -442,7 +421,6 @@ void link_open(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   });
 }
 
-// Joins a public group or channel the chat of which TDLib knows (link.open found it), and gives its key.
 void group_join(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   tdlib.send(make_object<td_api::joinChat>(chat), [conn, id](Obj o) {
     if (auto e = as_error(o)) {
@@ -457,8 +435,6 @@ void group_join(std::uint64_t conn, const std::string &id, std::int64_t chat) {
     join_result(conn, id, *o);
   });
 }
-
-// ---- search.chats, search.recentAdd and search.recentClear
 
 constexpr std::int32_t kSearchMax = 50;  // chats from each of TDLib's searches (its recent list holds 50)
 constexpr std::int32_t kTopMax = 30;     // getTopChats gives up to 30
@@ -477,8 +453,8 @@ struct Search {
   std::string id, tab, text;     // text "" asks for the suggestions (top and recent), else for the results
   std::vector<std::int64_t> ids;  // the first list's chats (top, local), then the second's (recent, global)
   std::size_t split = 0;          // where the second list starts in ids
-  std::vector<Found> found;       // a slot for each id, in its order
-  std::size_t pending = 0;        // the slots still to be filled
+  std::vector<Found> found;
+  std::size_t pending = 0;
 };
 
 // The tabs: Chats has the people and the groups, Channels the channels, Apps the bots.
@@ -515,7 +491,7 @@ void search_describe(std::int64_t chat, std::function<void(Found)> done) {
     f.ok = true;
     f.jid = std::to_string(chat);
     f.name = c.title_;
-    f.member = !c.chat_lists_.empty();  // as link_chat tests it
+    f.member = !c.chat_lists_.empty();
     if (c.type_ && c.type_->get_id() == td_api::chatTypePrivate::ID) {
       f.user = person_of(c);
       f.photo = user_photo(f.user);
@@ -642,7 +618,6 @@ void search_suggest(const std::shared_ptr<Search> &s) {
   });
 }
 
-// The chats of `more` that `list` lacks, added at its end.
 void add_new(std::vector<std::int64_t> &list, const std::vector<std::int64_t> &more) {
   for (std::int64_t chat : more) {
     if (std::find(list.begin(), list.end(), chat) == list.end()) {
@@ -665,9 +640,8 @@ std::string typed_username(const std::string &text) {
 }
 
 // With text, the second half: the public chats Telegram finds (an error gives none: it refuses a text that is too short).
-// A text typed as a username ("@name") also resolves that username, and its chat goes first: Telegram's search does not
-// list every public chat to every account (the user, 2026-11-25: @rapelogic, a channel of 1668, not found, though
-// t.me/rapelogic opens it). Only for "@name": resolving is rate-limited by Telegram, every word typed would spend it.
+// A text typed as a username ("@name") also resolves that username, and its chat goes first: Telegram's search does not list
+// every public chat to every account. Only for "@name": resolving is rate-limited, every word typed would spend it.
 void search_global(const std::shared_ptr<Search> &s, std::vector<std::int64_t> local) {
   tdlib.send(make_object<td_api::searchPublicChats>(s->text, tab_filter(s->tab)), [s, local = std::move(local)](Obj o) {
     const std::string username = typed_username(s->text);
@@ -701,10 +675,8 @@ void search_people(const std::shared_ptr<Search> &s, std::vector<std::int64_t> l
   });
 }
 
-// With text, the first half: the chats TDLib knows by title or username, then the user's own chats Telegram's server
-// finds (searchChatsOnServer: the "my results" of the same server search whose other half is the global one; a channel
-// we follow that TDLib hasn't loaded is only there: the user, 2026-11-25, @rapelogic found by Telegram's app and not by
-// ours), then the people (search_people).
+// With text, the first half: the chats TDLib knows by title or username, then the user's own chats Telegram's server finds
+// (searchChatsOnServer: a channel we follow that TDLib hasn't loaded is only there), then the people (search_people).
 void search_local(const std::shared_ptr<Search> &s) {
   tdlib.send(make_object<td_api::searchChats>(s->text, tab_filter(s->tab), kSearchMax), [s](Obj o) {
     tdlib.send(make_object<td_api::searchChatsOnServer>(s->text, tab_filter(s->tab), kSearchMax),
@@ -733,11 +705,10 @@ void search_chats(std::uint64_t conn, const std::string &id, td::JsonObject &req
   }
 }
 
-// ---- search.messages: Telegram's search of the messages of every chat (the search page's "Messages")
+// search.messages: Telegram's search of the messages of every chat (the search page's "Messages")
 
-constexpr std::int32_t kMessagesPage = 30;  // messages in a page of search.messages
+constexpr std::int32_t kMessagesPage = 30;
 
-// The chat of a found message, as the row needs it.
 struct Where {
   bool ok = false;  // false: the lookup failed, so its messages are left out
   bool group = false;  // a group: its rows say who wrote the message
@@ -750,7 +721,7 @@ struct Hits {
   std::vector<td_api::object_ptr<td_api::message>> messages;  // in the order Telegram found them
   std::string next;                                            // the offset of the next page, "" when there is none
   std::map<std::int64_t, Where> where;
-  std::size_t pending = 0;  // the chats still to be looked up
+  std::size_t pending = 0;
 };
 
 // Not written to chats.db: the messages are shown on the search page, and a tap opens a window of history at one.
@@ -803,7 +774,7 @@ void search_messages(std::uint64_t conn, const std::string &id, td::JsonObject &
                h->next = found.next_offset_;
                for (auto &m : found.messages_) {
                  if (m) {
-                   h->where[m->chat_id_];  // a slot for the chat, filled below
+                   h->where[m->chat_id_];
                    h->messages.push_back(std::move(m));
                  }
                }
@@ -833,19 +804,15 @@ void search_messages(std::uint64_t conn, const std::string &id, td::JsonObject &
              });
 }
 
-// ---- secret.start and chat.ttl
-
-// A secret chat's timer: TDLib takes any time from 0 and sends it to the other side (set_dialog_message_ttl in
-// MessagesManager.cpp checks nothing else); Telegram's apps offer up to a week.
+// A secret chat's timer: TDLib takes any time from 0 and sends it to the other side; Telegram's apps offer up to a week.
 constexpr std::int64_t kSecretTtlMax = 604800;
-// Any other chat's auto-delete time: a whole number of days up to a year (td_api.tl, setChatMessageAutoDeleteTime); the
-// server refuses the days it has no setting for.
+// Any other chat's auto-delete time: a whole number of days up to a year; the server refuses the days it has no setting for.
 constexpr std::int64_t kAutoDeleteMax = 365 * 86400;
 
 void start_secret(std::uint64_t conn, const std::string &id, std::int64_t user) {
   tdlib.send(make_object<td_api::createNewSecretChat>(user), [conn, id](Obj o) {
     if (auto e = as_error(o)) {
-      // A user TDLib has no access to (UserManager::get_input_user), or none it can ask: not one to start a chat with.
+      // A user TDLib has no access to, or none it can ask: not one to start a chat with.
       if (has(*e, "User not found") || has(*e, "Have no access to the user") || has(*e, "Can't create secret chat")) {
         return refuse(conn, id, "bad_request", *e);
       }
@@ -899,8 +866,6 @@ void chat_ttl(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
                [conn, id](Obj o) { answer(conn, id, o); });
   });
 }
-
-// ---- chat.export
 
 struct Export {
   std::uint64_t conn;

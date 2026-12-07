@@ -1,16 +1,9 @@
-// The `topics` table (docs/protocol.md): the topics of the forum chats the UI has asked for, `topics.list`, and what
-// keeps their rows current. Nothing is written when something arrives: a row is queued, and flush() (main.cpp) writes
-// the queue in its transaction, then sends the `topics` events and the replies that waited for the commit
-// (queue_reply).
-//
+// The `topics` table: the topics of the forum chats the UI has asked for (`topics.list`) and what keeps their rows current.
+// A row is queued; flush() writes the queue in its transaction, then sends the `topics` events and the queue_reply replies.
 // Only a chat in `watched` is kept current: one the UI asked topics.list for, opened with a topic or read in one, or
-// that already has rows from an earlier run. A message in any other forum chat costs nothing here. Within those, a
-// topic is fetched at most once at a time (see fetch).
-//
-// TDLib answers every getForumTopic and getForumTopics with an updateForumTopic for each topic it carries (and an
-// updateForumTopicInfo for one whose info changed), just before the answer, whether or not anything changed. Taken as
-// news they would be fetched again, and so on without end: topics_update ignores them while our own request for the
-// topic, or for the chat's list, is out.
+// with rows from an earlier run.
+// TDLib answers every getForumTopic(s) with an updateForumTopic for each topic it carries, changed or not; as news they would be
+// fetched again without end, so topics_update ignores them while our own request for the topic or the chat's list is out.
 
 #include "engine.h"
 
@@ -92,8 +85,6 @@ bool row_of(std::int64_t chat, const td_api::forumTopic &t, Row &r) {
   }
   return true;
 }
-
-// ---- the table
 
 enum Stmt { kInsert, kDelete, kIds, kChats, kStmts };
 
@@ -187,7 +178,6 @@ void drop(std::int64_t chat, std::int32_t topic) {
   changed[chat].insert(topic);
 }
 
-// The topics the table holds for the chat.
 std::vector<std::int32_t> ids_of(std::int64_t chat) {
   std::vector<std::int32_t> ids;
   const std::string c = std::to_string(chat);
@@ -205,8 +195,6 @@ std::vector<std::int32_t> ids_of(std::int64_t chat) {
   s.reset();
   return ids;
 }
-
-// ---- keeping a topic's row current
 
 std::set<std::int64_t> watched;
 bool seeded = false;  // `watched` has the chats that had rows when the engine started
@@ -286,8 +274,6 @@ void fetch(Key key, Done done) {
     it->second.again = true;
   }
 }
-
-// ---- topics.list
 
 struct List {
   std::uint64_t conn;
@@ -387,7 +373,7 @@ void topics_update(td_api::Object &update) {
   } else {
     return;
   }
-  if (!flights.count({chat, topic}) && !listing.count(chat)) {  // not the echo of our own request (see the top)
+  if (!flights.count({chat, topic}) && !listing.count(chat)) {  // not the echo of our own request
     topics_note(chat, topic);
   }
 }

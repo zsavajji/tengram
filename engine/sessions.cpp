@@ -1,5 +1,4 @@
-// The requests about the devices our account is signed in on: sessions.list, sessions.terminate,
-// sessions.terminateOthers and sessions.confirmQr (docs/protocol.md). They name no chat.
+// sessions.list, sessions.terminate, sessions.terminateOthers and sessions.confirmQr: they name no chat.
 
 #include "engine.h"
 
@@ -14,7 +13,6 @@ void td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e
   reply_td_error(conn, id, e);
 }
 
-// One session, as sessions.list and sessions.confirmQr give it.
 auto session_object(const td_api::session &s) {
   return td::json_object([&s](auto &o) {
     o("id", std::to_string(s.id_));  // an int64: a string, as the other ids
@@ -45,7 +43,6 @@ void sessions_list(std::uint64_t conn, const std::string &id) {
         rows.push_back(s.get());
       }
     }
-    // This device first, then the ones used last.
     std::stable_sort(rows.begin(), rows.end(), [](const td_api::session *a, const td_api::session *b) {
       return a->is_current_ != b->is_current_ ? a->is_current_ : a->last_active_date_ > b->last_active_date_;
     });

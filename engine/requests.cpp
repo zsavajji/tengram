@@ -1,7 +1,5 @@
-// The requests about chats and messages: chat.open, chat.history, chat.newer, chat.pins, chat.find, chat.close, chat.read,
-// chat.typing, chat.set, msg.send, media.send, media.album, msg.delete, msg.edit, msg.forward, msg.react, msg.reactions,
-// msg.thread, poll.vote, media.get and media.cancel (docs/protocol.md). The rows they ask for are written by messages.cpp; the
-// replies that tell the UI to read them come after the flush that commits them (queue_reply).
+// The chat and message requests. Replies that tell the UI to read rows wait for the flush that commits them
+// (queue_reply).
 
 #include "engine.h"
 
@@ -34,14 +32,12 @@ std::string page_json(const std::string &oldest, const std::string &newest, std:
   }));
 }
 
-// ---- chat.open, chat.history and chat.newer: a page of history
-
 struct Page {
   std::uint64_t conn;
   std::string id;
   std::int64_t chat;
   std::size_t want;  // messages to collect
-  std::int64_t upper;  // the table's rows from the oldest message up to here are the page's to reconcile (INT64_MAX: up to the newest, finish)
+  std::int64_t upper;  // rows from the page's oldest up to here are reconciled (INT64_MAX: up to its newest)
   std::vector<td_api::object_ptr<td_api::message>> got;  // newest first
   bool more = true;
   int calls = 0;
@@ -83,11 +79,8 @@ void finish(const std::shared_ptr<Page> &p) {
   if (p->newer) {  // the newest message itself is part of the page
     p->more = newest < newest_known(*p);
   }
-  // chat.open's page (no upper of its own) and chat.newer's end at their newest message: a row above it came from an update
-  // after TDLib answered the first call (the later calls only page older), and the page can't speak for it. Up to
-  // INT64_MAX, a message that arrived while a slow open paged on was erased until something wrote it again, the next open at the
-  // latest (the user, 2026-11-25, a 1:1 chat on the Classic: chat.open took 8.6 s). Our own rows still sending (temporary ids
-  // above the newest) are spared too. A message deleted above it still goes: TDLib sends updateDeleteMessages.
+  // chat.open's and chat.newer's pages reconcile only up to their newest message: rows above came from later updates
+  // (or are ours still sending) and would be erased. A deletion above still arrives as updateDeleteMessages.
   if (p->newer || upper == INT64_MAX) {
     upper = newest + 1;
   }
@@ -95,9 +88,8 @@ void finish(const std::shared_ptr<Page> &p) {
   queue_reply(p->conn, p->id, page_json(std::to_string(oldest), std::to_string(newest), p->got.size(), p->more));
 }
 
-// The start of a comment thread's history: getMessageThreadHistory leaves the root out, so the post itself (the
-// group's copy of it) is asked for and goes at the end of the page, below the oldest comment. A failure only costs the
-// post: the comments are the page.
+// getMessageThreadHistory leaves the root out, so the post (the group's copy) is fetched and goes below the oldest
+// comment. A failure only costs the post.
 void add_root(const std::shared_ptr<Page> &p) {
   tdlib.send(make_object<td_api::getMessageThread>(p->chat, p->thread), [p](Obj o) {
     if (auto e = as_error(o)) {
@@ -114,9 +106,8 @@ void add_root(const std::shared_ptr<Page> &p) {
   });
 }
 
-// TDLib may answer with fewer messages than asked (often one, the first time), so this asks again from the
-// oldest message so far. On the phone from_message_id itself does not come back with offset 0; the filter
-// below costs nothing if a TDLib ever sends it.
+// TDLib may answer with fewer messages than asked (often one, the first time), so this asks again from the oldest so
+// far. The filter drops from_message_id should TDLib return it with offset 0.
 void fetch(const std::shared_ptr<Page> &p, std::int64_t from) {
   const int limit = static_cast<int>(std::min<std::size_t>(100, p->want - p->got.size()));
   tdlib.send(history_call(*p, from, 0, limit), [p, from](Obj o) {
@@ -132,9 +123,7 @@ void fetch(const std::shared_ptr<Page> &p, std::int64_t from) {
       }
     }
     if (p->got.size() == before) {
-      // TDLib answers empty only after its own tries from the database and the server (left_tries in
-      // get_dialog_history), so this is the start of the history. meegram2 retried empty answers; if a
-      // chat ever stops paging early, this line says where.
+      // TDLib answers empty only after trying its database and the server: this is the start of the history.
       if (from != 0) {
         say("history: nothing older than %lld in %lld", static_cast<long long>(from), static_cast<long long>(p->chat));
       }
@@ -152,30 +141,17 @@ void fetch(const std::shared_ptr<Page> &p, std::int64_t from) {
   });
 }
 
-// The page of chat.newer: the messages after `from`, collected newest first (each call's batch goes in front).
-//
-// THE ABORT THIS AVOIDS: with a negative offset, OrderedMessages::get_history has CHECK(!have_a_gap) once
-// from_message_id >= the chat's last_message_id and that message is not in TDLib's loaded set (a closeChat unloads
-// it): TDLib aborts the whole process. meegram2 hit it (docs/ui-fork.md, 3.6). So a negative offset is never sent
-// with `from` >= the chat's last message id as the engine knows it. The engine learns that id from TDLib's own
-// updates, so it is not ahead of TDLib's; it is read again right before every call, and when `from` has reached
-// it the page ends here without asking.
-//
-// A topic's page (getForumTopicHistory) has no such abort: it never reads TDLib's loaded messages, only Telegram's
-// answer (a search for the topic's messages), so no CHECK(!have_a_gap) is on its path. The bound is still used, as the
-// end of the page: for a topic it is the topic's newest message (Page::last), fetched when the request began. A comment
-// thread's page (getMessageThreadHistory) is the same: it is cut like a topic's, and its bound is the thread's last
-// comment.
+// chat.newer's page: the messages after `from`, newest first. Never a negative offset with `from` >= the chat's last
+// message id: if TDLib has unloaded that message (closeChat), get_history's CHECK(!have_a_gap) aborts the process. The
+// id comes from TDLib's updates, so it is never ahead of TDLib's, and is read again before each call. A topic's or
+// thread's page has no such abort; its newest (Page::last) ends the page the same way.
 void fetch_newer(const std::shared_ptr<Page> &p, std::int64_t from) {
   if (from >= newest_known(*p)) {
     return finish(p);
   }
-  // offset -k with limit k: TDLib raises limit to k + 1, starts k newer than `from` and drops `from` itself, so
-  // the answer is the k messages right above it, newest first (fewer near the newest; then `from` and older ones
-  // can come back, which the filter drops).
-  // A topic's history cuts its slice differently: with offset -k and limit k it answers `from` and the k - 1 messages
-  // above it (and for k = 1 nothing but `from`). So a topic is asked for offset -(k + 1) and limit k + 1, which gives
-  // `from` and k above it: -offset must stay under 100, so its k is at most 98. A thread's history slices as a topic's.
+  // offset -k, limit k: the k messages above `from`, newest first (near the newest, `from` and older can come back:
+  // filtered). A topic's or thread's history answers `from` and k - 1 above, so it asks offset -(k + 1), limit k + 1;
+  // -offset must stay under 100.
   const int extra = p->topic > 0 || p->thread > 0 ? 1 : 0;
   const int k = static_cast<int>(std::min<std::size_t>(99 - extra, p->want - p->got.size()));
   tdlib.send(history_call(*p, from, -k - extra, k + extra), [p, from](Obj o) {
@@ -308,8 +284,6 @@ void chat_newer(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
   });
 }
 
-// ---- chat.pins and chat.find: the pinned messages, or the messages Telegram finds for a text, newest message first
-
 struct Pinned {
   std::uint64_t conn;
   std::string id;
@@ -321,10 +295,8 @@ struct Pinned {
   int calls = 0;
 };
 
-// Telegram's own list: a pin never expires, and unpinning leaves no message, so it is asked for, not kept. The same walk
-// serves chat.find (query not empty): Telegram's search of the chat's whole history, fuzzy as its app's.
-// A pinned message goes through messages_queue: the UI reads its row for the preview and the jump. A found one does
-// not: the jump to it opens a window of history at it (chat.newer), which writes the rows it reads.
+// Pins are asked for, not kept: unpinning leaves no trace. chat.find (query set) walks Telegram's search the same way.
+// Pinned rows are written for the preview and jump; a found one's come from the chat.newer window the jump opens.
 void fetch_pins(const std::shared_ptr<Pinned> &p, std::int64_t from) {
   const bool pinned = p->query.empty();
   tdlib.send(make_object<td_api::searchChatMessages>(
@@ -378,12 +350,8 @@ void chat_find(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
   }
 }
 
-// ---- chat.mention, chat.reaction: the oldest unread mention or reply to us, or the oldest of our messages with unread
-// reactions, read now (the chat page's @ and reactions buttons)
-
-// Telegram reads a mention or a message's reactions only when that message is viewed (chat.read views the newest
-// message), so the button views the one it goes to. Its row is written first (messages_queue), so the UI can jump to it
-// after the reply.
+// chat.mention / chat.reaction: the oldest unread mention (or our message with unread reactions), viewed, since
+// Telegram reads those only on view. Its row is queued first so the UI can jump to it after the reply.
 // ponytail: the oldest of the newest 100; a chat with more reaches the older ones once these are read.
 void chat_mention(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat, bool reactions) {
   std::int32_t topic = -1;
@@ -422,7 +390,7 @@ void chat_mention(std::uint64_t conn, const std::string &id, td::JsonObject &req
              });
 }
 
-// ---- chat.set: several calls, one reply
+// chat.set: several calls, one reply.
 
 struct Several {
   std::uint64_t conn;
@@ -538,8 +506,6 @@ void chat_set(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
   }
 }
 
-// ---- msg.send, msg.edit, msg.delete
-
 // A text exactly as given, with the entities it has. A draft's: its marks stay as typed, so the composer gets them back.
 td_api::object_ptr<td_api::formattedText> plain_text(
     const std::string &text, std::vector<td_api::object_ptr<td_api::textEntity>> entities = {}) {
@@ -559,9 +525,8 @@ std::int32_t utf16_units(const std::string &s, std::size_t bytes) {
   return units;
 }
 
-// One textEntityTypeMentionName for each "@name" of the mentions that the text holds (the first place that no
-// earlier mention has), sorted by offset. A mention whose "@name" is not there, or whose jid is not a user id, is
-// skipped.
+// One textEntityTypeMentionName per mention, at the first "@name" no earlier mention took, sorted by offset. A mention
+// whose "@name" is missing or whose jid is not a user id is skipped.
 std::vector<td_api::object_ptr<td_api::textEntity>> mention_entities(
     const std::string &text, const std::vector<std::pair<std::string, std::string>> &mentions) {
   struct Found {
@@ -595,9 +560,8 @@ std::vector<td_api::object_ptr<td_api::textEntity>> mention_entities(
   return entities;
 }
 
-// A text as the UI typed it, for a message or a caption: Telegram's Markdown in it (**bold**, __italic__, ~~strike~~,
-// ||spoiler||, `code`, ```pre``` and [text](url)) becomes entities, by TDLib's own parser (parseMarkdown runs only
-// synchronously). It moves the entities given (the mentions) to their new places, and marks that don't pair stay text.
+// A typed text: its Telegram Markdown becomes entities by TDLib's parser (parseMarkdown runs only synchronously). The
+// entities given (mentions) move to their new places; marks that don't pair stay text.
 td_api::object_ptr<td_api::formattedText> typed_text(
     const std::string &text, std::vector<td_api::object_ptr<td_api::textEntity>> entities = {}) {
   Obj parsed = td::ClientManager::execute(make_object<td_api::parseMarkdown>(plain_text(text, std::move(entities))));
@@ -636,8 +600,8 @@ void msg_send(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
   } else if (has_mentions < 0) {
     return bad_request(conn, id, "mentions is an array of objects with jid and name");
   }
-  // local: the UI's name for the row it shows already ("local-3"); it comes back on our row as extra.local, so the UI puts this
-  // message in that row's place exactly (two quick sends of the same words can't swap). Our own letters only: it goes into JSON.
+  // local: the UI's name for the row it already shows; it comes back as extra.local so the message takes exactly that
+  // row (quick identical sends can't swap). Only [a-z0-9-]: it goes into JSON unescaped.
   std::string local;
   td::JsonValue lv;
   const int has_local = optional_field(req, "local", td::JsonValue::Type::String, lv);
@@ -687,9 +651,8 @@ std::uint64_t be(const unsigned char *p, int n) {
   return v;
 }
 
-// An MP4's (also 3GP's and MOV's) length in whole seconds, rounded, from moov's mvhd box; 0 when it can't be read. The
-// UI sends none, and Telegram shows the video as 0:00 without it. moov may come after the media (mdat), so the boxes
-// at the top are skipped by their sizes, not read.
+// An MP4's (3GP's, MOV's) length in whole seconds from moov's mvhd box, 0 when unreadable; Telegram shows 0:00
+// without it. moov may follow mdat, so top-level boxes are skipped by size.
 int video_seconds(const std::string &path) {
   std::FILE *f = std::fopen(path.c_str(), "rb");
   if (!f) {
@@ -757,9 +720,8 @@ std::string extension(const std::string &path) {
 // What Telegram takes of a file (without a Premium account), in bytes.
 constexpr std::int64_t kMaxFile = std::int64_t{2000} << 20;
 
-// The content of a message for the file at `path`: its kind comes from the extension, `document` (a picture as it is,
-// not as a compressed photo) makes it a document whatever it is. `text` is its caption, "" for none: any kind carries
-// one (a document's and an audio file's since 2026-12-02, the user: "yes", to the caption riding on the files). `thumb` (a base64 JPEG HyperBerry needed for WhatsApp) is not read: TDLib makes its own thumbnails.
+// The content for the file at `path`: its kind from the extension, a document whatever it is when `document` (a
+// picture uncompressed). `text` is the caption, "" for none. The request's `thumb` is unused: TDLib makes thumbnails.
 td_api::object_ptr<td_api::InputMessageContent> file_content(const std::string &path, bool document, std::int32_t width,
                                                              std::int32_t height, const std::string &text) {
   auto caption = [&]() -> td_api::object_ptr<td_api::formattedText> {
@@ -830,11 +792,8 @@ void media_send(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
                file_content(path.ok(), document, width, height, has_caption == 1 ? v.get_string().str() : ""));
 }
 
-// media.album: 2 to 10 files (`items`, each {path, width, height, file} as media.send's) sent as one album. TDLib's
-// rules decide what can go together (photos and videos mix, documents only with documents, audio only with audio): what
-// it refuses comes back as the td error. The caption is the first item's in an album of photos and videos, the last
-// one's in an album of files, as Telegram's apps place it (the caption shows under the album, or under its last file). The
-// rows are queued as send_content's are, and `{ids}` are theirs, in order.
+// media.album: 2 to 10 files (`items`, each as media.send's) as one album; TDLib refuses bad mixes. The caption rides
+// on the first picture or the last file, where Telegram's apps show it. `{ids}` are the queued rows', in order.
 void media_album(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   td::JsonValue list;
   if (optional_field(req, "items", td::JsonValue::Type::Array, list) != 1 || list.get_array().size() < 2 ||
@@ -947,9 +906,8 @@ void msg_edit(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
   }
 }
 
-// `chat` is the message's chat, `to` the one it goes to. TDLib decides what can be forwarded and answers the new
-// message (a null one for what it left out): its row is queued as send_content's is, and `{id}` is the first's.
-// `topic` is the target's: the forum topic of `to` the message goes to.
+// `chat` is the message's chat, `to` the target and `topic` its forum topic. TDLib answers the new messages (null for
+// one it left out); `{id}` is the first's.
 void msg_forward(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -988,10 +946,8 @@ void msg_forward(std::uint64_t conn, const std::string &id, td::JsonObject &req,
              });
 }
 
-// One emoji reaction on or off. The row changes with TDLib's updateMessageInteractionInfo (messages.cpp), so the
-// reply is TDLib's. Adding replaces our old reaction when the account allows only one.
-// ponytail: no "emoji is empty: take all ours back" (setMessageReactions is for bots only); the UI removes the
-// emoji it shows as ours. A premium account's custom emoji and the paid reaction are not handled.
+// One emoji reaction on or off; the row follows updateMessageInteractionInfo. Adding replaces ours if one is the max.
+// ponytail: no take-all-back (setMessageReactions is bot-only); custom-emoji and paid reactions unhandled.
 void msg_react(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -1002,8 +958,7 @@ void msg_react(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
   if (emoji.is_error() || emoji.ok().empty() || optional_field(req, "remove", td::JsonValue::Type::Boolean, remove) < 0) {
     return bad_request(conn, id, "need the field emoji, a string that is not empty; remove is true or false");
   }
-  // Telegram's reactions carry no emoji selector (U+FE0F): the heart is "❤", and TDLib compares the string exactly, so the
-  // keyboard's and the picker's "❤️" was refused ("The reaction isn't available for the message", the user, 2026-11-22).
+  // Telegram's reactions carry no emoji selector (U+FE0F) and TDLib compares exactly: the keyboard's "❤️" is refused.
   std::string plain = emoji.ok();
   for (size_t at; (at = plain.find("\xEF\xB8\x8F")) != std::string::npos;) {
     plain.erase(at, 3);
@@ -1020,11 +975,9 @@ void msg_react(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
   }
 }
 
-// The emoji reactions a message allows (getMessageAvailableReactions): the UI's bar shows only these, because TDLib
-// refuses the rest ("The reaction isn't available for the message", the user, 2026-11-22). `top` is what Telegram's own bar
-// shows, in order; `all` is the top, then the recent, then the popular ones, each emoji once. Both are empty when the
-// message takes no reactions (off in the chat, a restricted group member, a guest of a supergroup).
-// ponytail: premium-only and custom-emoji reactions are left out; a Premium account would see them in Telegram's own apps.
+// The emoji reactions a message allows (TDLib refuses the rest). `top` is Telegram's bar in order; `all` is top,
+// recent, then popular, each once. Both empty when the message takes none.
+// ponytail: premium-only and custom-emoji reactions are left out; Telegram's own apps show them to Premium accounts.
 void msg_reactions(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -1062,9 +1015,8 @@ void msg_reactions(std::uint64_t conn, const std::string &id, td::JsonObject &re
   });
 }
 
-// msg.thread: the comments of a channel post (getMessageThread). The thread is in the channel's discussion group: the
-// answer names that group and the thread's root there, which chat.open, chat.history, chat.newer, chat.read, chat.typing
-// and the senders take as `chat` and `thread`. `count` is the comments there are (0 when TDLib has no reply info yet).
+// msg.thread: a channel post's comments live in its discussion group; the answer names that group and the thread's root
+// there, which the chat requests take as `chat` and `thread`. `count` is 0 while TDLib has no reply info.
 void msg_thread(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -1085,9 +1037,8 @@ void msg_thread(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
   });
 }
 
-// chat.read of a comment thread: the thread's messages are viewed as the thread's history (Telegram counts the thread's
-// unread comments by that), and the group's own read marker is left alone. Up to `upto`, or up to the thread's newest
-// comment when it is 0; a thread with no comments has nothing to view.
+// chat.read of a comment thread: viewed as thread history (Telegram counts its unread by that), leaving the group's
+// read marker. Up to `upto`, or the thread's newest comment when 0.
 void thread_read(std::int64_t chat, std::int64_t thread, std::int64_t upto,
                  std::function<void(const td_api::error *)> done) {
   const auto view = [chat, done](std::int64_t message) {
@@ -1111,9 +1062,8 @@ void thread_read(std::int64_t chat, std::int64_t thread, std::int64_t upto,
   });
 }
 
-// Our answer to a poll: option positions (0-based, as extra.options lists them); none takes the vote back. TDLib
-// refuses what the poll does not allow (several answers, revoting, a closed poll). The row changes with the
-// updateMessageContent that follows.
+// Our answer to a poll: option positions (0-based, as extra.options); none takes the vote back. TDLib refuses what
+// the poll does not allow.
 void poll_vote(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -1135,8 +1085,6 @@ void poll_vote(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
   tdlib.send(make_object<td_api::setPollAnswer>(chat, message, std::move(picked)),
              [conn, id](Obj o) { answer(conn, id, o); });
 }
-
-// ---- media.get
 
 // The files a media.get (not a preview) is downloading, for media.progress: the message each belongs to and when its
 // last event went. And the files media.cancel stopped, for the media.get still waiting on each: it answers `cancelled`.
@@ -1186,8 +1134,7 @@ void media_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
       return server.reply_error(conn, id, "not_found", "no such message");
     }
     auto &m = static_cast<td_api::message &>(*o);
-    // A tap on a self-destructing photo or video of theirs is its opening: TDLib starts the countdown only then
-    // (updateMessageContentOpened rewrites the row with extra.expiresAt). A preview isn't an opening.
+    // Tapping their self-destructing photo or video opens it: TDLib starts the countdown only then. A preview isn't.
     if (!preview && m.self_destruct_type_ && !m.is_outgoing_) {
       tdlib.send(make_object<td_api::openMessageContent>(chat, message));
     }
@@ -1208,9 +1155,8 @@ void media_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
       }
       return queue_reply(conn, id, path_json(file->local_->path_));
     }
-    // Synchronous: the answer is the file once the download is over. Another media.get for the same message
-    // may be waiting on its own downloadFile at the same time: nothing here is shared between them.
-    // A preview is asked for every picture a page shows: below a tap's priority, so the photo opened comes first.
+    // Synchronous: answered once the download ends; concurrent media.gets of one message share nothing here.
+    // Previews (every picture a page shows) rank below a tap, so the opened photo comes first.
     const std::int32_t file_id = file->id_;
     if (!preview) {
       cancelled.erase(file_id);
@@ -1477,8 +1423,6 @@ bool regular_file(const std::string &path, std::int64_t &size) {
   size = st.st_size;
   return true;
 }
-
-// ---- draft.get and draft.set: Telegram's draft of a chat, a forum topic or a comment thread, kept for every client
 
 // {text, reply?}: reply is the message the draft replies to as the reply bar shows it ({id, out, sender, text}), when it
 // is in this chat and TDLib still has it.

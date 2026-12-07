@@ -1,7 +1,5 @@
-// The requests behind the sticker picker: stickers.sets, stickers.get, stickers.file, sticker.send and sticker.fave
-// (docs/protocol.md, "Stickers"). Only stickers.sets, stickers.get and stickers.file work without a chat. Nothing is
-// kept or fetched ahead here: each request asks TDLib when the UI asks, so the engine holds a sticker list only while
-// it is being answered.
+// The requests behind the sticker picker: stickers.sets, stickers.get, stickers.file, sticker.send and sticker.fave.
+// Only the first three work without a chat. Nothing is kept or fetched ahead: each request asks TDLib when the UI asks.
 
 #include "engine.h"
 
@@ -16,10 +14,8 @@ void td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e
   reply_td_error(conn, id, e);
 }
 
-// One sticker, as the grid takes it. `pic` is the picture the grid shows: the sticker's thumbnail (128 px, so a set
-// of 120 stickers stays small) when it is a still one or a TGS (the UI draws its first frame); else the sticker's own
-// file when that is a WebP or a TGS; a WebM sticker without a still thumbnail has none. TDLib's file ids last while
-// this process runs, which is how long the UI may use them.
+// One sticker, as the grid takes it. `pic` is the sticker's thumbnail (128 px) if a still image or a TGS, else its own file
+// if a WebP or a TGS, else none (a WebM without a still thumbnail). TDLib's file ids last while this process runs.
 auto sticker_object(const td_api::sticker &s) {
   const std::int32_t format = s.format_ ? s.format_->get_id() : 0;
   const td_api::file *pic = nullptr;
@@ -144,7 +140,7 @@ void stickers_file(std::uint64_t conn, const std::string &id, td::JsonObject &re
     if (here.local_ && here.local_->is_downloading_completed_) {
       return server.reply_ok(conn, id, path_json(here.local_->path_));
     }
-    // Priority 4, under media.get's 8 for a preview and 16 for a tap: a grid's pictures don't hold up what the user opened.
+    // Priority 4, below media.get's 8 and 16: a grid's pictures don't hold up what the user opened.
     tdlib.send(make_object<td_api::downloadFile>(file, 4, 0, 0, true), [conn, id, failed](Obj o2) {
       if (auto e = as_error(o2)) {
         return failed(std::to_string(e->code_) + " " + e->message_);

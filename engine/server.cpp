@@ -102,7 +102,7 @@ void Server::fill(std::vector<pollfd> &fds) {
   std::erase_if(conns_, [](const Conn &c) { return c.fd < 0; });
   fds.push_back({listen_fd_, POLLIN, 0});
   for (const Conn &c : conns_) {
-    // POLLOUT only while something is waiting to be sent: always asking for it would spin the loop.
+    // POLLOUT only while output waits: always asking for it would spin the loop.
     fds.push_back({c.fd, static_cast<short>((c.close_after ? 0 : POLLIN) | (c.out.empty() ? 0 : POLLOUT)), 0});
   }
 }
@@ -242,8 +242,8 @@ void Server::hello(Conn &c, const std::string &id, const std::string &cmd, td::J
   }
   const bool is_audio = audio.type() == td::JsonValue::Type::String;
   if (is_audio || video.type() == td::JsonValue::Type::String) {
-    // The audio or video link of the live call is not a UI connection: no events, and nothing to undo when it closes.
-    // The ok line must be out before the call takes the fd, and it is a short line on an empty loopback socket.
+    // A call's media link, not a UI connection: no events, nothing to undo at close. The ok line must be out before
+    // the call takes the fd; it is short and the loopback socket empty, so the bounded wait suffices.
     reply_ok(c.id, id);
     for (int i = 0; i < 10 && c.fd >= 0 && !c.out.empty(); ++i) {
       pollfd p = {c.fd, POLLOUT, 0};

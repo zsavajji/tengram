@@ -1,5 +1,3 @@
-// What is common to the Hub backends: which one is used, the ids of the items, and the actions that come back.
-
 #include "engine.h"
 #include "hub.h"
 
@@ -59,7 +57,7 @@ bool hub_chat_from(const std::string &text, std::int64_t &chat) {
 }
 
 void hub_invoked(const std::string &action, const std::string &mime, const std::string &uri, const std::string &data) {
-  // Logged whole: where the Hub puts the item's id is for the phone to show. Control characters are blanked.
+  // The Hub puts the item's id in an unknown field, so all of them are logged; control characters are blanked.
   auto plain = [](std::string s) {
     for (char &ch : s) {
       if (static_cast<unsigned char>(ch) < 32) {
@@ -95,7 +93,7 @@ void hub_invoked(const std::string &action, const std::string &mime, const std::
     say("invoke: no chat in it");
     return;
   }
-  // A ringing call's item is "call_chat_<id>": its Delete takes that item away and leaves the chat alone.
+  // Deleting a ringing call's item leaves the chat alone.
   if (std::string(what) == "delete" && (uri + " " + data).find("call_chat_") != std::string::npos) {
     hub_remove(chat, true);
     return;

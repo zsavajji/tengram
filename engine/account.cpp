@@ -1,6 +1,5 @@
-// The requests behind Settings → Privacy and security: privacy.get and privacy.set, the two-step verification (password.*),
-// the auto-delete timer, the block list, the account's time to live, the connected websites, the saved payment data, the
-// imported contacts and the top chats (docs/protocol.md, "Privacy and security"). They name no chat.
+// The requests behind Settings → Privacy and security: privacy.*, password.* (two-step verification), the auto-delete timer,
+// the block list, the account's time to live, connected websites, saved payment data, imported contacts, top chats. They name no chat.
 
 #include "engine.h"
 
@@ -69,14 +68,11 @@ bool choice_field(std::uint64_t conn, const std::string &id, td::JsonObject &req
   return false;
 }
 
-// ---- privacy.get and privacy.set
-
 template <class T>
 td_api::object_ptr<td_api::UserPrivacySetting> setting() {
   return make_object<T>();
 }
 
-// The keys of the page and the settings behind them.
 struct Kind {
   const char *key;
   td_api::object_ptr<td_api::UserPrivacySetting> (*make)();
@@ -118,9 +114,8 @@ bool is_exception(const td_api::UserPrivacySettingRule &r) {
   }
 }
 
-// What the rules give everyone the exceptions do not name. The first rule that matches decides (td_api.tl,
-// userPrivacySettingRules), so the first base rule is the answer; none at all means "not allowed" there, and TDLib drops
-// a trailing RestrictAll when it reads from Telegram, so "nobody" often has no rule of its own.
+// What the rules give everyone the exceptions do not name. The first matching rule decides, so the first base rule is the answer;
+// none means "not allowed", and TDLib drops a trailing RestrictAll when it reads from Telegram, so "nobody" often has no rule.
 // RestrictContacts is not looked at: Telegram's apps never write it.
 const char *base_of(const std::vector<Rule> &rules) {
   for (const Rule &r : rules) {
@@ -173,7 +168,7 @@ auto password_json(const Password &p) {
 struct Privacy {
   std::uint64_t conn;
   std::string id;
-  int pending = 0;  // the calls not answered yet
+  int pending = 0;
   std::map<std::string, std::string> rules;
   std::set<std::string> exceptions;
   std::optional<Password> password;
@@ -316,11 +311,8 @@ void privacy_set(std::uint64_t conn, const std::string &id, td::JsonObject &req)
   });
 }
 
-// ---- password.*: two-step verification
-
-// Telegram's words for what went wrong with a password or its e-mail. PASSWORD_HASH_INVALID is `bad_password` in
-// reply_td_error already. A "too fresh" error says how long to wait: PASSWORD_TOO_FRESH_<seconds> or
-// SESSION_TOO_FRESH_<seconds>, the password or this session being younger than Telegram allows for the change.
+// Telegram's words for what went wrong with a password or its e-mail (PASSWORD_HASH_INVALID is `bad_password` in reply_td_error).
+// A "too fresh" error carries the wait: PASSWORD_TOO_FRESH_<seconds> or SESSION_TOO_FRESH_<seconds>.
 void password_failed(std::uint64_t conn, const std::string &id, const td_api::error &e) {
   static const std::string kFresh = "_TOO_FRESH_";
   const std::size_t fresh = e.message_.find(kFresh);
@@ -338,8 +330,8 @@ void password_failed(std::uint64_t conn, const std::string &id, const td_api::er
   }
 }
 
-// The reply of every call that gives the password state back. TDLib takes EMAIL_UNCONFIRMED for an answer, not an error
-// (PasswordManager.cpp, do_update_password_settings_impl): the state it gives then holds where the code went.
+// The reply of every call that gives the password state back. TDLib takes EMAIL_UNCONFIRMED for an answer, not an error:
+// the state then holds where the code went.
 void password_reply(std::uint64_t conn, const std::string &id, const Obj &o) {
   if (auto e = as_error(o)) {
     return password_failed(conn, id, *e);
@@ -383,8 +375,8 @@ void password_code(std::uint64_t conn, const std::string &id, td::JsonObject &re
     return bad_request(conn, id, "need the field code, a string that is not empty");
   }
   tdlib.send(make_object<td_api::checkRecoveryEmailAddressCode>(code.move_as_ok()), [conn, id](Obj o) {
-    // TDLib takes CODE_INVALID and EMAIL_HASH_EXPIRED for answers (PasswordManager.cpp, check_recovery_email_address_code)
-    // and gives the state: a code that was no good leaves the e-mail waiting for one.
+    // TDLib takes CODE_INVALID and EMAIL_HASH_EXPIRED for answers and gives the state: a code that was no good leaves the
+    // e-mail waiting for one.
     if (!as_error(o) && static_cast<const td_api::passwordState &>(*o).recovery_email_address_code_info_) {
       return server.reply_error(conn, id, "bad_code", "the code was not accepted");
     }
@@ -399,8 +391,6 @@ void password_off(std::uint64_t conn, const std::string &id, td::JsonObject &req
   }
   password_send(conn, id, make_object<td_api::setPassword>(old.move_as_ok(), "", "", false, ""));
 }
-
-// ---- autodelete.set, account.ttl, topchats.set
 
 void autodelete_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   std::int32_t secs = 0;
@@ -422,13 +412,11 @@ void topchats_set(std::uint64_t conn, const std::string &id, td::JsonObject &req
   if (optional_field(req, "on", td::JsonValue::Type::Boolean, on) != 1) {
     return bad_request(conn, id, "need the field on, true or false");
   }
-  // The option says "disabled"; TDLib tells Telegram when it changes (TopDialogManager::update_is_enabled).
+  // The option says "disabled"; TDLib tells Telegram when it changes.
   send_answer(conn, id,
               make_object<td_api::setOption>("disable_top_chats",
                                              make_object<td_api::optionValueBoolean>(!on.get_boolean())));
 }
-
-// ---- blocked.list and blocked.set
 
 void blocked_list(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   long offset = 0;
@@ -470,7 +458,7 @@ void blocked_list(std::uint64_t conn, const std::string &id, td::JsonObject &req
                                    }
                                  }));
                                })));
-               // After the reply, as pages.cpp does: each photo that comes arrives as a `photo` event.
+               // After the reply: each photo that comes arrives as a `photo` event.
                for (std::int64_t user : missing) {
                  user_photo_ask(user);
                }
@@ -500,8 +488,6 @@ void blocked_set(std::uint64_t conn, const std::string &id, td::JsonObject &req)
   }
   send_answer(conn, id, make_object<td_api::setMessageSenderBlockList>(std::move(sender), std::move(list)));
 }
-
-// ---- websites.list and websites.disconnect
 
 void websites_list(std::uint64_t conn, const std::string &id, td::JsonObject &) {
   tdlib.send(make_object<td_api::getConnectedWebsites>(), [conn, id](Obj o) {
@@ -548,8 +534,6 @@ void websites_disconnect(std::uint64_t conn, const std::string &id, td::JsonObje
   send_answer(conn, id, make_object<td_api::disconnectWebsite>(site));
 }
 
-// ---- payments.clear
-
 void payments_clear(std::uint64_t conn, const std::string &id, td::JsonObject &) {
   struct Both {
     int pending = 2;
@@ -566,10 +550,7 @@ void payments_clear(std::uint64_t conn, const std::string &id, td::JsonObject &)
   tdlib.send(make_object<td_api::deleteSavedCredentials>(), [done](Obj o) { done(1, std::move(o)); });
 }
 
-// ---- contacts.clearImported and contacts.book
-
-// Only the UI can read the phone's address book, and sends it only when the user turned "Sync contacts" on: uploading
-// it to Telegram is a setting, never a default. The engine does not ask.
+// Only the UI can read the phone's address book, and sends it only when "Sync contacts" is on; the engine never asks.
 void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   td::JsonValue list;
   if (optional_field(req, "entries", td::JsonValue::Type::Array, list) != 1) {
@@ -585,7 +566,7 @@ void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &re
     if (number.is_error() || name.is_error()) {
       return bad_request(conn, id, "entries are objects with number and name, both strings");
     }
-    std::string digits;  // international format, anything that is not a digit ignored, as link.phone
+    std::string digits;  // international format, anything that is not a digit ignored
     for (char ch : number.ok()) {
       if (ch >= '0' && ch <= '9') {
         digits += ch;
@@ -595,7 +576,7 @@ void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &re
     if (digits.empty() || full.empty()) {
       return bad_request(conn, id, "an entry's number holds digits and its name is not empty");
     }
-    const std::size_t space = full.find(' ');  // the first name is what comes before the first space, as profile.set
+    const std::size_t space = full.find(' ');  // the first name is what comes before the first space
     contacts.push_back(make_object<td_api::importedContact>(
         digits, full.substr(0, space), space == std::string::npos ? "" : trim(full.substr(space + 1)), nullptr));
   }
@@ -610,8 +591,6 @@ void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &re
                     td::json_encode<std::string>(td::json_object([imported](auto &r) { r("imported", imported); })));
   });
 }
-
-// ---- the commands
 
 using Handler = void (*)(std::uint64_t, const std::string &, td::JsonObject &);
 

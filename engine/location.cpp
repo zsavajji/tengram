@@ -1,11 +1,7 @@
-// location.get, map.get, location.send, location.live, location.stop, location.extend, location.alert and location.active,
-// the `live` event, the phone's position and our live locations kept current while they run (docs/protocol.md,
-// "Locations").
-//
-// The position comes from BPS' geolocation service, on a thread of its own while somebody wants it (BPS is per thread,
-// as bb10.cpp explains): one fix for a location.get, a fix every 30 s while we share a live location. What the thread
-// finds goes to the main thread through a queue and one byte on the wake socket, as bb10.cpp does it. Everything else
-// here is the main thread's.
+// location.* and map.get, the `live` event, the phone's position and our live locations kept current while they run.
+// The position comes from BPS' geolocation service, on a thread of its own while somebody wants it (BPS is per thread):
+// one fix for a location.get, a fix every 30 s while we share a live location. What the thread finds goes to the main
+// thread through a queue and one byte on the wake socket. Everything else here is the main thread's.
 
 #include "engine.h"
 #include "https.h"
@@ -32,8 +28,6 @@ namespace {
 using Clock = std::chrono::steady_clock;
 using td_api::make_object;
 
-// ---- the position thread
-
 enum class Want { Off, Once, Live };
 
 // What the thread found: a fix, or why there is none.
@@ -50,7 +44,7 @@ bool asked = false;         // guarded by mu: a location.get came since the thre
 bool running = false;       // guarded by mu: the thread exists
 std::vector<Posted> queue;  // guarded by mu
 
-// What a place search's thread hands back, to run on the main thread (location_drain), as translate.cpp's.
+// What a place search's thread hands back, to run on the main thread (location_drain).
 std::vector<std::function<void()>> jobs;  // guarded by mu
 
 void post_job(std::function<void()> f) {
@@ -105,9 +99,8 @@ void run() {
     running = false;
     return;
   }
-  // Satellites only. The default provider, hybrid, also asks BlackBerry's server where the Wi-Fi networks around are, and
-  // that server is gone: on the Q10 (2026-11-27) rimlocp scanned Wi-Fi and failed to connect every 2 s for as long as a
-  // request was out, and no position ever came from it.
+  // Satellites only: the default provider, hybrid, also asks BlackBerry's server (gone) where the Wi-Fi networks are, and
+  // rimlocp then fails to connect every 2 s and no position ever comes.
   if (geolocation_set_provider(GEOLOCATION_PROVIDER_GNSS) != BPS_SUCCESS) {
     say("location: no GNSS provider");
   }
@@ -143,8 +136,7 @@ void run() {
     }
     // A new request when what is wanted changed; when a location.get came and the last request can't answer it (a single
     // fix's that has given its fix, or one the service refused); and a minute after the service refused one, since it may
-    // be on again (a live location goes on when the user turns Location Services back on). A single fix's request still
-    // looking is left alone when another location.get comes: asked again, the GPS would start its search over.
+    // be on again. A single fix's request still looking is left alone: asked again, the GPS would start its search over.
     if (w != applied || (fresh && (!requested || (w == Want::Once && spent))) ||
         (!requested && now - applied_at >= kRetryAfter)) {
       if (requested) {
@@ -218,8 +210,6 @@ void set_want(Want w, bool ask = false) {
   }
 }
 
-// ---- the main thread's state
-
 struct Fix {
   double lat = 0, lon = 0, accuracy = 0;
   int heading = 0;
@@ -244,9 +234,8 @@ struct Live {
 };
 std::vector<Live> lives;
 
-// Ours that location.stop took out of lives, until TDLib's list no longer has them: Stop shows at once (the bar goes, the
-// card says ended), while the stop itself waits for the network (the user, 2026-11-28: Stop tapped ten times offline, as
-// nothing moved). stopped_at is when it was asked, the end the card shows meanwhile.
+// Ours that location.stop took out of lives, until TDLib's list no longer has them: Stop shows at once, while the stop
+// itself waits for the network. stopped_at is when it was asked, the end the card shows meanwhile.
 struct Stopping {
   Live live;
   std::int64_t stopped_at;
@@ -335,8 +324,8 @@ double metres_between(double lat1, double lon1, double lat2, double lon2) {
   return 2 * 6371000.0 * std::asin(std::min(1.0, std::sqrt(h)));
 }
 
-// The user's rule (2026-11-27): the fixes come at most every 30 s (the thread's period); one is sent when it moved 20 m
-// or more, when someone just looked at it, and at least once every 5 minutes.
+// The fixes come at most every 30 s (the thread's period); one is sent when it moved 20 m or more, when someone just
+// looked at it, and at least once every 5 minutes.
 constexpr double kMoveMetres = 20;
 constexpr auto kSendAtLeast = std::chrono::minutes(5);
 
@@ -404,8 +393,6 @@ void set_lives(const std::vector<td_api::object_ptr<td_api::message>> &messages)
   }
 }
 
-// ---- the requests
-
 // A number field in lo..hi, as a double. Optional: missing leaves `out` as it is. False after the bad_request reply.
 bool number_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, double lo, double hi,
                   bool optional, double &out) {
@@ -462,10 +449,8 @@ std::string point_json(double lat, double lon) {
 }
 
 // Where the phone last was, as far as the engine knows, for a map to start from before any fix: its last fix of this run,
-// else what it last sent of a live location that runs. Not the system's "last known position": asked through BPS
-// (geolocation_set_last_known), the location manager answered nothing for 2 s and then refused the request as malformed
-// ("missing 'dat' or 'period'", the Q10, 1.0.5.189), and that phone had no last position anyway, as its own log said to
-// another asker. The UI keeps the last point it showed for the starts the engine has nothing for.
+// else what it last sent of a live location that runs. Not the system's last known position: the location manager
+// refuses that request through BPS as malformed.
 void location_last(std::uint64_t conn, const std::string &id) {
   if (have_last) {
     return server.reply_ok(conn, id, point_json(last.lat, last.lon));
@@ -476,8 +461,7 @@ void location_last(std::uint64_t conn, const std::string &id) {
   server.reply_error(conn, id, "not_found", "no position yet");
 }
 
-// ---- location.search: an address or a place's name to points, by OpenStreetMap's Nominatim
-
+// Nominatim (OpenStreetMap) answers location.search.
 constexpr int kSearchSecs = 15;
 constexpr std::size_t kSearchBytes = 200;  // of query
 constexpr int kSearchPlaces = 8;
@@ -539,10 +523,9 @@ void search_answered(std::uint64_t conn, const std::string &id, const HttpsAnswe
   })));
 }
 
-// `query` is what the user typed, an address or a place's name: it goes to nominatim.openstreetmap.org (the only thing
-// sent, with the app's name as the User-Agent its usage policy asks for and the UI's language for the names), one request
-// for each search the user submits. The phone's own geocoder is BlackBerry's and gone with its servers, and Telegram has
-// none: its venue search wants a position first.
+// `query` is an address or a place's name: it goes to nominatim.openstreetmap.org, the only thing sent, with the app's
+// name as the User-Agent its usage policy asks for and the UI's language for the names. The phone's own geocoder is
+// BlackBerry's and gone.
 void location_search(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   auto query = string_field(req, "query");
   const std::string text = query.is_ok() ? trim(query.ok()) : std::string();
@@ -711,8 +694,7 @@ void location_extend(std::uint64_t conn, const std::string &id, td::JsonObject &
              });
 }
 
-// The proximity alert is a property of our live location in the chat: Telegram tells both sides when another member who
-// shares theirs comes that close.
+// The proximity alert: Telegram tells both sides when another member sharing theirs comes that close.
 void location_alert(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   std::int64_t chat = 0, radius = 0;
   if (!request_chat(conn, id, req, chat) || !whole_field(conn, id, req, "radius", 0, 100000, false, radius)) {
@@ -745,8 +727,6 @@ void location_alert(std::uint64_t conn, const std::string &id, td::JsonObject &r
                server.reply_ok(conn, id);
              });
 }
-
-// ---- the map picture of a bubble
 
 // zoom 15, 320 x 160 at scale 2: a 640 x 320 PNG, half as tall as wide, as the UI's bubble draws it.
 constexpr int kMapZoom = 15, kMapWidth = 320, kMapHeight = 160, kMapScale = 2;

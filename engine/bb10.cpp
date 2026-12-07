@@ -1,12 +1,11 @@
 // The navigator and the network status, on a thread of their own: BPS is per thread, so the initialization, the
-// event requests and every bps_get_event are on this one. Ported from ../hyperberry/engine/navigator_qnx.go and
-// net_qnx.go. Only a run with --service starts it. What it receives goes to the main thread through a queue and
-// one byte on the wake socket, as the TDLib thread does it.
+// event requests and every bps_get_event are on this one. Only a run with --service starts it. What it receives goes
+// to the main thread through a queue and one byte on the wake socket.
 
 #include "engine.h"
 #include "hub.h"
 
-// netstatus_get_default_interface is deprecated, and it is what net_qnx.go uses and the Q10 proved.
+// netstatus_get_default_interface is deprecated but is the call that works on the phone.
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
 #include <bps/bps.h>
@@ -44,8 +43,8 @@ void push(Event e) {
   }
 }
 
-// Whether the default network interface is not the cellular one, as net_qnx.go asks it: anything else is
-// "wifi", and so is any failure, so that nothing is taken for mobile data by accident.
+// Whether the default network interface is not the cellular one: anything else is "wifi", and so is any failure, so
+// that nothing is taken for mobile data by accident.
 bool default_is_wifi() {
   char *name = nullptr;
   bool wifi = true;
@@ -62,7 +61,7 @@ bool default_is_wifi() {
 
 void run() {
   if (bps_initialize() != BPS_SUCCESS || navigator_request_events(0) != BPS_SUCCESS) {
-    say("not connected to the navigator");  // started from a shell: nothing to connect to, the engine runs on
+    say("not connected to the navigator");  // started from a shell: the engine runs on
     return;
   }
   if (netstatus_request_events(0) != BPS_SUCCESS) {

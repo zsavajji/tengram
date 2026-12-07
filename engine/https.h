@@ -1,4 +1,4 @@
-// One blocking HTTPS POST or GET, callable from any thread. OpenSSL and POSIX sockets only: no TDLib, no engine.h.
+// One blocking HTTPS POST or GET, callable from any thread.
 #pragma once
 
 #include <string>

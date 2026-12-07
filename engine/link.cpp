@@ -1,4 +1,4 @@
-// The login: the link body the UI shows, TDLib's authorization states behind it, and the link.* commands.
+// The login: the link body, TDLib's authorization states, and the link.* commands.
 
 #include "engine.h"
 #include "hub.h"
@@ -22,8 +22,8 @@ struct Link {
   std::string qr;                // Qr
   std::string phone, code_type;  // Code
   std::string next_type;         // Code: how link.resend would send it ("" none)
-  std::string prefix;            // Code, codeType missedCall: the start of the number that calls
-  std::int64_t resend_at = 0;    // Code: when Telegram allows link.resend, Unix seconds (0 now)
+  std::string prefix;            // Code, missedCall: the start of the calling number
+  std::int64_t resend_at = 0;    // Code: when link.resend is allowed, Unix seconds (0 now)
   int length = 0;                // Code and EmailCode, 0 unknown
   std::string hint;              // Password
   std::string pattern;           // EmailCode
@@ -32,14 +32,13 @@ struct Link {
   std::string me, name;          // Ready
   std::int64_t me_id = 0;
   bool syncing = false;          // Ready: the first full chat list load is still running
-  std::string country;           // not Ready: Telegram's country for our IP address (ask_country), "" until it answers
+  std::string country;           // not Ready: Telegram's country for our IP, "" until it answers
   bool country_asked = false;
 } cur;
 
 bool logging_out = false;  // authorizationStateLoggingOut came: the Closed after it is a logout's
 bool tdlib_ready = false;  // authorizationStateReady is TDLib's current state
-// UI runs told that the Hub lost us (hubLost): the toast shows in the first three (the user, 2026-12-03). A UI counts
-// once, at its hello, or at the link event that brought the news while it was open.
+// UI runs told hubLost (shown in the first three); a UI counts once, at its hello or at the link event it got.
 int hub_told = 0;
 
 void fields(td::JsonObjectScope &o) {
@@ -98,9 +97,7 @@ void changed() {
   })));
 }
 
-// The country the phone number page starts on (the user, 2026-11-21): Telegram's own guess from our IP address
-// (getCountryCode, which works before a login and asks no other service), once a run. TDLib answers once it is
-// connected; the link event that follows carries it.
+// The phone page's starting country: getCountryCode works before a login and asks no other service. Once a run.
 void ask_country() {
   if (cur.country_asked) {
     return;
@@ -118,9 +115,7 @@ void ask_country() {
   });
 }
 
-// How Telegram sends the code, in the protocol's words, and the code's length when the type has one. A missed call
-// (the code is the last digits of the number that rings; the user reads it in the call log) is its own word; a flash
-// call is never allowed (link.phone), as an app can't catch it on BB10.
+// The protocol's word for the code type, and its length when it has one. Flash calls are never allowed (link.phone).
 const char *code_type(const td_api::AuthenticationCodeType &t, int &length) {
   switch (t.get_id()) {
     case td_api::authenticationCodeTypeTelegramMessage::ID:
@@ -154,10 +149,8 @@ const char *code_type(const td_api::AuthenticationCodeType &t, int &length) {
   }
 }
 
-// What Telegram shows in the account's Devices list, read from the phone (the user has a Q10 and a Classic):
-// "BlackBerry Classic" and "BlackBerry 10.3.3.3216" on the Classic, where deviceinfo says model "Classic",
-// os_version "10.3.3.3216" (and device_name "RIM BlackBerry Device", which says nothing). bps_initialize is
-// counted per thread, so this pair leaves the service's BPS thread alone.
+// The model and OS version for Telegram's Devices list. bps_initialize is counted per thread, so this pair leaves
+// the service's BPS thread alone.
 void device_strings(std::string &model, std::string &system) {
   model = "BlackBerry 10";
   system = "BlackBerry 10";
@@ -181,12 +174,7 @@ void device_strings(std::string &model, std::string &system) {
 #endif
 }
 
-// TDLib's database goes under our key (db_key). `default_key` is the second try, for a database made before
-// the engine had a key of its own: it opens under TDLib's default key and is moved to ours at once.
-// The installed package's version, "1.0.0.120", from the bar's manifest beside the data folder (<sandbox>/data and
-// <sandbox>/app/META-INF/MANIFEST.MF): what Telegram shows in the account's Devices list after the app's name
-// ("Tengram 1.0.0.120, TDLib …"; it said "tengramd 0.1" through 1.0.0.120, the user 2026-11-21). "dev" for a test
-// engine run outside a bar (--data /root/tengram/data).
+// The bar manifest's Package-Version (<sandbox>/app beside <sandbox>/data), shown in Devices; "dev" outside a bar.
 std::string package_version() {
   std::ifstream f(data_dir + "/../app/META-INF/MANIFEST.MF");
   const std::string key = "Package-Version: ";
@@ -198,6 +186,7 @@ std::string package_version() {
   return "dev";
 }
 
+// default_key: the retry for a database made before db_key existed; it is rekeyed to db_key at once.
 void send_parameters(bool default_key = false) {
   auto p = td_api::make_object<td_api::setTdlibParameters>();
   p->database_directory_ = data_dir + "/db";
@@ -206,15 +195,10 @@ void send_parameters(bool default_key = false) {
   p->use_file_database_ = true;
   p->use_chat_info_database_ = true;
   p->use_message_database_ = true;
-  // Secret chats: TDLib does the crypto (SecretChatsManager); the engine mirrors their state in chats.secret (chats.cpp).
-  // A database made with this off needs nothing: the flag only decides whether the SecretChatsManager works (Td.cpp,
-  // SecretChatsManager.cpp start_up, on_update_chat, on_new_message). Off, it ignored every updateEncryption and
-  // encrypted message and erased a secret chat's binlog events when it replayed them (replay_binlog_event), so the
-  // old database holds no secret chat, and no schema change or reset is involved. Requests from other devices that
-  // came while it was off are gone; TDLib accepts a new one itself, 2 s (online) or 3 s after it arrives.
+  // Safe on a database made with this off: it only gates SecretChatsManager, which then kept no secret chat.
   p->use_secret_chats_ = true;
 #ifdef TENGRAM_TEST_DC
-  p->use_test_dc_ = true;  // TG_TEST_DC=1 engine/build.sh: Telegram's test servers, to try the sign-up (engine/build.sh)
+  p->use_test_dc_ = true;  // Telegram's test servers
 #endif
   p->api_id_ = api_id;
   p->api_hash_ = api_hash;
@@ -243,10 +227,8 @@ void send_parameters(bool default_key = false) {
 }
 
 void on_ready() {
-  // What the probe's --no-files and --background do, always: nothing downloads by itself, and the
-  // account is offline until the UI says it is in the foreground.
-  tdlib.set_bool_option("disable_auto_download", true);  // "online" is set by mode_ready, once we know who we are
-  if (notifier_active()) {  // TDLib's own notification logic, for the Hub: 20 groups (chats) of one notification
+  tdlib.set_bool_option("disable_auto_download", true);  // "online" is set by mode_ready, after getMe
+  if (notifier_active()) {  // the Hub: 20 groups (chats) of one notification
     tdlib.set_int_option("notification_group_count_max", 20);
     tdlib.set_int_option("notification_group_size_max", 1);
   }
@@ -310,7 +292,7 @@ void step(std::uint64_t conn, const std::string &id, td_api::object_ptr<td_api::
   cur.state = State::Linking;
   changed();
   tdlib.send(std::move(f), [=](Obj o) {
-    answer(conn, id, o);  // first: a page that waits for the next state sees the failure before the state goes back
+    answer(conn, id, o);  // first: a page waiting for the next state sees the failure before the state goes back
     if (as_error(o) && cur.state == State::Linking) {
       cur.state = before;
       changed();
@@ -318,8 +300,7 @@ void step(std::uint64_t conn, const std::string &id, td_api::object_ptr<td_api::
   });
 }
 
-// The states that take a new phone number or QR code: TDLib's docs for setAuthenticationPhoneNumber and
-// requestQrCodeAuthentication list these.
+// The states setAuthenticationPhoneNumber and requestQrCodeAuthentication accept.
 bool restartable(State s) {
   return s == State::Unlinked || s == State::Code || s == State::Password || s == State::Email ||
          s == State::EmailCode || s == State::Register || s == State::Premium;
@@ -354,7 +335,7 @@ bool link_ready() {
   return cur.state == State::Ready;
 }
 
-std::string link_body() {  // a hello's
+std::string link_body() {  // a hello's: counts toward hub_told
   std::string body = td::json_encode<std::string>(td::json_object([](auto &o) { fields(o); }));
   if (hub_lost() && hub_told < 3) {
     ++hub_told;
@@ -397,7 +378,7 @@ void link_auth(const td_api::AuthorizationState &s) {
       int next_length = 0;
       cur.next_type = info.next_type_ ? code_type(*info.next_type_, next_length) : "";
       cur.resend_at = info.timeout_ > 0 ? std::time(nullptr) + info.timeout_ : 0;
-      // What Telegram offered, so a missing "SMS" button can be told from the log (no number: it is the user's).
+      // No phone number in the log.
       say("link: code by %s, length %d, next %s, timeout %d s", cur.code_type.c_str(), cur.length,
           cur.next_type.empty() ? "none" : cur.next_type.c_str(), info.timeout_);
       break;
@@ -445,7 +426,7 @@ void link_auth(const td_api::AuthorizationState &s) {
       break;
   }
   changed();
-  mode_evaluate();  // a state that is not ready: the network must be on, for a logout to get through
+  mode_evaluate();  // not ready: the network must be on, for a logout to get through
 }
 
 void link_conn(const td_api::ConnectionState &s) {
@@ -504,10 +485,8 @@ bool link_request(std::uint64_t conn, const std::string &id, const std::string &
     if (digits.empty()) {
       return fail("bad_phone", "no digits in the phone number");
     }
-    // What the official apps tell Telegram, as it weighs it in choosing how the code goes (with no settings, a number
-    // logged in elsewhere got the app alone, no SMS and no next way; the user, 2026-11-21, without the other device):
-    // the number is this phone's, the usual case for a login on a BlackBerry, and a missed call may carry the code,
-    // read from the call log. No flash call, which only an app that catches the call can use.
+    // As the official apps: the number is this phone's and a missed call may carry the code. Without settings, a number
+    // logged in elsewhere gets the app code alone. No flash call: an app cannot catch the call on BB10.
     auto settings = td_api::make_object<td_api::phoneNumberAuthenticationSettings>(
         false, true, true, false, false, nullptr, std::vector<std::string>());
     step(conn, id, td_api::make_object<td_api::setAuthenticationPhoneNumber>(digits, std::move(settings)));
@@ -523,8 +502,7 @@ bool link_request(std::uint64_t conn, const std::string &id, const std::string &
     step(conn, id, td_api::make_object<td_api::checkAuthenticationCode>(text));
     return true;
   }
-  // The code again by the next way Telegram offers (`next`: an SMS after the app, a call after an SMS); the state
-  // comes back as `code` with the new codeType.
+  // By the `next` way; the state comes back as `code` with the new codeType.
   if (cmd == "link.resend") {
     if (s != State::Code || cur.next_type.empty()) {
       return bad_state();

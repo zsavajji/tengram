@@ -33,7 +33,7 @@ void reply_td_error(std::uint64_t conn, const std::string &id, const td_api::err
   } else if (has("FIRSTNAME_INVALID") || has("LASTNAME_INVALID")) {
     code = "bad_name";
   } else if (has("SEND_CODE_UNAVAILABLE")) {
-    code = "no_resend";  // link.resend: Telegram has no other way left for this number
+    code = "no_resend";  // link.resend: no other way left for this number
   }
   server.reply_error(conn, id, code, std::to_string(e.code_) + " " + m);
 }
@@ -54,8 +54,7 @@ void download_path(const td_api::file *file, const std::string &what, std::funct
   if (file->local_ && file->local_->is_downloading_completed_) {
     return done(file->local_->path_);
   }
-  // Synchronous: the answer is the file once the download is over. A file that does not come is no reason to fail
-  // what the caller was doing.
+  // A missing file is no reason to fail the caller's work: it gets "".
   tdlib.send(td_api::make_object<td_api::downloadFile>(file->id_, 16, 0, 0, true), [what, done](Obj o) {
     const auto *e = as_error(o);
     const auto *got = e ? nullptr : static_cast<const td_api::file *>(o.get());

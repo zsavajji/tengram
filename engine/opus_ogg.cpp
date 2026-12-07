@@ -1,4 +1,4 @@
-// The voice notes' codec (opus_ogg.h). One logical stream, pages of whole packets; the reader also takes packets that
+// The voice notes' codec. One logical stream, pages of whole packets; the reader also takes packets that
 // span pages. Granule positions count 48 kHz samples whatever the input rate (RFC 7845).
 
 #include "opus_ogg.h"
@@ -23,7 +23,6 @@ struct Closer {
 };
 using File = std::unique_ptr<std::FILE, Closer>;
 
-// A little-endian number of `bytes` bytes.
 std::uint64_t get(const unsigned char *p, int bytes) {
   std::uint64_t v = 0;
   for (int i = bytes; i-- > 0;) {
@@ -274,8 +273,7 @@ bool ogg_opus_encode(const std::vector<std::int16_t> &mono, int rate, const std:
   if (!enc) {
     return opus_error(why, "encoder", err);
   }
-  // VOIP, voice, 20 kbps (more costs upload time, and a phone's microphone gains nothing), complexity 5 (about half the
-  // CPU of 10, no audible difference on speech).
+  // VOIP, voice, 20 kbps, complexity 5 (about half the CPU of 10, no audible difference on speech).
   opus_encoder_ctl(enc.get(), OPUS_SET_BITRATE(20000));
   opus_encoder_ctl(enc.get(), OPUS_SET_COMPLEXITY(5));
   opus_encoder_ctl(enc.get(), OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
@@ -306,7 +304,7 @@ bool ogg_opus_encode(const std::vector<std::int16_t> &mono, int rate, const std:
   ogg.page({tags}, 0, 0);
 
   std::vector<std::string> page;
-  std::size_t lacing = 0;  // values the page has
+  std::size_t lacing = 0;
   std::vector<std::int16_t> padded(frame);
   unsigned char out[1500];
   for (std::int64_t i = 0; i < frames; ++i) {

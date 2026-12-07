@@ -1,5 +1,5 @@
-// The UI socket: loopback TCP, one JSON object per line (docs/protocol.md, "Connecting and framing").
-// Main thread only. It owns no thread: main polls the fds that fill() lists and hands the results to service().
+// The UI socket: loopback TCP, one JSON object per line. Main thread only, no thread of its own: main polls the fds
+// fill() lists and hands the results to service().
 #pragma once
 
 #include "td/utils/JsonBuilder.h"
@@ -17,7 +17,7 @@ class Server {
   // Closes every connection and removes engine.json.
   void stop();
 
-  // Appends the listener and then one entry per connection to fds. service() takes the same entries, polled.
+  // Appends the listener, then one entry per connection; service() takes the same entries back, polled.
   void fill(std::vector<pollfd> &fds);
   void service(const pollfd *fds);
 
@@ -26,8 +26,8 @@ class Server {
   void reply_ok(std::uint64_t conn, const std::string &id, const std::string &result_json);
   void reply_error(std::uint64_t conn, const std::string &id, const std::string &code, const std::string &message);
   bool alive(std::uint64_t conn);  // the connection is still open
-  // One event line, as JSON, to every authenticated connection.
-  int broadcast(const std::string &event_json);  // how many connections it went to
+  // To every authenticated connection; returns how many.
+  int broadcast(const std::string &event_json);
 
  private:
   struct Conn {

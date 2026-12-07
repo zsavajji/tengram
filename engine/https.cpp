@@ -19,7 +19,7 @@ namespace {
 
 constexpr std::size_t kMaxBody = 1 << 20;
 
-// ponytail: the phone's own roots. Google's chain ends at GlobalSign Root CA there, which expires 2028-01-28; after that, bundle Google Trust Services' roots with the app and load them here.
+// ponytail: the phone's own roots; Google's chain ends at GlobalSign Root CA, which expires 2028-01-28. Then bundle Google Trust Services' roots.
 const char *const kCaDir = "/etc/openssl/certs";
 
 // A connected socket with `timeout_s` on connect, read and write, or -1.

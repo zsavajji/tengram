@@ -1,8 +1,7 @@
-// 1:1 calls: TDLib's call states and signalling on one side, Telegram's tgcalls library on the other
-// (docs/protocol.md, "Calls"). One call at a time. tgcalls runs on threads of its own: its callbacks only post a
-// closure to the main thread, as bb10.cpp does for the navigator, and every closure checks that its call is still
-// the live one. The sound goes to and from the UI over a second connection (AudioLink), the picture over a third
-// (VideoLink).
+// 1:1 calls: TDLib's call states and signalling on one side, Telegram's tgcalls library on the other. One call at a
+// time. tgcalls runs on threads of its own: its callbacks only post a closure to the main thread, and every closure
+// checks that its call is still the live one. The sound goes to and from the UI over a second connection (AudioLink),
+// the picture over a third (VideoLink).
 
 #include "engine.h"
 
@@ -42,8 +41,8 @@ void td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e
   reply_td_error(conn, id, e);
 }
 
-// The audio link to the UI (docs/protocol.md, "Audio link"): 16 kHz mono s16le on a socket, in frames of 60 ms. One per
-// live call, shared by the call and by tgcalls' audio threads, which run Mic and Speaker every 10 ms.
+// The audio link to the UI: 16 kHz mono s16le on a socket, in frames of 60 ms. One per live call, shared by the call and
+// by tgcalls' audio threads, which run Mic and Speaker every 10 ms.
 constexpr int kRate = 16000;
 constexpr std::size_t kTick = kRate / 100 * 2;  // 10 ms, in bytes
 constexpr std::size_t kFrame = 1920;            // 60 ms
@@ -66,9 +65,8 @@ struct AudioLink {
   std::string out;     // whole frames (the first may be half sent) waiting to be written to the UI
 };
 
-// The video link to the UI (docs/protocol.md, "Video link"): records of a 16-byte little-endian header and a payload,
-// both ways. One per live call, shared by the call, by its reader thread and by WebRTC's decoder and encoder threads,
-// which write without ever blocking.
+// The video link to the UI: records of a 16-byte little-endian header and a payload, both ways. One per live call,
+// shared by the call, by its reader thread and by WebRTC's decoder and encoder threads, which write without ever blocking.
 constexpr std::size_t kVideoHeader = 16, kVideoQueue = 30;
 constexpr std::uint32_t kVideoMax = 1u << 20;  // the longest payload the UI may send
 // kVideoTune: the target bit rate of WebRTC to the UI, the size of the camera's units from the UI.
@@ -202,8 +200,7 @@ struct VideoLink {
       } else if (type == kVideoKeyframe) {
         tgcalls::qnx::requestPeerKeyframe();
       } else if (type == kVideoTune && length >= 4) {
-        // The size of the units that follow: the camera started (again) at it. Before the first unit of that run, on this
-        // thread, as the records came.
+        // The size of the units that follow: the camera started (again) at it.
         const char *size = reinterpret_cast<const char *>(payload.data());
         const int w = static_cast<int>(get_le(size, 2)), h = static_cast<int>(get_le(size + 2, 2));
         if (w > 0 && h > 0) {
@@ -306,8 +303,6 @@ std::int64_t now_ms() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
       .count();
 }
-
-// ---- TDLib's side
 
 td_api::object_ptr<td_api::callProtocol> protocol() {
   auto versions = tgcalls::Meta::Versions();
@@ -417,10 +412,9 @@ void lose(AudioLink &a) {
   post([id] { audio_lost(id); });
 }
 
-// tgcalls' fake device sleeps a fixed 10 ms after each tick, so with the tick's own work and the sleep's overshoot it ran
-// a few % slow: the peer reached the UI slower than real time and the Q10's speaker ran dry every ~0.4 s. This paces the
-// ticks by a steady clock: each is due 10 ms after the last was due, whenever that ran. Over 100 ms behind (the thread
-// was starved), it starts over from now rather than rushing out the backlog.
+// tgcalls' fake device sleeps a fixed 10 ms after each tick, which runs a few % slow and starves the speaker. This paces
+// the ticks by a steady clock: each is due 10 ms after the last was due. Over 100 ms behind, it starts over from now
+// rather than rushing out the backlog.
 struct Pace {
   std::int32_t wait_us() {
     const auto now = std::chrono::steady_clock::now();
@@ -548,8 +542,7 @@ void send_signaling(std::int32_t id, const std::vector<std::uint8_t> &data) {
   }
 }
 
-// Our camera: the capture device "camera" is the video link's units (calls/QnxInterface.cpp). Made when we first send
-// video, on from now.
+// Our camera: the capture device "camera" is the video link's units. Made when we first send video.
 void start_capture() {
   if (!live->capture) {
     live->capture = tgcalls::VideoCaptureInterface::Create(tgcalls::StaticThreads::getThreads(), "camera");
@@ -861,9 +854,9 @@ void call_video(std::uint64_t conn, const std::string &id, td::JsonObject &req) 
   server.reply_ok(conn, id);
 }
 
-// The call log, a page of it: `limit` call messages of all chats from `offset` ("" for the newest), as TDLib orders them
-// (newest first). The reply's `next` is the offset of the following page, "" at the end. A page can hold fewer than
-// `limit` calls, or none, and still have a next.
+// The call log, a page of it: `limit` call messages of all chats from `offset` ("" for the newest), newest first. The
+// reply's `next` is the offset of the following page, "" at the end; a page can hold fewer than `limit` calls, or none,
+// and still have a next.
 void calls_list(std::uint64_t conn, const std::string &id, const std::string &offset, int limit) {
   tdlib.send(make_object<td_api::searchCallMessages>(offset, limit, false), [conn, id](Obj o) {
     if (auto e = as_error(o)) {
@@ -879,8 +872,7 @@ void calls_list(std::uint64_t conn, const std::string &id, const std::string &of
     const std::string next = found.next_offset_;
     server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&rows, &next](auto &r) {
                       r("calls", td::json_array(rows, [](const td_api::message *m) {
-                        // m by value: the object is written out after this returns (by reference, every row read
-                        // freed stack: chats, dates and names were garbage; Q10, 2026-11-19).
+                        // m by value: the object is written out after this returns.
                         return td::json_object([m](auto &o) {
                           const auto &call = static_cast<const td_api::messageCall &>(*m->content_);
                           o("chat", std::to_string(m->chat_id_));
@@ -902,11 +894,9 @@ void calls_list(std::uint64_t conn, const std::string &id, const std::string &of
 
 void calls_start(int wake) {
   wake_fd = wake;
-  // From the threads of tgcalls and WebRTC: say formats on the stack and writes a line to stderr in one call, so it is
-  // safe from any thread (its clock is const).
+  // Called from the threads of tgcalls and WebRTC: say is safe from any thread.
   tgcalls::qnx::setLog([](const std::string &line) { say("video: %s", line.c_str()); });
-  // Not tgcalls v1 (2.7.7, 5.0.0, InstanceImpl): it crashes on QNX once media flows (tests/calls_check, 2026-11-19),
-  // and every current Telegram app speaks 7.0.0 or newer.
+  // Not tgcalls v1 (InstanceImpl): it crashes on QNX once media flows, and every current Telegram app speaks 7.0.0 or newer.
   tgcalls::Register<tgcalls::InstanceV2Impl>();
   tgcalls::Register<tgcalls::InstanceV2ReferenceImpl>();
   std::string versions;
@@ -944,7 +934,7 @@ bool calls_handle(std::uint64_t conn, const std::string &id, const std::string &
       server.reply_error(conn, id, "unlinked", "not logged in");
       return true;
     }
-    // The optional string "offset" ("" for the newest) and number "limit" (1 to 100, else 15), as parse_limit reads one.
+    // The optional string "offset" ("" for the newest) and number "limit" (1 to 100, else 15).
     td::JsonValue offset, number;
     const int has_offset = optional_field(req, "offset", td::JsonValue::Type::String, offset);
     const int has_limit = optional_field(req, "limit", td::JsonValue::Type::Number, number);
@@ -1049,7 +1039,7 @@ void calls_video_attach(int fd) {
     return;
   }
   live->video_link->attach(fd);  // a new link replaces the old
-  // The UI's decoder starts with nothing: the peer's next keyframe, rather than its own interval (~5 s from Android).
+  // The UI's decoder starts with nothing: it needs the peer's next keyframe, not the peer's own interval.
   tgcalls::qnx::requestPeerKeyframe();
   say("call %d: video link attached", live->id);
 }

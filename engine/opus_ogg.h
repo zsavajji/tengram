@@ -1,5 +1,4 @@
-// The voice notes' codec: a recorder's WAV in, an OGG Opus file out, and back (voice.* in docs/protocol.md). No TDLib
-// in it: tests/voice_check.cpp links opus_ogg.cpp and libopus alone. The format is HyperBerry's (engine/voice.go).
+// The voice notes' codec: a recorder's WAV in, an OGG Opus file out, and back. No TDLib; libopus only.
 #pragma once
 
 #include <cstdint>
