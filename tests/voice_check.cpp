@@ -1,5 +1,5 @@
-// voice_check: the voice codec (engine/opus_ogg.cpp) end to end. Makes 2 s of a 440 Hz sine, 48 kHz stereo, as the
-// recorder writes a WAV (its sizes left 0), reads it, encodes it to OGG Opus, decodes that to a WAV and reads it back.
+// voice_check: the voice codec end to end. Makes 2 s of a 440 Hz sine, 48 kHz stereo, as the recorder writes a WAV (its
+// sizes left 0), encodes it to OGG Opus, decodes that to a WAV and reads it back.
 // Prints "voice_check: ok", or what failed and exit 1. Usage: voice_check [dir for the temporary files, default .]
 
 #include "../engine/opus_ogg.h"

@@ -1,4 +1,4 @@
-// BigEmoji edge cases (white space, joiners, flags, keycaps, tags, limits): run with tests/ui/run.sh
+// BigEmoji edge cases (white space, joiners, flags, keycaps, tags, limits)
 #include "BigEmoji.h"
 
 #include <assert.h>

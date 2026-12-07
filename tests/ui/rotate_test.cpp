@@ -1,4 +1,4 @@
-// Nv12Rotate: run with tests/ui/run.sh
+// Nv12Rotate
 #include "Nv12Rotate.h"
 
 #include <assert.h>

@@ -1,11 +1,10 @@
-/* Stickers gate G1 (docs/stickers-plan.md): can the phone play Telegram's animated stickers?
+/* Can the phone play Telegram's animated stickers?
  *
  *   tgs_check <file.tgs> [size] [out.raw] [frame]
  *
- * Plain C, built by the NDK's qcc as the UI is, linked against libtgs.so (rlottie built by clang, its C API
- * only): the route the UI will take. Unzips the .tgs with the phone's zlib, renders every frame at size x size
- * (default 180, the bubble's) into one reused buffer, and prints the time to load, the first frame, and the mean
- * and worst frame. out.raw, if given, gets the middle frame (or frame) (BGRA premultiplied, size x size) to look at.
+ * Plain C, linked against libtgs.so (rlottie's C API), as the UI is. Unzips the .tgs with the phone's zlib, renders
+ * every frame at size x size (default 180) into one reused buffer, and prints the time to load, the first frame, and the
+ * mean and worst frame. out.raw, if given, gets the middle frame (or frame) (BGRA premultiplied, size x size).
  * Exit 0 when every frame rendered and the middle frame drew something. */
 #include <rlottie_capi.h>
 
@@ -125,7 +124,7 @@ int main(int argc, char **argv)
         }
     }
     const double mean = frames > 1 ? total / (frames - 1) : first;
-    /* At 30 fps, the share of one core: what playing a sticker in a bubble costs (half the frames of a 60 fps one). */
+    /* At 30 fps, the share of one core. */
     printf("%s: %ux%u %.0f fps %u frames, %u KB json | unzip %.1f ms, parse %.1f ms | at %u px: first %.1f ms, "
            "mean %.2f ms, worst %.1f ms -> %.0f %% of a core at 30 fps | frame %u: %u%% drawn\n",
            argv[1], (unsigned)w, (unsigned)h, fps, (unsigned)frames, (unsigned)(json_len / 1024), t_unzip, t_parse,

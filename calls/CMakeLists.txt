@@ -1,7 +1,5 @@
-# Telegram calls for BlackBerry 10: tg_owt (Telegram's WebRTC) and tgcalls, as static libraries.
-# Built by scripts/build-calls.sh inside tengram-build; sources pinned there, QNX patches in patches/tg_owt and
-# patches/tgcalls. The source list is Telegram Desktop's (Telegram/cmake/lib_tgcalls.cmake) without desktop capture,
-# group calls (they need ffmpeg) and the other platforms; ours is calls/QnxInterface.cpp.
+# tg_owt and tgcalls as static libraries, built by scripts/build-calls.sh. The source list is Telegram Desktop's without
+# desktop capture, group calls (they need ffmpeg) and the other platforms; the platform is QnxInterface.cpp.
 cmake_minimum_required(VERSION 3.16)
 project(tengram_calls LANGUAGES C CXX ASM)
 

@@ -1,4 +1,4 @@
-// mercatorPan edge cases (no move, the poles, wrapping, far drags, zoom 0): run with tests/ui/run.sh
+// mercatorPan edge cases (no move, the poles, wrapping, far drags, zoom 0)
 #include "Mercator.h"
 
 #include <assert.h>

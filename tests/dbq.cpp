@@ -1,6 +1,5 @@
-// dbq: runs one SQL statement on the engine's chats.db and prints the rows, tab separated (NULL as NULL,
-// a blob as <blob N>). The way to look into the encrypted database from a shell, and a second process
-// reading it while the engine writes.
+// dbq: runs one SQL statement on the engine's chats.db and prints the rows, tab separated (NULL as NULL, a blob as
+// <blob N>).
 // Usage: dbq <chats.db> <db.key> "<sql>"      Exit 1 and the error on stderr if anything fails.
 
 #include "sqlite/sqlite3.h"

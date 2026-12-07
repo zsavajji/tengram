@@ -1,4 +1,4 @@
-// Markup: run with tests/ui/run.sh
+// Markup
 #include "Markup.h"
 
 #include <assert.h>

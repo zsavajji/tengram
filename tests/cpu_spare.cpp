@@ -1,7 +1,7 @@
-// How much CPU the rest of the phone leaves: two spinners at the lowest priority (one per core of the Classic and the
-// Q10) count loops, and every second the count is printed. Run it before something starts and while it runs: the drop,
-// as a share of the idle count, is what that something costs (200 % = both cores). pidin's times are not used: QNX
-// charges CPU by clock tick, which misreads threads that wake every 10 ms as an audio call's do.
+// How much CPU the rest of the phone leaves: two spinners at the lowest priority (one per core) count loops, and every
+// second the count is printed. Run it before something starts and while it runs: the drop, as a share of the idle
+// count, is what that something costs (200 % = both cores). pidin's times are not used: QNX charges CPU by clock tick,
+// which misreads threads that wake every 10 ms.
 //   cpu_spare [seconds]
 #include <pthread.h>
 

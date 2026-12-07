@@ -1,8 +1,6 @@
 #!/bin/sh
-# Fetches the Khronos OpenMAX IL 1.1.2 headers (as AOSP carries them, Khronos licence in each file)
-# into lib/omxil/, pinned to a commit of platform/frameworks/native and checked by sha256, for
-# app/src/video/VideoDecoder.cpp. The phone's libOmxCore.so is dlopen()ed, so only headers are needed.
-# Not committed. Does no work when every file is there and matches.
+# Fetches the Khronos OpenMAX IL 1.1.2 headers (as AOSP carries them) into lib/omxil/, pinned and sha256-checked.
+# The phone's libOmxCore.so is dlopen()ed, so only headers are needed. Does no work when every file is there and matches.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 URL=https://android.googlesource.com/platform/frameworks/native/+/4f463a6b1de9198963dc6aff74154a504ba3f8f6/headers/media_plugin/media/openmax

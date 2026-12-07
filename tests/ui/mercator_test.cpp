@@ -1,4 +1,4 @@
-// Mercator: run with tests/ui/run.sh
+// Mercator
 #include "Mercator.h"
 
 #include <assert.h>

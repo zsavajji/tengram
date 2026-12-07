@@ -1,4 +1,4 @@
-// Mp4Length edge cases (64-bit and open-ended boxes, unknown lengths, truncated headers, rounding): run with tests/ui/run.sh
+// Mp4Length edge cases (64-bit and open-ended boxes, unknown lengths, truncated headers, rounding)
 #include "Mp4Length.h"
 
 #include <assert.h>

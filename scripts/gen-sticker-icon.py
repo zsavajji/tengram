@@ -1,7 +1,6 @@
-"""Draws app/assets/images/stickers.png, the emoji picker's Stickers button (the user's ask, 2026-11-20: Telegram's sticker
-mark, a rounded square with its bottom right corner peeled, a face and a tongue, in outline). 108 x 108 white on transparent
-(the button shows it at 54 px; 2x for the Classic's and the Q10's density), tinted in QML with ImageView.filterColor, as the
-images of gen-round.py are. Drawn at 4x as a mask and scaled down, so the strokes are anti-aliased.
+"""Draws app/assets/images/stickers.png, the emoji picker's Stickers button: a rounded square with its bottom right
+corner peeled, a face and a tongue, in outline. 108 x 108 white on transparent (shown at 54 px), tinted in QML. Drawn at
+4x and scaled down.
 
     python3 -I scripts/gen-sticker-icon.py app/assets/images
 """

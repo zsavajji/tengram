@@ -1,4 +1,4 @@
-// colors.h (pickColor, kSenders, firstChar, initials): run with tests/ui/run.sh
+// colors.h (pickColor, kSenders, firstChar, initials)
 #include "colors.h"
 
 #include <assert.h>
@@ -22,7 +22,7 @@ int main()
     assert(!strcmp(pick("a"), pick("a")));
     assert(!strcmp(pick("anything", 1), "c0"));       // one colour: always the first
     assert(!strcmp(pick("", 1), "c0"));
-    // The bug the comment names: keys that differ only in their last character must not all share one colour.
+    // Keys that differ only in their last character must not all share one colour.
     const char *tail[] = { "12345@s.whatsapp.net", "12346@s.whatsapp.net", "12347@s.whatsapp.net", "12348@s.whatsapp.net" };
     assert(!strcmp(pick(tail[0]), "c3") && !strcmp(pick(tail[1]), "c0"));
     assert(!strcmp(pick(tail[2]), "c0") && !strcmp(pick(tail[3]), "c3"));

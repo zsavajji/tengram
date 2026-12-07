@@ -1,8 +1,5 @@
-"""Draws the icons of the composer's formatting actions (Composer.qml's context menu; the user, 2026-11-27: the menu showed
-the system's gear for each): format_bold.png (a bold B), format_italic.png (an italic I), format_strike.png (an S struck
-through), format_spoiler.png (an eye struck out), format_mono.png (</>) and format_link.png (two chain links). 81 x 81
-white on transparent, the size of the other action icons (overflow_action.png). Drawn at 4x as a mask and scaled down, so
-the edges are anti-aliased. The letters are the Mac's Georgia (/System/Library/Fonts/Supplemental).
+"""Draws the composer's formatting action icons: format_bold, _italic, _strike, _spoiler, _mono and _link .png, 81 x 81
+white on transparent. Drawn at 4x and scaled down. The letters are the Mac's Georgia (/System/Library/Fonts/Supplemental).
 
     python3 -I scripts/gen-format-icons.py app/assets/images
 """
@@ -52,7 +49,7 @@ def main(out):
     d.rectangle([p(14, 48), p(86, 56)], fill=255)
     save(mask, out, "strike")
 
-    # An eye (two arcs and the pupil) struck out from the top left, the stroke's gap cleared under it.
+    # An eye (two arcs and the pupil) struck out, the stroke's gap cleared under it.
     mask, d = blank()
     d.arc([p(8, 20), p(92, 104)], 200, 340, fill=255, width=W)
     d.arc([p(8, -4), p(92, 80)], 20, 160, fill=255, width=W)
@@ -67,7 +64,7 @@ def main(out):
     d.line([p(58, 20), p(42, 80)], fill=255, width=W)
     save(mask, out, "mono")
 
-    # Two links drawn lying flat, then turned 45 degrees; the right one's end is cleared where it passes under the left's.
+    # Two links lying flat, then turned 45 degrees; the right one's end is cleared where it passes under the left's.
     mask, d = blank()
     d.rounded_rectangle([p(6, 36), p(56, 64)], radius=14 * U, outline=255, width=W)
     d.rectangle([p(40, 30), p(52, 70)], fill=0)

@@ -1,4 +1,4 @@
-// Polls::fill: run with tests/ui/run.sh
+// Polls::fill
 // uses: Polls.cpp
 #include "Polls.h"
 

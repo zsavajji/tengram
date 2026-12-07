@@ -3,11 +3,10 @@
 
   engine_client.py [--host bb10rootx] [--dir /root/tengram/data] [--listen SECONDS] [cmd [json-object]]...
 
-Reads engine.json over ssh, opens a tunnel to the engine's port, says hello, then sends each cmd with the
-fields of the JSON object that follows it (if the next argument starts with "{"), as requests "1", "2", ...
-Every line the engine sends is printed as it arrives, with the seconds since the connection. It stops when
-every reply is in and --listen seconds have passed since (default 0), or when the engine closes the
-connection. Example:
+Reads engine.json over ssh, opens a tunnel to the engine's port, says hello, then sends each cmd with the fields of
+the JSON object that follows it, as requests "1", "2", ... Every line the engine sends is printed as it arrives, with
+the seconds since the connection. It stops when every reply is in and --listen seconds have passed since, or when the
+engine closes the connection. Example:
 
   engine_client.py link.phone '{"phone":"+391234567890"}' --listen 30
 """

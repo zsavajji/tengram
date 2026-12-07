@@ -1,8 +1,7 @@
 #!/bin/sh
-# Fetches Qt 4.8.6's SQLite driver (LGPL) into lib/qtsqlcipher/ and renames its class to QSQLCipherDriver,
-# since the phone's QtSql already has a QSQLiteDriver: the UI links this one on TDLib's SQLCipher amalgamation
-# (ui/sqlcipher/, app/src/core/ChatsDb.cpp). The two files are pinned by sha256; the renamed copies are
-# lib/qtsqlcipher/qsql_sqlcipher.cpp and .h. Not committed. Does no work when they are already there.
+# Fetches Qt 4.8.6's SQLite driver (two files, sha256-pinned) into lib/qtsqlcipher/ and renames its class to
+# QSQLCipherDriver (the phone's QtSql already has a QSQLiteDriver), writing qsql_sqlcipher.cpp and .h. Does no work when
+# they are already there.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$ROOT/lib/qtsqlcipher

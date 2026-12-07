@@ -1,12 +1,7 @@
-"""Draws the map pins of a location into app/assets/images/: map_pin.png (red, #E53935), shown over a location's map in the
-chat (MediaBubble) and over the send-location page's map (LocationPage.qml), and map_pin_live.png (Tengram's blue, #24A1DE)
-for a live location that is still running. And locate.png, the send-location page's "where am I" button: a ring with four
-ticks and a dot, white on transparent, which QML tints as the jump buttons' images.
-
-A pin is a teardrop about 60 px wide and 84 px tall with a white dot in its head and a thin white outline, so it reads on
-any map, standing in the upper half of a 192 x 192 transparent square: the tip of its point (the outline's) is exactly the
-square's centre, so an ImageView centred on a map puts the tip on the map's centre. Each image is drawn at 8x and scaled
-down with LANCZOS. Run by hand when a pin changes:
+"""Draws map_pin.png (red), map_pin_live.png (blue, a running live location) and locate.png (a white ring with four
+ticks and a dot, tinted in QML) into app/assets/images/. A pin is a teardrop with a white dot and outline in the upper
+half of a 192 x 192 transparent square; the tip is exactly the square's centre, so an ImageView centred on a map puts the
+tip on the map's centre. Drawn at 8x and scaled down.
     python3 scripts/gen-pin.py app/assets/images
 """
 import math

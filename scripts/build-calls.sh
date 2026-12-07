@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
-# Cross-build Telegram's call libraries for BlackBerry 10: tg_owt (Telegram's WebRTC) and tgcalls, as static
-# libraries in build/prefix/lib (libtg_owt.a, libtgcalls.a), with build/prefix/calls.flags holding the defines and
-# include paths a program using them compiles with. Then links and strips tests/calls_check, the on-phone check.
-# Run from the Mac after scripts/build-deps.sh (it needs OpenSSL and libopus in build/prefix).
+# Cross-builds tg_owt and tgcalls as static libraries in build/prefix/lib, build/prefix/calls.flags holding the defines
+# and include paths a user compiles with, then links tests/calls_check. Run from the Mac after scripts/build-deps.sh.
 #
 #   scripts/build-calls.sh             fetch (once), patch, build; incremental in build/calls
 #   CLEAN=1 scripts/build-calls.sh     start build/calls over
 #
-# The pins are the pair Telegram Desktop builds (its prepare.py and its tgcalls submodule). The QNX changes are
-# patches/tg_owt/*.patch (and patches/tgcalls/*.patch when there are any). calls/CMakeLists.txt builds both; software
-# video codecs are left out (calls/QnxInterface.cpp's are pass-through), so libvpx, openh264, ffmpeg and libjpeg aren't
-# needed.
+# The QNX changes are patches/tg_owt/*.patch and patches/tgcalls/*.patch. Software video codecs are left out
+# (calls/QnxInterface.cpp's are pass-through): libvpx, openh264, ffmpeg and libjpeg aren't needed.
 set -euo pipefail
 
 readonly TG_OWT_REPO="https://github.com/desktop-app/tg_owt.git"
@@ -26,8 +22,8 @@ build_in_container() {
     local P=/src/build/prefix E=/src/build/calls-empty B=/src/build/calls
     [ "${CLEAN:-}" = 1 ] && rm -rf "$B"
     mkdir -p "$E"
-    # Release with -O2, as the rest of Tengram (CMake's Release is -O3). The video codecs' include paths are an
-    # empty folder: tg_owt asks for them, and nothing that includes them is compiled on QNX.
+    # The video codecs' include paths are an empty folder: tg_owt asks for them, and nothing that includes them is
+    # compiled on QNX.
     cmake -S /src/calls -B "$B" \
         -DCMAKE_TOOLCHAIN_FILE=/opt/bb10-cxx20/share/bb10-cxx20.cmake -DTENGRAM_THIRD_PARTY=/src/third_party \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" \
@@ -39,11 +35,10 @@ build_in_container() {
         { grep -E "error:" /src/build/calls-build.log | head -40; echo "build failed: build/calls-build.log" >&2; exit 1; }
     cp "$B/libtgcalls.a" "$B/tg_owt/libtg_owt.a" "$P/lib/"
 
-    # What a program including tgcalls (and WebRTC) headers needs: tgcalls' own compile flags, as CMake wrote them.
+    # tgcalls' own compile flags, as CMake wrote them.
     local f=$B/CMakeFiles/tgcalls.dir/flags.make
     { grep '^CXX_DEFINES' "$f" | cut -d= -f2-; grep '^CXX_INCLUDES' "$f" | cut -d= -f2-; } | tr '\n' ' ' > "$P/calls.flags"
 
-    # The check: tgcalls on the phone without Telegram (tests/calls_check.cpp).
     local L=$P/lib
     bb10-clang++ -std=c++20 -O2 -mfpu=neon $(cat "$P/calls.flags") /src/tests/calls_check.cpp -o /src/build/calls_check \
         -Wl,--gc-sections $L/libtgcalls.a $L/libtg_owt.a $L/libssl.a $L/libcrypto.a $L/libopus.a \

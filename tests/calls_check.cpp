@@ -1,12 +1,10 @@
-// A whole call on the phone without Telegram: two tgcalls instances, the caller and the callee, with one key and
-// their signalling handed to each other in-process, connect peer to peer over the phone's own network. Each sends a
-// tone (440 Hz and 660 Hz) and measures what it hears. It proves the libraries link and run on QNX and that media
-// flows both ways, and it is the bench for what a call costs: the version, the audio rate and NS/AGC are arguments.
+// A whole call on the phone without Telegram: two tgcalls instances with one key and their signalling handed to each
+// other in-process connect peer to peer. Each sends a tone (440 Hz and 660 Hz) and measures what it hears.
 //   calls_check [seconds [version [rate [ns agc]]]]   (defaults: 26, the newest version, 48000, 1 1)
 // CPU is measured by what it leaves: two spinners at the lowest priority count loops for 5 s before the call and, from
-// 6 s after it starts (connected by then), to the end of the run; the drop is what the two ends took together, in % of
-// one core (one end is about half). Windows under ~10 s vary by several points. QNX
-// charges CPU time by clock tick, which misreads threads waking every 10 ms, so pidin's times aren't used.
+// 6 s after it starts, to the end of the run; the drop is what the two ends took together, in % of one core. Windows
+// under ~10 s vary by several points. QNX charges CPU time by clock tick, which misreads threads waking every 10 ms, so
+// pidin's times aren't used.
 // Exit 0 when both ends reached Established and heard the other's tone.
 #include "tgcalls/FakeAudioDeviceModule.h"
 #include "tgcalls/Instance.h"
@@ -31,8 +29,7 @@ namespace {
 
 int rate = 48000;
 
-// engine/calls.cpp's pacing: each tick due 10 ms after the last was due (the fake device's own fixed 10 ms sleep ran
-// at 90 % of real time on the Q10).
+// Each tick is due 10 ms after the last was due (the fake device's own fixed 10 ms sleep runs slow).
 struct Pace {
   std::int32_t wait_us() {
     const auto now = std::chrono::steady_clock::now();

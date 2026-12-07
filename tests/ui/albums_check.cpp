@@ -1,4 +1,4 @@
-// Albums::find, Telegram's rule: run with tests/ui/run.sh
+// Albums::find, Telegram's rule
 // uses: Albums.cpp
 #include "Albums.h"
 #include <cassert>

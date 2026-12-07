@@ -1,4 +1,4 @@
-// Markup edge cases (escaped, marks, piece, has, slice, between, damaged entities): run with tests/ui/run.sh
+// Markup edge cases (escaped, marks, piece, has, slice, between, damaged entities)
 #include "Markup.h"
 
 #include <assert.h>

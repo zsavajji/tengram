@@ -1,20 +1,6 @@
-"""Draws the chat list's small marks into app/assets/images/: ticks, clock, mute, lock, pin and mic,
-the action bar's record icon, the row menu's pin and mute, the voice bubble's play, pause and
-retry discs, and the Hub item menu's tick_action, markread_action and markunread_action.
-The phone has only the trash can among the info page's and chat menu's icons (user's choice,
-2026-11-01), so these are drawn as action icons too: contacts_action (two people), save_action
-(a floppy disk), block_action (the "forbidden" sign), attach_action (a paperclip), plus_action
-(a plus, which the phone has only beside a contact, a place or an event), megaphone_action and
-help_action (a question mark in a ring, for About), back_action (a thin "<" chevron, the chat
-title bar's Back), next_action (it mirrored, ">", the welcome page's Start messaging), qr_action (a QR code, the number page's Log in
-with QR code) and overflow_action (three vertical dots, the composer's ⋮ column).
-A forwarded card's marks are forward.png and forward_many.png.
-The app's icon, the splash screens and the Hub's item and account glyphs (hub_read2.png, hub_unread2.png,
-hub_account2.png) are not drawn here: they are Tengram's own (scripts/gen-icon.py).
-
-They're white on transparent, so QML tints them with ImageView.filterColor (grey, or the
-primary colour for read). Each is drawn at 8x and scaled down to its size on the Q10: 3 du,
-27 px tall (PLAN.md §7). Run by hand when a mark changes, in the image fetch-emoji.sh builds:
+"""Draws the chat list's small marks, the action icons (*_action.png), the voice bubble's play, pause and retry discs and
+the forward marks into app/assets/images/. White on transparent, tinted in QML with ImageView.filterColor. Drawn at 8x
+and scaled down to 27 px tall (3 du on the Q10). Run in the image fetch-emoji.sh builds:
     docker run --rm -v "$PWD:/src" hyperberry-font python -I /src/scripts/gen-marks.py /src/app/assets/images
 """
 import math
@@ -40,8 +26,7 @@ def save(img, out, name):
 
 
 def action(img, out, name):
-    """A mark as an action icon: 80% of an 81 px box, since the marks carry their own margin.
-    The row menu showed the 27 px marks small beside the system's icons (Q10, 2026-11-01)."""
+    """A mark as an action icon: 80% of an 81 px box, since the marks carry their own margin."""
     B = 81
     box = Image.new("RGBA", (B, B), (0, 0, 0, 0))
     m = img.resize((round(0.8 * B * img.width / img.height), round(0.8 * B)), Image.LANCZOS)
@@ -57,7 +42,7 @@ def main(out):
     save(img, out, "tick")
     action(img, out, "tick")
 
-    # A question mark in a ring: the swipe-down menu's About (the user's choice, 2026-11-07).
+    # A question mark in a ring.
     img, d = canvas(H)
     d.ellipse(pts((0.06, 0.06), (0.94, 0.94)), None, white, w)
     d.arc(pts((0.35, 0.22), (0.65, 0.5)), 180, 70, white, w)
@@ -65,8 +50,7 @@ def main(out):
     d.ellipse(pts((0.44, 0.71), (0.56, 0.83)), white)
     action(img, out, "help")
 
-    # A forward's mark over its card (WhatsApp's "Forwarded"): a shaft curving up and right into a head,
-    # 72 px; two heads for "Forwarded many times".
+    # A shaft curving up and right into a head, 72 px; two heads for "Forwarded many times".
     for name, heads in (("forward", 1), ("forward_many", 2)):
         n = 72 * S
         img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
@@ -79,7 +63,7 @@ def main(out):
             d.line(((x - 0.22) * n, 0.2 * n, x * n, 0.445 * n, (x - 0.22) * n, 0.69 * n), white, lw, joint="curve")
         img.resize((72, 72), Image.LANCZOS).save(f"{out}/{name}.png")
 
-    # The second tick's short stroke starts past the first tick's long one, as WhatsApp draws it.
+    # The second tick's short stroke starts past the first tick's long one.
     img, d = canvas(round(H * 1.3))
     d.line(pts((0.10, 0.52), (0.34, 0.76), (0.82, 0.26)), white, w, joint="curve")
     d.line(pts((0.54, 0.66), (0.64, 0.76), (1.12, 0.26)), white, w, joint="curve")
@@ -99,7 +83,7 @@ def main(out):
     save(img, out, "mute")
     action(img, out, "mute")
 
-    # A padlock: a body with a shackle over it. A closed forum topic's mark in the topics list.
+    # A padlock: a body with a shackle over it.
     img, d = canvas(H)
     d.rectangle(pts((0.2, 0.46), (0.8, 0.9)), white)
     d.arc(pts((0.3, 0.12), (0.7, 0.56)), 180, 360, white, round(0.09 * H * S))
@@ -107,9 +91,9 @@ def main(out):
     d.line(pts((0.7, 0.34), (0.7, 0.5)), white, round(0.09 * H * S))
     save(img, out, "lock")
 
-    # Two envelopes, the Hub item menu's Mark as unread (closed: the flap is a V from the top corners down to about
-    # the middle) and Mark as read (open: the flap stands up over the body as an inverted V, a shallow V inside).
-    # New names, as the Hub caches pictures by file name.
+    # Two envelopes: Mark as unread (closed: the flap is a V from the top corners down to about the middle) and Mark as
+    # read (open: the flap stands up over the body as an inverted V, a shallow V inside). The Hub caches pictures by
+    # file name.
     img, d = canvas(H)
     d.line(pts((0.10, 0.24), (0.90, 0.24), (0.90, 0.80), (0.10, 0.80), (0.10, 0.24)), white, w, joint="curve")
     d.line(pts((0.10, 0.24), (0.5, 0.54), (0.90, 0.24)), white, w, joint="curve")
@@ -164,7 +148,7 @@ def main(out):
     d.line(pts((0.12, 0.5), (0.88, 0.5)), white, o)
     action(img, out, "plus")
 
-    # A megaphone, for Channels (the user's, 2026-11-06): the horn, its grip and one sound wave.
+    # A megaphone: the horn, its grip and one sound wave.
     img, d = canvas(H)
     d.polygon(pts((0.08, 0.40), (0.26, 0.40), (0.70, 0.14), (0.70, 0.86), (0.26, 0.60), (0.08, 0.60)), fill=white)
     d.line(pts((0.22, 0.58), (0.31, 0.88)), white, o)
@@ -187,15 +171,14 @@ def main(out):
         d.ellipse(pts((x - 0.035, y - 0.035), (x + 0.035, y + 0.035)), white)
     action(img.rotate(-45, Image.BICUBIC), out, "attach")
 
-    # A thin "<", as the stock Back: the chat title bar's, now that the page's action bar is hidden.
+    # A thin "<", as the stock Back.
     img, d = canvas(H)
     d.line(pts((0.62, 0.18), (0.30, 0.5), (0.62, 0.82)), white, w, joint="curve")
     action(img, out, "back")
-    # The same chevron turned to ">": the welcome page's Start messaging.
+    # The same chevron turned to ">".
     action(img.transpose(Image.FLIP_LEFT_RIGHT), out, "next")
 
-    # A QR code, for the number page's Log in with QR code (the phone has no such icon): its three finder squares,
-    # a ring round a dot each, and a few modules in the fourth corner.
+    # A QR code: its three finder squares, a ring round a dot each, and a few modules in the fourth corner.
     img, d = canvas(H)
     ring = round(0.07 * H * S)
     for x, y in ((0.06, 0.06), (0.58, 0.06), (0.06, 0.58)):
@@ -205,7 +188,7 @@ def main(out):
         d.rectangle(pts((x, y), (x + 0.12, y + 0.12)), fill=white)
     action(img, out, "qr")
 
-    # Three vertical dots: the composer's ⋮ column, which opens the action menu.
+    # Three vertical dots.
     img, d = canvas(H)
     r = 0.07 * H * S
     for y in (0.22, 0.5, 0.78):
@@ -228,8 +211,7 @@ def main(out):
     d.line(pts((0.36, 0.92), (0.64, 0.92)), white, round(0.07 * H * S))
     save(img, out, "mic")
 
-    # The action bar's record icon: the same microphone, 60% of an 81 px box (the system's action
-    # icons), white on transparent.
+    # The action bar's record icon: the same microphone, 60% of an 81 px box.
     B = 81
     img = Image.new("RGBA", (B * S, B * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -240,8 +222,7 @@ def main(out):
     d.line(m((0.34, 1.0), (0.66, 1.0)), white, round(0.07 * 0.6 * B * S))
     img.resize((B, B), Image.LANCZOS).save(f"{out}/record.png")
 
-    # The chat list's ⋮ Search, Top and Bottom, in the same box: /usr/share/icons has none of
-    # them, and an action with no icon shows a cog (Q10, 2026-10-31).
+    # Search, Top and Bottom, in the same box: an action with no icon shows a cog.
     w = round(0.09 * 0.6 * B * S)
     for name in ("search", "top", "bottom"):
         img = Image.new("RGBA", (B * S, B * S), (0, 0, 0, 0))
@@ -258,7 +239,7 @@ def main(out):
             d.line(m((0.5, tip), (0.78, tip + wing)), white, w)
         img.resize((B, B), Image.LANCZOS).save(f"{out}/{name}.png")
 
-    # The bubble's buttons: a white disc 72 px across (8 du), a dark glyph. Not tinted.
+    # The bubble's buttons: a white disc 72 px across, a dark glyph. Not tinted.
     dark = (0x1a, 0x1a, 0x1a, 255)
     for name in ("play", "pause", "retry"):
         D = 72

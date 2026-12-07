@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""Welcome animation: the classic tangram square springs open into the Tengram icon (the user, 2026-11-21: a Lottie of a
-tangram becoming the icon, "do it with a spring animation"), for WelcomePage.qml's logo.
-
-Writes app/assets/images/welcome.tgs (a gzipped Lottie, as Telegram's stickers are), which StickerPlayer plays through
-rlottie. The icon's geometry is gen-icon.py's, so the last frame is icon(512): every piece lands at rotation 0 on its
-place in the plane, its colour fades from the square's to the icon's, and the blue disc grows behind.
+"""Writes app/assets/images/welcome.tgs, a gzipped Lottie of the classic tangram square springing open into the icon
+(gen-icon.py's geometry, so the last frame is icon(512)). Run: python3 scripts/gen-welcome.py
 """
 import gzip
 import importlib.util
@@ -24,7 +20,7 @@ ZETA, OMEGA = 0.55, 12.0  # the spring: damping ratio, natural frequency (rad/s)
 START = 1.3      # the square's scale against the icon's (1: 198 px of 512)
 FRAMES = 150
 
-# The square from the user's picture, side 2√2 tangram units, y down; colours sampled from it.
+# The classic tangram square, side 2√2 tangram units, y down.
 _S = 2 * math.sqrt(2)
 _P = dict(a=(0, 0), b=(_S, 0), h=(0, _S), j=(_S, _S), d=(_S / 2, _S / 2), i=(_S / 2, _S), e=(_S, _S / 2),
           c=(3 * _S / 4, _S / 4), g=(3 * _S / 4, 3 * _S / 4), f=(_S / 4, 3 * _S / 4))

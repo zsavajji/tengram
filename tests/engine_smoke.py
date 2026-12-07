@@ -3,10 +3,9 @@
 
   engine_smoke.py [--host bb10rootx] [--dir /root/tengram/data] [--batched]
 
-Needs the engine running and logged in. It opens Saved Messages, pages its history, sends a text,
-edits it, deletes it again, and checks a few refusals. --batched also runs one offline/online
-cycle of the delivery mode (and puts the prefs back to auto, 300 s). Exit 0 when every check passed.
-It never logs out and never touches another chat.
+Needs the engine running and logged in. It opens Saved Messages, pages its history, sends a text, edits it, deletes
+it again, and checks a few refusals. --batched also runs one offline/online cycle of the delivery mode (and puts the
+prefs back to auto, 300 s). Exit 0 when every check passed.
 """
 import argparse
 import json

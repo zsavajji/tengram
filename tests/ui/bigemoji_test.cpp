@@ -1,4 +1,4 @@
-// BigEmoji: run with tests/ui/run.sh
+// BigEmoji
 #include "BigEmoji.h"
 
 #include <assert.h>

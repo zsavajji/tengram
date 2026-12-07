@@ -1,8 +1,6 @@
-// tgcalls' platform for BlackBerry 10. Video passes through: no software codec (libvpx, openh264, ffmpeg) is linked, so
-// WebRTC only packetizes the H.264 access units it is handed and depacketizes the ones it receives. The phone's
-// hardware H.264 (the UI's camera encoder and OMX decoder) is where they come from and go to, in the UI process, over
-// the video link (engine/calls.cpp): the capture device "camera" is that link (LinkCapturer; the UI's units come in
-// through pushUnit), the peer's units go to a sink, and the keyframe requests go both ways (calls/QnxVideo.h).
+// tgcalls' platform for BlackBerry 10. Video passes through: no software codec is linked, so WebRTC only packetizes the
+// H.264 access units it is handed (the capture device "camera" is the UI's, through pushUnit) and depacketizes the ones
+// it receives (they go to a sink). Keyframe requests go both ways.
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -32,7 +30,7 @@ namespace qnx {
 namespace {
 
 // ponytail: one call at a time, so one log, one sink, one capturer and one keyframe request for the whole process; two
-// calls at once would need them per call (a call's id through the factories). The engine takes one call at a time.
+// calls at once would need them per call (a call's id through the factories).
 std::mutex g_log_mutex;
 std::function<void(const std::string &)> g_log;  // guarded by g_log_mutex
 std::mutex g_sink_mutex;
@@ -41,10 +39,9 @@ std::mutex g_requests_mutex;
 std::function<void()> g_keyframe_requests;  // guarded by g_requests_mutex, which is held while it runs
 std::mutex g_rates_mutex;
 std::function<void(int)> g_target_rates;  // guarded by g_rates_mutex, which is held while it runs
-// The UI's decoder lost its place: the next unit the decoder is given answers with a keyframe request.
+// The UI's decoder lost its place: the next unit given to the decoder is answered with a keyframe request.
 std::atomic<bool> g_peer_keyframe{false};
-// The size of the units pushUnit gets: the UI's camera says (setCameraSize) each time it starts, and a unit carries the
-// size it came at. 640x480 until told. (Not read from the SPS: the record would have to be parsed for it.)
+// The size of the units pushUnit gets (setCameraSize); 640x480 until told. Not read from the SPS, which would need parsing.
 std::atomic<int> g_camera_width{640}, g_camera_height{480};
 
 void logf(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -60,8 +57,8 @@ void logf(const char *fmt, ...) {
   }
 }
 
-// The one video format: H.264 as the phone's hardware makes it (constrained baseline, level 3.1, one NAL unit per
-// packet or fragmented). Telegram's apps offer the same.
+// The one video format: H.264 as the phone's hardware makes it (constrained baseline, level 3.1). Telegram's apps offer
+// the same.
 webrtc::SdpVideoFormat h264Format() {
   return webrtc::SdpVideoFormat(
       "H264", {{"profile-level-id", "42e01f"}, {"level-asymmetry-allowed", "1"}, {"packetization-mode", "1"}});
@@ -88,8 +85,6 @@ struct Window {
   std::size_t bytes = 0;
   std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 };
-
-// ---- the frames WebRTC is given: an access unit in a native buffer, for the pass-through encoder
 
 class EncodedBuffer : public webrtc::VideoFrameBuffer {
  public:
@@ -152,8 +147,6 @@ class EncodedSource : public rtc::AdaptedVideoTrackSource {
   }
 };
 
-// ---- the camera: the UI's, over the video link. Its units come in through pushUnit, on the link's reader thread.
-
 webrtc::VideoRotation rotationOf(int degrees) {
   switch (degrees) {
     case 90:
@@ -167,6 +160,7 @@ webrtc::VideoRotation rotationOf(int degrees) {
   }
 }
 
+// The camera's units come in through pushUnit, on the video link's reader thread.
 class LinkCapturer;
 std::mutex g_capturer_mutex;
 LinkCapturer *g_capturer = nullptr;  // the process's current capturer; guarded by g_capturer_mutex
@@ -202,7 +196,7 @@ class LinkCapturer final : public VideoCapturerInterface {
     return rotation_;
   }
 
-  // With g_capturer_mutex held, on the pushing thread: pushUnit's arguments; the frame is the unit in a native buffer.
+  // Called with g_capturer_mutex held, on the pushing thread; the frame is the unit in a native buffer.
   void push(const std::uint8_t *data, std::size_t size, bool keyframe, int rotation) {
     if (!active_ || size == 0) {
       return;
@@ -229,8 +223,6 @@ class LinkCapturer final : public VideoCapturerInterface {
   std::atomic<bool> active_{false};
   std::atomic<int> rotation_{0};  // degrees clockwise, 0, 90, 180 or 270: the last unit's
 };
-
-// ---- the pass-through encoder: the unit WebRTC was given is the encoded frame
 
 class PassthroughEncoder final : public webrtc::VideoEncoder {
  public:
@@ -263,8 +255,8 @@ class PassthroughEncoder final : public webrtc::VideoEncoder {
       return WEBRTC_VIDEO_CODEC_UNINITIALIZED;
     }
     const auto &unit = *static_cast<const EncodedBuffer *>(buffer.get());
-    // WebRTC wants a keyframe (a new receiver, a lost packet) and this unit is not one: the camera is asked for one,
-    // once for each run of delta units. This one goes out as it is.
+    // WebRTC wants a keyframe and this unit is not one: the camera is asked for one, once for each run of delta units.
+    // This unit goes out as it is.
     if (unit.keyframe()) {
       pending_ = false;
     } else if (types &&
@@ -309,7 +301,7 @@ class PassthroughEncoder final : public webrtc::VideoEncoder {
   void SetRates(const RateControlParameters &parameters) override {
     target_kbps_ = static_cast<unsigned>(parameters.target_bitrate.get_sum_kbps());
     fps_ = parameters.framerate_fps;
-    // The UI's camera follows it (the engine passes it on over the video link).
+    // The UI's camera follows it, over the video link.
     std::lock_guard<std::mutex> lock(g_rates_mutex);
     if (g_target_rates) {
       g_target_rates(static_cast<int>(parameters.target_bitrate.get_sum_bps()));
@@ -334,8 +326,6 @@ class PassthroughEncoder final : public webrtc::VideoEncoder {
   double fps_ = 0;
 };
 
-// ---- the pass-through decoder: the unit WebRTC assembled goes to the sink; a black frame stands in for the picture
-
 class PassthroughDecoder final : public webrtc::VideoDecoder {
  public:
   using webrtc::VideoDecoder::Decode;
@@ -358,7 +348,7 @@ class PassthroughDecoder final : public webrtc::VideoDecoder {
         g_sink(image.data(), image.size(), key, rotation_, width_, height_);
       }
     }
-    // WebRTC's receive statistics and sinks count decoded frames.
+    // A black frame stands in for the picture: WebRTC's receive statistics and sinks count decoded frames.
     if (!black_) {
       black_ = webrtc::I420Buffer::Create(16, 16);
       webrtc::I420Buffer::SetBlack(black_.get());
@@ -406,8 +396,6 @@ class PassthroughDecoder final : public webrtc::VideoDecoder {
   Window window_;
   int rotation_ = 0, width_ = 0, height_ = 0;
 };
-
-// ---- the factories
 
 class Encoders final : public webrtc::VideoEncoderFactory {
  public:

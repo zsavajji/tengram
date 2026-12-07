@@ -1,13 +1,4 @@
-"""Derives HyperBerry's emoji font from Google's Noto Color Emoji (PLAN.md §7, step 0.7).
-
-Cascades draws text with Monotype iType, which loads a font through a FontFaceRule but
-applies none of its GSUB. On the Q10 the original took 15 s and 177 MB to draw. So:
-  - keep only the glyphs the cmap reaches: the sequence glyphs need GSUB (user, 2026-10-29:
-    no substitutions), and so does nothing else
-  - drop the cmap below U+0100 (digits, #, *, space, (c), (R)), so text never takes them from
-    here instead of Slate Pro; the keycap's combining frame U+20E3 draws nothing
-  - write each code point's bitmap as a CELL px PNG for the picker, from the original size
-  - scale every colour bitmap from the font's 109 ppem down to PPEM, near the drawn size
+"""Derives HyperBerry's emoji font and the picker's one-PNG-per-code-point folder from Noto Color Emoji.
 
     build-emoji-font.py <NotoColorEmoji.ttf> <HyperBerryEmoji.ttf> <png folder>
 """
@@ -19,12 +10,14 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from PIL import Image
 
-CELL = 81  # the picker's cell image: 81 px on the Passport (1440 px), drawn at 54 (6 du) on the Q10
+CELL = 81  # the picker's cell image, px
 
-PPEM = 32  # the size Cascades draws emoji in body text on the Q10 (measured 2026-10-29)
+PPEM = 32  # the size Cascades draws emoji in body text
 
 
 def main(src, dst, pngs):
+    # Cascades applies none of the font's GSUB (the original is slow and large to draw): only the glyphs the cmap
+    # reaches stay, and the cmap below U+0100 (digits, #, *, space, (c), (R)) goes so text takes them from Slate Pro.
     font = TTFont(src)
     options = subset.Options()
     options.layout_features = []
@@ -33,9 +26,8 @@ def main(src, dst, pngs):
     sub = subset.Subsetter(options)
     sub.populate(unicodes=[u for u in font.getBestCmap() if u >= 0x100])
     sub.subset(font)
-    # U+20E3, the keycap's frame, is a combining mark: with no GSUB to join it to its digit it
-    # drew over the text before it, and the system has no glyph for it (a "?" box; Q10,
-    # 2026-10-31). It takes ZWJ's glyph instead, empty and zero-wide, so "1️⃣" draws as "1".
+    # U+20E3, the keycap's frame, is a combining mark: with no GSUB it draws over the text before it, and the system
+    # has no glyph for it. It takes ZWJ's glyph, empty and zero-wide.
     for table in font["cmap"].tables:
         table.cmap[0x20E3] = table.cmap[0x200D]
 

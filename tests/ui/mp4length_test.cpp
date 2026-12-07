@@ -1,6 +1,6 @@
 // Mp4Length against files written here: a plain MP4 (moov after mdat, mvhd version 1), a fragmented one (mvhd 0,
 // the length in mvex's mehd), and junk.
-// Run with tests/ui/run.sh. Built by hand with a path as its argument, it prints that file's length instead.
+// Built by hand with a path as its argument, it prints that file's length instead.
 #include "Mp4Length.h"
 
 #include <assert.h>

@@ -1,11 +1,6 @@
 """Draws the download ring's 25 frames into app/assets/images/ring/ring_00.png to ring_24.png (frame k is k/24
-filled), for MediaBubble: a photo, video or file being fetched shows a ring that fills, with a small cross
-inside (a tap cancels). meegram2's paintProgress, scaled up: a track of white at alpha 0x60, an arc of white from
-twelve o'clock clockwise, 3 px of a 32 px ring becoming 9 px of 88. The cross is a third of the ring wide, in the
-same stroke.
-
-They're white on transparent, so a file's bubble tints them with ImageView.filterColor (the theme's text colour).
-Each is drawn at 4x and scaled down to 96 x 96. Run by hand when the look changes:
+filled): a track of white at alpha 0x60, an arc of white from twelve o'clock clockwise, and a cross a third of the ring
+wide in the same stroke. White on transparent, tinted in QML. Drawn at 4x and scaled down to 96 x 96.
     python3 -I scripts/gen-ring.py app/assets/images/ring
 """
 import math

@@ -1,4 +1,4 @@
-// Albums::find edge cases (empty, one row, runs next to each other, every breaker): run with tests/ui/run.sh
+// Albums::find edge cases (empty, one row, runs next to each other, every breaker)
 // uses: Albums.cpp
 #include "Albums.h"
 

@@ -1,4 +1,4 @@
-// sizes.h (sizeText): run with tests/ui/run.sh
+// sizes.h (sizeText)
 #include "sizes.h"
 
 #include <assert.h>

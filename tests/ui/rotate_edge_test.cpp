@@ -1,4 +1,4 @@
-// Nv12Rotate edge cases (turn counts past 3, four turns, minimal sizes, centreCrop corners): run with tests/ui/run.sh
+// Nv12Rotate edge cases (turn counts past 3, four turns, minimal sizes, centreCrop corners)
 #include "Nv12Rotate.h"
 
 #include <assert.h>

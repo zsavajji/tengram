@@ -95,12 +95,10 @@ def placed():
 
 
 def glyph(px, top, foot=None, fill=0.7, gap=0.04, out=None):
-    """The icon in one colour, for the Hub: the app icon's disc with the plane cut out of it (the user,
-    2026-11-17: inverted, the plane a cutout of the circle), an RGBA image px square, the disc `fill` of the
-    box. `top` is its colour, fading straight down to `foot` when given, as the system's glyphs do. `gap` is
-    the cut between the pieces as a share of the plane's width: wider than the app icon's, or it closes up at
-    this size. HyperBerry's recipe (../hyperberry/scripts/gen-icons.py, app_icon with mono): drawn large,
-    scaled down, painted flat over the shape and pasted with no mask, since a masked paste darkens the edges."""
+    """The icon in one colour, for the Hub: the app icon's disc with the plane cut out of it, an RGBA image px square,
+    the disc `fill` of the box. `top` is its colour, fading straight down to `foot` when given. `gap` is the cut between
+    the pieces as a share of the plane's width: wider than the app icon's, or it closes up at this size. Painted flat
+    over the shape and pasted with no mask, since a masked paste darkens the edges."""
     from PIL import Image, ImageDraw
     k = 4  # 512 * 4: drawn large
     n = SIZE * k
@@ -128,8 +126,7 @@ def glyph(px, top, foot=None, fill=0.7, gap=0.04, out=None):
 
 
 def icon(px):
-    """The app icon as an RGBA image px square: what assets/icon.svg draws, by Pillow (so no browser is needed
-    to rasterise it), at four times the size and scaled down."""
+    """The app icon as an RGBA image px square: what assets/icon.svg draws, at four times the size and scaled down."""
     from PIL import Image, ImageDraw
     k = 4
     n = SIZE * k
@@ -148,11 +145,10 @@ def icon(px):
 
 
 def app_images(folder):
-    """The home screen's icon in every size BB10 picks from (the Q10 takes 90), and the launch screen for each
-    screen a portrait app can meet (Q10 and Classic, Z30, Z10, Passport): the icon on black, 30 % of the width,
-    as HyperBerry's (../hyperberry/scripts/gen-icons.py)."""
+    """The home screen's icon in every size BB10 picks from, and the launch screen for each screen size: the icon on
+    black, 30 % of the width."""
     from PIL import Image
-    # 288 is not the home screen's: WelcomePage.qml's logo, 32 du on the Q10.
+    # 288 is not the home screen's: the welcome page's logo.
     for px in (86, 90, 96, 110, 144, 288):
         icon(px).save(folder / f"icon-{px}.png")
     for w, h in ((720, 720), (720, 1280), (768, 1280), (1440, 1440)):
@@ -164,13 +160,13 @@ def app_images(folder):
 
 
 def hub_glyphs(folder):
-    """What the engine's Hub account names (engine/hub_qnx.cpp), 81 px as the Hub draws them. The Hub tints
-    nothing: the engine swaps the file. Colours as HyperBerry sampled them from the Q10's own glyphs."""
+    """The Hub account's glyphs, 81 px as the Hub draws them. The Hub tints nothing: the engine swaps the file. Colours
+    sampled from the Q10's own glyphs."""
     glyph(81, (0x9E, 0x9E, 0x9E, 255), (0x81, 0x81, 0x81, 255), out=folder / "hub_read2.png")     # a read item
     glyph(81, (0xFF, 0xD9, 0x1C, 255), (0xE0, 0xB2, 0x17, 255), out=folder / "hub_unread2.png")   # an unread one
     # The account's own, which the lock screen and the instant preview draw: white, larger, no fade.
     glyph(81, (255, 255, 255, 255), fill=0.9, out=folder / "hub_account2.png")
-    # The Active Frame's idle glyph, as HyperBerry's cover_glyph.png: white, 64 px, no fade; cover.qml tints it.
+    # The Active Frame's idle glyph: white, 64 px, no fade; tinted in QML.
     glyph(64, (255, 255, 255, 255), fill=1.0, out=folder / "cover_glyph.png")
 
 

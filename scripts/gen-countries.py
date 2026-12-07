@@ -1,9 +1,8 @@
-"""Writes app/assets/countries.js for the linking page's country picker (step 2.3): every region
-libphonenumber knows, with its calling code, its national prefix (the 0 of "07911…" that goes
-after +44; Italy keeps its 0, so it has none), its names in English and Italian, and whether
-it's the main region of its code (US for +1, RU for +7, GB for +44).
+"""Writes app/assets/countries.js for the country picker: every region libphonenumber knows, with its calling code,
+national prefix (the 0 of "07911…" that goes after +44; Italy keeps its 0, so it has none), English and Italian names,
+and whether it's the main region of its code (US for +1).
 
-Run by hand to refresh the data, in a pinned image:
+Run in a pinned image:
     docker run --rm -v "$PWD:/src" python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159 \\
         sh -c 'pip install -q --root-user-action=ignore phonenumbers==9.0.42 &&
                python -I /src/scripts/gen-countries.py /src/app/assets/countries.js'

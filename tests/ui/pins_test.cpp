@@ -1,4 +1,4 @@
-// Pins::summary and Pins::previews, over an in-memory sqlite: run with tests/ui/run.sh
+// Pins::summary and Pins::previews, over an in-memory sqlite
 // uses: Pins.cpp
 // ChatsDb::open (ChatsDb.cpp includes EngineLink.h) and MediaData::kindName (MediaData.cpp includes bb/cascades/Image) are
 // stubbed here, so the kind names below are the stub's, not the app's.

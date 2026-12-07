@@ -1,16 +1,7 @@
-"""Draws the chat page's wallpaper into app/assets/images/: wall_dark.png and wall_bright.png (the user's
-ask, 2026-11-18: Telegram's doodle wallpaper behind the cards). Each is 512x512, opaque, and tiles without a
-seam: ChatPage.qml repeats it with an ImagePaintDefinition, and Cascades repeats only power-of-two images.
-
-The doodles are our own thin line drawings, not Telegram's artwork: speech bubbles, squares, stars, hearts,
-envelopes, music notes, clouds, smiley faces, plus signs and dots, 40 to 70 px, 3 px lines with round joins,
-each turned by up to 30 degrees. They sit where a fixed seed (random.Random(10)) puts them, no two closer than
-MIN px (the wrap-around distance, so the tile's edges keep the gap too). A doodle that crosses an edge is
-drawn again at +-512 px, so the other side of the tile has its other half. The lines are a step off the base
-colour: the wallpaper is felt, not read. Both themes use the same places.
-
-Drawn at 4x on a canvas padded by the filter's reach, scaled down with LANCZOS and cropped. Run by hand when
-the wallpaper changes, in the image fetch-emoji.sh builds (or anywhere with Pillow):
+"""Draws the chat page's wallpaper into app/assets/images/: wall_dark.png and wall_bright.png, 512x512, opaque, tiling
+without a seam (Cascades repeats only power-of-two images). Thin line doodles placed by a fixed seed, no two closer than
+MIN px (wrap-around distance); a doodle across an edge is drawn again at +-512 px. Run in the image fetch-emoji.sh
+builds (or anywhere with Pillow):
     docker run --rm -v "$PWD:/src" hyperberry-font python -I /src/scripts/gen-wall.py /src/app/assets/images
 """
 import math
@@ -21,7 +12,7 @@ from PIL import Image, ImageDraw
 
 N = 512  # the tile
 S = 4  # supersampling
-PAD = 16  # the canvas's margin in supersampled px: more than LANCZOS reaches (3 px * S), so the edge is filtered as the middle
+PAD = 16  # the canvas's margin in supersampled px: more than LANCZOS reaches, so the edge is filtered as the middle
 MIN = 75  # the least distance between two doodles' centres
 LINE = 3 * S  # line width
 M = int(1.6 * 70 * S)  # a doodle's square, big enough for 70 px turned

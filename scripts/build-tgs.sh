@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
-# Animated stickers (docs/stickers-plan.md, G1): rlottie built by clang into build/prefix/lib/libtgs.so, which
-# exports rlottie's C API only (tests/tgs.map) with libc++ linked in statically, so the UI's gcc 4.8 C++ never meets
-# it; then tests/tgs_check, plain C built by the NDK's qcc as the UI is, linked against libtgs.so.
+# Builds rlottie with clang into build/prefix/lib/libtgs.so, which exports rlottie's C API only (tests/tgs.map) with
+# libc++ linked in statically, so the UI's gcc 4.8 C++ never meets it; then tests/tgs_check, plain C built by qcc.
 #
 #   scripts/build-tgs.sh            fetch rlottie (once), build; incremental in build/rlottie
 #   CLEAN=1 scripts/build-tgs.sh    start build/rlottie over
 #
-# rlottie is Telegram Desktop's fork, at the pin below: Samsung's (ea06d2f) left parts of stickers out (nothing of
-# location.tgs after frame 33). Options: no image-loader plugin (dlopen), no render thread (a sticker renders on the
-# caller's thread), no cache; NEON on (the fork's default is off), pixman's asm assembled apart. LOT_BUILD makes the
-# C API visible in a static build. -O3 measured no faster than -O2 (2026-11-20). LOTTIE_THREAD_SAFE: without the render
-# thread, every render in the process shares one outline and stroker (vraster.cpp's RleTaskScheduler), and the UI draws
-# stickers on several threads at once (PreviewMaker's two jobs, the picker's grid, StickerPlayer): two at a time aborted
-# the UI in lottie_animation_render (Q10, 1.0.3.131, a chat of one-emoji stickers). With it each render has its own.
+# rlottie is Telegram Desktop's fork: Samsung's leaves parts of stickers out. No image-loader plugin (dlopen), no
+# render thread (a sticker renders on the caller's thread), no cache; NEON on (the fork's default is off). LOT_BUILD
+# makes the C API visible in a static build. LOTTIE_THREAD_SAFE: without the render thread every render shares one
+# outline and stroker, and the UI renders stickers on several threads at once, which aborts; with it each render has its own.
 set -euo pipefail
 
 readonly RLOTTIE_REPO="https://github.com/desktop-app/rlottie.git"
@@ -35,16 +31,15 @@ build_rlottie() {
         -DLOTTIE_MODULE=OFF -DLOTTIE_THREAD=OFF -DLOTTIE_CACHE=OFF -DLOTTIE_TEST=OFF -DLOTTIE_DISABLE_ARM_NEON=OFF >/dev/null
     cmake --build "$B" --target rlottie -- -j"$JOBS" > /src/build/rlottie-build.log 2>&1 ||
         { grep -E "error" /src/build/rlottie-build.log | head -40; echo "build failed: build/rlottie-build.log" >&2; exit 1; }
-    # pixman's NEON fills (vdrawhelper_neon.cpp calls two): GNU as macros that clang's assembler rejects, so the
-    # armnto GNU as assembles them, as rlottie's ARCH=arm would with gcc.
+    # pixman's NEON fills are GNU as macros that clang's assembler rejects: the armnto GNU as assembles them.
     local X=/src/third_party/rlottie/src/vector/pixman
     bb10-clang -E -x assembler-with-cpp -I"$X" "$X/pixman-arm-neon-asm.S" > "$B/pixman-neon.s"
     /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-as -meabi=5 -march=armv7-a -mfpu=neon -mfloat-abi=softfp "$B/pixman-neon.s" -o "$B/pixman-neon.o"
     bb10-clang++ -shared -o "$L/libtgs.so" -Wl,-soname,libtgs.so "$B/pixman-neon.o" \
         -Wl,--whole-archive "$B/librlottie.a" -Wl,--no-whole-archive -Wl,--version-script=/src/tests/tgs.map -lm
     /opt/bb10-toolchain/bin/arm-unknown-nto-qnx6.5.0eabi-strip "$L/libtgs.so"
-    # The same check with rlottie linked in: a program started over ssh can't map a library outside the system's
-    # trusted file system (mmap of its code fails, EPERM, even after pathtrust), while a bar's native/lib loads.
+    # The same check with rlottie linked in: a program started over ssh can't map our .so (mmap EPERM, even after
+    # pathtrust); a bar's native/lib loads.
     bb10-clang -O2 -mfpu=neon -I/src/third_party/rlottie/inc -c /src/tests/tgs_check.c -o "$B/tgs_check.o"
     bb10-clang++ -o /src/build/tgs_check_static "$B/tgs_check.o" "$B/pixman-neon.o" "$B/librlottie.a" \
         /opt/bb10-sdk/target/qnx6/armle-v7/usr/lib/libz.so -lm

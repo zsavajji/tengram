@@ -1,9 +1,7 @@
 #!/bin/sh
-# Builds build/tengram.bar: the engine with the Telegram API id and hash compiled in (engine/build.sh), the UI
-# (scripts/build-ui.sh), the memory addon (../rlimit-patch, copied to build/headless-mem.zip) and the spawn helper
-# tg-install-patcher (app/helper), then the package, unsigned, with all of them (app/bar-descriptor.xml). Each package
-# gets the next build id from build/buildid.txt: the installer keeps the old app when Package-Version is the same.
-# TG_API_ID and TG_API_HASH come from the environment, else from .tg-keys at the repo's root (gitignored, the user's).
+# Builds the unsigned build/tengram.bar: engine, UI, ../rlimit-patch's headless-mem.zip and the tg-install-patcher helper.
+# Each package takes the next id from build/buildid.txt: the installer keeps the old app when Package-Version is the same.
+# TG_API_ID and TG_API_HASH come from the environment, else from .tg-keys at the repo's root.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 IMAGE=${BB10_NDK_IMAGE:-yamsergey/bb10-ndk:0.6}
@@ -18,8 +16,7 @@ if [ -z "${TG_API_ID-}" ] || [ -z "${TG_API_HASH-}" ]; then
 fi
 "$ROOT/engine/build.sh" >/dev/null
 "$ROOT/scripts/build-ui.sh" >/dev/null
-# The app offers the headless-mem addon (app/src/settings/MemoryPatch.cpp, docs/headless-cap.md). The docker mount below
-# covers only this project, so the zip has to be a real copy.
+# The docker mount below covers only this project, so the zip has to be a real copy.
 if [ ! -x "$ROOT/../rlimit-patch/build.sh" ]; then
 	echo "build-app.sh: ../rlimit-patch is missing: the package bundles its headless-mem.zip" >&2
 	exit 2

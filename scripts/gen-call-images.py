@@ -1,12 +1,5 @@
-"""Draws the call screen's images (step 7.4) into app/assets/images/, in the stock BB10 Phone
-app's look (measured from the user's screenshots, 720x720, 1 du = 9 px) but square, as Tengram's buttons
-are: call_bg (the gradient with the default-contact silhouette), call_fade (a photo's fade to black),
-call_track (the answer bar: a rectangle, a bracket at each end in the primary colour and in red, the red
-handset, the chevrons; 665x148), call_knob and call_btn (the square knob and button) and the white
-glyphs call_message, call_speaker, call_mute, call_unmute and call_end, which QML tints with
-ImageView.filterColor. Everything is drawn at 8x and scaled down. The hint's (Hint.qml, the lock
-screen's tutorial look) are call_hint_info (the white disc with the italic "i") and call_hint_chevrons
-(two white chevrons pointing up, turned in QML). Run by hand when one changes:
+"""Draws the call screen's images (call_*.png, 720x720 layout) into app/assets/images/ in the stock BB10 Phone app's
+look, square. The white glyphs are tinted in QML with ImageView.filterColor. Drawn at 8x and scaled down.
     python3 -I scripts/gen-call-images.py [app/assets/images]
 """
 import colorsys
@@ -39,8 +32,7 @@ def sc(*xy):
 
 
 def handset(w, h, color):
-    """A phone handset lying flat: an arch with a pad at each end, hanging down (the hang-up
-    one); returned at 8x. Rotated 135 degrees it is the answer one."""
+    """A phone handset lying flat: an arch with a pad at each end, hanging down; returned at 8x."""
     img, d = new(w, h)
     d.ellipse(sc(0, 0, w, 2 * h), color)
     d.rectangle(sc(0, 0.78 * h, w, 2 * h), CLEAR)
@@ -69,16 +61,14 @@ def lerp(table, y):
     return table[-1][1:]
 
 
-# The silhouette's colour (y, r, g, b), measured from the stock screen; its shape is in background().
+# The silhouette's colour (y, r, g, b).
 SHADE = [(0, 0x45, 0x41, 0x52), (190, 0x45, 0x41, 0x52), (192, 0x43, 0x3f, 0x50), (224, 0x3f, 0x3b, 0x4a),
          (256, 0x38, 0x36, 0x43), (288, 0x32, 0x2f, 0x3a), (320, 0x2b, 0x28, 0x33), (352, 0x23, 0x22, 0x2a),
          (368, 0x1e, 0x1d, 0x23), (384, 0x1a, 0x19, 0x1f)]
 
 
 def accent(rgb):
-    """The stock screen's purple turned to Tengram's primary colour, #24A1DE (HyperBerry's rule, for its
-    green, the user's ask of 2026-11-07): its hue, with the stock colour's own saturation and brightness
-    kept."""
+    """The stock screen's purple turned to the primary colour's hue, its saturation and brightness kept."""
     h, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in rgb])
     hue = colorsys.rgb_to_hsv(*[c / 255 for c in PRIMARY])[0]
     return tuple(c * 255 for c in colorsys.hsv_to_rgb(hue, s, v))
@@ -90,8 +80,7 @@ def gradient(y):
 
 
 def background(out):
-    """The stock #1b132a in the primary colour's hue, flat to y 300, then linear to black at 510; the
-    default-contact silhouette fades into it."""
+    """The gradient, flat to y 300 then linear to black at 510; the default-contact silhouette fades into it."""
     W = 720
     bg = Image.new("RGB", (W, W))
     sil = Image.new("RGB", (W, W))
@@ -107,9 +96,6 @@ def background(out):
             c = tuple(a + k * h for a, h in zip(g, accent((13, 12, 16))))
         ImageDraw.Draw(bg).line((0, y, W, y), tuple(round(v) for v in g))
         ImageDraw.Draw(sil).line((0, y, W, y), tuple(round(v) for v in c))
-    # The shape, fitted to the stock outline's rows: a flat-topped skull (190 px wide 9 px below
-    # its top at 87; corners of 80, a dome as the stock one), the jaw rounding into the neck (418-578 at y 352, 432-563 at
-    # 362: corners of 110), the ears, the neck, and the shoulders' wide curve (305-695 at y 465).
     m, d = new(W, W)
     d.rounded_rectangle(sc(380, 87, 617, 300), 80 * S, WHITE)
     d.rounded_rectangle(sc(380, 160, 617, 380), 110 * S, WHITE)
@@ -146,8 +132,7 @@ def shade(rgb, k):
 
 
 def bracket(d, x0, color, left):
-    """An end's marking, straight where HyperBerry's was an arc: a 4 px line along the end cell's top,
-    bottom and outer side (the cell is 148 px wide, as the track is high)."""
+    """An end's marking: a 4 px line along the end cell's top, bottom and outer side (the cell is 148 px wide)."""
     x1 = x0 + 148
     d.rectangle(sc(x0, 0, x1, 4), color)
     d.rectangle(sc(x0, 144, x1, 148), color)
@@ -158,18 +143,18 @@ def track(out):
     W, H = 665, 148
     img, d = new(W, H)
     d.rectangle(sc(0, 0, W, H), hexa("#1e1e1e"))
-    answer, red = hexa("#%02x%02x%02x" % PRIMARY), hexa("#e83838")  # answer in the primary colour (the user's ask)
+    answer, red = hexa("#%02x%02x%02x" % PRIMARY), hexa("#e83838")
     bracket(d, 0, answer, True)
     bracket(d, W - 148, red, False)
     put(img, handset(85, 32, hexa("#f83030")), 583, 74)
     # Brighter toward the middle on the answer side, dimmer away from it on the red.
-    chevrons(d, 168, [shade(PRIMARY, k) for k in (0.4, 0.6, 0.83)], True)  # the primary at 40, 60 and 83 %, as the stock's
+    chevrons(d, 168, [shade(PRIMARY, k) for k in (0.4, 0.6, 0.83)], True)
     chevrons(d, 413, ["#983e3d", "#753132", "#592527"], False)
     save(img, out, "call_track")
 
 
 def knob(out):
-    """A square, in the three layers the round one had: light rim, dark ring, grey face."""
+    """Light rim, dark ring, grey face."""
     img, d = new(110, 110)
     d.rectangle(sc(0, 0, 110, 110), hexa("#e8e8e8"))
     d.rectangle(sc(4, 4, 106, 106), hexa("#1e1e1e"))
@@ -218,7 +203,7 @@ def mute(out):
 
 
 def unmute(out):
-    """The mic without its slash: what the Mute toggle shows while muted, as the stock one does."""
+    """The mic without its slash: what the Mute toggle shows while muted."""
     save(mic()[0], out, "call_unmute")
 
 
@@ -227,8 +212,7 @@ def end(out):
 
 
 def brush(d, p0, p1, p2, w0, w1, color):
-    """A stroke along the quadratic curve p0, p1, p2 (final px), its width going from w0 to w1: round
-    dabs close together, the way a pen's thick and thin strokes are."""
+    """A stroke along the quadratic curve p0, p1, p2 (final px), its width going from w0 to w1."""
     steps = 240
     for i in range(steps + 1):
         t = i / steps
@@ -239,9 +223,8 @@ def brush(d, p0, p1, p2, w0, w1, color):
 
 
 def hint_info(out):
-    """The hint's badge, 96x96: a white disc with a serif italic lowercase i in #66661F. Drawn by
-    hand (no font here): a slanted stem, the flag at its top left, the foot's hook to the right and
-    the dot, each a brushstroke thick where a pen's would be and thin at its end."""
+    """The hint's badge, 96x96: a white disc with a serif italic lowercase i in #66661F, drawn by hand (no font here)
+    as brushstrokes."""
     img, d = new(96, 96)
     ink = hexa("#66661F")
     d.ellipse(sc(0, 0, 96, 96), WHITE)
@@ -255,8 +238,7 @@ def hint_info(out):
 
 
 def hint_chevrons(out):
-    """Two white chevrons stacked, pointing up, as the lock screen's tutorial hints have; 110x110, so
-    that turned a quarter it keeps its box."""
+    """Two white chevrons stacked, pointing up; 110x110, so that turned a quarter it keeps its box."""
     img, d = new(110, 110)
     for top in (9, 49):
         pts = sc(8, top + 41, 55, top, 102, top + 41)

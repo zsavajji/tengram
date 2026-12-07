@@ -1,5 +1,5 @@
-// MemoryPatch where there is no root helper (this container): the constructor's state and the refusals. The install
-// itself needs the phone. Run with tests/ui/run.sh
+// MemoryPatch where there is no root helper: the constructor's state and the refusals. The install itself needs the
+// phone.
 // uses: MemoryPatch.cpp
 // moc: MemoryPatch.h
 #include "MemoryPatch.h"

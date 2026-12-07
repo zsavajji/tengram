@@ -1,8 +1,6 @@
-"""Draws app/assets/images/discuss.png, a channel's Discuss button in the chat's bottom bar (the user's ask, 2026-11-25: the
-"double bubble", as Telegram's): two speech bubbles, the one behind in outline at the top left, the one in front filled at
-the bottom right with a clear gap around it, each with its tail at its outer bottom corner. 81 x 81 white on transparent,
-the size of the bar's other icons (overflow_action.png), tinted in QML with ImageView.filterColor. Drawn at 4x as a mask
-and scaled down, so the edges are anti-aliased.
+"""Draws app/assets/images/discuss.png, the channel Discuss button's double bubble: one outlined behind at the top
+left, one filled in front at the bottom right with a clear gap around it. 81 x 81 white on transparent, tinted in QML
+with ImageView.filterColor. Drawn at 4x and scaled down.
 
     python3 -I scripts/gen-discuss-icon.py app/assets/images
 """
@@ -27,8 +25,7 @@ def main(out):
     # Behind: an outlined bubble, its tail at the bottom left.
     d.rounded_rectangle([p(8, 12), p(64, 56)], radius=14 * U, outline=255, width=W)
     d.polygon([p(16, 50), p(30, 50), p(12, 68)], fill=255)
-    # In front: its box grown by the gap is cleared first, so the two read apart where they overlap; then the bubble, and
-    # its tail at the bottom right.
+    # In front: its box grown by the gap is cleared first, so the two read apart where they overlap.
     box = (40, 42, 92, 80)
     g = GAP / U
     d.rounded_rectangle([p(box[0] - g, box[1] - g), p(box[2] + g, box[3] + g)], radius=(12 + g) * U, fill=0)

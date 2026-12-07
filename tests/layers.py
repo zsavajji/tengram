@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fails when a feature folder includes a header from a folder above it.
 
-Each list is ordered from the lowest layer to the highest: a folder may include its own headers and those
-of the folders before it. Files at the root of a half (main.cpp) wire the features and may include anything.
+Each list is ordered from the lowest layer to the highest: a folder may include its own headers and those of the
+folders before it. Files at the root of a half (main.cpp) may include anything.
 """
 import os
 import re

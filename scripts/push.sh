@@ -2,13 +2,11 @@
 # Copies a program or a shell script to the phone over ssh, makes it runnable, prints its path there.
 # Usage: scripts/push.sh <file> [check-argument]     (PHONE=bb10rootx, DIR=/root/tengram)
 #
-# BB10 runs a new file (scripts included) only once `/proc/boot/pathtrust !<file>` trusts that one
-# file, and a file it refused stays refused, even as a new file that reuses its inode. So each
-# version gets a fresh name, <basename>-<sha8>-<n>, it is trusted before its first run, and a
-# refused copy is emptied and parked in denied/ (kept, so its inode is never handed out again).
-# The check is `<file> <check-argument>` exiting with anything but 126 (not permitted); the default
-# argument is -h. For a script that must not run as a check, pass `-n` handling yourself or use
-# a harmless argument. From ../hyperberry/scripts/push-engine.sh.
+# BB10 runs a new file only once `/proc/boot/pathtrust !<file>` trusts it, and a refused file stays refused, even as a
+# new file that reuses its inode. So each version gets a fresh name, <basename>-<sha8>-<n>, trusted before its first
+# run; a refused copy is emptied and parked in denied/ (kept, so its inode is never handed out again).
+# The check runs `<file> <check-argument>` (default -h; use a harmless argument for a script) and passes on any exit
+# but 126 (not permitted).
 set -eu
 PHONE=${PHONE:-bb10rootx}
 DIR=${DIR:-/root/tengram}

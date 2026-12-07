@@ -1,6 +1,5 @@
-// Link test only: proves the static TDLib libs have no unresolved symbols on BB10.
-// It is never run here (no phone). create_client_id()/send() pull in Td, the actors,
-// the network stack and OpenSSL, so a missing symbol anywhere shows up at link time.
+// Link test: the static TDLib libs have no unresolved symbols on BB10. create_client_id()/send() pull in Td, the
+// actors, the network stack and OpenSSL, so a missing symbol shows up at link time.
 #include <iostream>
 
 #include "td/telegram/Client.h"
