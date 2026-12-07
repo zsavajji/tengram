@@ -1,5 +1,4 @@
-// Run with Qt 4 or 5 core (the Mac has none; a debian container with qtbase5-dev does):
-//   g++ -fPIC -std=c++11 -I app/src $(pkg-config --cflags --libs Qt5Core) app/tests/bigemoji_test.cpp -o /tmp/bigemoji_test && /tmp/bigemoji_test
+// BigEmoji: run with tests/ui/run.sh
 #include "BigEmoji.h"
 
 #include <assert.h>

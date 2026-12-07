@@ -1,5 +1,4 @@
-// Run with Qt 4 or 5 core (the Mac has none; a debian container with qtbase5-dev does):
-//   g++ -fPIC -std=c++11 -I app/src $(pkg-config --cflags Qt5Core) app/tests/markup_test.cpp $(pkg-config --libs Qt5Core) -o /tmp/markup_test && /tmp/markup_test
+// Markup: run with tests/ui/run.sh
 #include "Markup.h"
 
 #include <assert.h>

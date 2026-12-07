@@ -1,4 +1,5 @@
-// Host check of Albums::find, Telegram's rule: c++ -std=c++11 -I app/src tests/albums_check.cpp app/src/Albums.cpp && ./a.out
+// Albums::find, Telegram's rule: run with tests/ui/run.sh
+// uses: Albums.cpp
 #include "Albums.h"
 #include <cassert>
 #include <cstdio>

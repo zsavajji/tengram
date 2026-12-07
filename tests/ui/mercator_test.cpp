@@ -1,4 +1,4 @@
-// Run on the Mac: clang++ -std=c++11 -I app/src app/tests/mercator_test.cpp -o /tmp/mercator_test && /tmp/mercator_test
+// Mercator: run with tests/ui/run.sh
 #include "Mercator.h"
 
 #include <assert.h>

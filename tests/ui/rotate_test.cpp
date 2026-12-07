@@ -1,4 +1,4 @@
-// Run on the Mac: clang++ -std=c++11 -I app/src app/tests/rotate_test.cpp -o /tmp/rotate_test && /tmp/rotate_test
+// Nv12Rotate: run with tests/ui/run.sh
 #include "Nv12Rotate.h"
 
 #include <assert.h>
