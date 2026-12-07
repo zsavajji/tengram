@@ -11,7 +11,7 @@ import sys
 LAYERS = {
     'engine': ['core', 'session', 'settings', 'chats', 'storage', 'translation', 'stickers', 'voice', 'people',
                'account', 'notifications', 'location', 'calls', 'device'],
-    'app/src': ['core', 'media', 'video', 'stickers', 'settings', 'chat', 'cards', 'chatlist', 'people', 'location',
+    'app/src': ['core', 'media', 'video', 'stickers', 'settings', 'storage', 'account', 'chat', 'cards', 'chatlist', 'people', 'location',
                 'calls'],
 }
 

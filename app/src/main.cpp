@@ -44,14 +44,14 @@
 #include "settings/MemoryPatch.h"
 #include "cards/MessageCards.h"
 #include "core/OpenRequests.h"
-#include "settings/Privacy.h"
-#include "people/Profile.h"
+#include "account/Privacy.h"
+#include "account/Profile.h"
 #include "calls/Proximity.h"
 #include "media/QrImage.h"
-#include "settings/Sessions.h"
+#include "account/Sessions.h"
 #include "settings/Settings.h"
 #include "stickers/StickerGrid.h"
-#include "settings/Storage.h"
+#include "storage/Storage.h"
 #include "chatlist/TopicModel.h"
 
 using namespace bb::cascades;

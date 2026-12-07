@@ -1,4 +1,4 @@
-#include "people/Profile.h"
+#include "account/Profile.h"
 
 #include "core/EngineLink.h"
 #include "core/colors.h"

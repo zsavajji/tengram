@@ -1,4 +1,4 @@
-#include "settings/Privacy.h"
+#include "account/Privacy.h"
 
 #include "core/EngineLink.h"
 #include "core/colors.h"
