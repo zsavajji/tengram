@@ -31,12 +31,13 @@ QMAKE_LINK_C_SHLIB = $$QMAKE_CC
 QMAKE_CXXFLAGS += -std=gnu++11
 LIBS += -L$$(QNX_TARGET)/armle-v7/lib/gcc/4.6.3 -lcpp
 
-SOURCES += src/main.cpp src/EngineLink.cpp src/ChatListModel.cpp src/ChatsDb.cpp src/EmojiModel.cpp src/MessageModel.cpp src/MessageRows.cpp src/MessageCards.cpp src/ChatRows.cpp src/ChatSearch.cpp src/MessageCard.cpp src/MessageCardActions.cpp src/MessageCardBubbles.cpp src/Albums.cpp src/MessageKinds.cpp src/Polls.cpp src/Pins.cpp src/ChatController.cpp src/ChatControllerGroup.cpp src/ChatControllerTranslate.cpp src/ChatControllerReactions.cpp src/ChatControllerThread.cpp src/ContactBook.cpp src/ContactInfo.cpp src/ContactPicker.cpp src/MapChooser.cpp src/MapPicker.cpp src/MediaData.cpp src/MediaOpener.cpp src/QrImage.cpp src/Waveform.cpp src/OpenRequests.cpp src/Invites.cpp src/MemoryPatch.cpp src/Privacy.cpp src/Profile.cpp src/CallLog.cpp src/Sessions.cpp src/Settings.cpp src/Storage.cpp src/TopicModel.cpp src/Sticker.cpp src/PreviewMaker.cpp src/StickerPlayer.cpp src/StickerPicker.cpp src/StickerGrid.cpp src/LinkIo.cpp src/Proximity.cpp src/CallAudio.cpp src/CallVideo.cpp src/CameraEncoder.cpp src/VideoDecoder.cpp src/VideoFormat.cpp src/VideoOutput.cpp src/VideoWindow.cpp $$PWD/../lib/qrcodegen/qrcodegen.c
-HEADERS += src/EngineLink.h src/ChatListModel.h src/ChatsDb.h src/EmojiModel.h src/emojiTable.h src/MessageModel.h src/MessageCards.h src/ChatRows.h src/ChatSearch.h src/MessageCard.h src/CardStyle.h src/Albums.h src/MessageKinds.h src/Polls.h src/Pins.h src/ChatController.h src/ContactBook.h src/ContactInfo.h src/ContactPicker.h src/MapChooser.h src/MapPicker.h src/Mercator.h src/MediaData.h src/MediaOpener.h src/Mp4Length.h src/Moves.h src/dates.h src/colors.h src/QrImage.h src/Waveform.h src/OpenRequests.h src/Invites.h src/MemoryPatch.h src/Privacy.h src/Profile.h src/CallLog.h src/Sessions.h src/Settings.h src/Storage.h src/TopicModel.h src/Sticker.h src/PreviewMaker.h src/StickerPlayer.h src/StickerPicker.h src/StickerGrid.h src/sizes.h src/LinkIo.h src/Proximity.h src/CallAudio.h src/CallVideo.h src/CameraEncoder.h src/VideoDecoder.h src/VideoWindow.h src/Nv12Rotate.h
+SOURCES += src/main.cpp src/core/EngineLink.cpp src/chatlist/ChatListModel.cpp src/core/ChatsDb.cpp src/stickers/EmojiModel.cpp src/chat/MessageModel.cpp src/chat/MessageRows.cpp src/cards/MessageCards.cpp src/chatlist/ChatRows.cpp src/chatlist/ChatSearch.cpp src/cards/MessageCard.cpp src/cards/MessageCardActions.cpp src/cards/MessageCardBubbles.cpp src/chat/Albums.cpp src/chat/MessageKinds.cpp src/chat/Polls.cpp src/chat/Pins.cpp src/chat/ChatController.cpp src/chat/ChatControllerGroup.cpp src/chat/ChatControllerTranslate.cpp src/chat/ChatControllerReactions.cpp src/chat/ChatControllerThread.cpp src/people/ContactBook.cpp src/people/ContactInfo.cpp src/people/ContactPicker.cpp src/location/MapChooser.cpp src/location/MapPicker.cpp src/media/MediaData.cpp src/media/MediaOpener.cpp src/media/QrImage.cpp src/media/Waveform.cpp src/core/OpenRequests.cpp src/chat/Invites.cpp src/settings/MemoryPatch.cpp src/settings/Privacy.cpp src/people/Profile.cpp src/calls/CallLog.cpp src/settings/Sessions.cpp src/settings/Settings.cpp src/settings/Storage.cpp src/chatlist/TopicModel.cpp src/media/Sticker.cpp src/media/PreviewMaker.cpp src/media/StickerPlayer.cpp src/stickers/StickerPicker.cpp src/stickers/StickerGrid.cpp src/core/LinkIo.cpp src/calls/Proximity.cpp src/calls/CallAudio.cpp src/calls/CallVideo.cpp src/calls/CameraEncoder.cpp src/video/VideoDecoder.cpp src/video/VideoFormat.cpp src/video/VideoOutput.cpp src/video/VideoWindow.cpp $$PWD/../lib/qrcodegen/qrcodegen.c
+HEADERS += src/core/EngineLink.h src/chatlist/ChatListModel.h src/core/ChatsDb.h src/stickers/EmojiModel.h src/stickers/emojiTable.h src/chat/MessageModel.h src/cards/MessageCards.h src/chatlist/ChatRows.h src/chatlist/ChatSearch.h src/cards/MessageCard.h src/core/CardStyle.h src/chat/Albums.h src/chat/MessageKinds.h src/chat/Polls.h src/chat/Pins.h src/chat/ChatController.h src/people/ContactBook.h src/people/ContactInfo.h src/people/ContactPicker.h src/location/MapChooser.h src/location/MapPicker.h src/location/Mercator.h src/media/MediaData.h src/media/MediaOpener.h src/media/Mp4Length.h src/core/Moves.h src/core/dates.h src/core/colors.h src/media/QrImage.h src/media/Waveform.h src/core/OpenRequests.h src/chat/Invites.h src/settings/MemoryPatch.h src/settings/Privacy.h src/people/Profile.h src/calls/CallLog.h src/settings/Sessions.h src/settings/Settings.h src/settings/Storage.h src/chatlist/TopicModel.h src/media/Sticker.h src/media/PreviewMaker.h src/media/StickerPlayer.h src/stickers/StickerPicker.h src/stickers/StickerGrid.h src/core/sizes.h src/core/LinkIo.h src/calls/Proximity.h src/calls/CallAudio.h src/calls/CallVideo.h src/calls/CameraEncoder.h src/video/VideoDecoder.h src/video/VideoWindow.h src/video/Nv12Rotate.h
 # The cards' bubbles (step 8.6b), one class each: whichever are written so far.
-SOURCES += $$files($$PWD/src/*Bubble.cpp) $$files($$PWD/src/LinkPreview.cpp)
-HEADERS += $$files($$PWD/src/*Bubble.h) $$files($$PWD/src/LinkPreview.h)
+SOURCES += $$files($$PWD/src/cards/*Bubble.cpp) $$files($$PWD/src/cards/LinkPreview.cpp)
+HEADERS += $$files($$PWD/src/cards/*Bubble.h) $$files($$PWD/src/cards/LinkPreview.h)
 
+INCLUDEPATH += $$PWD/src
 DESTDIR = app
 OBJECTS_DIR = obj
 MOC_DIR = moc
@@ -73,13 +74,13 @@ for(f, WEBP_UTILS): SOURCES += $$WEBP_DIR/src/utils/$${f}.c
 SOURCES += $$WEBP_DIR/src/demux/demux.c $$WEBP_DIR/src/demux/anim_decode.c
 INCLUDEPATH += $$WEBP_DIR $$WEBP_DIR/src
 
-# rlottie, for the animated stickers (src/StickerPlayer.cpp, docs/stickers-plan.md): it needs C++14, so scripts/build-tgs.sh
+# rlottie, for the animated stickers (src/media/StickerPlayer.cpp, docs/stickers-plan.md): it needs C++14, so scripts/build-tgs.sh
 # builds it with clang into build/prefix/lib/libtgs.so, which exports only its C API (rlottie_capi.h) and ships in the bar's
 # native/lib. The UI calls it as plain C; zlib (the phone's) unzips the .tgs.
 INCLUDEPATH += $$PWD/../third_party/rlottie/inc
 LIBS += -L$$PWD/../build/prefix/lib -ltgs -lz
 
-# chats.db is SQLCipher (src/ChatsDb.cpp): Qt 4.8.6's own SQLite driver, renamed QSQLCipherDriver by
+# chats.db is SQLCipher (src/core/ChatsDb.cpp): Qt 4.8.6's own SQLite driver, renamed QSQLCipherDriver by
 # scripts/fetch-qtsqlcipher.sh (the phone's QtSql already has a QSQLiteDriver), on TDLib's SQLCipher
 # amalgamation. ui/sqlcipher/ is the spike with its test; these are its flags.
 # Our libcrypto.a is built with clang and needs the __aeabi_mem* helpers of aeabi_mem.c, and -lsocket.

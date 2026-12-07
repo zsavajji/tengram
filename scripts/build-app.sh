@@ -18,7 +18,7 @@ if [ -z "${TG_API_ID-}" ] || [ -z "${TG_API_HASH-}" ]; then
 fi
 "$ROOT/engine/build.sh" >/dev/null
 "$ROOT/scripts/build-ui.sh" >/dev/null
-# The app offers the headless-mem addon (app/src/MemoryPatch.cpp, docs/headless-cap.md). The docker mount below
+# The app offers the headless-mem addon (app/src/settings/MemoryPatch.cpp, docs/headless-cap.md). The docker mount below
 # covers only this project, so the zip has to be a real copy.
 if [ ! -x "$ROOT/../rlimit-patch/build.sh" ]; then
 	echo "build-app.sh: ../rlimit-patch is missing: the package bundles its headless-mem.zip" >&2
