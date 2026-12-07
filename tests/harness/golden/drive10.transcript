@@ -1,0 +1,97 @@
+=== engine 30: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"phone": "+39 1", "@": "r1", "cmd": "link.phone"}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "r1", "ok": true}
+> {"code": "12345", "@": "r2", "cmd": "link.code"}
+< {"ev": "link", "state": "code", "conn": "ready", "memMB": 0, "phone": "391", "codeType": "sms", "length": 5}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "r2", "ok": true}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# newmsg 1 9000 11 0 0 textent
+< {"ev": "msgs", "chat": "1", "ids": ["9000"]}
+# newmsg 1 9001 11 0 0 textentlink
+< {"ev": "msgs", "chat": "1", "ids": ["9001"]}
+# newmsg 1 9002 11 0 0 text plain words
+< {"ev": "msgs", "chat": "1", "ids": ["9002"]}
+# newmsg 1 9003 11 0 0 textonlyskipped
+< {"ev": "msgs", "chat": "1", "ids": ["9003"]}
+# newmsg 1 9004 11 0 0 textall
+< {"ev": "msgs", "chat": "1", "ids": ["9004"]}
+# newmsg 1 9005 11 0 0 photoent
+< {"ev": "msgs", "chat": "1", "ids": ["9005"]}
+# newmsg 1 9006 11 0 0 docent
+< {"ev": "msgs", "chat": "1", "ids": ["9006"]}
+# newmsg 1 9007 11 0 0 voiceent
+< {"ev": "msgs", "chat": "1", "ids": ["9007"]}
+# newmsg 1 9008 11 0 0 videoent
+< {"ev": "msgs", "chat": "1", "ids": ["9008"]}
+# newmsg 1 9009 11 0 0 animent
+< {"ev": "msgs", "chat": "1", "ids": ["9009"]}
+# newmsg 1 9010 11 0 0 audioent
+< {"ev": "msgs", "chat": "1", "ids": ["9010"]}
+# newmsg 1 9011 11 0 0 photo cap
+< {"ev": "msgs", "chat": "1", "ids": ["9011"]}
+# newmsg 1 9012 11 0 0 docfull
+< {"ev": "msgs", "chat": "1", "ids": ["9012"]}
+# newmsg 1 9000 11 0 0 textent
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+setAuthenticationPhoneNumber { phone_number = "391" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
+checkAuthenticationCode { code = "12345" }
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 17 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '9000' | 6000 | 0 | 0 | NULL | NULL | 0 | 'bold link @ann' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"ent":[[0,4,"b"],[5,4,"a","http://x.org/"],[10,4,"m","11"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9001' | 6000 | 0 | 0 | NULL | NULL | 0 | 'see this' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"title":"Site title","ent":[[0,3,"b"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9002' | 6000 | 0 | 0 | NULL | NULL | 0 | 'plain words' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '9003' | 6000 | 0 | 0 | NULL | NULL | 0 | 'only skipped' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '9004' | 6000 | 0 | 0 | NULL | NULL | 0 | 'abcdefghijklmnopq' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"ent":[[0,1,"i"],[1,1,"u"],[2,1,"s"],[3,1,"sp"],[4,1,"c"],[5,1,"p"],[6,1,"p","cpp"],[7,1,"p"],[8,1,"q"],[9,1,"q"],[10,1,"a"],[11,1,"m"],[12,1,"h"],[13,1,"cmd"],[14,1,"e"],[15,1,"t"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9005' | 6000 | 0 | 0 | NULL | NULL | 1 | 'caption here' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 80 | 60 | 55555 | '/files/p302.jpg' | '{"ent":[[0,7,"i"],[8,4,"p","cpp"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9006' | 6000 | 0 | 0 | NULL | NULL | 4 | 'd.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 1 | '/files/d.pdf' | '{"caption":"doc caption","ent":[[0,3,"u"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9007' | 6000 | 0 | 0 | NULL | NULL | 3 | 'voice cap' | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"ent":[[0,5,"b"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9008' | 6000 | 0 | 0 | NULL | NULL | 2 | 'video cap' | NULL | NULL | 0 | 0 | 0 | NULL | NULL | 0 | 0 | NULL | 0 | 0 | NULL | NULL | '{"ent":[[6,3,"b"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9009' | 6000 | 0 | 0 | NULL | NULL | 2 | 'gif cap' | NULL | NULL | 0 | 0 | 0 | NULL | NULL | 0 | 0 | NULL | 0 | 0 | NULL | NULL | '{"gif":true,"ent":[[0,3,"sp"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9010' | 6000 | 0 | 0 | NULL | NULL | 8 | 'audio cap' | NULL | NULL | 0 | 0 | 0 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"title":"Song","ent":[[0,5,"b"]]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '9011' | 6000 | 0 | 0 | NULL | NULL | 1 | 'cap' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 800 | 600 | 55555 | '/files/p302.jpg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '9012' | 6000 | 0 | 0 | NULL | NULL | 4 | 'report.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 1 | 0 | X'FFD86D696E69' | NULL | NULL | 123456 | NULL | '{"caption":"doc cap"}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

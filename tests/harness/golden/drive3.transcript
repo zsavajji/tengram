@@ -1,0 +1,96 @@
+=== engine 3: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"phone": "+39 1", "@": "1", "cmd": "link.phone"}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "1", "ok": true}
+> {"code": "12345", "@": "2", "cmd": "link.code"}
+< {"ev": "link", "state": "code", "conn": "ready", "memMB": 0, "phone": "391", "codeType": "sms", "length": 5}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "2", "ok": true}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"@": "3", "cmd": "link.logout"}
+< {"@": "3", "ok": true}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"ev": "link", "state": "linking", "conn": "connecting", "memMB": 0}
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "unlinked", "conn": "ready", "memMB": 0}
+< {"ev": "chats", "jids": ["4", "3", "2", "1"]}
+> {"phone": "+39 2", "@": "4", "cmd": "link.phone"}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "4", "ok": true}
+> {"code": "12345", "@": "5", "cmd": "link.code"}
+< {"ev": "link", "state": "code", "conn": "ready", "memMB": 0, "phone": "392", "codeType": "sms", "length": 5}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "5", "ok": true}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+setAuthenticationPhoneNumber { phone_number = "391" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
+checkAuthenticationCode { code = "12345" }
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+logOut { }
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+setAuthenticationPhoneNumber { phone_number = "392" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
+checkAuthenticationCode { code = "12345" }
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 4 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

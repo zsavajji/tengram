@@ -1,0 +1,565 @@
+=== engine 13a: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: m1000' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 4 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1000' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm1000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 13b: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+> {"chat": "2", "@": "r1", "cmd": "chat.newer"}
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "chats", "jids": ["1"]}
+< {"ev": "chats", "jids": ["1"]}
+< {"@": "r1", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": "0", "@": "r2", "cmd": "chat.newer"}
+< {"@": "r2", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": "-5", "@": "r3", "cmd": "chat.newer"}
+< {"@": "r3", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": 5, "@": "r4", "cmd": "chat.newer"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": "x", "@": "r5", "cmd": "chat.newer"}
+< {"@": "r5", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": "", "@": "r6", "cmd": "chat.newer"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": null, "@": "r7", "cmd": "chat.newer"}
+< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "need the field after, a string with a message id"}}
+> {"chat": "2", "after": "100", "limit": 0, "@": "r8", "cmd": "chat.newer"}
+< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "limit is a number from 1 to 100"}}
+> {"chat": "2", "after": "100", "limit": 101, "@": "r9", "cmd": "chat.newer"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "limit is a number from 1 to 100"}}
+> {"chat": "2", "after": "100", "limit": "x", "@": "r10", "cmd": "chat.newer"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "limit is a number from 1 to 100"}}
+> {"chat": "2", "after": "100", "limit": 1.5, "@": "r11", "cmd": "chat.newer"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "limit is a number from 1 to 100"}}
+> {"chat": "2", "after": "100", "limit": -1, "@": "r12", "cmd": "chat.newer"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "limit is a number from 1 to 100"}}
+> {"chat": "2", "after": "100", "limit": true, "@": "r13", "cmd": "chat.newer"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "limit is a number from 1 to 100"}}
+> {"after": "100", "@": "r14", "cmd": "chat.newer"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "999", "after": "100", "@": "r15", "cmd": "chat.newer"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"chat": "2", "after": "1000", "@": "r16", "cmd": "chat.newer"}
+< {"@": "r16", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "2", "after": "1001", "@": "r17", "cmd": "chat.newer"}
+< {"@": "r17", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "2", "after": "99999999999", "@": "r18", "cmd": "chat.newer"}
+< {"@": "r18", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "2", "after": "100", "limit": 30, "@": "r19", "cmd": "chat.newer"}
+< {"ev": "msgs", "chat": "2", "ids": ["110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "210", "220", "230", "240", "250", "255", "260", "270", "280", "290", "300", "310", "320", "330", "340", "350", "360", "370", "380", "390", "400"]}
+< {"@": "r19", "ok": true, "result": {"oldest": "110", "newest": "400", "count": 30, "more": true}}
+> {"chat": "2", "after": "400", "limit": 30, "@": "r20", "cmd": "chat.newer"}
+< {"ev": "msgs", "chat": "2", "ids": ["410", "420", "430", "440", "450", "460", "470", "480", "490", "500", "510", "520", "530", "540", "550", "560", "570", "580", "590", "600", "610", "620", "630", "640", "650", "660", "670", "680", "690", "700"]}
+< {"@": "r20", "ok": true, "result": {"oldest": "410", "newest": "700", "count": 30, "more": true}}
+> {"chat": "2", "after": "700", "limit": 30, "@": "r21", "cmd": "chat.newer"}
+< {"ev": "msgs", "chat": "2", "ids": ["710", "720", "730", "740", "750", "760", "770", "780", "790", "800", "810", "820", "830", "840", "850", "860", "870", "880", "890", "900", "910", "920", "930", "940", "950", "960", "970", "980", "990", "1000"]}
+< {"@": "r21", "ok": true, "result": {"oldest": "710", "newest": "1000", "count": 30, "more": false}}
+> {"chat": "2", "after": "1000", "@": "r22", "cmd": "chat.newer"}
+< {"@": "r22", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "2", "after": "100", "limit": 100, "@": "r23", "cmd": "chat.newer"}
+< {"ev": "msgs", "chat": "2", "ids": ["405"]}
+< {"@": "r23", "ok": true, "result": {"oldest": "110", "newest": "1000", "count": 90, "more": false}}
+> {"chat": "2", "after": "990", "limit": 50, "@": "r24", "cmd": "chat.newer"}
+< {"@": "r24", "ok": true, "result": {"oldest": "1000", "newest": "1000", "count": 1, "more": false}}
+> {"chat": "2", "after": "999", "limit": 50, "@": "r25", "cmd": "chat.newer"}
+< {"@": "r25", "ok": true, "result": {"oldest": "1000", "newest": "1000", "count": 1, "more": false}}
+> {"chat": "2", "after": "970", "limit": 50, "@": "r26", "cmd": "chat.newer"}
+< {"@": "r26", "ok": true, "result": {"oldest": "980", "newest": "1000", "count": 3, "more": false}}
+> {"chat": "2", "after": "777", "@": "r27", "cmd": "chat.newer"}
+< {"@": "r27", "ok": false, "error": {"code": "td", "message": "400 Message not found"}}
+> {"chat": "2", "@": "r28", "cmd": "chat.read"}
+< {"@": "r28", "ok": true}
+> {"chat": "2", "upto": "500", "@": "r29", "cmd": "chat.read"}
+< {"@": "r29", "ok": true}
+> {"chat": "2", "upto": "1000", "@": "r30", "cmd": "chat.read"}
+< {"@": "r30", "ok": true}
+> {"chat": "2", "upto": "1001", "@": "r31", "cmd": "chat.read"}
+< {"@": "r31", "ok": true}
+> {"chat": "2", "upto": "99999999999", "@": "r32", "cmd": "chat.read"}
+< {"@": "r32", "ok": true}
+> {"chat": "2", "upto": "abc", "@": "r33", "cmd": "chat.read"}
+< {"@": "r33", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "2", "upto": "0", "@": "r34", "cmd": "chat.read"}
+< {"@": "r34", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "2", "upto": "-3", "@": "r35", "cmd": "chat.read"}
+< {"@": "r35", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "2", "upto": "", "@": "r36", "cmd": "chat.read"}
+< {"@": "r36", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "2", "upto": 500, "@": "r37", "cmd": "chat.read"}
+< {"@": "r37", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "2", "upto": null, "@": "r38", "cmd": "chat.read"}
+< {"@": "r38", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "2", "upto": true, "@": "r39", "cmd": "chat.read"}
+< {"@": "r39", "ok": false, "error": {"code": "bad_request", "message": "upto is a string with a message id"}}
+> {"chat": "999", "upto": "5", "@": "r40", "cmd": "chat.read"}
+< {"@": "r40", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 20 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getChatHistory { chat_id = 2 from_message_id = 100 offset = -30 limit = 30 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 400 offset = -30 limit = 30 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 700 offset = -30 limit = 30 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 100 offset = -99 limit = 99 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 990 offset = -50 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 999 offset = -50 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 970 offset = -50 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 777 offset = -50 limit = 50 only_local = false }
+viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
+viewMessages { chat_id = 2 message_ids = vector[1] { 500 } source = null force_read = true }
+viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
+viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
+viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: m1000' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 95 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1000' | 1100 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm1000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1005' | 1 | 0 | 0 | NULL | NULL | 0 | 'stale' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '105' | 1 | 0 | 0 | NULL | NULL | 0 | 'stale' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '110' | 210 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm110' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '120' | 220 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm120' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '130' | 230 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm130' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '140' | 240 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm140' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '150' | 250 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm150' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '160' | 260 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm160' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '170' | 270 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm170' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '180' | 280 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm180' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '190' | 290 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm190' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '200' | 300 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm200' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '210' | 310 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm210' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '220' | 320 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm220' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '230' | 330 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm230' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '240' | 340 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm240' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '250' | 350 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm250' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '260' | 360 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm260' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '270' | 370 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm270' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '280' | 380 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm280' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '290' | 390 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm290' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '300' | 400 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm300' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '310' | 410 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm310' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '320' | 420 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm320' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '330' | 430 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm330' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '340' | 440 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm340' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '350' | 450 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm350' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '360' | 460 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm360' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '370' | 470 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm370' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '380' | 480 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm380' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '390' | 490 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm390' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '400' | 500 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm400' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '410' | 510 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm410' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '420' | 520 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm420' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '430' | 530 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm430' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '440' | 540 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm440' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '450' | 550 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm450' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '460' | 560 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm460' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '470' | 570 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm470' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '480' | 580 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm480' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '490' | 590 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm490' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '500' | 600 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm500' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '510' | 610 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm510' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '520' | 620 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm520' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '530' | 630 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm530' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '540' | 640 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm540' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '550' | 650 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm550' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '560' | 660 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm560' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '570' | 670 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm570' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '580' | 680 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm580' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '590' | 690 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm590' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '600' | 700 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm600' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '610' | 710 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm610' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '620' | 720 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm620' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '630' | 730 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm630' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '640' | 740 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm640' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '650' | 750 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm650' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '660' | 760 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm660' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '670' | 770 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm670' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '680' | 780 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm680' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '690' | 790 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm690' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '700' | 800 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm700' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '710' | 810 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm710' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '720' | 820 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm720' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '730' | 830 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm730' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '740' | 840 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm740' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '750' | 850 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm750' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '760' | 860 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm760' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '770' | 870 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm770' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '780' | 880 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm780' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '790' | 890 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm790' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '800' | 900 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm800' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '810' | 910 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm810' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '820' | 920 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm820' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '830' | 930 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm830' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '840' | 940 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm840' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '850' | 950 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm850' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '860' | 960 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm860' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '870' | 970 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm870' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '880' | 980 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm880' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '890' | 990 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm890' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '900' | 1000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm900' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '910' | 1010 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm910' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '920' | 1020 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm920' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '930' | 1030 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm930' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '940' | 1040 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm940' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '950' | 1050 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm950' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '960' | 1060 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm960' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '970' | 1070 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm970' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '980' | 1080 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm980' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '990' | 1090 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm990' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 13c: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+> {"chat": "2", "after": "100", "limit": 30, "@": "r1", "cmd": "chat.newer"}
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "chats", "jids": ["1"]}
+< {"ev": "msgs", "chat": "2", "ids": ["1000"]}
+< {"ev": "chats", "jids": ["1"]}
+< {"@": "r1", "ok": true, "result": {"oldest": "110", "newest": "400", "count": 30, "more": true}}
+> {"chat": "2", "after": "900", "limit": 100, "@": "r2", "cmd": "chat.newer"}
+< {"ev": "msgs", "chat": "2", "ids": ["1000"]}
+< {"@": "r2", "ok": true, "result": {"oldest": "910", "newest": "1000", "count": 10, "more": false}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 20 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getChatHistory { chat_id = 2 from_message_id = 100 offset = -30 limit = 30 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 170 offset = -23 limit = 23 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 240 offset = -16 limit = 16 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 310 offset = -9 limit = 9 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 380 offset = -2 limit = 2 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 900 offset = -99 limit = 99 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 960 offset = -94 limit = 94 only_local = false }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: m1000' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 95 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1000' | 1100 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm1000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1005' | 1 | 0 | 0 | NULL | NULL | 0 | 'stale' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '105' | 1 | 0 | 0 | NULL | NULL | 0 | 'stale' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '110' | 210 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm110' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '120' | 220 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm120' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '130' | 230 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm130' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '140' | 240 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm140' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '150' | 250 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm150' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '160' | 260 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm160' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '170' | 270 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm170' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '180' | 280 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm180' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '190' | 290 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm190' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '200' | 300 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm200' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '210' | 310 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm210' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '220' | 320 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm220' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '230' | 330 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm230' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '240' | 340 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm240' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '250' | 350 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm250' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '260' | 360 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm260' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '270' | 370 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm270' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '280' | 380 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm280' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '290' | 390 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm290' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '300' | 400 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm300' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '310' | 410 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm310' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '320' | 420 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm320' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '330' | 430 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm330' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '340' | 440 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm340' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '350' | 450 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm350' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '360' | 460 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm360' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '370' | 470 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm370' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '380' | 480 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm380' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '390' | 490 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm390' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '400' | 500 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm400' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '410' | 510 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm410' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '420' | 520 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm420' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '430' | 530 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm430' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '440' | 540 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm440' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '450' | 550 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm450' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '460' | 560 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm460' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '470' | 570 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm470' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '480' | 580 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm480' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '490' | 590 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm490' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '500' | 600 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm500' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '510' | 610 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm510' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '520' | 620 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm520' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '530' | 630 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm530' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '540' | 640 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm540' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '550' | 650 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm550' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '560' | 660 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm560' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '570' | 670 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm570' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '580' | 680 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm580' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '590' | 690 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm590' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '600' | 700 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm600' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '610' | 710 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm610' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '620' | 720 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm620' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '630' | 730 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm630' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '640' | 740 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm640' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '650' | 750 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm650' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '660' | 760 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm660' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '670' | 770 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm670' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '680' | 780 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm680' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '690' | 790 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm690' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '700' | 800 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm700' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '710' | 810 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm710' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '720' | 820 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm720' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '730' | 830 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm730' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '740' | 840 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm740' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '750' | 850 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm750' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '760' | 860 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm760' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '770' | 870 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm770' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '780' | 880 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm780' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '790' | 890 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm790' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '800' | 900 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm800' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '810' | 910 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm810' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '820' | 920 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm820' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '830' | 930 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm830' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '840' | 940 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm840' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '850' | 950 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm850' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '860' | 960 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm860' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '870' | 970 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm870' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '880' | 980 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm880' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '890' | 990 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm890' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '900' | 1000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm900' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '910' | 1010 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm910' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '920' | 1020 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm920' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '930' | 1030 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm930' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '940' | 1040 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm940' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '950' | 1050 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm950' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '960' | 1060 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm960' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '970' | 1070 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm970' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '980' | 1080 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm980' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '990' | 1090 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm990' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 13d: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+> {"chat": "2", "after": "20", "@": "r1", "cmd": "chat.newer"}
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "chats", "jids": ["1", "2"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "chats", "jids": ["1"]}
+< {"@": "r1", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "2", "after": "30", "@": "r2", "cmd": "chat.newer"}
+< {"@": "r2", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "2", "after": "5000", "@": "r3", "cmd": "chat.newer"}
+< {"@": "r3", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "1", "after": "10", "@": "r4", "cmd": "chat.newer"}
+< {"@": "r4", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+> {"chat": "3", "after": "1", "@": "r5", "cmd": "chat.newer"}
+< {"@": "r5", "ok": true, "result": {"oldest": "", "newest": "", "count": 0, "more": false}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 20 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getChatHistory { chat_id = 3 from_message_id = 1 offset = -50 limit = 50 only_local = false }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 96 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1000' | 1100 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm1000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1005' | 1 | 0 | 0 | NULL | NULL | 0 | 'stale' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '105' | 1 | 0 | 0 | NULL | NULL | 0 | 'stale' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '110' | 210 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm110' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '120' | 220 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm120' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '130' | 230 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm130' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '140' | 240 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm140' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '150' | 250 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm150' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '160' | 260 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm160' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '170' | 270 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm170' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '180' | 280 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm180' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '190' | 290 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm190' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '200' | 300 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm200' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '210' | 310 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm210' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '220' | 320 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm220' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '230' | 330 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm230' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '240' | 340 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm240' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '250' | 350 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm250' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '260' | 360 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm260' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '270' | 370 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm270' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '280' | 380 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm280' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '290' | 390 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm290' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '300' | 400 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm300' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '310' | 410 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm310' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '320' | 420 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm320' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '330' | 430 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm330' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '340' | 440 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm340' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '350' | 450 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm350' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '360' | 460 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm360' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '370' | 470 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm370' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '380' | 480 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm380' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '390' | 490 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm390' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '400' | 500 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm400' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '410' | 510 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm410' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '420' | 520 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm420' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '430' | 530 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm430' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '440' | 540 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm440' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '450' | 550 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm450' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '460' | 560 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm460' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '470' | 570 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm470' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '480' | 580 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm480' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '490' | 590 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm490' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '500' | 600 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm500' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '510' | 610 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm510' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '520' | 620 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm520' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '530' | 630 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm530' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '540' | 640 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm540' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '550' | 650 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm550' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '560' | 660 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm560' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '570' | 670 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm570' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '580' | 680 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm580' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '590' | 690 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm590' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '600' | 700 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm600' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '610' | 710 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm610' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '620' | 720 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm620' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '630' | 730 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm630' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '640' | 740 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm640' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '650' | 750 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm650' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '660' | 760 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm660' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '670' | 770 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm670' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '680' | 780 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm680' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '690' | 790 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm690' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '700' | 800 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm700' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '710' | 810 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm710' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '720' | 820 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm720' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '730' | 830 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm730' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '740' | 840 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm740' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '750' | 850 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm750' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '760' | 860 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm760' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '770' | 870 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm770' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '780' | 880 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm780' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '790' | 890 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm790' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '800' | 900 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm800' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '810' | 910 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm810' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '820' | 920 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm820' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '830' | 930 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm830' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '840' | 940 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm840' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '850' | 950 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm850' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '860' | 960 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm860' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '870' | 970 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm870' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '880' | 980 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm880' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '890' | 990 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm890' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '900' | 1000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm900' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '910' | 1010 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm910' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '920' | 1020 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm920' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '930' | 1030 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm930' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '940' | 1040 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm940' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '950' | 1050 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm950' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '960' | 1060 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm960' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '970' | 1070 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm970' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '980' | 1080 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm980' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '990' | 1090 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm990' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

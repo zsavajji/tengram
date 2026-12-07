@@ -1,0 +1,274 @@
+=== engine 7: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"chat": "1", "ids": ["5"], "everyone": true, "@": "r1", "cmd": "msg.delete"}
+< {"@": "r1", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "id": "5", "text": "x", "@": "r2", "cmd": "msg.edit"}
+< {"@": "r2", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "id": "5", "@": "r3", "cmd": "media.get"}
+< {"@": "r3", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"phone": "+39 1", "@": "r4", "cmd": "link.phone"}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "r4", "ok": true}
+> {"code": "12345", "@": "r5", "cmd": "link.code"}
+< {"ev": "link", "state": "code", "conn": "ready", "memMB": 0, "phone": "391", "codeType": "sms", "length": 5}
+< {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+< {"@": "r5", "ok": true}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"@": "r6", "cmd": "msg.delete"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r7", "cmd": "msg.delete"}
+< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "1", "ids": ["5"], "@": "r8", "cmd": "msg.delete"}
+< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "1", "ids": "5", "everyone": true, "@": "r9", "cmd": "msg.delete"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "1", "ids": [], "everyone": true, "@": "r10", "cmd": "msg.delete"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "ids holds 1 to 100 message ids"}}
+> {"chat": "1", "ids": [5], "everyone": true, "@": "r11", "cmd": "msg.delete"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
+> {"chat": "1", "ids": ["x"], "everyone": true, "@": "r12", "cmd": "msg.delete"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
+> <578 bytes>
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "ids holds 1 to 100 message ids"}}
+> {"chat": "1", "ids": ["5"], "everyone": "yes", "@": "r14", "cmd": "msg.delete"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": 1, "ids": ["5"], "everyone": true, "@": "r15", "cmd": "msg.delete"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "text": "x", "@": "r16", "cmd": "msg.edit"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "1", "id": 5, "text": "x", "@": "r17", "cmd": "msg.edit"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "1", "id": "5", "@": "r18", "cmd": "msg.edit"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "need the field text, a string that is not empty"}}
+> {"chat": "1", "id": "5", "text": "", "@": "r19", "cmd": "msg.edit"}
+< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "need the field text, a string that is not empty"}}
+> {"chat": "1", "id": "5", "text": 7, "@": "r20", "cmd": "msg.edit"}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "need the field text, a string that is not empty"}}
+> {"chat": "1", "id": "abc", "text": "x", "@": "r21", "cmd": "msg.edit"}
+< {"@": "r21", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "1", "@": "r22", "cmd": "media.get"}
+< {"@": "r22", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "1", "id": 5, "@": "r23", "cmd": "media.get"}
+< {"@": "r23", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "1", "id": "0", "@": "r24", "cmd": "media.get"}
+< {"@": "r24", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"id": "5", "@": "r25", "cmd": "media.get"}
+< {"@": "r25", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> <574 bytes>
+< {"@": "r26", "ok": true}
+# newmsg 1 5001 11 0 0 text t5001
+# newmsg 1 5002 11 0 0 text t5002
+# newmsg 1 5003 11 0 0 text t5003
+< {"ev": "msgs", "chat": "1", "ids": ["5001", "5002", "5003"]}
+> {"chat": "1", "ids": ["5001", "5002"], "everyone": true, "@": "r27", "cmd": "msg.delete"}
+< {"@": "r27", "ok": true}
+< {"ev": "msgs", "chat": "1", "ids": ["5001", "5002"]}
+> {"chat": "1", "ids": ["5003"], "everyone": false, "@": "r28", "cmd": "msg.delete"}
+< {"@": "r28", "ok": true}
+> {"chat": "4", "ids": ["9"], "everyone": true, "@": "r29", "cmd": "msg.delete"}
+< {"@": "r29", "ok": false, "error": {"code": "td", "message": "400 MESSAGE_DELETE_FORBIDDEN"}}
+# newmsg 1 5100 11 0 0 text original
+# newmsg 1 5101 11 0 0 photo first caption
+# newmsg 1 5102 11 0 0 video
+# newmsg 1 5103 11 0 0 wave
+# newmsg 1 5104 11 0 0 loc
+< {"ev": "msgs", "chat": "1", "ids": ["5003", "5100", "5101", "5102", "5103", "5104"]}
+> {"chat": "1", "id": "5100", "text": "new text", "@": "r30", "cmd": "msg.edit"}
+< {"@": "r30", "ok": true}
+< {"ev": "msgs", "chat": "1", "ids": ["5100"]}
+> {"chat": "1", "id": "5101", "text": "new caption", "@": "r31", "cmd": "msg.edit"}
+< {"@": "r31", "ok": true}
+< {"ev": "msgs", "chat": "1", "ids": ["5101"]}
+> {"chat": "1", "id": "5102", "text": "video words", "@": "r32", "cmd": "msg.edit"}
+< {"@": "r32", "ok": true}
+< {"ev": "msgs", "chat": "1", "ids": ["5102"]}
+> {"chat": "1", "id": "5103", "text": "x", "@": "r33", "cmd": "msg.edit"}
+< {"@": "r33", "ok": false, "error": {"code": "bad_request", "message": "only a text, a photo or a video can be edited"}}
+> {"chat": "1", "id": "5104", "text": "x", "@": "r34", "cmd": "msg.edit"}
+< {"@": "r34", "ok": false, "error": {"code": "bad_request", "message": "only a text, a photo or a video can be edited"}}
+> {"chat": "1", "id": "999999", "text": "x", "@": "r35", "cmd": "msg.edit"}
+< {"@": "r35", "ok": false, "error": {"code": "not_found", "message": "no such message"}}
+# newmsg 4 5200 11 0 0 text sealed
+< {"ev": "msgs", "chat": "4", "ids": ["5200"]}
+> {"chat": "4", "id": "5200", "text": "x", "@": "r36", "cmd": "msg.edit"}
+< {"@": "r36", "ok": false, "error": {"code": "td", "message": "400 MESSAGE_EDIT_FORBIDDEN"}}
+# newmsg 1 6001 11 0 0 text plain
+# newmsg 1 6002 11 0 0 photolater
+# newmsg 1 6003 11 0 0 photolater2
+# newmsg 1 6004 11 0 0 video
+# newmsg 1 6005 11 0 0 docbad
+# newmsg 1 6006 11 0 0 docinc
+# newmsg 1 6007 11 0 0 photo already
+< {"ev": "msgs", "chat": "1", "ids": ["6001", "6002", "6003", "6004", "6005", "6006", "6007"]}
+> {"chat": "1", "id": "6001", "@": "r37", "cmd": "media.get"}
+< {"@": "r37", "ok": false, "error": {"code": "not_found", "message": "the message has no file"}}
+> {"chat": "1", "id": "424242", "@": "r38", "cmd": "media.get"}
+< {"@": "r38", "ok": false, "error": {"code": "not_found", "message": "no such message"}}
+> {"chat": "1", "id": "6005", "@": "r39", "cmd": "media.get"}
+< {"@": "r39", "ok": false, "error": {"code": "download_failed", "message": "400 Download failed"}}
+> {"chat": "1", "id": "6006", "@": "r40", "cmd": "media.get"}
+< {"@": "r40", "ok": false, "error": {"code": "download_failed", "message": "the download did not finish"}}
+# download 304
+> {"chat": "1", "id": "6003", "@": "r41", "cmd": "media.get"}
+< {"ev": "msgs", "chat": "1", "ids": ["6003"]}
+< {"@": "r41", "ok": true, "result": {"path": "/files/dl304"}}
+> {"chat": "1", "id": "6007", "@": "r42", "cmd": "media.get"}
+< {"@": "r42", "ok": true, "result": {"path": "/files/p302.jpg"}}
+> {"chat": "1", "id": "6002", "@": "r43", "cmd": "media.get"}
+< {"ev": "msgs", "chat": "1", "ids": ["6002"]}
+< {"@": "r43", "ok": true, "result": {"path": "/files/dl303"}}
+> {"chat": "1", "id": "6004", "@": "r44", "cmd": "media.get"}
+< {"ev": "msgs", "chat": "1", "ids": ["6004"]}
+< {"@": "r44", "ok": true, "result": {"path": "/files/dl311"}}
+# newmsg 1 6010 11 0 0 doc
+# newmsg 1 6011 11 0 0 vnote
+< {"ev": "msgs", "chat": "1", "ids": ["6010", "6011"]}
+> {"@": "a", "cmd": "media.get", "chat": "1", "id": "6011"}
+> {"@": "b", "cmd": "media.get", "chat": "1", "id": "6011"}
+< {"ev": "msgs", "chat": "1", "ids": ["6011"]}
+< {"@": "a", "ok": true, "result": {"path": "/files/dl351"}}
+< {"@": "b", "ok": true, "result": {"path": "/files/dl351"}}
+# newmsg 1 6100 11 0 0 voice
+< {"ev": "msgs", "chat": "1", "ids": ["6100"]}
+> {"chat": "1", "id": "6100", "@": "r45", "cmd": "media.get"}
+< {"@": "r45", "ok": false, "error": {"code": "not_found", "message": "the message has no file"}}
+# newmsg 1 6101 11 0 0 wave
+< {"ev": "msgs", "chat": "1", "ids": ["6101"]}
+> {"chat": "1", "id": "6101", "@": "r46", "cmd": "media.get"}
+< {"@": "r46", "ok": true, "result": {"path": "/files/v321.oga"}}
+# newmsg 1 6102 11 0 0 anim
+< {"ev": "msgs", "chat": "1", "ids": ["6102"]}
+> {"chat": "1", "id": "6102", "@": "r47", "cmd": "media.get"}
+< {"@": "r47", "ok": true, "result": {"path": "/files/g341.mp4"}}
+# newmsg 1 6103 11 0 0 docfull
+< {"ev": "msgs", "chat": "1", "ids": ["6103"]}
+> {"chat": "1", "id": "6103", "@": "r48", "cmd": "media.get"}
+< {"ev": "msgs", "chat": "1", "ids": ["6103"]}
+< {"@": "r48", "ok": true, "result": {"path": "/files/dl331"}}
+# newmsg 1 6104 11 0 0 stickerwebp
+< {"ev": "msgs", "chat": "1", "ids": ["6104"]}
+> {"chat": "1", "id": "6104", "@": "r49", "cmd": "media.get"}
+< {"ev": "msgs", "chat": "1", "ids": ["6104"]}
+< {"@": "r49", "ok": true, "result": {"path": "/files/dl361"}}
+# newmsg 1 6105 11 0 0 audiofull
+< {"ev": "msgs", "chat": "1", "ids": ["6105"]}
+> {"chat": "1", "id": "6105", "@": "r50", "cmd": "media.get"}
+< {"ev": "msgs", "chat": "1", "ids": ["6105"]}
+< {"@": "r50", "ok": true, "result": {"path": "/files/dl371"}}
+# newmsg 1 6106 11 0 0 video
+< {"ev": "msgs", "chat": "1", "ids": ["6106"]}
+> {"chat": "1", "id": "6106", "@": "r51", "cmd": "media.get"}
+< {"@": "r51", "ok": true, "result": {"path": "/files/dl311"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+setAuthenticationPhoneNumber { phone_number = "391" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
+checkAuthenticationCode { code = "12345" }
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+deleteMessages { chat_id = 1 message_ids = vector[100] { 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 } revoke = false }
+deleteMessages { chat_id = 1 message_ids = vector[2] { 5001 5002 } revoke = true }
+deleteMessages { chat_id = 1 message_ids = vector[1] { 5003 } revoke = false }
+deleteMessages { chat_id = 4 message_ids = vector[1] { 9 } revoke = true }
+editMessageText { chat_id = 1 message_id = 5100 reply_markup = null input_message_content = inputMessageText { text = formattedText { text = "new text" entities = vector[0] { } } link_preview_options = null clear_draft = false } }
+getMessage { chat_id = 1 message_id = 5100 }
+editMessageCaption { chat_id = 1 message_id = 5101 reply_markup = null caption = formattedText { text = "new caption" entities = vector[0] { } } show_caption_above_media = false }
+getMessage { chat_id = 1 message_id = 5101 }
+editMessageCaption { chat_id = 1 message_id = 5102 reply_markup = null caption = formattedText { text = "video words" entities = vector[0] { } } show_caption_above_media = false }
+getMessage { chat_id = 1 message_id = 5102 }
+editMessageText { chat_id = 4 message_id = 5200 reply_markup = null input_message_content = inputMessageText { text = formattedText { text = "x" entities = vector[0] { } } link_preview_options = null clear_draft = false } }
+getMessage { chat_id = 1 message_id = 6001 }
+getMessage { chat_id = 1 message_id = 424242 }
+getMessage { chat_id = 1 message_id = 6005 }
+downloadFile { file_id = 999 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6006 }
+downloadFile { file_id = 998 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6003 }
+getMessage { chat_id = 1 message_id = 6007 }
+getMessage { chat_id = 1 message_id = 6002 }
+downloadFile { file_id = 303 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6002 }
+getMessage { chat_id = 1 message_id = 6004 }
+downloadFile { file_id = 311 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6004 }
+getMessage { chat_id = 1 message_id = 6011 }
+getMessage { chat_id = 1 message_id = 6011 }
+downloadFile { file_id = 351 priority = 16 offset = 0 limit = 0 synchronous = true }
+downloadFile { file_id = 351 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6011 }
+getMessage { chat_id = 1 message_id = 6011 }
+getMessage { chat_id = 1 message_id = 6100 }
+getMessage { chat_id = 1 message_id = 6101 }
+getMessage { chat_id = 1 message_id = 6102 }
+getMessage { chat_id = 1 message_id = 6103 }
+downloadFile { file_id = 331 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6103 }
+getMessage { chat_id = 1 message_id = 6104 }
+downloadFile { file_id = 361 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6104 }
+getMessage { chat_id = 1 message_id = 6105 }
+downloadFile { file_id = 371 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 1 message_id = 6105 }
+getMessage { chat_id = 1 message_id = 6106 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 26 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '5100' | 6000 | 0 | 0 | NULL | NULL | 0 | 'new text' | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '5101' | 6000 | 0 | 0 | NULL | NULL | 1 | 'new caption' | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 800 | 600 | 55555 | '/files/p302.jpg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '5102' | 6000 | 0 | 0 | NULL | NULL | 2 | 'video words' | NULL | NULL | 1 | 0 | 12 | NULL | NULL | 1 | 0 | X'FFD86D696E69' | 640 | 480 | 9999 | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '5103' | 6000 | 0 | 0 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 9 | X'23265D3D5333233D2616500020303A30193D23160320604D465313575D26295D1053535719403A10002623433D1D13260603192D332D10205009332D10130353' | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '/files/v321.oga' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '5104' | 6000 | 0 | 0 | NULL | NULL | 9 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"lat":45.464200,"lon":9.190000}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '6001' | 6000 | 0 | 0 | NULL | NULL | 0 | 'plain' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6002' | 6000 | 0 | 0 | NULL | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 800 | 600 | 4444 | '/files/dl303' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6003' | 6000 | 0 | 0 | NULL | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 800 | 600 | 4444 | '/files/dl304' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6004' | 6000 | 0 | 0 | NULL | NULL | 2 | 'vcap' | NULL | NULL | 0 | 0 | 12 | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 640 | 480 | 9999 | '/files/dl311' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6005' | 6000 | 0 | 0 | NULL | NULL | 4 | 'x.bin' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 10 | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6006' | 6000 | 0 | 0 | NULL | NULL | 4 | 'x.bin' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 10 | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6007' | 6000 | 0 | 0 | NULL | NULL | 1 | 'already' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 800 | 600 | 55555 | '/files/p302.jpg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6010' | 6000 | 0 | 0 | NULL | NULL | 4 | 'a.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6011' | 6000 | 0 | 0 | NULL | NULL | 2 | NULL | NULL | NULL | 0 | 0 | 7 | NULL | NULL | 2 | 1 | X'FFD86D696E69' | 240 | 240 | 4242 | '/files/dl351' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6100' | 6000 | 0 | 0 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 5 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6101' | 6000 | 0 | 0 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 9 | X'23265D3D5333233D2616500020303A30193D23160320604D465313575D26295D1053535719403A10002623433D1D13260603192D332D10205009332D10130353' | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '/files/v321.oga' | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '6102' | 6000 | 0 | 0 | NULL | NULL | 2 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | 320 | 240 | 777 | '/files/g341.mp4' | '{"gif":true}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '6103' | 6000 | 0 | 0 | NULL | NULL | 4 | 'report.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | X'FFD86D696E69' | NULL | NULL | 123456 | '/files/dl331' | '{"caption":"doc cap"}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '6104' | 6000 | 0 | 0 | NULL | NULL | 5 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 512 | 512 | 20000 | '/files/dl361' | '{"emoji":"\ud83d\ude00"}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '6105' | 6000 | 0 | 0 | NULL | NULL | 8 | NULL | NULL | NULL | 0 | 0 | 200 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 3000000 | '/files/dl371' | '{"title":"Song","performer":"Perf"}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '6106' | 6000 | 0 | 0 | NULL | NULL | 2 | 'vcap' | NULL | NULL | 0 | 0 | 12 | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 640 | 480 | 9999 | '/files/dl311' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '5200' | 6000 | 0 | 0 | NULL | NULL | 0 | 'sealed' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

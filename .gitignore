@@ -7,3 +7,4 @@ app/assets/translations/
 lib/
 .tg-keys
 docs/next/
+__pycache__/

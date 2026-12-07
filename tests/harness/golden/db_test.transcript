@@ -1,0 +1,32 @@
+--- fresh
+exit=0 0 'deleting' lines; 
+11
+--- reopen keeps rows
+exit=0 0 'deleting' lines; 
+9	keep
+--- key file gone
+exit=0 1 'deleting' lines; chats.db is older than the key: deleting it|
+0
+-rw-------
+--- other user_version, not ours
+exit=0 1 'deleting' lines; chats.db: user_version 1 is not ours|chats.db: deleting it and starting again|
+11
+--- other user_version, migrated but not fitting
+exit=0 1 'deleting' lines; chats.db: exec: [query:ALTER TABLE chats ADD COLUMN mentions INTEGER NOT NULL DEFAULT 0] to database "<ROOT>/build/harness-host/run/db_test/data/chats.db" failed: duplicate column name: mentions|chats.db: deleting it and starting again|
+11
+--- garbage db
+exit=0 1 'deleting' lines; chats.db: open: Can't check database: [query:SELECT count(*) FROM sqlite_master] to database "<ROOT>/build/harness-host/run/db_test/data/chats.db" failed: file is not a database|chats.db: deleting it and starting again|
+11
+--- bad key file
+exit=0 1 'deleting' lines; chats.db is older than the key: deleting it|
+64
+--- key file perms
+-rw-------
+--- dbq usage
+usage: dbq <chats.db> <db.key> "<sql>"
+usage: dbq <chats.db> <db.key> "<sql>"
+rc=2
+dbq: /nonexistent is not 64 hex characters
+rc=1
+1	NULL	a b	<blob 2>	2.5
+rc=0

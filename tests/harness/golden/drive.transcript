@@ -1,0 +1,158 @@
+=== engine 1: tengramd_host
+-- client
+c1 > {"@": "h", "cmd": "link.qr"}
+c1 < {"@": "h", "ok": false, "error": {"code": "auth", "message": "hello with the token first"}}
+c1 < EOF
+c2 > garbage
+c2 < {"@": "", "ok": false, "error": {"code": "auth", "message": "hello with the token first"}}
+c2 < EOF
+c3 > {"@": "h", "cmd": "hello", "token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "proto": 1}
+c3 < {"@": "h", "ok": false, "error": {"code": "auth", "message": "wrong token"}}
+c3 < EOF
+c4 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 2}
+c4 < {"@": "h", "ok": false, "error": {"code": "proto", "message": "this engine speaks proto 1"}}
+c4 < EOF
+c5 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+c5 < {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+c5 > [1,2]
+c5 < {"@": "", "ok": false, "error": {"code": "bad_request", "message": "need a JSON object with \"@\" and \"cmd\" strings"}}
+c5 > {"cmd": "x"}
+c5 < {"@": "", "ok": false, "error": {"code": "bad_request", "message": "need a JSON object with \"@\" and \"cmd\" strings"}}
+c5 > {"@": 5, "cmd": "x"}
+c5 < {"@": "", "ok": false, "error": {"code": "bad_request", "message": "need a JSON object with \"@\" and \"cmd\" strings"}}
+c5 > {not json
+c5 < {"@": "", "ok": false, "error": {"code": "bad_request", "message": "need a JSON object with \"@\" and \"cmd\" strings"}}
+c5 > {"@": "1", "cmd": "nope"}
+c5 < {"@": "1", "ok": false, "error": {"code": "unknown_cmd", "message": "unknown cmd nope"}}
+c5 > {"token": "x", "proto": 1, "@": "2", "cmd": "hello"}
+c5 < {"@": "2", "ok": false, "error": {"code": "unknown_cmd", "message": "unknown cmd hello"}}
+c5 > {"chat": "1", "@": "3", "cmd": "chat.open"}
+c5 < {"@": "3", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+c5 > {"code": "1", "@": "4", "cmd": "link.code"}
+c5 < {"@": "4", "ok": false, "error": {"code": "bad_state", "message": "the link is unlinked"}}
+c5 > {"@": "5", "cmd": "link.phone"}
+c5 < {"@": "5", "ok": false, "error": {"code": "bad_request", "message": "need a string field phone"}}
+c5 > {"phone": 5, "@": "6", "cmd": "link.phone"}
+c5 < {"@": "6", "ok": false, "error": {"code": "bad_request", "message": "need a string field phone"}}
+c5 > {"@": "7", "cmd": "link.qr"}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "7", "ok": true}
+c5 < {"ev": "link", "state": "qr", "conn": "ready", "memMB": 0, "qr": "tg://login?token=abc"}
+c5 > {"phone": "+39 1", "@": "8a", "cmd": "link.phone"}
+c5 < {"@": "8a", "ok": false, "error": {"code": "bad_state", "message": "the link is qr"}}
+c5 > {"@": "8c", "cmd": "link.qr"}
+c5 < {"@": "8c", "ok": false, "error": {"code": "bad_state", "message": "the link is qr"}}
+c5 > {"@": "8d", "cmd": "link.logout"}
+c5 < {"@": "8d", "ok": true}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"ev": "link", "state": "linking", "conn": "connecting", "memMB": 0}
+c5 < {"ev": "conn", "state": "offline"}
+c5 < {"ev": "conn", "state": "connecting"}
+c5 < {"ev": "conn", "state": "ready"}
+c5 < {"ev": "link", "state": "unlinked", "conn": "ready", "memMB": 0}
+c5 > {"phone": "+0", "@": "8", "cmd": "link.phone"}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "8", "ok": false, "error": {"code": "bad_phone", "message": "400 PHONE_NUMBER_INVALID"}}
+c5 > {"phone": "abc", "@": "8b", "cmd": "link.phone"}
+c5 < {"ev": "link", "state": "unlinked", "conn": "ready", "memMB": 0}
+c5 < {"@": "8b", "ok": false, "error": {"code": "bad_phone", "message": "no digits in the phone number"}}
+c5 > {"phone": "+39 123-456", "@": "9", "cmd": "link.phone"}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "9", "ok": true}
+c5 < {"ev": "link", "state": "code", "conn": "ready", "memMB": 0, "phone": "39123456", "codeType": "sms", "length": 5}
+c5 > {"code": "1", "@": "10", "cmd": "link.code"}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "10", "ok": false, "error": {"code": "bad_code", "message": "400 PHONE_CODE_INVALID"}}
+c6 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+c6 < {"@": "h", "ok": true, "result": {"state": "code", "conn": "ready", "memMB": 0, "phone": "39123456", "codeType": "sms", "length": 5}}
+c5 > {"code": "99999", "@": "11", "cmd": "link.code"}
+c5 < {"ev": "link", "state": "code", "conn": "ready", "memMB": 0, "phone": "39123456", "codeType": "sms", "length": 5}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "11", "ok": true}
+c5 < {"ev": "link", "state": "password", "conn": "ready", "memMB": 0, "hint": "pet"}
+c5 > {"password": "bad", "@": "12", "cmd": "link.password"}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "12", "ok": false, "error": {"code": "bad_password", "message": "400 PASSWORD_HASH_INVALID"}}
+c5 > {"password": "pw", "@": "13", "cmd": "link.password"}
+c5 < {"ev": "link", "state": "password", "conn": "ready", "memMB": 0, "hint": "pet"}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"@": "13", "ok": true}
+c5 < {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+c5 > {"@": "14", "cmd": "link.qr"}
+c5 < {"@": "14", "ok": false, "error": {"code": "linked", "message": "already linked"}}
+c5 > {"phone": "1", "@": "15", "cmd": "link.phone"}
+c5 < {"@": "15", "ok": false, "error": {"code": "linked", "message": "already linked"}}
+c5 > {"code": "1", "@": "16", "cmd": "link.code"}
+c5 < {"@": "16", "ok": false, "error": {"code": "bad_state", "message": "the link is ready"}}
+c6 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c6 < {"ev": "link", "state": "password", "conn": "ready", "memMB": 0, "hint": "pet"}
+c6 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c6 < {"ev": "link", "state": "password", "conn": "ready", "memMB": 0, "hint": "pet"}
+c6 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c6 < {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+c6 < {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+c6 < {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+c6 < {"ev": "msgs", "chat": "1", "ids": ["10"]}
+c6 < {"ev": "msgs", "chat": "2", "ids": ["20"]}
+c6 < {"ev": "msgs", "chat": "3", "ids": ["30"]}
+c6 < {"ev": "msgs", "chat": "4", "ids": ["40"]}
+c6 < {"ev": "chats", "jids": ["1"]}
+c5 > {"@": "17", "cmd": "link.logout"}
+c5 < {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+c5 < {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+c5 < {"ev": "msgs", "chat": "1", "ids": ["10"]}
+c5 < {"ev": "msgs", "chat": "2", "ids": ["20"]}
+c5 < {"ev": "msgs", "chat": "3", "ids": ["30"]}
+c5 < {"ev": "msgs", "chat": "4", "ids": ["40"]}
+c5 < {"ev": "chats", "jids": ["1"]}
+c5 < {"@": "17", "ok": true}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
+c5 < {"ev": "link", "state": "linking", "conn": "connecting", "memMB": 0}
+c5 < {"ev": "conn", "state": "offline"}
+c5 < {"ev": "conn", "state": "connecting"}
+c5 < {"ev": "conn", "state": "ready"}
+c5 < {"ev": "link", "state": "unlinked", "conn": "ready", "memMB": 0}
+c7 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+c7 < {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+c7 < EOF
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+requestQrCodeAuthentication { other_user_ids = vector[0] { } }
+logOut { }
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+setAuthenticationPhoneNumber { phone_number = "0" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
+setAuthenticationPhoneNumber { phone_number = "39123456" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
+checkAuthenticationCode { code = "1" }
+checkAuthenticationCode { code = "99999" }
+checkAuthenticationPassword { password = "bad" }
+checkAuthenticationPassword { password = "pw" }
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+logOut { }
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 0 rows
+## engine_state (key, value) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
+## people (user, color, photo) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
