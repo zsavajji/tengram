@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the engine for this Mac against the scripted fake TDLib (fake_client.cpp), into build/harness-host/:
-#   tengramd_host    every engine source, the fake TDLib, the phone stubs
+#   tengramd_host    every engine source, the fake TDLib (tests/harness/fake_*.cpp), the fake HTTPS, the phone stubs
 #   tengramd_fast    the same with mode.cpp compiled -DMODE_TEST_FAST (short timers)
 #   tengramd_nohub   the same with the Hub log backend saying there is no Hub (hub_fail.cpp for hub_log.cpp)
 #   dbq_host         tests/dbq.cpp, to read the encrypted chats.db
@@ -12,11 +12,12 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 H=tests/harness
-O=build/harness-host
+O=${HARNESS_OUT:-build/harness-host}
+EXTRA=${HARNESS_FLAGS:-}  # extra compile and link flags
 TDH=${TDH:-build/harness/tdhost}
 SSL=${OPENSSL_PREFIX:-/opt/homebrew/opt/openssl@3}
 OPUS=${OPUS_PREFIX:-/opt/homebrew/opt/opus}
-EXCLUDE="calls.cpp bb10.cpp hub_qnx.cpp"
+EXCLUDE="calls.cpp bb10.cpp hub_qnx.cpp https.cpp"
 
 for f in "$TDH/libtdapi.a" "$TDH/tddb/libtddb.a" "$TDH/sqlite/libtdsqlite.a" "$TDH/tdutils/libtdutils.a" "$TDH/tdutils/td/utils/config.h"; do
   if [ ! -f "$f" ]; then
@@ -51,7 +52,7 @@ GEN=third_party/td/td/generate/auto
 INC="-isystem $H/fake_include -isystem $SSL/include -isystem $OPUS/include -isystem $GEN \
 -isystem third_party/td/tddb -isystem third_party/td/tdutils -isystem $TDH/tdutils -isystem third_party/td \
 -isystem third_party/td/sqlite -isystem build/prefix/include -I engine -I $H"
-CXX="clang++ -std=c++20 -O1 -g"
+CXX="clang++ -std=c++20 -O1 -g $EXTRA"
 WARN="-Wall -Wextra -Wno-unused-parameter"
 LIBS="$TDH/libtdapi.a $TDH/tddb/libtddb.a $TDH/sqlite/libtdsqlite.a $TDH/tdutils/libtdutils.a -L$SSL/lib -lssl -lcrypto -lz $OPUS/lib/libopus.a"
 
@@ -79,8 +80,12 @@ MODE_SRC=$(grep '/mode\.cpp$' "$O/sources.txt")
 HUBLOG_OBJ="$O/obj/$(objname "$(grep '/hub_log\.cpp$' "$O/sources.txt")").o"
 MODE_OBJ="$O/obj/$(objname "$MODE_SRC").o"
 job "$MODE_SRC" "$O/mode_fast.o" $WARN -Dpoll=traced_poll -DMODE_TEST_FAST
-for s in fake_client phone_stubs poll_trace hub_fail; do job "$H/$s.cpp" "$O/obj/harness_$s.o" $WARN; done
-HARNESS_OBJS="$O/obj/harness_fake_client.o $O/obj/harness_phone_stubs.o $O/obj/harness_poll_trace.o"
+# The fake TDLib (fake_client.cpp and its groups, fake_<group>.cpp) and fake_https.cpp: every fake_*.cpp, or HARNESS_FAKES (names
+# without .cpp) while a group is being written.
+FAKES=${HARNESS_FAKES:-$(basename -a $H/fake_*.cpp | sed 's/\.cpp$//')}
+HARNESS_OBJS="$O/obj/harness_phone_stubs.o $O/obj/harness_poll_trace.o"
+for s in $FAKES; do HARNESS_OBJS="$HARNESS_OBJS $O/obj/harness_$s.o"; done
+for s in $FAKES phone_stubs poll_trace hub_fail; do job "$H/$s.cpp" "$O/obj/harness_$s.o" $WARN; done
 
 if [ -s "$O/jobs.txt" ]; then
   echo "build.sh: compiling $(wc -l <"$O/jobs.txt" | tr -d ' ') files"
@@ -90,10 +95,10 @@ fi
 
 # shellcheck disable=SC2086
 {
-  clang++ $ENGINE_OBJS $HARNESS_OBJS -o "$O/tengramd_host" $LIBS
-  clang++ $(echo $ENGINE_OBJS | tr ' ' '\n' | grep -v "^$MODE_OBJ\$") "$O/mode_fast.o" $HARNESS_OBJS -o "$O/tengramd_fast" $LIBS
-  clang++ $(echo $ENGINE_OBJS | tr ' ' '\n' | grep -v "^$HUBLOG_OBJ\$") "$O/obj/harness_hub_fail.o" $HARNESS_OBJS -o "$O/tengramd_nohub" $LIBS
+  clang++ $EXTRA $ENGINE_OBJS $HARNESS_OBJS -o "$O/tengramd_host" $LIBS
+  clang++ $EXTRA $(echo $ENGINE_OBJS | tr ' ' '\n' | grep -v "^$MODE_OBJ\$") "$O/mode_fast.o" $HARNESS_OBJS -o "$O/tengramd_fast" $LIBS
+  clang++ $EXTRA $(echo $ENGINE_OBJS | tr ' ' '\n' | grep -v "^$HUBLOG_OBJ\$") "$O/obj/harness_hub_fail.o" $HARNESS_OBJS -o "$O/tengramd_nohub" $LIBS
   # dbq is one more program from tests/: its own object, no engine.
-  $CXX $WARN $INC tests/dbq.cpp -o "$O/dbq_host" $LIBS
+  clang++ -std=c++20 -O1 -g $WARN $INC tests/dbq.cpp -o "$O/dbq_host" $LIBS
 }
 echo "build.sh: built $O/tengramd_host tengramd_fast tengramd_nohub dbq_host"

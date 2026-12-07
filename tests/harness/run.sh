@@ -6,21 +6,25 @@
 #   run.sh --record        the same, then (for drives that passed) write their transcripts as the golden files
 #   run.sh drive4 flood    only these drives (names as listed below)
 #   run.sh --no-build      skip build.sh (the binaries in build/harness-host are current)
-# Drives: drive (drive.py), drive2 to drive14, drive6-never (drive6.py never), flood, db_test (db_test.sh). The two slow ones
+#   run.sh --no-compare    only the drives' own asserts, no golden files
+# Drives: drive (drive.py), drive2 to drive22, drive6-never (drive6.py never), flood, db_test (db_test.sh). The two slow ones
 # (drive6 and drive6-never, minutes of real timers) run in the background beside the others.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 H=$ROOT/tests/harness
-RUN=$ROOT/build/harness-host/run
-ALL="drive drive2 drive3 drive4 drive5 drive7 drive8 drive9 drive10 drive11 drive12 drive13 drive14 flood db_test"
+OUT=$ROOT/${HARNESS_OUT:-build/harness-host}
+RUN=$OUT/run
+ALL="drive drive2 drive3 drive4 drive5 drive7 drive8 drive9 drive10 drive11 drive12 drive13 drive14 drive15 drive16 drive17 drive18 drive20 drive20b drive20c drive21 drive22 flood db_test"
 SLOW="drive6 drive6-never"
 record=0
 build=1
+compare=1
 names=
 for a in "$@"; do
   case $a in
     --record) record=1 ;;
     --no-build) build=0 ;;
-    -*) echo "usage: run.sh [--record] [--no-build] [drive ...]" >&2; exit 2 ;;
+    --no-compare) compare=0 ;;
+    -*) echo "usage: run.sh [--record] [--no-build] [--no-compare] [drive ...]" >&2; exit 2 ;;
     *) names="$names $a" ;;
   esac
 done
@@ -30,7 +34,7 @@ if [ $build = 1 ]; then
   sh "$H/build.sh" || { echo "BUILD FAILED"; exit 1; }
 fi
 mkdir -p "$RUN" "$H/golden"
-pkill -f "$ROOT/build/harness-host/tengramd" 2>/dev/null  # an engine a crashed drive left behind
+pkill -f "$OUT/tengramd" 2>/dev/null  # an engine a crashed drive left behind
 
 one() {  # one <name>: runs the drive, leaves $RUN/<name>.status ("0", or the exit code), .out and .transcript
   name=$1
@@ -76,6 +80,8 @@ for n in $names; do
   elif [ ! -f "$RUN/$n.transcript" ]; then
     echo "FAIL  $n (no transcript, ${secs}s)"
     fail=1
+  elif [ $compare = 0 ]; then
+    echo "PASS  $n (${secs}s)"
   elif [ $record = 1 ]; then
     cp "$RUN/$n.transcript" "$gold"
     echo "REC   $n (${secs}s)"

@@ -1,0 +1,1333 @@
+=== engine tg: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"ids": ["7001"], "to": "it", "@": "r1", "cmd": "msg.translate"}
+< {"@": "r1", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "x", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "2", "@": "r3", "cmd": "msg.translate"}
+< {"@": "r3", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": [], "@": "r4", "cmd": "msg.translate"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": "7001", "@": "r5", "cmd": "msg.translate"}
+< {"@": "r5", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": [7001], "@": "r6", "cmd": "msg.translate"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": ["x"], "@": "r7", "cmd": "msg.translate"}
+< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": ["7001"], "to": "x", "@": "r8", "cmd": "msg.translate"}
+< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": ["7001"], "to": "it_IT", "@": "r9", "cmd": "msg.translate"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": ["7001"], "to": 5, "@": "r10", "cmd": "msg.translate"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": ["7001"], "to": "aaaaaaaaaaaaaaaaa", "@": "r11", "cmd": "msg.translate"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> <1369 bytes>
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r13", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7001"]}
+< {"@": "r13", "ok": true, "result": {"items": [{"id": "7001", "text": "it:2/7001"}]}}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r14", "cmd": "msg.translate"}
+< {"@": "r14", "ok": true, "result": {"items": [{"id": "7001", "text": "it:2/7001"}]}}
+> {"chat": "2", "ids": ["7001"], "to": "de", "@": "r15", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7001"]}
+< {"@": "r15", "ok": true, "result": {"items": [{"id": "7001", "text": "de:2/7001"}]}}
+# trset 7004 SAME text
+> {"chat": "2", "ids": ["7005", "7002", "999999", "7004", "7003", "7001"], "to": "it", "@": "r16", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+< {"@": "r16", "ok": true, "result": {"items": [{"id": "7005", "text": "it:2/7005"}, {"id": "7002", "text": ""}, {"id": "7004", "text": ""}, {"id": "7003", "text": "it:2/7003"}, {"id": "7001", "text": "it:2/7001"}]}}
+> {"chat": "2", "ids": ["999999"], "to": "it", "@": "r17", "cmd": "msg.translate"}
+< {"@": "r17", "ok": false, "error": {"code": "not_found", "message": "no such text"}}
+# newmsg 2 7010 12 0 0 text word 7010
+# newmsg 2 7011 12 0 0 text word 7011
+# newmsg 2 7012 12 0 0 text word 7012
+# newmsg 2 7013 12 0 0 text word 7013
+# newmsg 2 7014 12 0 0 text word 7014
+# newmsg 2 7015 12 0 0 text word 7015
+< {"ev": "msgs", "chat": "2", "ids": ["7010", "7011", "7012", "7013", "7014", "7015"]}
+> {"chat": "2", "ids": ["7010", "7011", "7012", "7013", "7014", "7015"], "to": "fr", "@": "r18", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7010", "7011", "7012", "7013", "7014", "7015"]}
+< {"@": "r18", "ok": true, "result": {"items": [{"id": "7010", "text": "fr:2/7010"}, {"id": "7011", "text": "fr:2/7011"}, {"id": "7012", "text": "fr:2/7012"}, {"id": "7013", "text": "fr:2/7013"}, {"id": "7014", "text": "fr:2/7014"}, {"id": "7015", "text": "fr:2/7015"}]}}
+> {"chat": "2", "ids": ["7003"], "@": "r19", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7003"]}
+< {"@": "r19", "ok": true, "result": {"items": [{"id": "7003", "text": "en:2/7003"}]}}
+> {"language": "pt-BR", "@": "r20", "cmd": "prefs.set"}
+< {"@": "r20", "ok": true}
+> {"chat": "2", "ids": ["7003"], "@": "r21", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7003"]}
+< {"@": "r21", "ok": true, "result": {"items": [{"id": "7003", "text": "pt:2/7003"}]}}
+# edit 2 7003 ciao di nuovo
+< {"ev": "msgs", "chat": "2", "ids": ["7003"]}
+# pboot
+< {"ev": "chats", "jids": ["6001", "6002", "6003", "6005", "6009", "123456789012345", "-6100", "-6101", "-6103", "-6104", "-1000000006200", "-1000000006201", "-1000000006202", "-1000000006203", "-1000000006204", "-1000000006205", "-1000000006207", "-1000000006300", "-1000000006301", "-1000000006302", "-1000000006303", "-1000000006304", "-2000000006400", "-2000000006401"]}
+< {"ev": "msgs", "chat": "-2000000006401", "ids": ["652"]}
+< {"ev": "msgs", "chat": "-2000000006400", "ids": ["651"]}
+< {"ev": "msgs", "chat": "-1000000006304", "ids": ["705"]}
+< {"ev": "msgs", "chat": "-1000000006303", "ids": ["704"]}
+< {"ev": "msgs", "chat": "-1000000006302", "ids": ["703"]}
+< {"ev": "msgs", "chat": "-1000000006301", "ids": ["702"]}
+< {"ev": "msgs", "chat": "-1000000006300", "ids": ["701"]}
+< {"ev": "msgs", "chat": "-1000000006207", "ids": ["627"]}
+< {"ev": "msgs", "chat": "-1000000006205", "ids": ["626"]}
+< {"ev": "msgs", "chat": "-1000000006204", "ids": ["625"]}
+< {"ev": "msgs", "chat": "-1000000006203", "ids": ["624"]}
+< {"ev": "msgs", "chat": "-1000000006202", "ids": ["623"]}
+< {"ev": "msgs", "chat": "-1000000006201", "ids": ["622"]}
+< {"ev": "msgs", "chat": "-1000000006200", "ids": ["621"]}
+< {"ev": "msgs", "chat": "-6104", "ids": ["641"]}
+< {"ev": "msgs", "chat": "-6103", "ids": ["631"]}
+< {"ev": "msgs", "chat": "-6101", "ids": ["611"]}
+< {"ev": "msgs", "chat": "-6100", "ids": ["601"]}
+< {"ev": "msgs", "chat": "6001", "ids": ["801"]}
+< {"ev": "msgs", "chat": "6002", "ids": ["802"]}
+< {"ev": "msgs", "chat": "6003", "ids": ["803"]}
+< {"ev": "msgs", "chat": "6005", "ids": ["805"]}
+< {"ev": "msgs", "chat": "6009", "ids": ["809"]}
+< {"ev": "msgs", "chat": "123456789012345", "ids": ["1145"]}
+> {"chat": "-2000000006400", "ids": ["1"], "to": "it", "@": "r22", "cmd": "msg.translate"}
+< {"@": "r22", "ok": false, "error": {"code": "translate_failed", "message": "not in a secret chat"}}
+> {"chat": "2", "translate": "it", "@": "r23", "cmd": "chat.set"}
+< {"@": "r23", "ok": true}
+< {"ev": "chats", "jids": ["2"]}
+> {"chat": "2", "translate": "pt-BR", "@": "r24", "cmd": "chat.set"}
+< {"@": "r24", "ok": true}
+< {"ev": "chats", "jids": ["2"]}
+> {"chat": "2", "translate": "", "@": "r25", "cmd": "chat.set"}
+< {"@": "r25", "ok": true}
+< {"ev": "chats", "jids": ["2"]}
+> {"chat": "2", "translate": "x", "@": "r26", "cmd": "chat.set"}
+< {"@": "r26", "ok": false, "error": {"code": "bad_request", "message": "translate is a language code or an empty string"}}
+> {"chat": "2", "translate": "it_IT", "@": "r27", "cmd": "chat.set"}
+< {"@": "r27", "ok": false, "error": {"code": "bad_request", "message": "translate is a language code or an empty string"}}
+> {"chat": "2", "translate": 5, "@": "r28", "cmd": "chat.set"}
+< {"@": "r28", "ok": false, "error": {"code": "bad_request", "message": "pin, archive and unread are true or false, mute is a number, translate a string"}}
+# newmsg 2 7006 12 0 0 text another one
+> {"chat": "2", "translate": "de", "@": "r29", "cmd": "chat.set"}
+< {"@": "r29", "ok": true}
+< {"ev": "chats", "jids": ["2"]}
+< {"ev": "msgs", "chat": "2", "ids": ["7006"]}
+> {"chat": "2", "ids": ["7006"], "to": "it", "@": "r30", "cmd": "msg.translate"}
+< {"@": "r30", "ok": true, "result": {"items": [{"id": "7006", "text": "it:2/7006"}]}}
+> {"chat": "2", "ids": ["7006"], "to": "de", "@": "r31", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7006"]}
+< {"@": "r31", "ok": true, "result": {"items": [{"id": "7006", "text": "de:2/7006"}]}}
+> {"chat": "2", "translate": "", "@": "r32", "cmd": "chat.set"}
+< {"@": "r32", "ok": true}
+< {"ev": "chats", "jids": ["2"]}
+# newmsg 2 7020 12 0 0 text refused one
+# newmsg 2 7021 12 0 0 text refused two
+< {"ev": "msgs", "chat": "2", "ids": ["7020", "7021"]}
+# trfail 7020 400 LANGUAGE_NOT_SUPPORTED
+> {"chat": "2", "ids": ["7020"], "to": "it", "@": "r33", "cmd": "msg.translate"}
+< {"@": "r33", "ok": false, "error": {"code": "unsupported", "message": "LANGUAGE_NOT_SUPPORTED"}}
+# trfail 7020 500 INTERNAL boom
+> {"chat": "2", "ids": ["7020"], "to": "it", "@": "r34", "cmd": "msg.translate"}
+< {"@": "r34", "ok": false, "error": {"code": "translate_failed", "message": "INTERNAL boom"}}
+# trfail 7020 420 FLOOD_WAIT_9
+# trfail 7021 420 FLOOD_WAIT_9
+> {"chat": "2", "ids": ["7020", "7021"], "to": "it", "@": "r35", "cmd": "msg.translate"}
+< {"@": "r35", "ok": false, "error": {"code": "rate_limited", "message": "FLOOD_WAIT_9"}}
+> {"chat": "2", "ids": ["7021"], "to": "it", "@": "r36", "cmd": "msg.translate"}
+< {"@": "r36", "ok": false, "error": {"code": "rate_limited", "message": "translation is paused for a while"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+translateMessageText { chat_id = 2 message_id = 7001 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7001 to_language_code = "de" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7005 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7004 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7003 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7001 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7010 to_language_code = "fr" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7011 to_language_code = "fr" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7012 to_language_code = "fr" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7013 to_language_code = "fr" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7014 to_language_code = "fr" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7015 to_language_code = "fr" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7003 to_language_code = "en" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7003 to_language_code = "pt" tone = "" }
+getMessage { chat_id = 2 message_id = 7003 }
+translateMessageText { chat_id = 2 message_id = 7006 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7006 to_language_code = "de" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7020 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7020 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7020 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7021 to_language_code = "it" tone = "" }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 28 rows
+'-1000000006200' | 1 | 'Supergroup' | NULL | 6000 | 'Dora: last of Supergroup' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006201' | 1 | 'Admins only' | NULL | 6000 | 'Dora: last of Admins only' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006202' | 1 | 'Info error' | NULL | 6000 | 'Dora: last of Info error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006203' | 1 | 'Members error' | NULL | 6000 | 'Dora: last of Members error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006204' | 1 | 'Nobody clears' | NULL | 6000 | 'Dora: last of Nobody clears' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006205' | 1 | 'Delete me super' | NULL | 6000 | 'Dora: last of Delete me super' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006207' | 1 | 'Slow history' | NULL | 6000 | 'Dora: last of Slow history' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006300' | 3 | 'News/Wire: live' | '/files/cp6310.jpg' | 6000 | 'last of News/Wire: live' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006301' | 3 | 'Quiet' | NULL | 6000 | 'last of Quiet' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006302' | 3 | 'Orphan' | NULL | 6000 | 'last of Orphan' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006303' | 3 | 'Info broken' | NULL | 6000 | 'last of Info broken' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006304' | 3 | 'Leave me' | NULL | 6000 | 'last of Leave me' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-2000000006400' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | '' | NULL
+'-2000000006401' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | '' | NULL
+'-6100' | 1 | 'Family' | '/files/cp6300.jpg' | 6000 | 'Dora: last of Family' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6101' | 1 | 'Broken basic' | NULL | 6000 | 'Dora: last of Broken basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6103' | 1 | 'Delete me basic' | NULL | 6000 | 'Dora: last of Delete me basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6104' | 1 | '' | NULL | 6000 | 'Dora: last of ' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'123456789012345' | 0 | 'Saved Messages' | NULL | 6000 | 'last of Saved Messages' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6001' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6002' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6003' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6005' | 0 | 'Zed' | NULL | 6000 | 'last of Zed' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6009' | 0 | 'Gail' | NULL | 6000 | 'last of Gail' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 42 rows
+'-1000000006200' | '621' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Supergroup' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006201' | '622' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Admins only' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006202' | '623' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Info error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006203' | '624' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Members error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006204' | '625' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Nobody clears' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006205' | '626' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me super' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006207' | '627' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Slow history' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006300' | '701' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of News/Wire: live' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006301' | '702' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Quiet' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006302' | '703' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Orphan' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006303' | '704' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Info broken' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006304' | '705' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Leave me' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006400' | '651' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006401' | '652' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6100' | '601' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Family' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6101' | '611' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Broken basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6103' | '631' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6104' | '641' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of ' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'123456789012345' | '1145' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Saved Messages' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'it:2/7001' | 'it'
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | '' | 'it'
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao di nuovo' | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | '' | 'it'
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'it:2/7005' | 'it'
+'2' | '7006' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'another one' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de:2/7006' | 'de'
+'2' | '7010' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'word 7010' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7010' | 'fr'
+'2' | '7011' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'word 7011' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7011' | 'fr'
+'2' | '7012' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'word 7012' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7012' | 'fr'
+'2' | '7013' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'word 7013' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7013' | 'fr'
+'2' | '7014' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'word 7014' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7014' | 'fr'
+'2' | '7015' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'word 7015' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7015' | 'fr'
+'2' | '7020' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'refused one' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7021' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'refused two' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6001' | '801' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6002' | '802' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6003' | '803' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Cleo Cruz' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6005' | '805' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Zed' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6009' | '809' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Gail' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 19 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'123456789012345' | 0 | NULL
+'13' | 0 | NULL
+'6001' | 3 | NULL
+'6002' | 4 | NULL
+'6003' | 5 | NULL
+'6004' | 1 | NULL
+'6005' | 5 | NULL
+'6006' | 5 | NULL
+'6007' | 0 | NULL
+'6008' | 2 | NULL
+'6009' | 4 | NULL
+'6010' | 6 | NULL
+'6011' | 0 | NULL
+'6012' | 0 | NULL
+'6666' | 0 | NULL
+'6667' | 0 | NULL
+'6668' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine tg2: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+# newmsg 2 7030 12 0 0 text limited 7030
+# trfail 7030 429 Too Many Requests: retry after 600
+# newmsg 2 7031 12 0 0 text limited 7031
+# trfail 7031 429 Too Many Requests: retry after 600
+# newmsg 2 7032 12 0 0 text limited 7032
+# trfail 7032 429 Too Many Requests: retry after 600
+# newmsg 2 7033 12 0 0 text limited 7033
+# trfail 7033 429 Too Many Requests: retry after 600
+< {"ev": "msgs", "chat": "2", "ids": ["7030", "7031", "7032", "7033"]}
+> {"chat": "2", "ids": ["7030", "7031", "7032", "7033"], "to": "it", "@": "r1", "cmd": "msg.translate"}
+< {"@": "r1", "ok": false, "error": {"code": "rate_limited", "message": "Too Many Requests: retry after 600"}}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "rate_limited", "message": "translation is paused for a while"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+translateMessageText { chat_id = 2 message_id = 7030 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7031 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7032 to_language_code = "it" tone = "" }
+translateMessageText { chat_id = 2 message_id = 7033 to_language_code = "it" tone = "" }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 13 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7030' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'limited 7030' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7031' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'limited 7031' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7032' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'limited 7032' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7033' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'limited 7033' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine tg3: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+# trfail 7001 403 QUOTA_EXCEEDED
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r1", "cmd": "msg.translate"}
+< {"@": "r1", "ok": false, "error": {"code": "rate_limited", "message": "QUOTA_EXCEEDED"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+translateMessageText { chat_id = 2 message_id = 7001 to_language_code = "it" tone = "" }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001", "7002", "7003", "7004"], "to": "en", "@": "r2", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004"]}
+< {"@": "r2", "ok": true, "result": {"items": [{"id": "7001", "text": ""}, {"id": "7002", "text": ""}, {"id": "7003", "text": "en: ciao mondo"}, {"id": "7004", "text": ""}]}}
+> {"chat": "2", "ids": ["7003"], "to": "it", "@": "r3", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7003"]}
+< {"@": "r3", "ok": true, "result": {"items": [{"id": "7003", "text": ""}]}}
+# burstmsgs 2 60
+< {"ev": "msgs", "chat": "2", "ids": ["10000", "10001", "10002", "10003", "10004", "10005", "10006", "10007", "10008", "10009", "10010", "10011", "10012", "10013", "10014", "10015", "10016", "10017", "10018", "10019", "10020", "10021", "10022", "10023", "10024", "10025", "10026", "10027", "10028", "10029", "10030", "10031", "10032", "10033", "10034", "10035", "10036", "10037", "10038", "10039", "10040", "10041", "10042", "10043", "10044", "10045", "10046", "10047", "10048", "10049", "10050", "10051", "10052", "10053", "10054", "10055", "10056", "10057", "10058", "10059"]}
+> <609 bytes>
+< {"ev": "msgs", "chat": "2", "ids": ["10000", "10001", "10002", "10003", "10004", "10005", "10006", "10007", "10008", "10009", "10010", "10011", "10012", "10013", "10014", "10015", "10016", "10017", "10018", "10019", "10020", "10021", "10022", "10023", "10024", "10025", "10026", "10027", "10028", "10029", "10030", "10031", "10032", "10033", "10034", "10035", "10036", "10037", "10038", "10039", "10040", "10041", "10042", "10043", "10044", "10045", "10046", "10047", "10048", "10049", "10050", "10051", "10052", "10053", "10054", "10055", "10056", "10057", "10058", "10059"]}
+< {"@": "r4", "ok": true, "result": {"items": [{"id": "10000", "text": "de: b0"}, {"id": "10001", "text": "de: b1"}, {"id": "10002", "text": "de: b2"}, {"id": "10003", "text": "de: b3"}, {"id": "10004", "text": "de: b4"}, {"id": "10005", "text": "de: b5"}, {"id": "10006", "text": "de: b6"}, {"id": "10007", "text": "de: b7"}, {"id": "10008", "text": "de: b8"}, {"id": "10009", "text": "de: b9"}, {"id": "10010", "text": "de: b10"}, {"id": "10011", "text": "de: b11"}, {"id": "10012", "text": "de: b12"}, {"id": "10013", "text": "de: b13"}, {"id": "10014", "text": "de: b14"}, {"id": "10015", "text": "de: b15"}, {"id": "10016", "text": "de: b16"}, {"id": "10017", "text": "de: b17"}, {"id": "10018", "text": "de: b18"}, {"id": "10019", "text": "de: b19"}, {"id": "10020", "text": "de: b20"}, {"id": "10021", "text": "de: b21"}, {"id": "10022", "text": "de: b22"}, {"id": "10023", "text": "de: b23"}, {"id": "10024", "text": "de: b24"}, {"id": "10025", "text": "de: b25"}, {"id": "10026", "text": "de: b26"}, {"id": "10027", "text": "de: b27"}, {"id": "10028", "text": "de: b28"}, {"id": "10029", "text": "de: b29"}, {"id": "10030", "text": "de: b30"}, {"id": "10031", "text": "de: b31"}, {"id": "10032", "text": "de: b32"}, {"id": "10033", "text": "de: b33"}, {"id": "10034", "text": "de: b34"}, {"id": "10035", "text": "de: b35"}, {"id": "10036", "text": "de: b36"}, {"id": "10037", "text": "de: b37"}, {"id": "10038", "text": "de: b38"}, {"id": "10039", "text": "de: b39"}, {"id": "10040", "text": "de: b40"}, {"id": "10041", "text": "de: b41"}, {"id": "10042", "text": "de: b42"}, {"id": "10043", "text": "de: b43"}, {"id": "10044", "text": "de: b44"}, {"id": "10045", "text": "de: b45"}, {"id": "10046", "text": "de: b46"}, {"id": "10047", "text": "de: b47"}, {"id": "10048", "text": "de: b48"}, {"id": "10049", "text": "de: b49"}, {"id": "10050", "text": "de: b50"}, {"id": "10051", "text": "de: b51"}, {"id": "10052", "text": "de: b52"}, {"id": "10053", "text": "de: b53"}, {"id": "10054", "text": "de: b54"}, {"id": "10055", "text": "de: b55"}, {"id": "10056", "text": "de: b56"}, {"id": "10057", "text": "de: b57"}, {"id": "10058", "text": "de: b58"}, {"id": "10059", "text": "de: b59"}]}}
+# newmsg 2 7101 12 0 0 text xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+# newmsg 2 7102 12 0 0 text yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+< {"ev": "msgs", "chat": "2", "ids": ["7101", "7102"]}
+> {"chat": "2", "ids": ["7101", "7102"], "to": "de", "@": "r5", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7101", "7102"]}
+< {"@": "r5", "ok": true, "result": {"items": [{"id": "7101", "text": "de: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, {"id": "7102", "text": "de: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}]}}
+> {"googleKey": "", "@": "r6", "cmd": "prefs.set"}
+< {"@": "r6", "ok": true}
+> {"chat": "2", "ids": ["7001"], "to": "fr", "@": "r7", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7001"]}
+< {"@": "r7", "ok": true, "result": {"items": [{"id": "7001", "text": "fr:2/7001"}]}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world","ciao mondo","SAME text"],"target":"en","format":"text"}
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["ciao mondo"],"target":"it","format":"text"}
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["b0","b1","b2","b3","b4","b5","b6","b7","b8","b9","b10","b11","b12","b13","b14","b15","b16","b17","b18","b19","b20","b21","b22","b23","b24","b25","b26","b27","b28","b29","b30","b31","b32","b33","b34","b35","b36","b37","b38","b39","b40","b41","b42","b43","b44","b45","b46","b47","b48","b49"],"target":"de","format":"text"}
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["b50","b51","b52","b53","b54","b55","b56","b57","b58","b59"],"target":"de","format":"text"}
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+translateMessageText { chat_id = 2 message_id = 7001 to_language_code = "fr" tone = "" }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 71 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '10000' | 9000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b0' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b0' | 'de'
+'2' | '10001' | 9001 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b1' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b1' | 'de'
+'2' | '10002' | 9002 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b2' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b2' | 'de'
+'2' | '10003' | 9003 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b3' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b3' | 'de'
+'2' | '10004' | 9004 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b4' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b4' | 'de'
+'2' | '10005' | 9005 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b5' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b5' | 'de'
+'2' | '10006' | 9006 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b6' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b6' | 'de'
+'2' | '10007' | 9007 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b7' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b7' | 'de'
+'2' | '10008' | 9008 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b8' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b8' | 'de'
+'2' | '10009' | 9009 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b9' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b9' | 'de'
+'2' | '10010' | 9010 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b10' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b10' | 'de'
+'2' | '10011' | 9011 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b11' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b11' | 'de'
+'2' | '10012' | 9012 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b12' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b12' | 'de'
+'2' | '10013' | 9013 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b13' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b13' | 'de'
+'2' | '10014' | 9014 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b14' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b14' | 'de'
+'2' | '10015' | 9015 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b15' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b15' | 'de'
+'2' | '10016' | 9016 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b16' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b16' | 'de'
+'2' | '10017' | 9017 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b17' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b17' | 'de'
+'2' | '10018' | 9018 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b18' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b18' | 'de'
+'2' | '10019' | 9019 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b19' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b19' | 'de'
+'2' | '10020' | 9020 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b20' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b20' | 'de'
+'2' | '10021' | 9021 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b21' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b21' | 'de'
+'2' | '10022' | 9022 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b22' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b22' | 'de'
+'2' | '10023' | 9023 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b23' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b23' | 'de'
+'2' | '10024' | 9024 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b24' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b24' | 'de'
+'2' | '10025' | 9025 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b25' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b25' | 'de'
+'2' | '10026' | 9026 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b26' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b26' | 'de'
+'2' | '10027' | 9027 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b27' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b27' | 'de'
+'2' | '10028' | 9028 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b28' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b28' | 'de'
+'2' | '10029' | 9029 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b29' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b29' | 'de'
+'2' | '10030' | 9030 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b30' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b30' | 'de'
+'2' | '10031' | 9031 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b31' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b31' | 'de'
+'2' | '10032' | 9032 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b32' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b32' | 'de'
+'2' | '10033' | 9033 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b33' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b33' | 'de'
+'2' | '10034' | 9034 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b34' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b34' | 'de'
+'2' | '10035' | 9035 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b35' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b35' | 'de'
+'2' | '10036' | 9036 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b36' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b36' | 'de'
+'2' | '10037' | 9037 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b37' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b37' | 'de'
+'2' | '10038' | 9038 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b38' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b38' | 'de'
+'2' | '10039' | 9039 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b39' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b39' | 'de'
+'2' | '10040' | 9040 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b40' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b40' | 'de'
+'2' | '10041' | 9041 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b41' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b41' | 'de'
+'2' | '10042' | 9042 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b42' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b42' | 'de'
+'2' | '10043' | 9043 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b43' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b43' | 'de'
+'2' | '10044' | 9044 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b44' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b44' | 'de'
+'2' | '10045' | 9045 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b45' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b45' | 'de'
+'2' | '10046' | 9046 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b46' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b46' | 'de'
+'2' | '10047' | 9047 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b47' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b47' | 'de'
+'2' | '10048' | 9048 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b48' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b48' | 'de'
+'2' | '10049' | 9049 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b49' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b49' | 'de'
+'2' | '10050' | 9050 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b50' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b50' | 'de'
+'2' | '10051' | 9051 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b51' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b51' | 'de'
+'2' | '10052' | 9052 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b52' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b52' | 'de'
+'2' | '10053' | 9053 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b53' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b53' | 'de'
+'2' | '10054' | 9054 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b54' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b54' | 'de'
+'2' | '10055' | 9055 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b55' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b55' | 'de'
+'2' | '10056' | 9056 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b56' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b56' | 'de'
+'2' | '10057' | 9057 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b57' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b57' | 'de'
+'2' | '10058' | 9058 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b58' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b58' | 'de'
+'2' | '10059' | 9059 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'b59' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: b59' | 'de'
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'fr:2/7001' | 'fr'
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | '' | 'en'
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | '' | 'it'
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | '' | 'en'
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7101' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' | 'de'
+'2' | '7102' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'de: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy' | 'de'
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g429: tengramd_host ready FAKE_HTTPS_BODY={} FAKE_HTTPS_RETRY_AFTER=300 FAKE_HTTPS_STATUS=429
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "rate_limited", "message": "translate: HTTP 429"}}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r3", "cmd": "msg.translate"}
+< {"@": "r3", "ok": false, "error": {"code": "rate_limited", "message": "translation is paused for a while"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g403r: tengramd_host ready FAKE_HTTPS_BODY={"error":{"errors":[{"reason":"dailyLimitExceeded"}]}} FAKE_HTTPS_STATUS=403
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "rate_limited", "message": "translate: HTTP 403"}}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r3", "cmd": "msg.translate"}
+< {"@": "r3", "ok": false, "error": {"code": "rate_limited", "message": "translation is paused for a while"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g403s: tengramd_host ready FAKE_HTTPS_BODY={"error":{"status":"RESOURCE_EXHAUSTED"}} FAKE_HTTPS_STATUS=400
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "rate_limited", "message": "translate: HTTP 400"}}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r3", "cmd": "msg.translate"}
+< {"@": "r3", "ok": false, "error": {"code": "rate_limited", "message": "translation is paused for a while"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g403k: tengramd_host ready FAKE_HTTPS_BODY={"error":{}} FAKE_HTTPS_STATUS=403
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "no_key", "message": "translate: HTTP 403"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g400k: tengramd_host ready FAKE_HTTPS_BODY={"error":{"details":[{"reason":"API_KEY_INVALID"}]}} FAKE_HTTPS_STATUS=400
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "no_key", "message": "translate: HTTP 400"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g400: tengramd_host ready FAKE_HTTPS_BODY=not json FAKE_HTTPS_STATUS=400
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "unsupported", "message": "translate: HTTP 400"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g500: tengramd_host ready FAKE_HTTPS_STATUS=500
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "translate_failed", "message": "translate: HTTP 500"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g0: tengramd_host ready FAKE_HTTPS_STATUS=0
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "offline", "message": "translate: no answer from Google"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g200: tengramd_host ready FAKE_HTTPS_BODY={"data":{"translations":[{"x":1}]}} FAKE_HTTPS_STATUS=200
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "translate_failed", "message": "translate: the answer is not what Google sends"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g200b: tengramd_host ready FAKE_HTTPS_BODY={"data":{"translations":[]}} FAKE_HTTPS_STATUS=200
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"@": "r2", "ok": false, "error": {"code": "translate_failed", "message": "translate: the answer is not what Google sends"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine g200c: tengramd_host ready FAKE_HTTPS_BODY={"translations":[{"translatedText":"top level"}]} FAKE_HTTPS_STATUS=200
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"googleKey": "k-test-123", "@": "r1", "cmd": "prefs.set"}
+< {"@": "r1", "ok": true}
+# newmsg 2 7001 12 0 0 text hello world
+# newmsg 2 7002 12 0 0 text 12345 ... 678
+# newmsg 2 7003 12 0 0 text ciao mondo
+# newmsg 2 7004 12 0 0 text SAME text
+# newmsg 2 7005 12 0 0 photocap
+< {"ev": "msgs", "chat": "2", "ids": ["7001", "7002", "7003", "7004", "7005"]}
+> {"chat": "2", "ids": ["7001"], "to": "it", "@": "r2", "cmd": "msg.translate"}
+< {"ev": "msgs", "chat": "2", "ids": ["7001"]}
+< {"@": "r2", "ok": true, "result": {"items": [{"id": "7001", "text": "top level"}]}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+https POST translation.googleapis.com/language/translate/v2 headers=[X-Goog-Api-Key: ***] body={"q":["hello world"],"target":"it","format":"text"}
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello world' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | 'top level' | 'it'
+'2' | '7002' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | '12345 ... 678' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'ciao mondo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7004' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'SAME text' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7005' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a caption' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

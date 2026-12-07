@@ -1,0 +1,270 @@
+=== engine u: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"chat": "2", "path": "<DATA>/a.wav", "id": "1", "@": "r1", "cmd": "voice.start"}
+< {"@": "r1", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "2", "path": "<DATA>/a.wav", "id": "1", "@": "r2", "cmd": "voice.send"}
+< {"@": "r2", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "2", "path": "<DATA>/a.wav", "id": "1", "@": "r3", "cmd": "voice.play"}
+< {"@": "r3", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"path": "/x", "@": "r4", "cmd": "voice.cancel"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 0 rows
+## engine_state (key, value) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
+## people (user, color, photo) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"chat": "2", "path": "/tmp/a.wav", "@": "r1", "cmd": "voice.start"}
+< {"@": "r1", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/a.mp3", "@": "r2", "cmd": "voice.start"}
+< {"@": "r2", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/../a.wav", "@": "r3", "cmd": "voice.start"}
+< {"@": "r3", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/.wav", "@": "r4", "cmd": "voice.start"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>x/a.wav", "@": "r5", "cmd": "voice.start"}
+< {"@": "r5", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/", "@": "r6", "cmd": "voice.start"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "@": "r7", "cmd": "voice.start"}
+< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"chat": "2", "path": 5, "@": "r8", "cmd": "voice.start"}
+< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"chat": "2", "path": "/tmp/a.wav", "@": "r9", "cmd": "voice.send"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/a.mp3", "@": "r10", "cmd": "voice.send"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/../a.wav", "@": "r11", "cmd": "voice.send"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/.wav", "@": "r12", "cmd": "voice.send"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>x/a.wav", "@": "r13", "cmd": "voice.send"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/", "@": "r14", "cmd": "voice.send"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "@": "r15", "cmd": "voice.send"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"chat": "2", "path": 5, "@": "r16", "cmd": "voice.send"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"chat": "2", "path": "/tmp/a.wav", "@": "r17", "cmd": "voice.cancel"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/a.mp3", "@": "r18", "cmd": "voice.cancel"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/../a.wav", "@": "r19", "cmd": "voice.cancel"}
+< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/.wav", "@": "r20", "cmd": "voice.cancel"}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>x/a.wav", "@": "r21", "cmd": "voice.cancel"}
+< {"@": "r21", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "path": "<DATA>/", "@": "r22", "cmd": "voice.cancel"}
+< {"@": "r22", "ok": false, "error": {"code": "bad_request", "message": "path is a .wav file inside the data folder"}}
+> {"chat": "2", "@": "r23", "cmd": "voice.cancel"}
+< {"@": "r23", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"chat": "2", "path": 5, "@": "r24", "cmd": "voice.cancel"}
+< {"@": "r24", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"path": "<DATA>/a.wav", "@": "r25", "cmd": "voice.start"}
+< {"@": "r25", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "2", "path": "<DATA>/a.wav", "topic": 2, "thread": "5", "@": "r26", "cmd": "voice.start"}
+< {"@": "r26", "ok": false, "error": {"code": "bad_request", "message": "topic and thread can't both be given"}}
+> {"chat": "2", "path": "<DATA>/a.wav", "quote": "x", "@": "r27", "cmd": "voice.send"}
+< {"@": "r27", "ok": false, "error": {"code": "bad_request", "message": "quote is a string with a message id"}}
+> {"chat": "2", "path": "<DATA>/a.wav", "@": "r28", "cmd": "voice.start"}
+< {"@": "r28", "ok": true}
+> {"chat": "4", "path": "<DATA>/b.wav", "topic": 7, "@": "r29", "cmd": "voice.start"}
+< {"@": "r29", "ok": true}
+> {"path": "<DATA>/c.wav", "@": "r30", "cmd": "voice.cancel"}
+< {"@": "r30", "ok": true}
+> {"path": "<DATA>/nothing.wav", "@": "r31", "cmd": "voice.cancel"}
+< {"@": "r31", "ok": true}
+> {"path": "<DATA>/b.wav", "@": "r32", "cmd": "voice.cancel"}
+< {"@": "r32", "ok": true}
+> {"chat": "2", "path": "<DATA>/t.wav", "thread": "10", "@": "r33", "cmd": "voice.start"}
+< {"@": "r33", "ok": true}
+> {"chat": "2", "path": "<DATA>/t.wav", "quote": "10", "@": "r34", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r34", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r35", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r35", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r36", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r36", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r37", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r37", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r38", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r38", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r39", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r39", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "topic": 3, "@": "r40", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r40", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r41", "cmd": "voice.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r41", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r42", "cmd": "voice.send"}
+< {"@": "r42", "ok": false, "error": {"code": "bad_request", "message": "the recording is shorter than 0.2 s"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r43", "cmd": "voice.send"}
+< {"@": "r43", "ok": false, "error": {"code": "bad_request", "message": "opus: a sample rate of 44100 Hz (8, 12, 16, 24 or 48 kHz only)"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r44", "cmd": "voice.send"}
+< {"@": "r44", "ok": false, "error": {"code": "bad_request", "message": "wav: unsupported format 1, 8 bit, 2 ch, 48000 Hz"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r45", "cmd": "voice.send"}
+< {"@": "r45", "ok": false, "error": {"code": "bad_request", "message": "wav: not RIFF/WAVE"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r46", "cmd": "voice.send"}
+< {"@": "r46", "ok": false, "error": {"code": "bad_request", "message": "wav: short fmt chunk"}}
+> {"chat": "2", "path": "<DATA>/s.wav", "@": "r47", "cmd": "voice.send"}
+< {"@": "r47", "ok": false, "error": {"code": "bad_request", "message": "wav: no data chunk"}}
+> {"chat": "2", "path": "<DATA>/missing.wav", "@": "r48", "cmd": "voice.send"}
+< {"@": "r48", "ok": false, "error": {"code": "bad_request", "message": "wav: cannot open the file"}}
+> {"chat": "2", "path": "<DATA>/dir.wav", "@": "r49", "cmd": "voice.send"}
+< {"@": "r49", "ok": false, "error": {"code": "bad_request", "message": "wav: not RIFF/WAVE"}}
+# newmsg 2 8001 12 0 0 voicefile <DATA>/voice/<ms>.ogg
+# newmsg 2 8002 99 1 0 voicefile <DATA>/voice/<ms>.ogg
+# newmsg 2 8003 12 0 0 voicedl <DATA>/voice/<ms>.ogg
+# newmsg 2 8010 12 0 0 voicefile <DATA>/fixtures/garbage.ogg
+# newmsg 2 8011 12 0 0 voicefile <DATA>/fixtures/empty.ogg
+# newmsg 2 8012 12 0 0 voicefile <DATA>/fixtures/short.ogg
+# newmsg 2 8013 12 0 0 voicefile <DATA>/fixtures/nohead.ogg
+# newmsg 2 8014 12 0 0 voicefile <DATA>/fixtures/chopped.ogg
+# newmsg 2 8020 12 0 0 voice
+# newmsg 2 8021 12 0 0 text hello
+< {"ev": "msgs", "chat": "2", "ids": ["8001", "8002", "8003", "8010", "8011", "8012", "8013", "8014", "8020", "8021"]}
+> {"chat": "2", "id": "8001", "@": "r50", "cmd": "voice.play"}
+< {"@": "r50", "ok": true, "result": {"path": "<DATA>/cache/voice/<ms>.ogg.wav"}}
+> {"chat": "2", "id": "8001", "@": "r51", "cmd": "voice.play"}
+< {"@": "r51", "ok": true, "result": {"path": "<DATA>/cache/voice/<ms>.ogg.wav"}}
+> {"chat": "2", "id": "8002", "@": "r52", "cmd": "voice.play"}
+< {"@": "r52", "ok": true, "result": {"path": "<DATA>/cache/voice/<ms>.ogg.wav"}}
+> {"chat": "2", "id": "8003", "@": "r53", "cmd": "voice.play"}
+< {"ev": "msgs", "chat": "2", "ids": ["8001"]}
+< {"ev": "msgs", "chat": "2", "ids": ["8001"]}
+< {"@": "r53", "ok": true, "result": {"path": "<DATA>/cache/voice/<ms>.ogg.wav"}}
+> {"chat": "2", "id": "8010", "@": "r54", "cmd": "voice.play"}
+< {"@": "r54", "ok": false, "error": {"code": "not_found", "message": "ogg: bad page"}}
+> {"chat": "2", "id": "8011", "@": "r55", "cmd": "voice.play"}
+< {"@": "r55", "ok": false, "error": {"code": "not_found", "message": "ogg: no pages"}}
+> {"chat": "2", "id": "8012", "@": "r56", "cmd": "voice.play"}
+< {"@": "r56", "ok": false, "error": {"code": "not_found", "message": "ogg: short page"}}
+> {"chat": "2", "id": "8013", "@": "r57", "cmd": "voice.play"}
+< {"@": "r57", "ok": false, "error": {"code": "not_found", "message": "opus: no OpusHead"}}
+> {"chat": "2", "id": "8014", "@": "r58", "cmd": "voice.play"}
+< {"@": "r58", "ok": false, "error": {"code": "not_found", "message": "ogg: short page"}}
+> {"chat": "2", "id": "8020", "@": "r59", "cmd": "voice.play"}
+< {"@": "r59", "ok": false, "error": {"code": "download_failed", "message": "the voice note did not download"}}
+> {"chat": "2", "id": "8021", "@": "r60", "cmd": "voice.play"}
+< {"@": "r60", "ok": false, "error": {"code": "not_found", "message": "no such voice note"}}
+> {"chat": "2", "id": "424242", "@": "r61", "cmd": "voice.play"}
+< {"@": "r61", "ok": false, "error": {"code": "not_found", "message": "no such voice note"}}
+> {"chat": "2", "id": "x", "@": "r62", "cmd": "voice.play"}
+< {"@": "r62", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "2", "@": "r63", "cmd": "voice.play"}
+< {"@": "r63", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+< {"ev": "msgs", "chat": "2", "ids": ["8003"]}
+< {"ev": "msgs", "chat": "2", "ids": ["8003"]}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+sendChatAction { chat_id = 2 topic_id = null business_connection_id = "" action = chatActionRecordingVoiceNote { } }
+sendChatAction { chat_id = 2 topic_id = null business_connection_id = "" action = chatActionRecordingVoiceNote { } }
+sendChatAction { chat_id = 2 topic_id = null business_connection_id = "" action = chatActionCancel { } }
+sendChatAction { chat_id = 4 topic_id = messageTopicForum { forum_topic_id = 7 } business_connection_id = "" action = chatActionRecordingVoiceNote { } }
+sendChatAction { chat_id = 4 topic_id = messageTopicForum { forum_topic_id = 7 } business_connection_id = "" action = chatActionCancel { } }
+sendChatAction { chat_id = 2 topic_id = messageTopicThread { message_thread_id = 10 } business_connection_id = "" action = chatActionRecordingVoiceNote { } }
+sendChatAction { chat_id = 2 topic_id = messageTopicThread { message_thread_id = 10 } business_connection_id = "" action = chatActionCancel { } }
+sendMessage { chat_id = 2 topic_id = null reply_to = inputMessageReplyToMessage { message_id = 10 quote = null checklist_task_id = 0 poll_option_id = "" } options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF EF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 0F } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 0F } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { DF 7F FF BF FF DF FF EF FF F7 FF FB EF BF F7 DF FF EF FF F7 FE 7B FF FD FF DE FB EF FD F7 FE 7F FF BF FF DF FF EF FD F7 FE 7B FF BD FF DF FB EF FD F7 FE 7B FF FD FF FE 7F EF FD FF FE 7F 0F } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { FE FF EF FF FF DF FF FF BD FF FF 7B FF FF F7 FF 7F EF FF FF DE FF EF FD FF DF FB FF BF F7 FF 7B EF FF F7 FE FF EF FD FF DF FF FF BD FF FF FB FF FF F7 FF 7F EF FF FF FE FF FF FD FF FF FB 0F } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { FE 7B FF BD E7 BF FE E8 F5 F7 FE 7B FF BD FF DE 7F EF BF F6 F1 D7 CF BD FF DE 7F EF BD F7 DF FB FE ED 7F 1E 7F EF BF F7 DE FB EF BD F7 FE 6F 3F FF FC DB 7B EF FD FF DE 7B FF BD F7 1E FF 07 } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { 9E FF EF BF FF 7E FB CF FF F7 DF 7B BF FF DF FF 7B EF FD DF FF EF EF BD F7 FF EF FF B7 F7 FE FB FF B9 F7 DB 7F FF FD F7 DC FB FD BF FF DE 7B EE FF FE DF 7B EF 3D FF 7F 7F EF BD F7 9F FF 0F } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = messageTopicForum { forum_topic_id = 3 } reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { FF FF FF FF FF FF 7F FF FF FF DF FF EF BF FF FF FF FF BF FF DF FF FF BF FF DF FF FF BF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF DF 7F FF BF FF DF FF FF FF FF DE 7F FF FF FF FF FF 0F } } caption = null self_destruct_type = null } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageVoiceNote { voice_note = inputVoiceNote { voice_note = inputFileLocal { path = "<DATA>/voice/<ms>.ogg" } duration = 1 waveform = bytes [63] { FF FB FF BF FF FF FB FF FF F7 FF 7B FF FF F7 FF 7B FF FD F7 FF FB FF FD F7 FE FB FF FD F7 FE 7B FF FD F7 FE FB FF FD F7 FE FB EF FD FF FE FF EF FD FF FE FF FF FD FF DF FF FF FD FF FF FB 0F } } caption = null self_destruct_type = null } }
+getMessage { chat_id = 2 message_id = 8001 }
+openMessageContent { chat_id = 2 message_id = 8001 }
+getMessage { chat_id = 2 message_id = 8001 }
+openMessageContent { chat_id = 2 message_id = 8001 }
+getMessage { chat_id = 2 message_id = 8002 }
+getMessage { chat_id = 2 message_id = 8003 }
+downloadFile { file_id = 322 priority = 16 offset = 0 limit = 0 synchronous = true }
+getMessage { chat_id = 2 message_id = 8001 }
+openMessageContent { chat_id = 2 message_id = 8003 }
+getMessage { chat_id = 2 message_id = 8010 }
+getMessage { chat_id = 2 message_id = 8011 }
+getMessage { chat_id = 2 message_id = 8012 }
+getMessage { chat_id = 2 message_id = 8013 }
+getMessage { chat_id = 2 message_id = 8014 }
+getMessage { chat_id = 2 message_id = 8020 }
+getMessage { chat_id = 2 message_id = 8021 }
+getMessage { chat_id = 2 message_id = 424242 }
+getMessage { chat_id = 2 message_id = 8003 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 15 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7000' | 8000 | 1 | 0 | '99' | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 1 | X'64646464606464606464606460646460646064606064606460606060646064606060606460646464646064646064646464606464646464606460646460646460' | NULL | 2 | 0 | NULL | NULL | NULL | 800 | '<DATA>/voice/<ms>.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8001' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/voice/<ms>.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8002' | 6000 | 1 | 1 | '99' | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/voice/<ms>.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8003' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 500 | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8010' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/fixtures/garbage.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8011' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/fixtures/empty.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8012' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/fixtures/short.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8013' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/fixtures/nohead.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8014' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '<DATA>/fixtures/chopped.ogg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8020' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 5 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '8021' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

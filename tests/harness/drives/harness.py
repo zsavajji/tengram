@@ -15,7 +15,7 @@ import atexit, faulthandler, json, os, re, select, signal, socket, subprocess, s
 
 DRIVES = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(DRIVES)))
-BIN = os.path.join(ROOT, "build", "harness-host")
+BIN = os.path.join(ROOT, os.environ.get("HARNESS_OUT", "build/harness-host"))
 RUN = os.path.join(BIN, "run")
 NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0] + "".join("-" + a for a in sys.argv[1:])  # a drive's scenario is part of its name
 HERE = os.path.join(RUN, NAME)  # this drive's folder: data dirs, engine logs, poll traces
@@ -45,6 +45,7 @@ def norm(text):
     for real, name in sorted(_secrets.items(), key=lambda kv: -len(kv[0])):
         text = text.replace(real, name)
     text = re.sub(r"[ \t]+$", "", text, flags=re.M)
+    text = re.sub(r"/voice/\d{12,}\.ogg", "/voice/<ms>.ogg", text)  # voice.send names its file by the clock
     return text
 
 

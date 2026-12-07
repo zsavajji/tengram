@@ -1,6 +1,7 @@
 // A scripted TDLib for testing tengramd on the Mac: replaces td::ClientManager.
 #include <td/telegram/Client.h>
 
+#include "fake.h"
 #include "hub.h"
 #include "trace.h"
 
@@ -149,9 +150,11 @@ template <class T> static object_ptr<textEntity> ent(int o, int l, object_ptr<T>
 static object_ptr<formattedText> fte(const std::string &t, std::vector<object_ptr<textEntity>> es) { return make_object<formattedText>(t, std::move(es)); }
 static std::vector<object_ptr<textEntity>> bolds(int o, int l) { std::vector<object_ptr<textEntity>> v; v.push_back(ent(o, l, make_object<textEntityTypeBold>())); return v; }
 
+static std::map<int, std::string> real_paths;  // files whose local path is a file the drive made (kinds voicefile, voicedl), by id
 static object_ptr<file> mkfile(int id, int64_t size, bool done, const std::string &path) {
   { std::lock_guard<std::mutex> l(dmu); done = done || downloaded.count(id); }
-  std::string p = path.empty() ? "/files/dl" + std::to_string(id) : path;
+  std::string p = path;
+  if (p.empty()) { std::lock_guard<std::mutex> l(dmu); auto r = real_paths.find(id); p = r != real_paths.end() ? r->second : "/files/dl" + std::to_string(id); }
   return make_object<file>(id, size, size, make_object<localFile>(done ? p : "", !done, false, false, done, 0, 0, 0), nullptr);
 }
 static object_ptr<minithumbnail> mini() { auto t = make_object<minithumbnail>(); t->width_ = 4; t->height_ = 3; t->data_ = "\xFF\xD8mini"; return t; }
@@ -185,6 +188,11 @@ static object_ptr<MessageContent> build_content(const std::string &kind, const s
         else if (kind == "anim") { auto m = make_object<messageAnimation>(); m->caption_ = ft(""); m->animation_ = make_object<animation>(); m->animation_->duration_ = 3; m->animation_->width_ = 320; m->animation_->height_ = 240; m->animation_->animation_ = mkfile(341, 777, true, "/files/g341.mp4"); ct = std::move(m); }
         else if (kind == "vnote") { auto m = make_object<messageVideoNote>(); m->is_viewed_ = true; m->video_note_ = make_object<videoNote>(); m->video_note_->duration_ = 7; m->video_note_->length_ = 240; m->video_note_->minithumbnail_ = mini(); m->video_note_->video_ = mkfile(351, 4242, false, ""); ct = std::move(m); }
         else if (kind == "wave") { auto m = make_object<messageVoiceNote>(); m->caption_ = ft(""); m->voice_note_ = make_object<voiceNote>(); m->voice_note_->duration_ = 9; m->voice_note_->waveform_ = wave_input(); m->voice_note_->voice_ = mkfile(321, 500, true, "/files/v321.oga"); ct = std::move(m); }
+        else if (kind == "voicefile" || kind == "voicedl") {  // a voice note whose file is at the path `rest`: here already, or to download
+          int fid = kind == "voicefile" ? 323 : 322;
+          { std::lock_guard<std::mutex> l(dmu); real_paths[fid] = rest; if (kind == "voicedl") downloaded.erase(fid); }
+          auto m = make_object<messageVoiceNote>(); m->caption_ = ft(""); m->voice_note_ = make_object<voiceNote>(); m->voice_note_->duration_ = 3;
+          m->voice_note_->voice_ = mkfile(fid, 500, kind == "voicefile", rest); ct = std::move(m); }
         else if (kind == "docfull") { auto m = make_object<messageDocument>(); m->caption_ = ft("doc cap"); m->document_ = make_object<document>(); m->document_->file_name_ = "report.pdf"; m->document_->minithumbnail_ = mini(); m->document_->document_ = mkfile(331, 123456, false, ""); ct = std::move(m); }
         else if (kind == "stickerwebp" || kind == "stickertgs") { auto m = make_object<messageSticker>(); m->sticker_ = make_object<sticker>(); m->sticker_->emoji_ = "\xF0\x9F\x98\x80"; m->sticker_->width_ = 512; m->sticker_->height_ = 512; if (kind == "stickerwebp") m->sticker_->format_ = make_object<stickerFormatWebp>(); else m->sticker_->format_ = make_object<stickerFormatTgs>(); m->sticker_->sticker_ = mkfile(361, 20000, false, ""); ct = std::move(m); }
         else if (kind == "audiofull") { auto m = make_object<messageAudio>(); m->caption_ = ft(""); m->audio_ = make_object<audio>(); m->audio_->performer_ = "Perf"; m->audio_->title_ = "Song"; m->audio_->duration_ = 200; m->audio_->audio_ = mkfile(371, 3000000, false, ""); ct = std::move(m); }
@@ -239,6 +247,73 @@ static object_ptr<MessageContent> build_content(const std::string &kind, const s
   return ct;
 }
 
+
+// The content of the pending message TDLib makes of what the engine sends: the same kind, the file named by the input (a local
+// path, or an id the fake has), the captions and sizes given.
+static object_ptr<file> sent_file(const InputFile *in, int64_t size) {
+  static std::atomic<int> next{8000};
+  int id = next++;
+  std::string path;
+  if (in && in->get_id() == inputFileId::ID) id = static_cast<const inputFileId *>(in)->id_;
+  if (in && in->get_id() == inputFileLocal::ID) path = static_cast<const inputFileLocal *>(in)->path_;
+  return make_object<file>(id, size, size, make_object<localFile>(path.empty() ? "/files/dl" + std::to_string(id) : path, false, false, false, true, size, size, size), nullptr);
+}
+static object_ptr<formattedText> copy_ft(const formattedText *t) { return t ? ft(t->text_) : ft(""); }
+static object_ptr<MessageContent> sent_content(InputMessageContent &in) {
+  switch (in.get_id()) {
+    case inputMessageText::ID: return txt(static_cast<inputMessageText &>(in).text_->text_);
+    case inputMessagePhoto::ID: {
+      auto &i = static_cast<inputMessagePhoto &>(in);
+      auto m = make_object<messagePhoto>(); m->caption_ = copy_ft(i.caption_.get()); m->photo_ = make_object<photo>();
+      auto a = make_object<photoSize>(); a->type_ = "x"; a->width_ = i.photo_->width_; a->height_ = i.photo_->height_; a->photo_ = sent_file(i.photo_->photo_.get(), 5000);
+      m->photo_->sizes_.push_back(std::move(a)); return m;
+    }
+    case inputMessageVideo::ID: {
+      auto &i = static_cast<inputMessageVideo &>(in);
+      auto m = make_object<messageVideo>(); m->caption_ = copy_ft(i.caption_.get()); m->video_ = make_object<video>();
+      m->video_->duration_ = i.video_->duration_; m->video_->width_ = i.video_->width_; m->video_->height_ = i.video_->height_; m->video_->video_ = sent_file(i.video_->video_.get(), 9000); return m;
+    }
+    case inputMessageDocument::ID: {
+      auto &i = static_cast<inputMessageDocument &>(in);
+      auto m = make_object<messageDocument>(); m->caption_ = copy_ft(i.caption_.get()); m->document_ = make_object<document>(); m->document_->document_ = sent_file(i.document_->document_.get(), 7000);
+      if (m->document_->document_->local_) { auto &p = m->document_->document_->local_->path_; m->document_->file_name_ = p.substr(p.find_last_of('/') + 1); }
+      return m;
+    }
+    case inputMessageAudio::ID: {
+      auto &i = static_cast<inputMessageAudio &>(in);
+      auto m = make_object<messageAudio>(); m->caption_ = copy_ft(i.caption_.get()); m->audio_ = make_object<audio>(); m->audio_->title_ = i.audio_->title_; m->audio_->performer_ = i.audio_->performer_;
+      m->audio_->duration_ = i.audio_->duration_; m->audio_->audio_ = sent_file(i.audio_->audio_.get(), 3000); return m;
+    }
+    case inputMessageVoiceNote::ID: {
+      auto &i = static_cast<inputMessageVoiceNote &>(in);
+      auto m = make_object<messageVoiceNote>(); m->caption_ = copy_ft(i.caption_.get()); m->voice_note_ = make_object<voiceNote>();
+      m->voice_note_->duration_ = i.voice_note_->duration_; m->voice_note_->waveform_ = i.voice_note_->waveform_; m->voice_note_->voice_ = sent_file(i.voice_note_->voice_note_.get(), 800); return m;
+    }
+    case inputMessageSticker::ID: {
+      auto &i = static_cast<inputMessageSticker &>(in);
+      auto m = make_object<messageSticker>(); m->sticker_ = make_object<sticker>(); m->sticker_->emoji_ = i.emoji_; m->sticker_->width_ = i.sticker_->width_; m->sticker_->height_ = i.sticker_->height_;
+      m->sticker_->format_ = make_object<stickerFormatWebp>(); m->sticker_->sticker_ = sent_file(i.sticker_->sticker_.get(), 20000); return m;
+    }
+    case inputMessageLocation::ID: {
+      auto &i = static_cast<inputMessageLocation &>(in);
+      auto m = make_object<messageLocation>(); m->location_ = make_object<location>(i.location_->latitude_, i.location_->longitude_, i.location_->horizontal_accuracy_); return m;
+    }
+    case inputMessageLiveLocation::ID: {
+      auto &i = static_cast<inputMessageLiveLocation &>(in);
+      auto m = make_object<messageLiveLocation>(); auto &l = *i.location_;
+      m->location_ = make_object<liveLocation>(make_object<location>(l.location_->latitude_, l.location_->longitude_, l.location_->horizontal_accuracy_), l.live_period_, l.heading_, l.proximity_alert_radius_);
+      m->expires_in_ = l.live_period_; return m;
+    }
+    case inputMessagePoll::ID: {
+      auto &i = static_cast<inputMessagePoll &>(in);
+      auto m = make_object<messagePoll>(); m->poll_ = make_object<poll>(); m->poll_->id_ = 7777; m->poll_->question_ = copy_ft(i.question_.get()); m->poll_->allows_multiple_answers_ = i.allows_multiple_answers_;
+      for (auto &o : i.options_) { auto op = make_object<pollOption>(); op->id_ = std::to_string(m->poll_->options_.size()); op->text_ = copy_ft(o->text_.get()); m->poll_->options_.push_back(std::move(op)); }
+      return m;
+    }
+    default: return make_object<messageDice>();
+  }
+}
+
 static object_ptr<NotificationGroupType> gtype(char t) {
   if (t == 'm') return make_object<notificationGroupTypeMessages>();
   if (t == 'n') return make_object<notificationGroupTypeMentions>();
@@ -253,6 +328,14 @@ static object_ptr<notification> mknotif(int64_t chatid, int date, bool silent, b
   auto m = msg(1000 + notif_id, 12, false, date, build_content(kind, rest, o)); m->chat_id_ = chatid;
   auto t = make_object<notificationTypeNewMessage>(); t->message_ = std::move(m); t->show_preview_ = show; n->type_ = std::move(t);
   return n;
+}
+
+// The requests of the cases below that a group may answer before them (see send).
+static bool group_first(int32_t id) {
+  static const std::set<int32_t> ids = {td_api::getChat::ID, td_api::getMessage::ID, td_api::viewMessages::ID, td_api::downloadFile::ID,
+                                        td_api::sendMessage::ID, td_api::createPrivateChat::ID, td_api::getChatHistory::ID,
+                                        td_api::getMe::ID, td_api::setTdlibParameters::ID, td_api::setAuthenticationPhoneNumber::ID, td_api::checkAuthenticationCode::ID};
+  return ids.count(id) != 0;
 }
 
 namespace td {
@@ -329,8 +412,23 @@ void ClientManager::send(ClientId c, RequestId r, td_api::object_ptr<td_api::Fun
   }
   auto ok = [&] { I.push(c, r, make_object<td_api::ok>()); };
   auto err = [&](int code, const char *m) { I.push(c, r, make_object<td_api::error>(code, m)); };
+  // the requests the fake's groups (fake.h) answer
+  auto group = [&] {
+    fake::Ctx ctx;
+    ctx.reply = [ip = &I, c, r](object_ptr<Object> o) { ip->push(c, r, std::move(o)); };
+    ctx.update = [ip = &I, c](object_ptr<Object> o) { ip->push(c, 0, std::move(o)); };
+    if (!fake::dispatch_request(*f, ctx)) err(400, "fake: unsupported request");
+  };
+  // These are the groups' to see first (a group answers only what is its own, false passes the request on to the cases below).
+  if (group_first(f->get_id())) {
+    fake::Ctx ctx;
+    ctx.reply = [ip = &I, c, r](object_ptr<Object> o) { ip->push(c, r, std::move(o)); };
+    ctx.update = [ip = &I, c](object_ptr<Object> o) { ip->push(c, 0, std::move(o)); };
+    if (fake::dispatch_request(*f, ctx)) return;
+  }
   switch (f->get_id()) {
     case td_api::getOption::ID:
+      if (static_cast<td_api::getOption &>(*f).name_ != "version") return group();  // any other option is a group's
       I.auth(c, make_object<td_api::authorizationStateWaitTdlibParameters>());
       I.conn(c, make_object<td_api::connectionStateWaitingForNetwork>());
       I.push(c, r, make_object<td_api::optionValueString>("fake"));
@@ -574,13 +672,15 @@ void ClientManager::send(ClientId c, RequestId r, td_api::object_ptr<td_api::Fun
     }
     case td_api::sendMessage::ID: {
       auto &p = static_cast<td_api::sendMessage &>(*f);
-      auto &in = static_cast<td_api::inputMessageText &>(*p.input_message_content_);
       int64_t reply = 0;
-      if (p.reply_to_) reply = static_cast<td_api::inputMessageReplyToMessage &>(*p.reply_to_).message_id_;
-      std::string ents;
-      for (auto &e : in.text_->entities_) { ents += std::to_string(e->offset_) + ":" + std::to_string(e->length_) + ":" + (e->type_->get_id() == textEntityTypeMentionName::ID ? std::to_string(static_cast<textEntityTypeMentionName &>(*e->type_).user_id_) : "?") + ","; }
-      fprintf(stderr, "FAKE sendMessage chat=%lld text=%s reply=%lld clear_draft=%d entities=%s\n", (long long)p.chat_id_, in.text_->text_.c_str(), (long long)reply, (int)in.clear_draft_, ents.c_str());
-      auto mk = [&] { auto m2 = msg(7000, 99, true, 8000, txt(in.text_->text_)); m2->chat_id_ = p.chat_id_; m2->sending_state_ = make_object<messageSendingStatePending>(); if (reply) { auto rr = make_object<messageReplyToMessage>(); rr->chat_id_ = p.chat_id_; rr->message_id_ = reply; m2->reply_to_ = std::move(rr); } return m2; };
+      if (p.reply_to_ && p.reply_to_->get_id() == inputMessageReplyToMessage::ID) reply = static_cast<td_api::inputMessageReplyToMessage &>(*p.reply_to_).message_id_;
+      if (p.input_message_content_->get_id() == inputMessageText::ID) {
+        auto &in = static_cast<td_api::inputMessageText &>(*p.input_message_content_);
+        std::string ents;
+        for (auto &e : in.text_->entities_) { ents += std::to_string(e->offset_) + ":" + std::to_string(e->length_) + ":" + (e->type_->get_id() == textEntityTypeMentionName::ID ? std::to_string(static_cast<textEntityTypeMentionName &>(*e->type_).user_id_) : "?") + ","; }
+        fprintf(stderr, "FAKE sendMessage chat=%lld text=%s reply=%lld clear_draft=%d entities=%s\n", (long long)p.chat_id_, in.text_->text_.c_str(), (long long)reply, (int)in.clear_draft_, ents.c_str());
+      }
+      auto mk = [&] { auto m2 = msg(7000, 99, true, 8000, sent_content(*p.input_message_content_)); m2->chat_id_ = p.chat_id_; m2->sending_state_ = make_object<messageSendingStatePending>(); if (reply) { auto rr = make_object<messageReplyToMessage>(); rr->chat_id_ = p.chat_id_; rr->message_id_ = reply; m2->reply_to_ = std::move(rr); } return m2; };
       { std::lock_guard<std::mutex> l(I.m); I.last_sent = mk(); }
       I.push(c, 0, make_object<updateNewMessage>(mk()));
       I.push(c, r, mk());
@@ -635,7 +735,7 @@ void ClientManager::send(ClientId c, RequestId r, td_api::object_ptr<td_api::Fun
       break;
     }
     default:
-      err(400, "fake: unsupported request");
+      group();
   }
 }
 
@@ -798,11 +898,58 @@ void ClientManager::Impl::start_stdin() {
         else if (what == "offline") { int was; in >> was; auto o = make_object<userStatusOffline>(); o->was_online_ = was; u->status_ = std::move(o); }
         if (what == "bot") u->type_ = make_object<userTypeBot>(); else u->type_ = make_object<userTypeRegular>();
         push(c, 0, make_object<updateUser>(std::move(u)));
+      } else if (cmd == "fix") {  // fix <lat> <lon> [accuracy [heading]]: the phone's GPS gives a position
+        double lat, lon, acc = 0, head = 0; in >> lat >> lon;
+        bool has_acc = static_cast<bool>(in >> acc), has_head = static_cast<bool>(in >> head);
+        fake_geo_fix(lat, lon, acc, head, has_acc, has_head);
+      } else if (cmd == "geoerror") {  // geoerror <code> [message]: the geolocation service reports an error
+        int code; in >> code; std::string text; std::getline(in, text); if (!text.empty() && text[0] == ' ') text.erase(0, 1);
+        fake_geo_error(code, text);
       } else if (cmd == "quit") {
         break;
+      } else {
+        fake::Ctx ctx;
+        ctx.reply = [](object_ptr<Object>) {};
+        ctx.update = [this, c](object_ptr<Object> o) { push(c, 0, std::move(o)); };
+        if (!fake::dispatch_command(cmd, in, ctx)) fprintf(stderr, "FAKE unknown command %s\n", cmd.c_str());
       }
     }
   }).detach();
 }
 
 }  // namespace td
+
+// ---- what the groups share (fake.h)
+namespace fake {
+namespace {
+std::vector<Group *> &groups() { static std::vector<Group *> g; return g; }
+}
+Group::Group(bool (*rq)(td_api::Function &, Ctx &), bool (*cm)(const std::string &, std::istringstream &, Ctx &)) : request(rq), command(cm) { groups().push_back(this); }
+bool dispatch_request(td_api::Function &f, Ctx &ctx) {
+  for (Group *g : groups()) if (g->request && g->request(f, ctx)) return true;
+  return false;
+}
+bool dispatch_command(const std::string &cmd, std::istringstream &in, Ctx &ctx) {
+  for (Group *g : groups()) if (g->command && g->command(cmd, in, ctx)) return true;
+  return false;
+}
+object_ptr<td_api::formattedText> text(const std::string &t) { return ::ft(t); }
+object_ptr<td_api::file> file(int id, int64_t size, bool done, const std::string &path) { return ::mkfile(id, size, done, path); }
+void mark_downloaded(int id) { std::lock_guard<std::mutex> l(::dmu); ::downloaded.insert(id); }
+bool is_downloaded(int id) { std::lock_guard<std::mutex> l(::dmu); return ::downloaded.count(id) != 0; }
+object_ptr<td_api::message> message(int64_t chat, int64_t id, int64_t sender, bool out, const std::string &kind, const std::string &rest) {
+  bool o = out;
+  auto m = ::msg(id, sender, out, 6000, ::build_content(kind, rest, o));
+  m->chat_id_ = chat;
+  return m;
+}
+void add_chat(int64_t id, int type, const std::string &title) {
+  std::lock_guard<std::mutex> l(::injmu);
+  ::injected.emplace_back(id, type, title);
+}
+object_ptr<td_api::chat> chat(int64_t id) {
+  auto v = ::scenario();
+  for (auto &sp : v) if (sp.id == id) return ::make_chat(sp);
+  return nullptr;
+}
+}  // namespace fake

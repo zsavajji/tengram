@@ -1,0 +1,206 @@
+=== engine u: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"@": "r1", "cmd": "stickers.sets"}
+< {"@": "r1", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"set": "recent", "@": "r2", "cmd": "stickers.get"}
+< {"@": "r2", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"file": "9101", "@": "r3", "cmd": "stickers.file"}
+< {"@": "r3", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "file": "9101", "@": "r4", "cmd": "sticker.send"}
+< {"@": "r4", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"file": "9101", "on": true, "@": "r5", "cmd": "sticker.fave"}
+< {"@": "r5", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 0 rows
+## engine_state (key, value) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
+## people (user, color, photo) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+> {"@": "r1", "cmd": "stickers.sets"}
+< {"@": "r1", "ok": true, "result": {"sets": [{"set": "9001", "title": "Cats", "count": 3, "cover": {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}}, {"set": "9002", "title": "Dogs", "count": 120, "cover": {"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}}, {"set": "9003", "title": "Birds", "count": 0}, {"set": "9004", "title": "Ghosts", "count": 5}, {"set": "9005", "title": "Clips", "count": 8, "cover": {"file": "9105", "emoji": "🎬", "format": "webm", "pic": "9115", "picPath": "/files/t9115"}}]}}
+# sfail getInstalledStickerSets 500 Internal
+> {"@": "r2", "cmd": "stickers.sets"}
+< {"@": "r2", "ok": false, "error": {"code": "td", "message": "500 Internal"}}
+> {"set": "9002", "@": "r3", "cmd": "stickers.get"}
+< {"@": "r3", "ok": true, "result": {"stickers": [{"file": "9104", "emoji": "❤", "format": "tgs", "pic": "9104", "picPath": "/files/s9104"}, {"file": "9105", "emoji": "🎬", "format": "webm", "pic": "9115", "picPath": "/files/t9115"}, {"file": "9106", "emoji": "🎥", "format": "webm"}, {"file": "9107", "emoji": "🎵", "format": "webm"}, {"file": "9108", "emoji": "👍", "format": "webp", "pic": "9108"}, {"file": "9109", "emoji": "👎", "format": "webp", "pic": "9109"}, {"file": "9110", "emoji": "🍕", "format": "webp", "pic": "9120", "picPath": "/files/t9120"}, {"file": "9121", "emoji": "🍔", "format": "webp", "pic": "9131"}, {"file": "9122", "emoji": "🍦", "format": "webp", "pic": "9122"}, {"file": "9123", "emoji": "🎯", "format": "webp", "pic": "9123", "picPath": "/files/s9123"}, {"file": "9124", "emoji": "🎲", "format": "webp"}]}}
+> {"set": "9001", "@": "r4", "cmd": "stickers.get"}
+< {"@": "r4", "ok": true, "result": {"stickers": [{"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}, {"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}, {"file": "9103", "emoji": "🐶", "format": "tgs", "pic": "9103"}]}}
+> {"set": "recent", "@": "r5", "cmd": "stickers.get"}
+< {"@": "r5", "ok": true, "result": {"stickers": [{"file": "9103", "emoji": "🐶", "format": "tgs", "pic": "9103"}, {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}]}}
+> {"set": "faves", "@": "r6", "cmd": "stickers.get"}
+< {"@": "r6", "ok": true, "result": {"stickers": [{"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}]}}
+> {"set": "9999", "@": "r7", "cmd": "stickers.get"}
+< {"@": "r7", "ok": false, "error": {"code": "td", "message": "400 STICKERSET_INVALID"}}
+# sfail getRecentStickers 500 Internal
+> {"set": "recent", "@": "r8", "cmd": "stickers.get"}
+< {"@": "r8", "ok": false, "error": {"code": "td", "message": "500 Internal"}}
+# sfail getFavoriteStickers 500 Internal
+> {"set": "faves", "@": "r9", "cmd": "stickers.get"}
+< {"@": "r9", "ok": false, "error": {"code": "td", "message": "500 Internal"}}
+> {"@": "r10", "cmd": "stickers.get"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "need the field set, a string: a set's id, \"recent\" or \"faves\""}}
+> {"set": 9001, "@": "r11", "cmd": "stickers.get"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "need the field set, a string: a set's id, \"recent\" or \"faves\""}}
+> {"set": "later", "@": "r12", "cmd": "stickers.get"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "set is a set's id, \"recent\" or \"faves\""}}
+> {"set": "", "@": "r13", "cmd": "stickers.get"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "set is a set's id, \"recent\" or \"faves\""}}
+> {"set": "12x", "@": "r14", "cmd": "stickers.get"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "set is a set's id, \"recent\" or \"faves\""}}
+> {"file": "9104", "@": "r15", "cmd": "stickers.file"}
+< {"@": "r15", "ok": true, "result": {"path": "/files/s9104"}}
+> {"file": "9101", "@": "r16", "cmd": "stickers.file"}
+< {"@": "r16", "ok": true, "result": {"path": "/files/dl9101"}}
+> {"file": "9101", "@": "r17", "cmd": "stickers.file"}
+< {"@": "r17", "ok": true, "result": {"path": "/files/dl9101"}}
+> {"file": "404404", "@": "r18", "cmd": "stickers.file"}
+< {"@": "r18", "ok": false, "error": {"code": "not_found", "message": "no such file"}}
+> {"file": "9300", "@": "r19", "cmd": "stickers.file"}
+< {"@": "r19", "ok": false, "error": {"code": "not_found", "message": "no such file"}}
+> {"file": "9190", "@": "r20", "cmd": "stickers.file"}
+< {"@": "r20", "ok": false, "error": {"code": "download_failed", "message": "500 Internal error"}}
+> {"file": "9191", "@": "r21", "cmd": "stickers.file"}
+< {"@": "r21", "ok": false, "error": {"code": "download_failed", "message": "500 Download failed"}}
+> {"file": "9192", "@": "r22", "cmd": "stickers.file"}
+< {"@": "r22", "ok": false, "error": {"code": "download_failed", "message": "the download did not finish"}}
+> {"@": "r23", "cmd": "stickers.file"}
+< {"@": "r23", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": 9101, "@": "r24", "cmd": "stickers.file"}
+< {"@": "r24", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": "0", "@": "r25", "cmd": "stickers.file"}
+< {"@": "r25", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": "-4", "@": "r26", "cmd": "stickers.file"}
+< {"@": "r26", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": "x", "@": "r27", "cmd": "stickers.file"}
+< {"@": "r27", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": "2147483648", "@": "r28", "cmd": "stickers.file"}
+< {"@": "r28", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": "9101", "on": true, "@": "r29", "cmd": "sticker.fave"}
+< {"@": "r29", "ok": true}
+> {"set": "faves", "@": "r30", "cmd": "stickers.get"}
+< {"@": "r30", "ok": true, "result": {"stickers": [{"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}, {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}]}}
+> {"file": "9102", "on": false, "@": "r31", "cmd": "sticker.fave"}
+< {"@": "r31", "ok": true}
+> {"set": "faves", "@": "r32", "cmd": "stickers.get"}
+< {"@": "r32", "ok": true, "result": {"stickers": [{"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}]}}
+> {"file": "9190", "on": true, "@": "r33", "cmd": "sticker.fave"}
+< {"@": "r33", "ok": false, "error": {"code": "td", "message": "400 STICKER_ID_INVALID"}}
+> {"file": "9101", "@": "r34", "cmd": "sticker.fave"}
+< {"@": "r34", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"file": "9101", "on": "yes", "@": "r35", "cmd": "sticker.fave"}
+< {"@": "r35", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"on": true, "@": "r36", "cmd": "sticker.fave"}
+< {"@": "r36", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"chat": "2", "file": "9101", "@": "r37", "cmd": "sticker.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r37", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "file": "9102", "quote": "10", "@": "r38", "cmd": "sticker.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r38", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "file": "9103", "topic": 3, "@": "r39", "cmd": "sticker.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r39", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "file": "9104", "thread": "10", "@": "r40", "cmd": "sticker.send"}
+< {"ev": "msgs", "chat": "2", "ids": ["7000"]}
+< {"@": "r40", "ok": true, "result": {"id": "7000"}}
+> {"chat": "2", "file": "9103", "topic": 3, "thread": "10", "@": "r41", "cmd": "sticker.send"}
+< {"@": "r41", "ok": false, "error": {"code": "bad_request", "message": "topic and thread can't both be given"}}
+> {"chat": "2", "file": "9103", "quote": "x", "@": "r42", "cmd": "sticker.send"}
+< {"@": "r42", "ok": false, "error": {"code": "bad_request", "message": "quote is a string with a message id"}}
+> {"chat": "2", "file": "x", "@": "r43", "cmd": "sticker.send"}
+< {"@": "r43", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"file": "9101", "@": "r44", "cmd": "sticker.send"}
+< {"@": "r44", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "x", "file": "9101", "@": "r45", "cmd": "sticker.send"}
+< {"@": "r45", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getInstalledStickerSets { sticker_type = stickerTypeRegular { } }
+getInstalledStickerSets { sticker_type = stickerTypeRegular { } }
+getStickerSet { set_id = 9002 }
+getStickerSet { set_id = 9001 }
+getRecentStickers { is_attached = false }
+getFavoriteStickers { }
+getStickerSet { set_id = 9999 }
+getRecentStickers { is_attached = false }
+getFavoriteStickers { }
+getFile { file_id = 9104 }
+getFile { file_id = 9101 }
+downloadFile { file_id = 9101 priority = 4 offset = 0 limit = 0 synchronous = true }
+getFile { file_id = 9101 }
+getFile { file_id = 404404 }
+getFile { file_id = 9300 }
+getFile { file_id = 9190 }
+getFile { file_id = 9191 }
+downloadFile { file_id = 9191 priority = 4 offset = 0 limit = 0 synchronous = true }
+getFile { file_id = 9192 }
+downloadFile { file_id = 9192 priority = 4 offset = 0 limit = 0 synchronous = true }
+addFavoriteSticker { sticker = inputFileId { id = 9101 } }
+getFavoriteStickers { }
+removeFavoriteSticker { sticker = inputFileId { id = 9102 } }
+getFavoriteStickers { }
+addFavoriteSticker { sticker = inputFileId { id = 9190 } }
+sendMessage { chat_id = 2 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageSticker { sticker = inputSticker { sticker = inputFileId { id = 9101 } thumbnail = null width = 0 height = 0 } emoji = "" } }
+sendMessage { chat_id = 2 topic_id = null reply_to = inputMessageReplyToMessage { message_id = 10 quote = null checklist_task_id = 0 poll_option_id = "" } options = null reply_markup = null input_message_content = inputMessageSticker { sticker = inputSticker { sticker = inputFileId { id = 9102 } thumbnail = null width = 0 height = 0 } emoji = "" } }
+sendMessage { chat_id = 2 topic_id = messageTopicForum { forum_topic_id = 3 } reply_to = null options = null reply_markup = null input_message_content = inputMessageSticker { sticker = inputSticker { sticker = inputFileId { id = 9103 } thumbnail = null width = 0 height = 0 } emoji = "" } }
+sendMessage { chat_id = 2 topic_id = messageTopicThread { message_thread_id = 10 } reply_to = null options = null reply_markup = null input_message_content = inputMessageSticker { sticker = inputSticker { sticker = inputFileId { id = 9104 } thumbnail = null width = 0 height = 0 } emoji = "" } }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 4 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 5 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '7000' | 8000 | 1 | 0 | '99' | NULL | 5 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 20000 | '/files/dl9104' | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 3 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

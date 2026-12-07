@@ -1,0 +1,564 @@
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# pboot
+< {"ev": "chats", "jids": ["6001", "6002", "6003", "6005", "6009", "123456789012345", "-6100", "-6101", "-6103", "-6104", "-1000000006200", "-1000000006201", "-1000000006202", "-1000000006203", "-1000000006204", "-1000000006205", "-1000000006207", "-1000000006300", "-1000000006301", "-1000000006302", "-1000000006303", "-1000000006304", "-2000000006400", "-2000000006401"]}
+< {"ev": "msgs", "chat": "-2000000006401", "ids": ["652"]}
+< {"ev": "msgs", "chat": "-2000000006400", "ids": ["651"]}
+< {"ev": "msgs", "chat": "-1000000006304", "ids": ["705"]}
+< {"ev": "msgs", "chat": "-1000000006303", "ids": ["704"]}
+< {"ev": "msgs", "chat": "-1000000006302", "ids": ["703"]}
+< {"ev": "msgs", "chat": "-1000000006301", "ids": ["702"]}
+< {"ev": "msgs", "chat": "-1000000006300", "ids": ["701"]}
+< {"ev": "msgs", "chat": "-1000000006207", "ids": ["627"]}
+< {"ev": "msgs", "chat": "-1000000006205", "ids": ["626"]}
+< {"ev": "msgs", "chat": "-1000000006204", "ids": ["625"]}
+< {"ev": "msgs", "chat": "-1000000006203", "ids": ["624"]}
+< {"ev": "msgs", "chat": "-1000000006202", "ids": ["623"]}
+< {"ev": "msgs", "chat": "-1000000006201", "ids": ["622"]}
+< {"ev": "msgs", "chat": "-1000000006200", "ids": ["621"]}
+< {"ev": "msgs", "chat": "-6104", "ids": ["641"]}
+< {"ev": "msgs", "chat": "-6103", "ids": ["631"]}
+< {"ev": "msgs", "chat": "-6101", "ids": ["611"]}
+< {"ev": "msgs", "chat": "-6100", "ids": ["601"]}
+< {"ev": "msgs", "chat": "6001", "ids": ["801"]}
+< {"ev": "msgs", "chat": "6002", "ids": ["802"]}
+< {"ev": "msgs", "chat": "6003", "ids": ["803"]}
+< {"ev": "msgs", "chat": "6005", "ids": ["805"]}
+< {"ev": "msgs", "chat": "6009", "ids": ["809"]}
+< {"ev": "msgs", "chat": "123456789012345", "ids": ["1145"]}
+> {"@": "r1", "cmd": "search.chats"}
+< {"@": "r1", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"query": "a", "@": "r2", "cmd": "search.chats"}
+< {"@": "r2", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"tab": "chats", "@": "r3", "cmd": "search.chats"}
+< {"@": "r3", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"query": 1, "tab": "chats", "@": "r4", "cmd": "search.chats"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"query": "a", "tab": "all", "@": "r5", "cmd": "search.chats"}
+< {"@": "r5", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"query": "a", "tab": 1, "@": "r6", "cmd": "search.chats"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"query": "", "tab": "chats", "@": "r7", "cmd": "search.chats"}
+< {"@": "r7", "ok": true, "result": {"top": [{"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true}, {"jid": "6003", "name": "Cleo Cruz", "kind": "person", "username": "", "count": 0, "member": true}], "recent": [{"jid": "-1000000006200", "name": "Supergroup", "kind": "group", "username": "supergrp", "count": 5000, "member": true}, {"jid": "6002", "name": "bob Bell", "kind": "person", "username": "", "count": 0, "member": true}, {"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true}]}}
+< {"ev": "photo", "jid": "6001", "photo": "/files/photo6101.jpg"}
+> {"query": "", "tab": "channels", "@": "r8", "cmd": "search.chats"}
+< {"@": "r8", "ok": true, "result": {"top": [{"jid": "-1000000006300", "name": "News/Wire: live", "kind": "channel", "username": "newswire", "count": 12345, "member": true, "photo": "/files/cp6310.jpg"}, {"jid": "-1000000006306", "name": "Rapelogic", "kind": "channel", "username": "rapelogic", "count": 1668, "member": false}], "recent": [{"jid": "-1000000006300", "name": "News/Wire: live", "kind": "channel", "username": "newswire", "count": 12345, "member": true, "photo": "/files/cp6310.jpg"}]}}
+> {"query": "", "tab": "apps", "@": "r9", "cmd": "search.chats"}
+< {"@": "r9", "ok": true, "result": {"top": [{"jid": "6004", "name": "Botty", "kind": "bot", "username": "botty_bot", "count": 0, "member": false}], "recent": [{"jid": "6004", "name": "Botty", "kind": "bot", "username": "botty_bot", "count": 0, "member": false}]}}
+> {"query": "dora", "tab": "chats", "@": "r10", "cmd": "search.chats"}
+< {"@": "r10", "ok": true, "result": {"local": [{"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true, "photo": "/files/photo6101.jpg"}], "global": []}}
+> {"query": "fam", "tab": "chats", "@": "r11", "cmd": "search.chats"}
+< {"@": "r11", "ok": true, "result": {"local": [{"jid": "-6100", "name": "Family", "kind": "group", "username": "", "count": 4, "member": true, "photo": "/files/cp6300.jpg"}], "global": [{"jid": "-1000000006500", "name": "Family public", "kind": "group", "username": "famgroup", "count": 321, "member": false, "photo": "/files/cp6320.jpg"}]}}
+> {"query": "supergr", "tab": "chats", "@": "r12", "cmd": "search.chats"}
+< {"@": "r12", "ok": true, "result": {"local": [{"jid": "-1000000006200", "name": "Supergroup", "kind": "group", "username": "supergrp", "count": 5000, "member": true}], "global": []}}
+> {"query": "zed", "tab": "chats", "@": "r13", "cmd": "search.chats"}
+< {"@": "r13", "ok": true, "result": {"local": [{"jid": "6005", "name": "Zed", "kind": "person", "username": "", "count": 0, "member": true}], "global": []}}
+< {"ev": "photo", "jid": "6005", "photo": "/files/photo6105.jpg"}
+> {"query": "broken", "tab": "chats", "@": "r14", "cmd": "search.chats"}
+< {"@": "r14", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "nocount", "tab": "chats", "@": "r15", "cmd": "search.chats"}
+< {"@": "r15", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "zzzz", "tab": "chats", "@": "r16", "cmd": "search.chats"}
+< {"@": "r16", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "news", "tab": "channels", "@": "r17", "cmd": "search.chats"}
+< {"@": "r17", "ok": true, "result": {"local": [{"jid": "-1000000006300", "name": "News/Wire: live", "kind": "channel", "username": "newswire", "count": 12345, "member": true, "photo": "/files/cp6310.jpg"}], "global": []}}
+> {"query": "botty", "tab": "apps", "@": "r18", "cmd": "search.chats"}
+< {"@": "r18", "ok": true, "result": {"local": [], "global": [{"jid": "6004", "name": "Botty", "kind": "bot", "username": "botty_bot", "count": 0, "member": false}]}}
+> {"query": "dora", "tab": "apps", "@": "r19", "cmd": "search.chats"}
+< {"@": "r19", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "fam", "tab": "channels", "@": "r20", "cmd": "search.chats"}
+< {"@": "r20", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "@dora_d", "tab": "chats", "@": "r21", "cmd": "search.chats"}
+< {"@": "r21", "ok": true, "result": {"local": [{"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true, "photo": "/files/photo6101.jpg"}], "global": []}}
+> {"query": "@pubchan", "tab": "channels", "@": "r22", "cmd": "search.chats"}
+< {"@": "r22", "ok": true, "result": {"local": [], "global": [{"jid": "-1000000006501", "name": "Public channel", "kind": "channel", "username": "pubchan", "count": 99, "member": false}]}}
+> {"query": "@rapelog", "tab": "channels", "@": "r23", "cmd": "search.chats"}
+< {"@": "r23", "ok": true, "result": {"local": [{"jid": "-1000000006306", "name": "Rapelogic", "kind": "channel", "username": "rapelogic", "count": 1668, "member": false}], "global": []}}
+> {"query": "@rapelogic", "tab": "channels", "@": "r24", "cmd": "search.chats"}
+< {"@": "r24", "ok": true, "result": {"local": [{"jid": "-1000000006306", "name": "Rapelogic", "kind": "channel", "username": "rapelogic", "count": 1668, "member": false}], "global": []}}
+> {"query": "@botty_bot", "tab": "apps", "@": "r25", "cmd": "search.chats"}
+< {"@": "r25", "ok": true, "result": {"local": [], "global": [{"jid": "6004", "name": "Botty", "kind": "bot", "username": "botty_bot", "count": 0, "member": false}]}}
+> {"query": "@1abcd", "tab": "chats", "@": "r26", "cmd": "search.chats"}
+< {"@": "r26", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "@ab-cd", "tab": "chats", "@": "r27", "cmd": "search.chats"}
+< {"@": "r27", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "tab": "chats", "@": "r28", "cmd": "search.chats"}
+< {"@": "r28", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "@abcd e", "tab": "chats", "@": "r29", "cmd": "search.chats"}
+< {"@": "r29", "ok": true, "result": {"local": [], "global": []}}
+> {"query": "@a", "tab": "chats", "@": "r30", "cmd": "search.chats"}
+< {"@": "r30", "ok": true, "result": {"local": [{"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true, "photo": "/files/photo6101.jpg"}, {"jid": "6009", "name": "Gail", "kind": "person", "username": "", "count": 0, "member": true}, {"jid": "123456789012345", "name": "Saved Messages", "kind": "person", "username": "", "count": 0, "member": true}, {"jid": "-6100", "name": "Family", "kind": "group", "username": "", "count": 4, "member": true, "photo": "/files/cp6300.jpg"}, {"jid": "-6103", "name": "Delete me basic", "kind": "group", "username": "", "count": 2, "member": true}, {"jid": "-1000000006201", "name": "Admins only", "kind": "group", "username": "", "count": 80, "member": true}, {"jid": "-1000000006204", "name": "Nobody clears", "kind": "group", "username": "", "count": 9, "member": true}], "global": []}}
+# pfail getTopChats 1 400 TOP_CHATS_OFF
+> {"query": "", "tab": "chats", "@": "r31", "cmd": "search.chats"}
+< {"@": "r31", "ok": true, "result": {"top": [], "recent": [{"jid": "-1000000006200", "name": "Supergroup", "kind": "group", "username": "supergrp", "count": 5000, "member": true}, {"jid": "6002", "name": "bob Bell", "kind": "person", "username": "", "count": 0, "member": true}, {"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true, "photo": "/files/photo6101.jpg"}]}}
+# pfail searchRecentlyFoundChats 1 400 RECENT_FAILED
+> {"query": "", "tab": "chats", "@": "r32", "cmd": "search.chats"}
+< {"@": "r32", "ok": true, "result": {"top": [{"jid": "6001", "name": "Dora Dunn", "kind": "person", "username": "dora_d", "count": 0, "member": true, "photo": "/files/photo6101.jpg"}, {"jid": "6003", "name": "Cleo Cruz", "kind": "person", "username": "", "count": 0, "member": true}], "recent": []}}
+> {"@": "r33", "cmd": "search.recentAdd"}
+< {"@": "r33", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "x", "@": "r34", "cmd": "search.recentAdd"}
+< {"@": "r34", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "999999", "@": "r35", "cmd": "search.recentAdd"}
+< {"@": "r35", "ok": false, "error": {"code": "td", "message": "400 Chat not found"}}
+> {"chat": "-1000000006501", "@": "r36", "cmd": "search.recentAdd"}
+< {"@": "r36", "ok": true}
+> {"chat": "6004", "@": "r37", "cmd": "search.recentAdd"}
+< {"@": "r37", "ok": true}
+> {"query": "", "tab": "apps", "@": "r38", "cmd": "search.chats"}
+< {"@": "r38", "ok": true, "result": {"top": [{"jid": "6004", "name": "Botty", "kind": "bot", "username": "botty_bot", "count": 0, "member": false}], "recent": [{"jid": "6004", "name": "Botty", "kind": "bot", "username": "botty_bot", "count": 0, "member": false}]}}
+> {"query": "", "tab": "channels", "@": "r39", "cmd": "search.chats"}
+< {"@": "r39", "ok": true, "result": {"top": [{"jid": "-1000000006300", "name": "News/Wire: live", "kind": "channel", "username": "newswire", "count": 12345, "member": true, "photo": "/files/cp6310.jpg"}, {"jid": "-1000000006306", "name": "Rapelogic", "kind": "channel", "username": "rapelogic", "count": 1668, "member": false}], "recent": [{"jid": "-1000000006501", "name": "Public channel", "kind": "channel", "username": "pubchan", "count": 99, "member": false}, {"jid": "-1000000006300", "name": "News/Wire: live", "kind": "channel", "username": "newswire", "count": 12345, "member": true, "photo": "/files/cp6310.jpg"}]}}
+> {"@": "r40", "cmd": "search.recentClear"}
+< {"@": "r40", "ok": true}
+# pfail getTopChats 1 400 TOP_CHATS_OFF
+> {"query": "", "tab": "chats", "@": "r41", "cmd": "search.chats"}
+< {"@": "r41", "ok": true, "result": {"top": [], "recent": []}}
+# pfail clearRecentlyFoundChats 1 400 CLEAR_FAILED
+> {"@": "r42", "cmd": "search.recentClear"}
+< {"@": "r42", "ok": false, "error": {"code": "td", "message": "400 CLEAR_FAILED"}}
+> {"@": "r43", "cmd": "search.messages"}
+< {"@": "r43", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
+> {"query": "", "@": "r44", "cmd": "search.messages"}
+< {"@": "r44", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
+> {"query": 1, "@": "r45", "cmd": "search.messages"}
+< {"@": "r45", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
+> {"query": "hello", "offset": 1, "@": "r46", "cmd": "search.messages"}
+< {"@": "r46", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
+> {"query": "hello", "@": "r47", "cmd": "search.messages"}
+< {"@": "r47", "ok": true, "result": {"messages": [{"chat": "-6100", "id": "501", "name": "Family", "photo": "/files/cp6300.jpg", "sender": "Dora", "text": "hello family", "ts": 6000, "out": false}, {"chat": "6001", "id": "77", "name": "Dora Dunn", "sender": "", "text": "hello Dora", "ts": 6000, "out": false}, {"chat": "-1000000006300", "id": "31", "name": "News/Wire: live", "photo": "/files/cp6310.jpg", "sender": "", "text": "hello photo", "ts": 6000, "out": false}, {"chat": "-6100", "id": "502", "name": "Family", "photo": "/files/cp6300.jpg", "sender": "Ann", "text": "hello from me", "ts": 6000, "out": true}], "next": "n2"}}
+> {"query": "hello", "offset": "n2", "@": "r48", "cmd": "search.messages"}
+< {"@": "r48", "ok": true, "result": {"messages": [{"chat": "6001", "id": "78", "name": "Dora Dunn", "sender": "", "text": "hello again", "ts": 6000, "out": false}], "next": ""}}
+> {"query": "hello", "offset": "", "@": "r49", "cmd": "search.messages"}
+< {"@": "r49", "ok": true, "result": {"messages": [{"chat": "-6100", "id": "501", "name": "Family", "photo": "/files/cp6300.jpg", "sender": "Dora", "text": "hello family", "ts": 6000, "out": false}, {"chat": "6001", "id": "77", "name": "Dora Dunn", "sender": "", "text": "hello Dora", "ts": 6000, "out": false}, {"chat": "-1000000006300", "id": "31", "name": "News/Wire: live", "photo": "/files/cp6310.jpg", "sender": "", "text": "hello photo", "ts": 6000, "out": false}, {"chat": "-6100", "id": "502", "name": "Family", "photo": "/files/cp6300.jpg", "sender": "Ann", "text": "hello from me", "ts": 6000, "out": true}], "next": "n2"}}
+> {"query": "none", "@": "r50", "cmd": "search.messages"}
+< {"@": "r50", "ok": true, "result": {"messages": [], "next": ""}}
+> {"query": "ghost", "@": "r51", "cmd": "search.messages"}
+< {"@": "r51", "ok": true, "result": {"messages": [], "next": ""}}
+> {"query": "boom", "@": "r52", "cmd": "search.messages"}
+< {"@": "r52", "ok": false, "error": {"code": "td", "message": "500 Telegram is down"}}
+> {"@": "r53", "cmd": "chat.export"}
+< {"@": "r53", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "999999", "@": "r54", "cmd": "chat.export"}
+< {"@": "r54", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"chat": "6001", "@": "r55", "cmd": "chat.export"}
+< {"@": "r55", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with Dora Dunn.txt"}}
+> {"chat": "-6100", "@": "r56", "cmd": "chat.export"}
+< {"@": "r56", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with Family.txt"}}
+> {"chat": "-1000000006200", "@": "r57", "cmd": "chat.export"}
+< {"@": "r57", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with Supergroup.txt"}}
+> {"chat": "-1000000006300", "@": "r58", "cmd": "chat.export"}
+< {"@": "r58", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with News_Wire_ live.txt"}}
+> {"chat": "-6105", "@": "r59", "cmd": "chat.export"}
+< {"@": "r59", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with Tab_sep.txt"}}
+> {"chat": "-6104", "@": "r60", "cmd": "chat.export"}
+< {"@": "r60", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with chat.txt"}}
+> {"chat": "-1000000006301", "@": "r61", "cmd": "chat.export"}
+< {"@": "r61", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with Quiet.txt"}}
+> {"chat": "6001", "@": "r62", "cmd": "chat.export"}
+< {"@": "r62", "ok": true, "result": {"path": "<DATA>/downloads/Telegram Chat with Dora Dunn.txt"}}
+> {"chat": "6003", "@": "r63", "cmd": "chat.export"}
+< {"@": "r63", "ok": false, "error": {"code": "write_failed", "message": "could not write <DATA>/downloads/Telegram Chat with Cleo Cruz.txt"}}
+# pfail getChatHistory 2 500 HISTORY_FAILED
+> {"chat": "-6100", "@": "r64", "cmd": "chat.export"}
+< {"@": "r64", "ok": false, "error": {"code": "td", "message": "500 HISTORY_FAILED"}}
+c1 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+c1 < {"@": "h", "ok": true, "result": {"state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}}
+c1 > {"@": "gone", "cmd": "chat.export", "chat": "-1000000006207"}
+> {"@": "r65", "cmd": "search.recentClear"}
+< {"@": "r65", "ok": true}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getTopChats { category = topChatCategoryUsers { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = null limit = 50 }
+createPrivateChat { user_id = 6001 force = true }
+createPrivateChat { user_id = 6004 force = true }
+createPrivateChat { user_id = 6003 force = true }
+createPrivateChat { user_id = 6666 force = true }
+getChat { chat_id = -2000000006400 }
+getChat { chat_id = -1000000006200 }
+createPrivateChat { user_id = 6002 force = true }
+createPrivateChat { user_id = 6001 force = true }
+getChat { chat_id = -1000000006300 }
+createPrivateChat { user_id = 6004 force = true }
+getChat { chat_id = -1000000006999 }
+getUser { user_id = 6001 }
+getUser { user_id = 6004 }
+getUser { user_id = 6003 }
+getUser { user_id = 6666 }
+getSupergroup { supergroup_id = 6200 }
+getUser { user_id = 6002 }
+getUser { user_id = 6001 }
+getSupergroup { supergroup_id = 6300 }
+getUser { user_id = 6004 }
+downloadFile { file_id = 6101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getTopChats { category = topChatCategoryChannels { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -1000000006306 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -1000000006999 }
+getSupergroup { supergroup_id = 6300 }
+getSupergroup { supergroup_id = 6306 }
+getSupergroup { supergroup_id = 6300 }
+getTopChats { category = topChatCategoryBots { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = searchChatTypeFilterBot { } limit = 50 }
+createPrivateChat { user_id = 6004 force = true }
+createPrivateChat { user_id = 6004 force = true }
+getChat { chat_id = -1000000006999 }
+getUser { user_id = 6004 }
+getUser { user_id = 6004 }
+searchChats { query = "dora" type_filter = null limit = 50 }
+searchChatsOnServer { query = "dora" type_filter = null limit = 50 }
+searchContacts { query = "dora" limit = 50 }
+searchPublicChats { query = "dora" type_filter = null }
+createPrivateChat { user_id = 6001 force = true }
+getChat { chat_id = -2000000006400 }
+getUser { user_id = 6001 }
+searchChats { query = "fam" type_filter = null limit = 50 }
+searchChatsOnServer { query = "fam" type_filter = null limit = 50 }
+searchContacts { query = "fam" limit = 50 }
+searchPublicChats { query = "fam" type_filter = null }
+getChat { chat_id = -6100 }
+getChat { chat_id = -1000000006500 }
+getBasicGroup { basic_group_id = 6100 }
+getSupergroup { supergroup_id = 6500 }
+searchChats { query = "supergr" type_filter = null limit = 50 }
+searchChatsOnServer { query = "supergr" type_filter = null limit = 50 }
+searchContacts { query = "supergr" limit = 50 }
+searchPublicChats { query = "supergr" type_filter = null }
+getChat { chat_id = -1000000006200 }
+getSupergroup { supergroup_id = 6200 }
+searchChats { query = "zed" type_filter = null limit = 50 }
+searchChatsOnServer { query = "zed" type_filter = null limit = 50 }
+searchContacts { query = "zed" limit = 50 }
+searchPublicChats { query = "zed" type_filter = null }
+createPrivateChat { user_id = 6005 force = true }
+getUser { user_id = 6005 }
+downloadFile { file_id = 6105 priority = 1 offset = 0 limit = 0 synchronous = false }
+searchChats { query = "broken" type_filter = null limit = 50 }
+searchChatsOnServer { query = "broken" type_filter = null limit = 50 }
+searchContacts { query = "broken" limit = 50 }
+searchPublicChats { query = "broken" type_filter = null }
+getChat { chat_id = -6101 }
+getChat { chat_id = -1000000006303 }
+getBasicGroup { basic_group_id = 6101 }
+getSupergroup { supergroup_id = 6303 }
+searchChats { query = "nocount" type_filter = null limit = 50 }
+searchChatsOnServer { query = "nocount" type_filter = null limit = 50 }
+searchContacts { query = "nocount" limit = 50 }
+searchPublicChats { query = "nocount" type_filter = null }
+getChat { chat_id = -1000000006502 }
+getSupergroup { supergroup_id = 6502 }
+searchChats { query = "zzzz" type_filter = null limit = 50 }
+searchChatsOnServer { query = "zzzz" type_filter = null limit = 50 }
+searchContacts { query = "zzzz" limit = 50 }
+searchPublicChats { query = "zzzz" type_filter = null }
+searchChats { query = "news" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchChatsOnServer { query = "news" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchPublicChats { query = "news" type_filter = searchChatTypeFilterChannel { } }
+getChat { chat_id = -1000000006300 }
+getSupergroup { supergroup_id = 6300 }
+searchChats { query = "botty" type_filter = searchChatTypeFilterBot { } limit = 50 }
+searchChatsOnServer { query = "botty" type_filter = searchChatTypeFilterBot { } limit = 50 }
+searchPublicChats { query = "botty" type_filter = searchChatTypeFilterBot { } }
+createPrivateChat { user_id = 6004 force = true }
+getUser { user_id = 6004 }
+searchChats { query = "dora" type_filter = searchChatTypeFilterBot { } limit = 50 }
+searchChatsOnServer { query = "dora" type_filter = searchChatTypeFilterBot { } limit = 50 }
+searchPublicChats { query = "dora" type_filter = searchChatTypeFilterBot { } }
+searchChats { query = "fam" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchChatsOnServer { query = "fam" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchPublicChats { query = "fam" type_filter = searchChatTypeFilterChannel { } }
+searchChats { query = "@dora_d" type_filter = null limit = 50 }
+searchChatsOnServer { query = "@dora_d" type_filter = null limit = 50 }
+searchContacts { query = "@dora_d" limit = 50 }
+searchPublicChats { query = "@dora_d" type_filter = null }
+searchPublicChat { username = "dora_d" }
+createPrivateChat { user_id = 6001 force = true }
+getUser { user_id = 6001 }
+searchChats { query = "@pubchan" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchChatsOnServer { query = "@pubchan" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchPublicChats { query = "@pubchan" type_filter = searchChatTypeFilterChannel { } }
+searchPublicChat { username = "pubchan" }
+getChat { chat_id = -1000000006501 }
+getSupergroup { supergroup_id = 6501 }
+searchChats { query = "@rapelog" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchChatsOnServer { query = "@rapelog" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchPublicChats { query = "@rapelog" type_filter = searchChatTypeFilterChannel { } }
+searchPublicChat { username = "rapelog" }
+getChat { chat_id = -1000000006306 }
+getSupergroup { supergroup_id = 6306 }
+searchChats { query = "@rapelogic" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchChatsOnServer { query = "@rapelogic" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+searchPublicChats { query = "@rapelogic" type_filter = searchChatTypeFilterChannel { } }
+searchPublicChat { username = "rapelogic" }
+getChat { chat_id = -1000000006306 }
+getSupergroup { supergroup_id = 6306 }
+searchChats { query = "@botty_bot" type_filter = searchChatTypeFilterBot { } limit = 50 }
+searchChatsOnServer { query = "@botty_bot" type_filter = searchChatTypeFilterBot { } limit = 50 }
+searchPublicChats { query = "@botty_bot" type_filter = searchChatTypeFilterBot { } }
+searchPublicChat { username = "botty_bot" }
+createPrivateChat { user_id = 6004 force = true }
+getUser { user_id = 6004 }
+searchChats { query = "@1abcd" type_filter = null limit = 50 }
+searchChatsOnServer { query = "@1abcd" type_filter = null limit = 50 }
+searchContacts { query = "@1abcd" limit = 50 }
+searchPublicChats { query = "@1abcd" type_filter = null }
+searchChats { query = "@ab-cd" type_filter = null limit = 50 }
+searchChatsOnServer { query = "@ab-cd" type_filter = null limit = 50 }
+searchContacts { query = "@ab-cd" limit = 50 }
+searchPublicChats { query = "@ab-cd" type_filter = null }
+searchChats { query = "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" type_filter = null limit = 50 }
+searchChatsOnServer { query = "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" type_filter = null limit = 50 }
+searchContacts { query = "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" limit = 50 }
+searchPublicChats { query = "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" type_filter = null }
+searchChats { query = "@abcd e" type_filter = null limit = 50 }
+searchChatsOnServer { query = "@abcd e" type_filter = null limit = 50 }
+searchContacts { query = "@abcd e" limit = 50 }
+searchPublicChats { query = "@abcd e" type_filter = null }
+searchChats { query = "@a" type_filter = null limit = 50 }
+searchChatsOnServer { query = "@a" type_filter = null limit = 50 }
+searchContacts { query = "@a" limit = 50 }
+searchPublicChats { query = "@a" type_filter = null }
+createPrivateChat { user_id = 6001 force = true }
+createPrivateChat { user_id = 6009 force = true }
+createPrivateChat { user_id = 123456789012345 force = true }
+getChat { chat_id = -6100 }
+getChat { chat_id = -6101 }
+getChat { chat_id = -6103 }
+getChat { chat_id = -1000000006201 }
+getChat { chat_id = -1000000006204 }
+getChat { chat_id = -1000000006302 }
+getChat { chat_id = -1000000006304 }
+getChat { chat_id = -2000000006400 }
+getChat { chat_id = -1000000006306 }
+getUser { user_id = 6001 }
+getUser { user_id = 6009 }
+getUser { user_id = 123456789012345 }
+getBasicGroup { basic_group_id = 6100 }
+getBasicGroup { basic_group_id = 6101 }
+getBasicGroup { basic_group_id = 6103 }
+getSupergroup { supergroup_id = 6201 }
+getSupergroup { supergroup_id = 6204 }
+getSupergroup { supergroup_id = 6302 }
+getSupergroup { supergroup_id = 6304 }
+getSupergroup { supergroup_id = 6306 }
+getTopChats { category = topChatCategoryUsers { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = null limit = 50 }
+getChat { chat_id = -1000000006200 }
+createPrivateChat { user_id = 6002 force = true }
+createPrivateChat { user_id = 6001 force = true }
+getChat { chat_id = -1000000006300 }
+createPrivateChat { user_id = 6004 force = true }
+getChat { chat_id = -1000000006999 }
+getSupergroup { supergroup_id = 6200 }
+getUser { user_id = 6002 }
+getUser { user_id = 6001 }
+getSupergroup { supergroup_id = 6300 }
+getUser { user_id = 6004 }
+getTopChats { category = topChatCategoryUsers { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = null limit = 50 }
+createPrivateChat { user_id = 6001 force = true }
+createPrivateChat { user_id = 6004 force = true }
+createPrivateChat { user_id = 6003 force = true }
+createPrivateChat { user_id = 6666 force = true }
+getChat { chat_id = -2000000006400 }
+getUser { user_id = 6001 }
+getUser { user_id = 6004 }
+getUser { user_id = 6003 }
+getUser { user_id = 6666 }
+addRecentlyFoundChat { chat_id = 999999 }
+addRecentlyFoundChat { chat_id = -1000000006501 }
+addRecentlyFoundChat { chat_id = 6004 }
+getTopChats { category = topChatCategoryBots { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = searchChatTypeFilterBot { } limit = 50 }
+createPrivateChat { user_id = 6004 force = true }
+createPrivateChat { user_id = 6004 force = true }
+getChat { chat_id = -1000000006999 }
+getUser { user_id = 6004 }
+getUser { user_id = 6004 }
+getTopChats { category = topChatCategoryChannels { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = searchChatTypeFilterChannel { } limit = 50 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -1000000006306 }
+getChat { chat_id = -1000000006501 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -1000000006999 }
+getSupergroup { supergroup_id = 6300 }
+getSupergroup { supergroup_id = 6306 }
+getSupergroup { supergroup_id = 6501 }
+getSupergroup { supergroup_id = 6300 }
+clearRecentlyFoundChats { }
+getTopChats { category = topChatCategoryUsers { } limit = 30 }
+searchRecentlyFoundChats { query = "" type_filter = null limit = 50 }
+clearRecentlyFoundChats { }
+searchMessages { chat_list = null query = "hello" offset = "" limit = 30 filter = null chat_type_filter = null min_date = 0 max_date = 0 }
+getChat { chat_id = -1000000006998 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -6100 }
+createPrivateChat { user_id = 6001 force = true }
+searchMessages { chat_list = null query = "hello" offset = "n2" limit = 30 filter = null chat_type_filter = null min_date = 0 max_date = 0 }
+createPrivateChat { user_id = 6001 force = true }
+searchMessages { chat_list = null query = "hello" offset = "" limit = 30 filter = null chat_type_filter = null min_date = 0 max_date = 0 }
+getChat { chat_id = -1000000006998 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -6100 }
+createPrivateChat { user_id = 6001 force = true }
+searchMessages { chat_list = null query = "none" offset = "" limit = 30 filter = null chat_type_filter = null min_date = 0 max_date = 0 }
+searchMessages { chat_list = null query = "ghost" offset = "" limit = 30 filter = null chat_type_filter = null min_date = 0 max_date = 0 }
+getChat { chat_id = -1000000006998 }
+searchMessages { chat_list = null query = "boom" offset = "" limit = 30 filter = null chat_type_filter = null min_date = 0 max_date = 0 }
+createPrivateChat { user_id = 999999 force = true }
+createPrivateChat { user_id = 6001 force = true }
+getChatHistory { chat_id = 6001 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = 6001 from_message_id = 2 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = 6001 from_message_id = 1 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -6100 }
+getChatHistory { chat_id = -6100 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 50 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 30 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 20 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 10 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 8 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 6 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 4 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 2 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -1000000006200 }
+getChatHistory { chat_id = -1000000006200 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -1000000006200 from_message_id = 20 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -1000000006200 from_message_id = 10 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -1000000006300 }
+getChatHistory { chat_id = -1000000006300 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -1000000006300 from_message_id = 10 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -6105 }
+getChatHistory { chat_id = -6105 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6105 from_message_id = 1 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -6104 }
+getChatHistory { chat_id = -6104 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6104 from_message_id = 1 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -1000000006301 }
+getChatHistory { chat_id = -1000000006301 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+createPrivateChat { user_id = 6001 force = true }
+getChatHistory { chat_id = 6001 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = 6001 from_message_id = 2 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = 6001 from_message_id = 1 offset = 0 limit = 100 only_local = false }
+createPrivateChat { user_id = 6003 force = true }
+getChatHistory { chat_id = 6003 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = 6003 from_message_id = 1 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -6100 }
+getChatHistory { chat_id = -6100 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+getChatHistory { chat_id = -6100 from_message_id = 50 offset = 0 limit = 100 only_local = false }
+getChat { chat_id = -1000000006207 }
+getChatHistory { chat_id = -1000000006207 from_message_id = 0 offset = 0 limit = 100 only_local = false }
+clearRecentlyFoundChats { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 28 rows
+'-1000000006200' | 1 | 'Supergroup' | NULL | 6000 | 'Dora: last of Supergroup' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006201' | 1 | 'Admins only' | NULL | 6000 | 'Dora: last of Admins only' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006202' | 1 | 'Info error' | NULL | 6000 | 'Dora: last of Info error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006203' | 1 | 'Members error' | NULL | 6000 | 'Dora: last of Members error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006204' | 1 | 'Nobody clears' | NULL | 6000 | 'Dora: last of Nobody clears' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006205' | 1 | 'Delete me super' | NULL | 6000 | 'Dora: last of Delete me super' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006207' | 1 | 'Slow history' | NULL | 6000 | 'Dora: last of Slow history' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006300' | 3 | 'News/Wire: live' | '/files/cp6310.jpg' | 6000 | 'last of News/Wire: live' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006301' | 3 | 'Quiet' | NULL | 6000 | 'last of Quiet' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006302' | 3 | 'Orphan' | NULL | 6000 | 'last of Orphan' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006303' | 3 | 'Info broken' | NULL | 6000 | 'last of Info broken' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006304' | 3 | 'Leave me' | NULL | 6000 | 'last of Leave me' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-2000000006400' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | '' | NULL
+'-2000000006401' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | '' | NULL
+'-6100' | 1 | 'Family' | '/files/cp6300.jpg' | 6000 | 'Dora: last of Family' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6101' | 1 | 'Broken basic' | NULL | 6000 | 'Dora: last of Broken basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6103' | 1 | 'Delete me basic' | NULL | 6000 | 'Dora: last of Delete me basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6104' | 1 | '' | NULL | 6000 | 'Dora: last of ' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'123456789012345' | 0 | 'Saved Messages' | NULL | 6000 | 'last of Saved Messages' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6001' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6002' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6003' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6005' | 0 | 'Zed' | NULL | 6000 | 'last of Zed' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6009' | 0 | 'Gail' | NULL | 6000 | 'last of Gail' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 28 rows
+'-1000000006200' | '621' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Supergroup' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006201' | '622' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Admins only' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006202' | '623' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Info error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006203' | '624' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Members error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006204' | '625' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Nobody clears' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006205' | '626' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me super' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006207' | '627' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Slow history' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006300' | '701' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of News/Wire: live' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006301' | '702' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Quiet' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006302' | '703' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Orphan' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006303' | '704' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Info broken' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006304' | '705' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Leave me' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006400' | '651' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006401' | '652' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6100' | '601' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Family' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6101' | '611' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Broken basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6103' | '631' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6104' | '641' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of ' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'123456789012345' | '1145' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Saved Messages' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6001' | '801' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6002' | '802' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6003' | '803' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Cleo Cruz' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6005' | '805' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Zed' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6009' | '809' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Gail' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 19 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'123456789012345' | 0 | NULL
+'13' | 0 | NULL
+'6001' | 3 | '/files/photo6101.jpg'
+'6002' | 4 | NULL
+'6003' | 5 | NULL
+'6004' | 1 | NULL
+'6005' | 5 | '/files/photo6105.jpg'
+'6006' | 5 | NULL
+'6007' | 0 | NULL
+'6008' | 2 | NULL
+'6009' | 4 | NULL
+'6010' | 6 | NULL
+'6011' | 0 | NULL
+'6012' | 0 | NULL
+'6666' | 0 | NULL
+'6667' | 0 | NULL
+'6668' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

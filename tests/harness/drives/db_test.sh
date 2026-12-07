@@ -3,7 +3,7 @@
 # key file, and dbq's own usage. The output is the transcript (run.sh compares it with golden/db_test.transcript); a wrong
 # expectation also ends the script with 1.
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-BIN=$ROOT/build/harness-host
+BIN=$ROOT/${HARNESS_OUT:-build/harness-host}
 RUN=$BIN/run/db_test
 rm -rf "$RUN"; mkdir -p "$RUN/home"
 export TG_API_ID=1 TG_API_HASH=h HOME=$RUN/home

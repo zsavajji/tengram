@@ -9,8 +9,22 @@
 #include <mm/renderer.h>
 
 #include <chrono>
+#include <condition_variable>
 #include <cstdlib>
+#include <deque>
+#include <mutex>
+#include <string>
 #include <thread>
+#include <unistd.h>
+
+// ---- the engine ends with _Exit, which skips the exit handlers that write a coverage build's profile: write it first
+#ifdef __LLVM_INSTR_PROFILE_GENERATE
+extern "C" int __llvm_profile_write_file(void);
+extern "C" void _Exit(int code) {
+  __llvm_profile_write_file();
+  _exit(code);
+}
+#endif
 
 // ---- bb10.cpp
 void bb10_start(int) {
@@ -40,7 +54,8 @@ void hubuds_remove(std::int64_t chat, bool call) {
   ftrace("hubuds_remove %s", hub_item_id(chat, call).c_str());
 }
 
-// ---- calls.cpp: no call ever rings, starts or is live; call.* requests are not ours (unknown_cmd)
+// ---- calls.cpp: no call ever rings or starts; call.* requests are not ours (unknown_cmd). FAKE_CALL_LIVE makes a call live
+// (the network must stay on); the link hellos the server asks about are traced and refused, the call's wiring is not here.
 void calls_start(int) {}
 void calls_drain() {}
 void calls_update(td_api::Object &) {}
@@ -48,82 +63,134 @@ bool calls_handle(std::uint64_t, const std::string &, const std::string &, td::J
   return false;
 }
 bool calls_live() {
+  return getenv("FAKE_CALL_LIVE") != nullptr;
+}
+bool calls_audio_wanted(const std::string &call_id) {
+  ftrace("calls_audio_wanted %s", call_id.c_str());
   return false;
 }
-bool calls_audio_wanted(const std::string &) {
+void calls_audio_attach(int fd) {
+  ftrace("calls_audio_attach %d", fd);
+}
+bool calls_video_wanted(const std::string &call_id) {
+  ftrace("calls_video_wanted %s", call_id.c_str());
   return false;
 }
-void calls_audio_attach(int) {}
-bool calls_video_wanted(const std::string &) {
-  return false;
+void calls_video_attach(int fd) {
+  ftrace("calls_video_attach %d", fd);
 }
-void calls_video_attach(int) {}
-void calls_hello() {}
+void calls_hello() {
+  // every hello calls it, at a moment that varies with the start-up: traced only for the drives that set FAKE_CALL_LIVE
+  if (getenv("FAKE_CALL_LIVE")) {
+    ftrace("calls_hello");
+  }
+}
 
-// ---- BPS (location.cpp): starts, never has a fix
+// ---- BPS (location.cpp). The fake geolocation service gives the events the fake's stdin commands `fix` and `geoerror` queue
+// (fake_geo_fix, fake_geo_error), one to each bps_get_event; with none queued it waits out its timeout. FAKE_BPS_FAIL=1: BPS
+// does not start; FAKE_GEO_REFUSE=1: the request for events fails.
+struct bps_event_t {
+  unsigned code;
+  bool lat_ok, lon_ok, acc_ok, head_ok;
+  double lat, lon, acc, head;
+  int error;
+  std::string message;
+};
+namespace {
+std::mutex geo_mu;
+std::condition_variable geo_cv;
+std::deque<bps_event_t> geo_queue;
+bps_event_t geo_current;  // the event bps_get_event returned last: valid until the next call, as BPS's
+}  // namespace
+void fake_geo_fix(double lat, double lon, double accuracy, double heading, bool has_accuracy, bool has_heading) {
+  std::lock_guard<std::mutex> l(geo_mu);
+  geo_queue.push_back({GEOLOCATION_INFO, true, true, has_accuracy, has_heading, lat, lon, accuracy, heading, 0, ""});
+  geo_cv.notify_all();
+}
+void fake_geo_error(int code, const std::string &message) {
+  std::lock_guard<std::mutex> l(geo_mu);
+  geo_queue.push_back({GEOLOCATION_ERROR, false, false, false, false, 0, 0, 0, 0, code, message});
+  geo_cv.notify_all();
+}
 extern "C" {
 int bps_initialize(void) {
-  return BPS_SUCCESS;
+  ftrace("bps_initialize");
+  return getenv("FAKE_BPS_FAIL") ? BPS_FAILURE : BPS_SUCCESS;
 }
-void bps_shutdown(void) {}
+void bps_shutdown(void) {
+  ftrace("bps_shutdown");
+}
 int bps_get_event(bps_event_t **event, int timeout_ms) {
+  std::unique_lock<std::mutex> l(geo_mu);
+  geo_cv.wait_for(l, std::chrono::milliseconds(timeout_ms), [] { return !geo_queue.empty(); });
   *event = nullptr;
-  std::this_thread::sleep_for(std::chrono::milliseconds(timeout_ms));
+  if (!geo_queue.empty()) {
+    geo_current = geo_queue.front();
+    geo_queue.pop_front();
+    *event = &geo_current;
+  }
   return BPS_SUCCESS;
 }
 int bps_event_get_domain(bps_event_t *) {
-  return 0;
+  return 1;
 }
-unsigned int bps_event_get_code(bps_event_t *) {
-  return 0;
+unsigned int bps_event_get_code(bps_event_t *e) {
+  return e->code;
 }
-int geolocation_set_provider(geolocation_provider_t) {
+int geolocation_set_provider(geolocation_provider_t p) {
+  ftrace("geolocation_set_provider %d", (int)p);
   return BPS_SUCCESS;
 }
-int geolocation_set_period(unsigned int) {
+static unsigned geo_period = 0;
+static bool geo_background = false;
+int geolocation_set_period(unsigned int seconds) {
+  geo_period = seconds;
   return BPS_SUCCESS;
 }
-int geolocation_set_background(bool) {
+int geolocation_set_background(bool background) {
+  geo_background = background;
   return BPS_SUCCESS;
 }
 int geolocation_request_events(unsigned int) {
-  return BPS_SUCCESS;
+  ftrace("geolocation_request_events period=%u background=%d", geo_period, (int)geo_background);
+  return getenv("FAKE_GEO_REFUSE") ? BPS_FAILURE : BPS_SUCCESS;
 }
 int geolocation_stop_events(unsigned int) {
+  ftrace("geolocation_stop_events");
   return BPS_SUCCESS;
 }
 int geolocation_get_domain(void) {
   return 1;
 }
-bool geolocation_event_is_latitude_valid(bps_event_t *) {
-  return false;
+bool geolocation_event_is_latitude_valid(bps_event_t *e) {
+  return e->lat_ok;
 }
-bool geolocation_event_is_longitude_valid(bps_event_t *) {
-  return false;
+bool geolocation_event_is_longitude_valid(bps_event_t *e) {
+  return e->lon_ok;
 }
-bool geolocation_event_is_accuracy_valid(bps_event_t *) {
-  return false;
+bool geolocation_event_is_accuracy_valid(bps_event_t *e) {
+  return e->acc_ok;
 }
-bool geolocation_event_is_heading_valid(bps_event_t *) {
-  return false;
+bool geolocation_event_is_heading_valid(bps_event_t *e) {
+  return e->head_ok;
 }
-double geolocation_event_get_latitude(bps_event_t *) {
-  return 0;
+double geolocation_event_get_latitude(bps_event_t *e) {
+  return e->lat;
 }
-double geolocation_event_get_longitude(bps_event_t *) {
-  return 0;
+double geolocation_event_get_longitude(bps_event_t *e) {
+  return e->lon;
 }
-double geolocation_event_get_accuracy(bps_event_t *) {
-  return 0;
+double geolocation_event_get_accuracy(bps_event_t *e) {
+  return e->acc;
 }
-double geolocation_event_get_heading(bps_event_t *) {
-  return 0;
+double geolocation_event_get_heading(bps_event_t *e) {
+  return e->head;
 }
-int geolocation_event_get_error_code(bps_event_t *) {
-  return 0;
+int geolocation_event_get_error_code(bps_event_t *e) {
+  return e->error;
 }
-const char *geolocation_event_get_error_message(bps_event_t *) {
-  return "";
+const char *geolocation_event_get_error_message(bps_event_t *e) {
+  return e->message.c_str();
 }
 
 // ---- mm-renderer (ring.cpp): plays a tone that never ends

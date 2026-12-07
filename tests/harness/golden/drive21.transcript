@@ -1,0 +1,1224 @@
+=== engine 0: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"@": "r1", "cmd": "profile.get"}
+< {"@": "r1", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r2", "cmd": "profile.set"}
+< {"@": "r2", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r3", "cmd": "privacy.get"}
+< {"@": "r3", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r4", "cmd": "privacy.set"}
+< {"@": "r4", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r5", "cmd": "password.set"}
+< {"@": "r5", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r6", "cmd": "password.email"}
+< {"@": "r6", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r7", "cmd": "password.code"}
+< {"@": "r7", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r8", "cmd": "password.resend"}
+< {"@": "r8", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r9", "cmd": "password.off"}
+< {"@": "r9", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r10", "cmd": "autodelete.set"}
+< {"@": "r10", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r11", "cmd": "blocked.list"}
+< {"@": "r11", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r12", "cmd": "blocked.set"}
+< {"@": "r12", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r13", "cmd": "account.ttl"}
+< {"@": "r13", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r14", "cmd": "websites.list"}
+< {"@": "r14", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r15", "cmd": "websites.disconnect"}
+< {"@": "r15", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r16", "cmd": "payments.clear"}
+< {"@": "r16", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r17", "cmd": "contacts.clearImported"}
+< {"@": "r17", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r18", "cmd": "contacts.book"}
+< {"@": "r18", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r19", "cmd": "topchats.set"}
+< {"@": "r19", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r20", "cmd": "sessions.list"}
+< {"@": "r20", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r21", "cmd": "sessions.terminate"}
+< {"@": "r21", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r22", "cmd": "sessions.terminateOthers"}
+< {"@": "r22", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r23", "cmd": "sessions.confirmQr"}
+< {"@": "r23", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 0 rows
+## engine_state (key, value) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
+## people (user, color, photo) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# pboot
+< {"ev": "chats", "jids": ["6001", "6002", "6003", "6005", "6009", "123456789012345", "-6100", "-6101", "-6103", "-6104", "-1000000006200", "-1000000006201", "-1000000006202", "-1000000006203", "-1000000006204", "-1000000006205", "-1000000006207", "-1000000006300", "-1000000006301", "-1000000006302", "-1000000006303", "-1000000006304", "-2000000006400", "-2000000006401"]}
+< {"ev": "msgs", "chat": "-2000000006401", "ids": ["652"]}
+< {"ev": "msgs", "chat": "-2000000006400", "ids": ["651"]}
+< {"ev": "msgs", "chat": "-1000000006304", "ids": ["705"]}
+< {"ev": "msgs", "chat": "-1000000006303", "ids": ["704"]}
+< {"ev": "msgs", "chat": "-1000000006302", "ids": ["703"]}
+< {"ev": "msgs", "chat": "-1000000006301", "ids": ["702"]}
+< {"ev": "msgs", "chat": "-1000000006300", "ids": ["701"]}
+< {"ev": "msgs", "chat": "-1000000006207", "ids": ["627"]}
+< {"ev": "msgs", "chat": "-1000000006205", "ids": ["626"]}
+< {"ev": "msgs", "chat": "-1000000006204", "ids": ["625"]}
+< {"ev": "msgs", "chat": "-1000000006203", "ids": ["624"]}
+< {"ev": "msgs", "chat": "-1000000006202", "ids": ["623"]}
+< {"ev": "msgs", "chat": "-1000000006201", "ids": ["622"]}
+< {"ev": "msgs", "chat": "-1000000006200", "ids": ["621"]}
+< {"ev": "msgs", "chat": "-6104", "ids": ["641"]}
+< {"ev": "msgs", "chat": "-6103", "ids": ["631"]}
+< {"ev": "msgs", "chat": "-6101", "ids": ["611"]}
+< {"ev": "msgs", "chat": "-6100", "ids": ["601"]}
+< {"ev": "msgs", "chat": "6001", "ids": ["801"]}
+< {"ev": "msgs", "chat": "6002", "ids": ["802"]}
+< {"ev": "msgs", "chat": "6003", "ids": ["803"]}
+< {"ev": "msgs", "chat": "6005", "ids": ["805"]}
+< {"ev": "msgs", "chat": "6009", "ids": ["809"]}
+< {"ev": "msgs", "chat": "123456789012345", "ids": ["1145"]}
+> {"@": "r1", "cmd": "profile.get"}
+< {"@": "r1", "ok": true, "result": {"name": "Ann B", "about": "About me", "phone": "", "picture": ""}}
+# me 1
+> {"@": "r2", "cmd": "profile.get"}
+< {"@": "r2", "ok": true, "result": {"name": "Ann Brown", "about": "About me", "phone": "+390000000", "picture": "/files/me9500.jpg"}}
+# me 2
+> {"@": "r3", "cmd": "profile.get"}
+< {"@": "r3", "ok": true, "result": {"name": "Ann", "about": "About me", "phone": "", "picture": "/files/dl9501"}}
+# me 3
+> {"@": "r4", "cmd": "profile.get"}
+< {"@": "r4", "ok": true, "result": {"name": "bob Bell", "about": "", "phone": "", "picture": ""}}
+# me 4
+> {"@": "r5", "cmd": "profile.get"}
+< {"@": "r5", "ok": true, "result": {"name": "Ann", "about": "About me", "phone": "", "picture": ""}}
+# me 5
+> {"@": "r6", "cmd": "profile.get"}
+< {"@": "r6", "ok": true, "result": {"name": "Ann", "about": "About me", "phone": "+390000000", "picture": ""}}
+# afail getMe 500 ME_FAILED
+> {"@": "r7", "cmd": "profile.get"}
+< {"@": "r7", "ok": false, "error": {"code": "td", "message": "500 ME_FAILED"}}
+# pfail getUserFullInfo 1 400 USER_FULL_INFO_FAILED
+> {"@": "r8", "cmd": "profile.get"}
+< {"@": "r8", "ok": false, "error": {"code": "td", "message": "400 USER_FULL_INFO_FAILED"}}
+> {"@": "r9", "cmd": "profile.set"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "at least one of name, about, picture"}}
+> {"name": 5, "@": "r10", "cmd": "profile.set"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "name, about and picture are strings"}}
+> {"about": null, "@": "r11", "cmd": "profile.set"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "name, about and picture are strings"}}
+> {"picture": 5, "@": "r12", "cmd": "profile.set"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "name, about and picture are strings"}}
+> {"name": "x", "about": 7, "@": "r13", "cmd": "profile.set"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "name, about and picture are strings"}}
+> {"name": "", "@": "r14", "cmd": "profile.set"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "name is 1 to 64 characters"}}
+> {"name": "   ", "@": "r15", "cmd": "profile.set"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "name is 1 to 64 characters"}}
+> {"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "@": "r16", "cmd": "profile.set"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "name is 1 to 64 characters"}}
+> {"name": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9", "@": "r17", "cmd": "profile.set"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "name is 1 to 64 characters"}}
+> {"about": "\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1", "@": "r18", "cmd": "profile.set"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "about is at most 70 characters"}}
+> {"about": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "@": "r19", "cmd": "profile.set"}
+< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "about is at most 70 characters"}}
+> {"picture": "relative.jpg", "@": "r20", "cmd": "profile.set"}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "picture is \"\" or the absolute path of a file"}}
+> {"picture": "<RUN>", "@": "r21", "cmd": "profile.set"}
+< {"@": "r21", "ok": false, "error": {"code": "bad_request", "message": "picture is \"\" or the absolute path of a file"}}
+> {"picture": "<RUN>/nothing.jpg", "@": "r22", "cmd": "profile.set"}
+< {"@": "r22", "ok": false, "error": {"code": "bad_request", "message": "picture is \"\" or the absolute path of a file"}}
+> {"name": "ok", "about": "ok", "picture": "relative.jpg", "@": "r23", "cmd": "profile.set"}
+< {"@": "r23", "ok": false, "error": {"code": "bad_request", "message": "picture is \"\" or the absolute path of a file"}}
+> {"name": "Ann Marie  Brown ", "@": "r24", "cmd": "profile.set"}
+< {"@": "r24", "ok": true}
+> {"name": "Cher", "@": "r25", "cmd": "profile.set"}
+< {"@": "r25", "ok": true}
+> {"name": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9", "@": "r26", "cmd": "profile.set"}
+< {"@": "r26", "ok": true}
+> {"about": "", "@": "r27", "cmd": "profile.set"}
+< {"@": "r27", "ok": true}
+> {"about": "\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1", "name": " Zed ", "@": "r28", "cmd": "profile.set"}
+< {"@": "r28", "ok": true}
+> {"picture": "<RUN>/me.jpg", "@": "r29", "cmd": "profile.set"}
+< {"@": "r29", "ok": true}
+> {"name": "A B", "about": "bio", "picture": "<RUN>/me.jpg", "@": "r30", "cmd": "profile.set"}
+< {"@": "r30", "ok": true}
+# me 1
+> {"@": "r31", "cmd": "profile.get"}
+< {"@": "r31", "ok": true, "result": {"name": "Ann Brown", "about": "About me", "phone": "+390000000", "picture": "/files/me9500.jpg"}}
+> {"picture": "", "@": "r32", "cmd": "profile.set"}
+< {"@": "r32", "ok": true}
+# me 5
+> {"picture": "", "@": "r33", "cmd": "profile.set"}
+< {"@": "r33", "ok": true}
+> {"picture": "", "name": "No Photo", "about": "x", "@": "r34", "cmd": "profile.set"}
+< {"@": "r34", "ok": true}
+> {"@": "r35", "cmd": "profile.get"}
+< {"@": "r35", "ok": true, "result": {"name": "No Photo", "about": "About me", "phone": "+390000000", "picture": ""}}
+# afail setName 400 FIRSTNAME_INVALID
+> {"name": "Bad", "about": "not sent", "picture": "<RUN>/me.jpg", "@": "r36", "cmd": "profile.set"}
+< {"@": "r36", "ok": false, "error": {"code": "bad_name", "message": "400 FIRSTNAME_INVALID"}}
+# afail setBio 400 BIO_TOO_LONG
+> {"name": "Good", "about": "bad", "picture": "<RUN>/me.jpg", "@": "r37", "cmd": "profile.set"}
+< {"@": "r37", "ok": false, "error": {"code": "td", "message": "400 BIO_TOO_LONG"}}
+# afail setProfilePhoto 400 PHOTO_INVALID_DIMENSIONS
+> {"about": "fine", "picture": "<RUN>/me.jpg", "@": "r38", "cmd": "profile.set"}
+< {"@": "r38", "ok": false, "error": {"code": "td", "message": "400 PHOTO_INVALID_DIMENSIONS"}}
+# me 1
+# afail deleteProfilePhoto 400 PHOTO_ID_INVALID
+> {"picture": "", "@": "r39", "cmd": "profile.set"}
+< {"@": "r39", "ok": false, "error": {"code": "td", "message": "400 PHOTO_ID_INVALID"}}
+# afail getMe 500 ME_FAILED
+> {"picture": "", "@": "r40", "cmd": "profile.set"}
+< {"@": "r40", "ok": false, "error": {"code": "td", "message": "500 ME_FAILED"}}
+# me 0
+> {"@": "r41", "cmd": "privacy.get"}
+< {"@": "r41", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+# topopt true
+> {"@": "r42", "cmd": "privacy.get"}
+< {"@": "r42", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": false, "imported": 7}}
+# topopt false
+> {"@": "r43", "cmd": "privacy.get"}
+< {"@": "r43", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+# topopt empty
+# afail getUserPrivacySettingRules/phone 500 BROKEN
+> {"@": "r44", "cmd": "privacy.get"}
+< {"@": "r44", "ok": true, "result": {"rules": {"phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+# afail getUserPrivacySettingRules/bio 500 BROKEN
+> {"@": "r45", "cmd": "privacy.get"}
+< {"@": "r45", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+# afail getPasswordState 500 BROKEN
+> {"@": "r46", "cmd": "privacy.get"}
+< {"@": "r46", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+# afail getDefaultMessageAutoDeleteTime 500 BROKEN
+> {"@": "r47", "cmd": "privacy.get"}
+< {"@": "r47", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+# afail getBlockedMessageSenders 500 BROKEN
+> {"@": "r48", "cmd": "privacy.get"}
+< {"@": "r48", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "ttlDays": 180, "topChats": true, "imported": 7}}
+# afail getAccountTtl 500 BROKEN
+> {"@": "r49", "cmd": "privacy.get"}
+< {"@": "r49", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "topChats": true, "imported": 7}}
+# afail getOption 500 BROKEN
+> {"@": "r50", "cmd": "privacy.get"}
+< {"@": "r50", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "imported": 7}}
+# afail getImportedContactCount 500 BROKEN
+> {"@": "r51", "cmd": "privacy.get"}
+< {"@": "r51", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true}}
+# afail all 500 EVERYTHING_BROKEN
+> {"@": "r52", "cmd": "privacy.get"}
+< {"@": "r52", "ok": true, "result": {"rules": {}, "exceptions": {}}}
+# aheal
+> {"key": "phone", "value": "everybody", "@": "r53", "cmd": "privacy.set"}
+< {"@": "r53", "ok": true}
+> {"key": "phoneFind", "value": "contacts", "@": "r54", "cmd": "privacy.set"}
+< {"@": "r54", "ok": true}
+> {"key": "status", "value": "contacts", "@": "r55", "cmd": "privacy.set"}
+< {"@": "r55", "ok": true}
+> {"key": "photo", "value": "nobody", "@": "r56", "cmd": "privacy.set"}
+< {"@": "r56", "ok": true}
+> {"key": "forwards", "value": "everybody", "@": "r57", "cmd": "privacy.set"}
+< {"@": "r57", "ok": true}
+> {"key": "calls", "value": "contacts", "@": "r58", "cmd": "privacy.set"}
+< {"@": "r58", "ok": true}
+> {"key": "birthday", "value": "nobody", "@": "r59", "cmd": "privacy.set"}
+< {"@": "r59", "ok": true}
+> {"key": "gifts", "value": "everybody", "@": "r60", "cmd": "privacy.set"}
+< {"@": "r60", "ok": true}
+> {"key": "bio", "value": "contacts", "@": "r61", "cmd": "privacy.set"}
+< {"@": "r61", "ok": true}
+> {"key": "music", "value": "nobody", "@": "r62", "cmd": "privacy.set"}
+< {"@": "r62", "ok": true}
+> {"key": "invites", "value": "everybody", "@": "r63", "cmd": "privacy.set"}
+< {"@": "r63", "ok": true}
+> {"@": "r64", "cmd": "privacy.get"}
+< {"@": "r64", "ok": true, "result": {"rules": {"phone": "everybody", "phoneFind": "contacts", "status": "contacts", "photo": "nobody", "forwards": "everybody", "calls": "contacts", "birthday": "nobody", "gifts": "everybody", "bio": "contacts", "music": "nobody", "invites": "everybody"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 7}}
+> {"key": "phone", "value": "nobody", "@": "r65", "cmd": "privacy.set"}
+< {"@": "r65", "ok": true}
+> {"key": "phoneFind", "value": "everybody", "@": "r66", "cmd": "privacy.set"}
+< {"@": "r66", "ok": true}
+> {"@": "r67", "cmd": "privacy.set"}
+< {"@": "r67", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"key": "phone", "@": "r68", "cmd": "privacy.set"}
+< {"@": "r68", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"value": "nobody", "@": "r69", "cmd": "privacy.set"}
+< {"@": "r69", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"key": 5, "value": "nobody", "@": "r70", "cmd": "privacy.set"}
+< {"@": "r70", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"key": "phone", "value": 5, "@": "r71", "cmd": "privacy.set"}
+< {"@": "r71", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"key": "nothing", "value": "nobody", "@": "r72", "cmd": "privacy.set"}
+< {"@": "r72", "ok": false, "error": {"code": "bad_request", "message": "key is phone, phoneFind, status, photo, forwards, calls, birthday, gifts, bio, music or invites"}}
+> {"key": "phone", "value": "", "@": "r73", "cmd": "privacy.set"}
+< {"@": "r73", "ok": false, "error": {"code": "bad_request", "message": "value is everybody, contacts or nobody"}}
+> {"key": "phone", "value": "everyone", "@": "r74", "cmd": "privacy.set"}
+< {"@": "r74", "ok": false, "error": {"code": "bad_request", "message": "value is everybody, contacts or nobody"}}
+> {"key": "phone", "value": "Nobody", "@": "r75", "cmd": "privacy.set"}
+< {"@": "r75", "ok": false, "error": {"code": "bad_request", "message": "value is everybody, contacts or nobody"}}
+> {"key": "phoneFind", "value": "nobody", "@": "r76", "cmd": "privacy.set"}
+< {"@": "r76", "ok": false, "error": {"code": "bad_request", "message": "phoneFind is everybody or contacts"}}
+# afail getUserPrivacySettingRules/phone 500 READ_FAILED
+> {"key": "phone", "value": "contacts", "@": "r77", "cmd": "privacy.set"}
+< {"@": "r77", "ok": false, "error": {"code": "td", "message": "500 READ_FAILED"}}
+# afail setUserPrivacySettingRules/phone 400 RULES_INVALID
+> {"key": "phone", "value": "contacts", "@": "r78", "cmd": "privacy.set"}
+< {"@": "r78", "ok": false, "error": {"code": "td", "message": "400 RULES_INVALID"}}
+> {"@": "r79", "cmd": "password.set"}
+< {"@": "r79", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"old": "", "@": "r80", "cmd": "password.set"}
+< {"@": "r80", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"new": "x", "@": "r81", "cmd": "password.set"}
+< {"@": "r81", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"old": 1, "new": "x", "@": "r82", "cmd": "password.set"}
+< {"@": "r82", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"old": "", "new": "", "@": "r83", "cmd": "password.set"}
+< {"@": "r83", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"old": "", "new": "x", "hint": 5, "@": "r84", "cmd": "password.set"}
+< {"@": "r84", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"old": "", "new": "x", "email": 5, "@": "r85", "cmd": "password.set"}
+< {"@": "r85", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"@": "r86", "cmd": "password.email"}
+< {"@": "r86", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"password": "x", "@": "r87", "cmd": "password.email"}
+< {"@": "r87", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"email": "a@b.c", "@": "r88", "cmd": "password.email"}
+< {"@": "r88", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"password": "x", "email": "", "@": "r89", "cmd": "password.email"}
+< {"@": "r89", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"password": 1, "email": "a@b.c", "@": "r90", "cmd": "password.email"}
+< {"@": "r90", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"@": "r91", "cmd": "password.code"}
+< {"@": "r91", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
+> {"code": "", "@": "r92", "cmd": "password.code"}
+< {"@": "r92", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
+> {"code": 5, "@": "r93", "cmd": "password.code"}
+< {"@": "r93", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
+> {"@": "r94", "cmd": "password.off"}
+< {"@": "r94", "ok": false, "error": {"code": "bad_request", "message": "need the field old, the password, a string"}}
+> {"old": 5, "@": "r95", "cmd": "password.off"}
+< {"@": "r95", "ok": false, "error": {"code": "bad_request", "message": "need the field old, the password, a string"}}
+> {"old": "", "new": "secret", "hint": "pet2", "@": "r96", "cmd": "password.set"}
+< {"@": "r96", "ok": true, "result": {"set": true, "hint": "pet2", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}}
+> {"old": "secret", "new": "s2", "hint": "", "email": "me@example.com", "@": "r97", "cmd": "password.set"}
+< {"@": "r97", "ok": true, "result": {"set": true, "hint": "", "recovery": true, "pendingEmail": "n***@example.com", "resetDate": 1900000000}}
+> {"code": "00000", "@": "r98", "cmd": "password.code"}
+< {"@": "r98", "ok": false, "error": {"code": "bad_code", "message": "the code was not accepted"}}
+> {"code": "12345", "@": "r99", "cmd": "password.code"}
+< {"@": "r99", "ok": true, "result": {"set": true, "hint": "", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}}
+> {"password": "s2", "email": "x@example.com", "@": "r100", "cmd": "password.email"}
+< {"@": "r100", "ok": true, "result": {"set": true, "hint": "", "recovery": true, "pendingEmail": "r***@example.com", "resetDate": 1900000000}}
+> {"@": "r101", "cmd": "password.resend"}
+< {"@": "r101", "ok": true, "result": {"set": true, "hint": "", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}}
+# afail checkRecoveryEmailAddressCode 400 CODE_INVALID
+> {"code": "1", "@": "r102", "cmd": "password.code"}
+< {"@": "r102", "ok": false, "error": {"code": "bad_code", "message": "400 CODE_INVALID"}}
+# afail checkRecoveryEmailAddressCode 500 CODE_CHECK_FAILED
+> {"code": "1", "@": "r103", "cmd": "password.code"}
+< {"@": "r103", "ok": false, "error": {"code": "td", "message": "500 CODE_CHECK_FAILED"}}
+> {"code": "12345", "@": "r104", "cmd": "password.code"}
+< {"@": "r104", "ok": true, "result": {"set": true, "hint": "", "recovery": true, "pendingEmail": "", "resetDate": 1900000000}}
+# afail setPassword 400 PASSWORD_HASH_INVALID
+> {"old": "o", "new": "n", "@": "r105", "cmd": "password.set"}
+< {"@": "r105", "ok": false, "error": {"code": "bad_password", "message": "400 PASSWORD_HASH_INVALID"}}
+# afail setPassword 400 EMAIL_INVALID
+> {"old": "o", "new": "n", "@": "r106", "cmd": "password.set"}
+< {"@": "r106", "ok": false, "error": {"code": "bad_email", "message": "400 EMAIL_INVALID"}}
+# afail setPassword 400 EMAIL_NOT_ALLOWED
+> {"old": "o", "new": "n", "@": "r107", "cmd": "password.set"}
+< {"@": "r107", "ok": false, "error": {"code": "bad_email", "message": "400 EMAIL_NOT_ALLOWED"}}
+# afail setPassword 400 CODE_INVALID
+> {"old": "o", "new": "n", "@": "r108", "cmd": "password.set"}
+< {"@": "r108", "ok": false, "error": {"code": "bad_code", "message": "400 CODE_INVALID"}}
+# afail setPassword 400 EMAIL_VERIFY_EXPIRED
+> {"old": "o", "new": "n", "@": "r109", "cmd": "password.set"}
+< {"@": "r109", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_VERIFY_EXPIRED"}}
+# afail setPassword 400 EMAIL_HASH_EXPIRED
+> {"old": "o", "new": "n", "@": "r110", "cmd": "password.set"}
+< {"@": "r110", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_HASH_EXPIRED"}}
+# afail setPassword 400 PASSWORD_TOO_FRESH_86400
+> {"old": "o", "new": "n", "@": "r111", "cmd": "password.set"}
+< {"@": "r111", "ok": false, "error": {"code": "too_fresh", "message": "86400"}}
+# afail setPassword 400 SESSION_TOO_FRESH_3600_x
+> {"old": "o", "new": "n", "@": "r112", "cmd": "password.set"}
+< {"@": "r112", "ok": false, "error": {"code": "too_fresh", "message": "3600"}}
+# afail setPassword 400 PASSWORD_TOO_FRESH_
+> {"old": "o", "new": "n", "@": "r113", "cmd": "password.set"}
+< {"@": "r113", "ok": false, "error": {"code": "too_fresh", "message": "PASSWORD_TOO_FRESH_"}}
+# afail setPassword 400 FLOOD_WAIT_5
+> {"old": "o", "new": "n", "@": "r114", "cmd": "password.set"}
+< {"@": "r114", "ok": false, "error": {"code": "td", "message": "400 FLOOD_WAIT_5"}}
+# afail setRecoveryEmailAddress 400 PASSWORD_HASH_INVALID
+> {"password": "p", "email": "a@b.c", "@": "r115", "cmd": "password.email"}
+< {"@": "r115", "ok": false, "error": {"code": "bad_password", "message": "400 PASSWORD_HASH_INVALID"}}
+# afail setRecoveryEmailAddress 400 EMAIL_INVALID
+> {"password": "p", "email": "a@b.c", "@": "r116", "cmd": "password.email"}
+< {"@": "r116", "ok": false, "error": {"code": "bad_email", "message": "400 EMAIL_INVALID"}}
+# afail setRecoveryEmailAddress 400 EMAIL_NOT_ALLOWED
+> {"password": "p", "email": "a@b.c", "@": "r117", "cmd": "password.email"}
+< {"@": "r117", "ok": false, "error": {"code": "bad_email", "message": "400 EMAIL_NOT_ALLOWED"}}
+# afail setRecoveryEmailAddress 400 CODE_INVALID
+> {"password": "p", "email": "a@b.c", "@": "r118", "cmd": "password.email"}
+< {"@": "r118", "ok": false, "error": {"code": "bad_code", "message": "400 CODE_INVALID"}}
+# afail setRecoveryEmailAddress 400 EMAIL_VERIFY_EXPIRED
+> {"password": "p", "email": "a@b.c", "@": "r119", "cmd": "password.email"}
+< {"@": "r119", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_VERIFY_EXPIRED"}}
+# afail setRecoveryEmailAddress 400 EMAIL_HASH_EXPIRED
+> {"password": "p", "email": "a@b.c", "@": "r120", "cmd": "password.email"}
+< {"@": "r120", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_HASH_EXPIRED"}}
+# afail setRecoveryEmailAddress 400 PASSWORD_TOO_FRESH_86400
+> {"password": "p", "email": "a@b.c", "@": "r121", "cmd": "password.email"}
+< {"@": "r121", "ok": false, "error": {"code": "too_fresh", "message": "86400"}}
+# afail setRecoveryEmailAddress 400 SESSION_TOO_FRESH_3600_x
+> {"password": "p", "email": "a@b.c", "@": "r122", "cmd": "password.email"}
+< {"@": "r122", "ok": false, "error": {"code": "too_fresh", "message": "3600"}}
+# afail setRecoveryEmailAddress 400 PASSWORD_TOO_FRESH_
+> {"password": "p", "email": "a@b.c", "@": "r123", "cmd": "password.email"}
+< {"@": "r123", "ok": false, "error": {"code": "too_fresh", "message": "PASSWORD_TOO_FRESH_"}}
+# afail setRecoveryEmailAddress 400 FLOOD_WAIT_5
+> {"password": "p", "email": "a@b.c", "@": "r124", "cmd": "password.email"}
+< {"@": "r124", "ok": false, "error": {"code": "td", "message": "400 FLOOD_WAIT_5"}}
+# afail setPassword 400 PASSWORD_HASH_INVALID
+> {"old": "o", "@": "r125", "cmd": "password.off"}
+< {"@": "r125", "ok": false, "error": {"code": "bad_password", "message": "400 PASSWORD_HASH_INVALID"}}
+# afail setPassword 400 EMAIL_INVALID
+> {"old": "o", "@": "r126", "cmd": "password.off"}
+< {"@": "r126", "ok": false, "error": {"code": "bad_email", "message": "400 EMAIL_INVALID"}}
+# afail setPassword 400 EMAIL_NOT_ALLOWED
+> {"old": "o", "@": "r127", "cmd": "password.off"}
+< {"@": "r127", "ok": false, "error": {"code": "bad_email", "message": "400 EMAIL_NOT_ALLOWED"}}
+# afail setPassword 400 CODE_INVALID
+> {"old": "o", "@": "r128", "cmd": "password.off"}
+< {"@": "r128", "ok": false, "error": {"code": "bad_code", "message": "400 CODE_INVALID"}}
+# afail setPassword 400 EMAIL_VERIFY_EXPIRED
+> {"old": "o", "@": "r129", "cmd": "password.off"}
+< {"@": "r129", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_VERIFY_EXPIRED"}}
+# afail setPassword 400 EMAIL_HASH_EXPIRED
+> {"old": "o", "@": "r130", "cmd": "password.off"}
+< {"@": "r130", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_HASH_EXPIRED"}}
+# afail setPassword 400 PASSWORD_TOO_FRESH_86400
+> {"old": "o", "@": "r131", "cmd": "password.off"}
+< {"@": "r131", "ok": false, "error": {"code": "too_fresh", "message": "86400"}}
+# afail setPassword 400 SESSION_TOO_FRESH_3600_x
+> {"old": "o", "@": "r132", "cmd": "password.off"}
+< {"@": "r132", "ok": false, "error": {"code": "too_fresh", "message": "3600"}}
+# afail setPassword 400 PASSWORD_TOO_FRESH_
+> {"old": "o", "@": "r133", "cmd": "password.off"}
+< {"@": "r133", "ok": false, "error": {"code": "too_fresh", "message": "PASSWORD_TOO_FRESH_"}}
+# afail setPassword 400 FLOOD_WAIT_5
+> {"old": "o", "@": "r134", "cmd": "password.off"}
+< {"@": "r134", "ok": false, "error": {"code": "td", "message": "400 FLOOD_WAIT_5"}}
+> {"old": "s2", "@": "r135", "cmd": "password.off"}
+< {"@": "r135", "ok": true, "result": {"set": false, "hint": "", "recovery": false, "pendingEmail": "", "resetDate": 1900000000}}
+# afail resendRecoveryEmailAddressCode 400 EMAIL_HASH_EXPIRED
+> {"@": "r136", "cmd": "password.resend"}
+< {"@": "r136", "ok": false, "error": {"code": "bad_code", "message": "400 EMAIL_HASH_EXPIRED"}}
+> {"secs": 0, "@": "r137", "cmd": "autodelete.set"}
+< {"@": "r137", "ok": true}
+> {"secs": 86400, "@": "r138", "cmd": "autodelete.set"}
+< {"@": "r138", "ok": true}
+> {"secs": 604800, "@": "r139", "cmd": "autodelete.set"}
+< {"@": "r139", "ok": true}
+> {"secs": 2678400, "@": "r140", "cmd": "autodelete.set"}
+< {"@": "r140", "ok": true}
+> {"@": "r141", "cmd": "autodelete.set"}
+< {"@": "r141", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+> {"secs": "86400", "@": "r142", "cmd": "autodelete.set"}
+< {"@": "r142", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+> {"secs": 1, "@": "r143", "cmd": "autodelete.set"}
+< {"@": "r143", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+> {"secs": 3600, "@": "r144", "cmd": "autodelete.set"}
+< {"@": "r144", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+> {"secs": 86400.5, "@": "r145", "cmd": "autodelete.set"}
+< {"@": "r145", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+> {"secs": -1, "@": "r146", "cmd": "autodelete.set"}
+< {"@": "r146", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+> {"secs": true, "@": "r147", "cmd": "autodelete.set"}
+< {"@": "r147", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, one of 0, 86400, 604800, 2678400"}}
+# afail setDefaultMessageAutoDeleteTime 400 AUTODELETE_FAILED
+> {"secs": 0, "@": "r148", "cmd": "autodelete.set"}
+< {"@": "r148", "ok": false, "error": {"code": "td", "message": "400 AUTODELETE_FAILED"}}
+> {"days": 30, "@": "r149", "cmd": "account.ttl"}
+< {"@": "r149", "ok": true}
+> {"days": 90, "@": "r150", "cmd": "account.ttl"}
+< {"@": "r150", "ok": true}
+> {"days": 180, "@": "r151", "cmd": "account.ttl"}
+< {"@": "r151", "ok": true}
+> {"days": 365, "@": "r152", "cmd": "account.ttl"}
+< {"@": "r152", "ok": true}
+> {"days": 548, "@": "r153", "cmd": "account.ttl"}
+< {"@": "r153", "ok": true}
+> {"days": 730, "@": "r154", "cmd": "account.ttl"}
+< {"@": "r154", "ok": true}
+> {"@": "r155", "cmd": "account.ttl"}
+< {"@": "r155", "ok": false, "error": {"code": "bad_request", "message": "need the field days, one of 30, 90, 180, 365, 548, 730"}}
+> {"days": "30", "@": "r156", "cmd": "account.ttl"}
+< {"@": "r156", "ok": false, "error": {"code": "bad_request", "message": "need the field days, one of 30, 90, 180, 365, 548, 730"}}
+> {"days": 31, "@": "r157", "cmd": "account.ttl"}
+< {"@": "r157", "ok": false, "error": {"code": "bad_request", "message": "need the field days, one of 30, 90, 180, 365, 548, 730"}}
+> {"days": 0, "@": "r158", "cmd": "account.ttl"}
+< {"@": "r158", "ok": false, "error": {"code": "bad_request", "message": "need the field days, one of 30, 90, 180, 365, 548, 730"}}
+> {"days": 365.5, "@": "r159", "cmd": "account.ttl"}
+< {"@": "r159", "ok": false, "error": {"code": "bad_request", "message": "need the field days, one of 30, 90, 180, 365, 548, 730"}}
+# afail setAccountTtl 400 TTL_FAILED
+> {"days": 30, "@": "r160", "cmd": "account.ttl"}
+< {"@": "r160", "ok": false, "error": {"code": "td", "message": "400 TTL_FAILED"}}
+> {"on": false, "@": "r161", "cmd": "topchats.set"}
+< {"@": "r161", "ok": true}
+> {"on": true, "@": "r162", "cmd": "topchats.set"}
+< {"@": "r162", "ok": true}
+> {"@": "r163", "cmd": "topchats.set"}
+< {"@": "r163", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"on": "true", "@": "r164", "cmd": "topchats.set"}
+< {"@": "r164", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"on": 1, "@": "r165", "cmd": "topchats.set"}
+< {"@": "r165", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"on": null, "@": "r166", "cmd": "topchats.set"}
+< {"@": "r166", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"@": "r167", "cmd": "privacy.get"}
+< {"@": "r167", "ok": true, "result": {"rules": {"phone": "nobody", "phoneFind": "everybody", "status": "contacts", "photo": "nobody", "forwards": "everybody", "calls": "contacts", "birthday": "nobody", "gifts": "everybody", "bio": "contacts", "music": "nobody", "invites": "everybody"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": false, "hint": "", "recovery": false, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 2678400, "blocked": 75, "ttlDays": 730, "topChats": true, "imported": 7}}
+> {"@": "r168", "cmd": "blocked.list"}
+< {"@": "r168", "ok": true, "result": {"total": 75, "people": [{"jid": "6002", "name": "bob Bell", "kind": "user"}, {"jid": "-1000000006200", "name": "Supergroup", "kind": "chat"}, {"jid": "6001", "name": "Dora Dunn", "kind": "user"}, {"jid": "6003", "name": "Cleo Cruz", "kind": "user"}, {"jid": "6004", "name": "Botty", "kind": "user"}, {"jid": "6005", "name": "Zed", "kind": "user"}, {"jid": "-1000000006998", "name": "", "kind": "chat"}, {"jid": "6999", "name": "", "kind": "user"}, {"jid": "6008", "name": "Frank Fox", "kind": "user"}, {"jid": "7001", "name": "", "kind": "user"}, {"jid": "7002", "name": "", "kind": "user"}, {"jid": "7003", "name": "", "kind": "user"}, {"jid": "7004", "name": "", "kind": "user"}, {"jid": "7005", "name": "", "kind": "user"}, {"jid": "7006", "name": "", "kind": "user"}, {"jid": "7007", "name": "", "kind": "user"}, {"jid": "7008", "name": "", "kind": "user"}, {"jid": "7009", "name": "", "kind": "user"}, {"jid": "7010", "name": "", "kind": "user"}, {"jid": "7011", "name": "", "kind": "user"}, {"jid": "7012", "name": "", "kind": "user"}, {"jid": "7013", "name": "", "kind": "user"}, {"jid": "7014", "name": "", "kind": "user"}, {"jid": "7015", "name": "", "kind": "user"}, {"jid": "7016", "name": "", "kind": "user"}, {"jid": "7017", "name": "", "kind": "user"}, {"jid": "7018", "name": "", "kind": "user"}, {"jid": "7019", "name": "", "kind": "user"}, {"jid": "7020", "name": "", "kind": "user"}, {"jid": "7021", "name": "", "kind": "user"}, {"jid": "7022", "name": "", "kind": "user"}, {"jid": "7023", "name": "", "kind": "user"}, {"jid": "7024", "name": "", "kind": "user"}, {"jid": "7025", "name": "", "kind": "user"}, {"jid": "7026", "name": "", "kind": "user"}, {"jid": "7027", "name": "", "kind": "user"}, {"jid": "7028", "name": "", "kind": "user"}, {"jid": "7029", "name": "", "kind": "user"}, {"jid": "7030", "name": "", "kind": "user"}, {"jid": "7031", "name": "", "kind": "user"}, {"jid": "7032", "name": "", "kind": "user"}, {"jid": "7033", "name": "", "kind": "user"}, {"jid": "7034", "name": "", "kind": "user"}, {"jid": "7035", "name": "", "kind": "user"}, {"jid": "7036", "name": "", "kind": "user"}, {"jid": "7037", "name": "", "kind": "user"}, {"jid": "7038", "name": "", "kind": "user"}, {"jid": "7039", "name": "", "kind": "user"}, {"jid": "7040", "name": "", "kind": "user"}]}}
+< {"ev": "photo", "jid": "6001", "photo": "/files/photo6101.jpg"}
+< {"ev": "photo", "jid": "6005", "photo": "/files/photo6105.jpg"}
+> {"offset": 0, "@": "r169", "cmd": "blocked.list"}
+< {"@": "r169", "ok": true, "result": {"total": 75, "people": [{"jid": "6002", "name": "bob Bell", "kind": "user"}, {"jid": "-1000000006200", "name": "Supergroup", "kind": "chat"}, {"jid": "6001", "name": "Dora Dunn", "kind": "user", "photo": "/files/photo6101.jpg"}, {"jid": "6003", "name": "Cleo Cruz", "kind": "user"}, {"jid": "6004", "name": "Botty", "kind": "user"}, {"jid": "6005", "name": "Zed", "kind": "user", "photo": "/files/photo6105.jpg"}, {"jid": "-1000000006998", "name": "", "kind": "chat"}, {"jid": "6999", "name": "", "kind": "user"}, {"jid": "6008", "name": "Frank Fox", "kind": "user"}, {"jid": "7001", "name": "", "kind": "user"}, {"jid": "7002", "name": "", "kind": "user"}, {"jid": "7003", "name": "", "kind": "user"}, {"jid": "7004", "name": "", "kind": "user"}, {"jid": "7005", "name": "", "kind": "user"}, {"jid": "7006", "name": "", "kind": "user"}, {"jid": "7007", "name": "", "kind": "user"}, {"jid": "7008", "name": "", "kind": "user"}, {"jid": "7009", "name": "", "kind": "user"}, {"jid": "7010", "name": "", "kind": "user"}, {"jid": "7011", "name": "", "kind": "user"}, {"jid": "7012", "name": "", "kind": "user"}, {"jid": "7013", "name": "", "kind": "user"}, {"jid": "7014", "name": "", "kind": "user"}, {"jid": "7015", "name": "", "kind": "user"}, {"jid": "7016", "name": "", "kind": "user"}, {"jid": "7017", "name": "", "kind": "user"}, {"jid": "7018", "name": "", "kind": "user"}, {"jid": "7019", "name": "", "kind": "user"}, {"jid": "7020", "name": "", "kind": "user"}, {"jid": "7021", "name": "", "kind": "user"}, {"jid": "7022", "name": "", "kind": "user"}, {"jid": "7023", "name": "", "kind": "user"}, {"jid": "7024", "name": "", "kind": "user"}, {"jid": "7025", "name": "", "kind": "user"}, {"jid": "7026", "name": "", "kind": "user"}, {"jid": "7027", "name": "", "kind": "user"}, {"jid": "7028", "name": "", "kind": "user"}, {"jid": "7029", "name": "", "kind": "user"}, {"jid": "7030", "name": "", "kind": "user"}, {"jid": "7031", "name": "", "kind": "user"}, {"jid": "7032", "name": "", "kind": "user"}, {"jid": "7033", "name": "", "kind": "user"}, {"jid": "7034", "name": "", "kind": "user"}, {"jid": "7035", "name": "", "kind": "user"}, {"jid": "7036", "name": "", "kind": "user"}, {"jid": "7037", "name": "", "kind": "user"}, {"jid": "7038", "name": "", "kind": "user"}, {"jid": "7039", "name": "", "kind": "user"}, {"jid": "7040", "name": "", "kind": "user"}]}}
+> {"offset": 50, "@": "r170", "cmd": "blocked.list"}
+< {"@": "r170", "ok": true, "result": {"total": 75, "people": [{"jid": "7041", "name": "", "kind": "user"}, {"jid": "7042", "name": "", "kind": "user"}, {"jid": "7043", "name": "", "kind": "user"}, {"jid": "7044", "name": "", "kind": "user"}, {"jid": "7045", "name": "", "kind": "user"}, {"jid": "7046", "name": "", "kind": "user"}, {"jid": "7047", "name": "", "kind": "user"}, {"jid": "7048", "name": "", "kind": "user"}, {"jid": "7049", "name": "", "kind": "user"}, {"jid": "7050", "name": "", "kind": "user"}, {"jid": "7051", "name": "", "kind": "user"}, {"jid": "7052", "name": "", "kind": "user"}, {"jid": "7053", "name": "", "kind": "user"}, {"jid": "7054", "name": "", "kind": "user"}, {"jid": "7055", "name": "", "kind": "user"}, {"jid": "7056", "name": "", "kind": "user"}, {"jid": "7057", "name": "", "kind": "user"}, {"jid": "7058", "name": "", "kind": "user"}, {"jid": "7059", "name": "", "kind": "user"}, {"jid": "7060", "name": "", "kind": "user"}, {"jid": "7061", "name": "", "kind": "user"}, {"jid": "7062", "name": "", "kind": "user"}, {"jid": "7063", "name": "", "kind": "user"}, {"jid": "7064", "name": "", "kind": "user"}, {"jid": "7065", "name": "", "kind": "user"}]}}
+> {"offset": 75, "@": "r171", "cmd": "blocked.list"}
+< {"@": "r171", "ok": true, "result": {"total": 75, "people": []}}
+> {"offset": 1000, "@": "r172", "cmd": "blocked.list"}
+< {"@": "r172", "ok": true, "result": {"total": 75, "people": []}}
+> {"offset": -1, "@": "r173", "cmd": "blocked.list"}
+< {"@": "r173", "ok": false, "error": {"code": "bad_request", "message": "offset is a whole number, 0 or more"}}
+> {"offset": "5", "@": "r174", "cmd": "blocked.list"}
+< {"@": "r174", "ok": false, "error": {"code": "bad_request", "message": "offset is a whole number, 0 or more"}}
+> {"offset": 1.5, "@": "r175", "cmd": "blocked.list"}
+< {"@": "r175", "ok": false, "error": {"code": "bad_request", "message": "offset is a whole number, 0 or more"}}
+> {"offset": true, "@": "r176", "cmd": "blocked.list"}
+< {"@": "r176", "ok": false, "error": {"code": "bad_request", "message": "offset is a whole number, 0 or more"}}
+# afail getBlockedMessageSenders 500 BLOCKED_FAILED
+> {"@": "r177", "cmd": "blocked.list"}
+< {"@": "r177", "ok": false, "error": {"code": "td", "message": "500 BLOCKED_FAILED"}}
+> {"jid": "6003", "block": true, "@": "r178", "cmd": "blocked.set"}
+< {"@": "r178", "ok": true}
+> {"jid": "6003", "block": false, "@": "r179", "cmd": "blocked.set"}
+< {"@": "r179", "ok": true}
+> {"jid": "6003", "block": true, "kind": "user", "@": "r180", "cmd": "blocked.set"}
+< {"@": "r180", "ok": true}
+> {"jid": "-1000000006200", "block": true, "kind": "chat", "@": "r181", "cmd": "blocked.set"}
+< {"@": "r181", "ok": true}
+> {"jid": "-1000000006200", "block": false, "kind": "chat", "@": "r182", "cmd": "blocked.set"}
+< {"@": "r182", "ok": true}
+> {"jid": "6200", "block": true, "kind": "chat", "@": "r183", "cmd": "blocked.set"}
+< {"@": "r183", "ok": true}
+> {"@": "r184", "cmd": "blocked.set"}
+< {"@": "r184", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"block": true, "@": "r185", "cmd": "blocked.set"}
+< {"@": "r185", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "6003", "@": "r186", "cmd": "blocked.set"}
+< {"@": "r186", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": 6003, "block": true, "@": "r187", "cmd": "blocked.set"}
+< {"@": "r187", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "x", "block": true, "@": "r188", "cmd": "blocked.set"}
+< {"@": "r188", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "0", "block": true, "@": "r189", "cmd": "blocked.set"}
+< {"@": "r189", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "6003", "block": "yes", "@": "r190", "cmd": "blocked.set"}
+< {"@": "r190", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "6003", "block": true, "kind": 5, "@": "r191", "cmd": "blocked.set"}
+< {"@": "r191", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "6003", "block": true, "kind": "group", "@": "r192", "cmd": "blocked.set"}
+< {"@": "r192", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "-6003", "block": true, "@": "r193", "cmd": "blocked.set"}
+< {"@": "r193", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+> {"jid": "-6003", "block": true, "kind": "user", "@": "r194", "cmd": "blocked.set"}
+< {"@": "r194", "ok": false, "error": {"code": "bad_request", "message": "need the fields jid, a string with an id, and block, true or false; kind is user or chat"}}
+# pfail setMessageSenderBlockList 1 400 BLOCK_FAILED
+> {"jid": "6003", "block": true, "@": "r195", "cmd": "blocked.set"}
+< {"@": "r195", "ok": false, "error": {"code": "td", "message": "400 BLOCK_FAILED"}}
+> {"@": "r196", "cmd": "websites.list"}
+< {"@": "r196", "ok": true, "result": {"websites": [{"id": "5001", "domain": "example.org", "bot": "Botty", "browser": "Chrome", "platform": "macOS", "ip": "1.2.3.4", "location": "Rome, Italy", "login": 1700000000, "active": 1700000100}, {"id": "90071992547409930", "domain": "other.net", "bot": "", "browser": "Firefox", "platform": "Linux", "ip": "::1", "location": "", "login": 1700000200, "active": 1700000300}, {"id": "5003", "domain": "third.io", "bot": "", "browser": "", "platform": "", "ip": "", "location": "", "login": 0, "active": 0}]}}
+> {"id": "5001", "all": false, "@": "r197", "cmd": "websites.disconnect"}
+< {"@": "r197", "ok": true}
+> {"id": "5001", "@": "r198", "cmd": "websites.disconnect"}
+< {"@": "r198", "ok": false, "error": {"code": "td", "message": "400 WEBSITE_NOT_FOUND"}}
+> {"@": "r199", "cmd": "websites.list"}
+< {"@": "r199", "ok": true, "result": {"websites": [{"id": "90071992547409930", "domain": "other.net", "bot": "", "browser": "Firefox", "platform": "Linux", "ip": "::1", "location": "", "login": 1700000200, "active": 1700000300}, {"id": "5003", "domain": "third.io", "bot": "", "browser": "", "platform": "", "ip": "", "location": "", "login": 0, "active": 0}]}}
+> {"@": "r200", "cmd": "websites.disconnect"}
+< {"@": "r200", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+> {"all": false, "@": "r201", "cmd": "websites.disconnect"}
+< {"@": "r201", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+> {"all": "yes", "@": "r202", "cmd": "websites.disconnect"}
+< {"@": "r202", "ok": false, "error": {"code": "bad_request", "message": "all is true or false"}}
+> {"all": 1, "@": "r203", "cmd": "websites.disconnect"}
+< {"@": "r203", "ok": false, "error": {"code": "bad_request", "message": "all is true or false"}}
+> {"id": 5, "@": "r204", "cmd": "websites.disconnect"}
+< {"@": "r204", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+> {"id": "x", "@": "r205", "cmd": "websites.disconnect"}
+< {"@": "r205", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+> {"id": "", "all": false, "@": "r206", "cmd": "websites.disconnect"}
+< {"@": "r206", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+# afail disconnectWebsite 500 SITE_FAILED
+> {"id": "5003", "@": "r207", "cmd": "websites.disconnect"}
+< {"@": "r207", "ok": false, "error": {"code": "td", "message": "500 SITE_FAILED"}}
+> {"all": true, "@": "r208", "cmd": "websites.disconnect"}
+< {"@": "r208", "ok": true}
+> {"@": "r209", "cmd": "websites.list"}
+< {"@": "r209", "ok": true, "result": {"websites": []}}
+# afail disconnectAllWebsites 500 ALL_FAILED
+> {"all": true, "@": "r210", "cmd": "websites.disconnect"}
+< {"@": "r210", "ok": false, "error": {"code": "td", "message": "500 ALL_FAILED"}}
+# afail getConnectedWebsites 500 SITES_FAILED
+> {"@": "r211", "cmd": "websites.list"}
+< {"@": "r211", "ok": false, "error": {"code": "td", "message": "500 SITES_FAILED"}}
+> {"@": "r212", "cmd": "payments.clear"}
+< {"@": "r212", "ok": true}
+# afail deleteSavedCredentials 400 CARDS_FAILED
+> {"@": "r213", "cmd": "payments.clear"}
+< {"@": "r213", "ok": false, "error": {"code": "td", "message": "400 CARDS_FAILED"}}
+# afail deleteSavedOrderInfo 400 SHIPPING_FAILED
+# afail deleteSavedCredentials 400 CARDS_FAILED
+> {"@": "r214", "cmd": "payments.clear"}
+< {"@": "r214", "ok": false, "error": {"code": "td", "message": "400 SHIPPING_FAILED"}}
+> {"@": "r215", "cmd": "contacts.clearImported"}
+< {"@": "r215", "ok": true}
+> {"@": "r216", "cmd": "privacy.get"}
+< {"@": "r216", "ok": true, "result": {"rules": {"phone": "nobody", "phoneFind": "everybody", "status": "contacts", "photo": "nobody", "forwards": "everybody", "calls": "contacts", "birthday": "nobody", "gifts": "everybody", "bio": "contacts", "music": "nobody", "invites": "everybody"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": false, "hint": "", "recovery": false, "pendingEmail": "", "resetDate": 1900000000}, "autoDelete": 2678400, "blocked": 75, "ttlDays": 730, "topChats": true, "imported": 0}}
+# afail clearImportedContacts 500 CLEAR_FAILED
+> {"@": "r217", "cmd": "contacts.clearImported"}
+< {"@": "r217", "ok": false, "error": {"code": "td", "message": "500 CLEAR_FAILED"}}
+> {"entries": [{"number": "+39 333 123-4567", "name": "Mario Rossi"}, {"number": "(999) 000", "name": "  Solo  "}, {"number": "44 20 7946 0958", "name": "Ann  de Winter "}], "@": "r218", "cmd": "contacts.book"}
+< {"@": "r218", "ok": true, "result": {"imported": 2}}
+> {"entries": [], "@": "r219", "cmd": "contacts.book"}
+< {"@": "r219", "ok": true, "result": {"imported": 0}}
+> {"@": "r220", "cmd": "contacts.book"}
+< {"@": "r220", "ok": false, "error": {"code": "bad_request", "message": "need the field entries, an array of objects with number and name"}}
+> {"entries": "x", "@": "r221", "cmd": "contacts.book"}
+< {"@": "r221", "ok": false, "error": {"code": "bad_request", "message": "need the field entries, an array of objects with number and name"}}
+> {"entries": [5], "@": "r222", "cmd": "contacts.book"}
+< {"@": "r222", "ok": false, "error": {"code": "bad_request", "message": "entries are objects with number and name"}}
+> {"entries": [{"name": "A"}], "@": "r223", "cmd": "contacts.book"}
+< {"@": "r223", "ok": false, "error": {"code": "bad_request", "message": "entries are objects with number and name, both strings"}}
+> {"entries": [{"number": "1"}], "@": "r224", "cmd": "contacts.book"}
+< {"@": "r224", "ok": false, "error": {"code": "bad_request", "message": "entries are objects with number and name, both strings"}}
+> {"entries": [{"number": 1, "name": "A"}], "@": "r225", "cmd": "contacts.book"}
+< {"@": "r225", "ok": false, "error": {"code": "bad_request", "message": "entries are objects with number and name, both strings"}}
+> {"entries": [{"number": "abc", "name": "A"}], "@": "r226", "cmd": "contacts.book"}
+< {"@": "r226", "ok": false, "error": {"code": "bad_request", "message": "an entry's number holds digits and its name is not empty"}}
+> {"entries": [{"number": "1", "name": "  "}], "@": "r227", "cmd": "contacts.book"}
+< {"@": "r227", "ok": false, "error": {"code": "bad_request", "message": "an entry's number holds digits and its name is not empty"}}
+> {"entries": [{"number": "1", "name": "A"}, 7], "@": "r228", "cmd": "contacts.book"}
+< {"@": "r228", "ok": false, "error": {"code": "bad_request", "message": "entries are objects with number and name"}}
+# afail changeImportedContacts 429 FLOOD_WAIT_3
+> {"entries": [{"number": "1", "name": "A"}], "@": "r229", "cmd": "contacts.book"}
+< {"@": "r229", "ok": false, "error": {"code": "td", "message": "429 FLOOD_WAIT_3"}}
+> {"@": "r230", "cmd": "sessions.list"}
+< {"@": "r230", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}, {"id": "1004", "current": false, "app": "Unknown app", "version": "", "official": false, "device": "", "platform": "", "system": "", "ip": "8.8.8.8", "location": "", "active": 1700000900, "login": 1700000800, "unconfirmed": true, "passwordPending": true}, {"id": "1001", "current": false, "app": "Telegram Desktop", "version": "5.1", "official": true, "device": "PC 64bit", "platform": "Windows", "system": "10", "ip": "9.9.9.9", "location": "Paris, France", "active": 1700000500, "login": 1690000000, "unconfirmed": false, "passwordPending": false}, {"id": "1003", "current": false, "app": "Telegram Android", "version": "10.0", "official": true, "device": "Pixel 8", "platform": "Android", "system": "14", "ip": "", "location": "", "active": 1700000500, "login": 1691000000, "unconfirmed": false, "passwordPending": false}]}}
+> {"id": "1001", "@": "r231", "cmd": "sessions.terminate"}
+< {"@": "r231", "ok": true}
+> {"id": "1001", "@": "r232", "cmd": "sessions.terminate"}
+< {"@": "r232", "ok": false, "error": {"code": "td", "message": "400 SESSION_ID_INVALID"}}
+> {"id": "1002", "@": "r233", "cmd": "sessions.terminate"}
+< {"@": "r233", "ok": false, "error": {"code": "td", "message": "400 SESSION_ID_INVALID"}}
+> {"@": "r234", "cmd": "sessions.terminate"}
+< {"@": "r234", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
+> {"id": 1001, "@": "r235", "cmd": "sessions.terminate"}
+< {"@": "r235", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
+> {"id": "x", "@": "r236", "cmd": "sessions.terminate"}
+< {"@": "r236", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
+> {"id": "", "@": "r237", "cmd": "sessions.terminate"}
+< {"@": "r237", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
+> {"link": "tg://login?token=abc", "@": "r238", "cmd": "sessions.confirmQr"}
+< {"@": "r238", "ok": true, "result": {"id": "1005", "current": false, "app": "Tengram Desktop", "version": "2.0", "official": true, "device": "Mac", "platform": "macOS", "system": "15", "ip": "5.5.5.5", "location": "Berlin, Germany", "active": 1700001000, "login": 1700001000, "unconfirmed": false, "passwordPending": false}}
+> {"@": "r239", "cmd": "sessions.confirmQr"}
+< {"@": "r239", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"link": 5, "@": "r240", "cmd": "sessions.confirmQr"}
+< {"@": "r240", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"link": "", "@": "r241", "cmd": "sessions.confirmQr"}
+< {"@": "r241", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"link": "tg://login?token", "@": "r242", "cmd": "sessions.confirmQr"}
+< {"@": "r242", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"link": "https://example.org/?token=abc", "@": "r243", "cmd": "sessions.confirmQr"}
+< {"@": "r243", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"link": " tg://login?token=abc", "@": "r244", "cmd": "sessions.confirmQr"}
+< {"@": "r244", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"link": "tg://login?token=expired", "@": "r245", "cmd": "sessions.confirmQr"}
+< {"@": "r245", "ok": false, "error": {"code": "td", "message": "400 AUTH_TOKEN_EXPIRED"}}
+> {"@": "r246", "cmd": "sessions.list"}
+< {"@": "r246", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}, {"id": "1005", "current": false, "app": "Tengram Desktop", "version": "2.0", "official": true, "device": "Mac", "platform": "macOS", "system": "15", "ip": "5.5.5.5", "location": "Berlin, Germany", "active": 1700001000, "login": 1700001000, "unconfirmed": false, "passwordPending": false}, {"id": "1004", "current": false, "app": "Unknown app", "version": "", "official": false, "device": "", "platform": "", "system": "", "ip": "8.8.8.8", "location": "", "active": 1700000900, "login": 1700000800, "unconfirmed": true, "passwordPending": true}, {"id": "1003", "current": false, "app": "Telegram Android", "version": "10.0", "official": true, "device": "Pixel 8", "platform": "Android", "system": "14", "ip": "", "location": "", "active": 1700000500, "login": 1691000000, "unconfirmed": false, "passwordPending": false}]}}
+> {"@": "r247", "cmd": "sessions.terminateOthers"}
+< {"@": "r247", "ok": true}
+> {"@": "r248", "cmd": "sessions.list"}
+< {"@": "r248", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}]}}
+# afail terminateAllOtherSessions 500 OTHERS_FAILED
+> {"@": "r249", "cmd": "sessions.terminateOthers"}
+< {"@": "r249", "ok": false, "error": {"code": "td", "message": "500 OTHERS_FAILED"}}
+# afail terminateSession 500 TERMINATE_FAILED
+> {"id": "1002", "@": "r250", "cmd": "sessions.terminate"}
+< {"@": "r250", "ok": false, "error": {"code": "td", "message": "500 TERMINATE_FAILED"}}
+# afail confirmQrCodeAuthentication 500 QR_FAILED
+> {"link": "tg://login?token=abc", "@": "r251", "cmd": "sessions.confirmQr"}
+< {"@": "r251", "ok": false, "error": {"code": "td", "message": "500 QR_FAILED"}}
+# afail getActiveSessions 500 LIST_FAILED
+> {"@": "r252", "cmd": "sessions.list"}
+< {"@": "r252", "ok": false, "error": {"code": "td", "message": "500 LIST_FAILED"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getMe { }
+getUserFullInfo { user_id = 123456789012345 }
+getMe { }
+getUserFullInfo { user_id = 123456789012345 }
+getMe { }
+downloadFile { file_id = 9501 priority = 16 offset = 0 limit = 0 synchronous = true }
+getUserFullInfo { user_id = 123456789012345 }
+getMe { }
+downloadFile { file_id = 999 priority = 16 offset = 0 limit = 0 synchronous = true }
+getUserFullInfo { user_id = 6002 }
+getMe { }
+downloadFile { file_id = 998 priority = 16 offset = 0 limit = 0 synchronous = true }
+getUserFullInfo { user_id = 123456789012345 }
+getMe { }
+getUserFullInfo { user_id = 123456789012345 }
+getMe { }
+getMe { }
+getUserFullInfo { user_id = 123456789012345 }
+setName { first_name = "Ann" last_name = "Marie Brown" }
+setName { first_name = "Cher" last_name = "" }
+setName { first_name = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" last_name = "" }
+setBio { bio = "" }
+setName { first_name = "Zed" last_name = "" }
+setBio { bio = "ññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññññ" }
+setProfilePhoto { photo = inputChatPhotoStatic { photo = inputFileLocal { path = "<RUN>/me.jpg" } } is_public = false }
+setName { first_name = "A" last_name = "B" }
+setBio { bio = "bio" }
+setProfilePhoto { photo = inputChatPhotoStatic { photo = inputFileLocal { path = "<RUN>/me.jpg" } } is_public = false }
+getMe { }
+getUserFullInfo { user_id = 123456789012345 }
+getMe { }
+deleteProfilePhoto { profile_photo_id = 4001 }
+getMe { }
+setName { first_name = "No" last_name = "Photo" }
+setBio { bio = "x" }
+getMe { }
+getMe { }
+getUserFullInfo { user_id = 123456789012345 }
+setName { first_name = "Bad" last_name = "" }
+setName { first_name = "Good" last_name = "" }
+setBio { bio = "bad" }
+setBio { bio = "fine" }
+setProfilePhoto { photo = inputChatPhotoStatic { photo = inputFileLocal { path = "<RUN>/me.jpg" } } is_public = false }
+getMe { }
+deleteProfilePhoto { profile_photo_id = 4001 }
+getMe { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleRestrictUsers { user_ids = vector[1] { 6002 } } userPrivacySettingRuleAllowAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+setUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleAllowContacts { } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } rules = userPrivacySettingRules { rules = vector[4] { userPrivacySettingRuleAllowUsers { user_ids = vector[2] { 6001 6003 } } userPrivacySettingRuleRestrictChatMembers { chat_ids = vector[1] { -6100 } } userPrivacySettingRuleAllowContacts { } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleAllowChatMembers { chat_ids = vector[1] { -6100 } } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } rules = userPrivacySettingRules { rules = vector[1] { userPrivacySettingRuleAllowAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+setUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } rules = userPrivacySettingRules { rules = vector[5] { userPrivacySettingRuleAllowBots { } userPrivacySettingRuleRestrictBots { } userPrivacySettingRuleAllowPremiumUsers { } userPrivacySettingRuleAllowContacts { } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } rules = userPrivacySettingRules { rules = vector[1] { userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+setUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } rules = userPrivacySettingRules { rules = vector[1] { userPrivacySettingRuleAllowAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowBio { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleAllowContacts { } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleAllowPremiumUsers { } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+setUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleAllowChatMembers { chat_ids = vector[2] { -6100 -6101 } } userPrivacySettingRuleAllowAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } rules = userPrivacySettingRules { rules = vector[2] { userPrivacySettingRuleRestrictUsers { user_ids = vector[1] { 6002 } } userPrivacySettingRuleRestrictAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+setUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } rules = userPrivacySettingRules { rules = vector[1] { userPrivacySettingRuleAllowAll { } } } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+setUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } rules = userPrivacySettingRules { rules = vector[3] { userPrivacySettingRuleRestrictUsers { user_ids = vector[1] { 6002 } } userPrivacySettingRuleAllowContacts { } userPrivacySettingRuleRestrictAll { } } } }
+setPassword { old_password = "" new_password = "secret" new_hint = "pet2" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "secret" new_password = "s2" new_hint = "" set_recovery_email_address = true new_recovery_email_address = "me@example.com" }
+checkRecoveryEmailAddressCode { code = "00000" }
+checkRecoveryEmailAddressCode { code = "12345" }
+setRecoveryEmailAddress { password = "s2" new_recovery_email_address = "x@example.com" }
+resendRecoveryEmailAddressCode { }
+checkRecoveryEmailAddressCode { code = "1" }
+checkRecoveryEmailAddressCode { code = "1" }
+checkRecoveryEmailAddressCode { code = "12345" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "n" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setRecoveryEmailAddress { password = "p" new_recovery_email_address = "a@b.c" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "o" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+setPassword { old_password = "s2" new_password = "" new_hint = "" set_recovery_email_address = false new_recovery_email_address = "" }
+resendRecoveryEmailAddressCode { }
+setDefaultMessageAutoDeleteTime { message_auto_delete_time = messageAutoDeleteTime { time = 0 } }
+setDefaultMessageAutoDeleteTime { message_auto_delete_time = messageAutoDeleteTime { time = 86400 } }
+setDefaultMessageAutoDeleteTime { message_auto_delete_time = messageAutoDeleteTime { time = 604800 } }
+setDefaultMessageAutoDeleteTime { message_auto_delete_time = messageAutoDeleteTime { time = 2678400 } }
+setDefaultMessageAutoDeleteTime { message_auto_delete_time = messageAutoDeleteTime { time = 0 } }
+setAccountTtl { ttl = accountTtl { days = 30 } }
+setAccountTtl { ttl = accountTtl { days = 90 } }
+setAccountTtl { ttl = accountTtl { days = 180 } }
+setAccountTtl { ttl = accountTtl { days = 365 } }
+setAccountTtl { ttl = accountTtl { days = 548 } }
+setAccountTtl { ttl = accountTtl { days = 730 } }
+setAccountTtl { ttl = accountTtl { days = 30 } }
+setOption { name = "disable_top_chats" value = optionValueBoolean { value = true } }
+setOption { name = "disable_top_chats" value = optionValueBoolean { value = false } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 50 }
+downloadFile { file_id = 6101 priority = 1 offset = 0 limit = 0 synchronous = false }
+downloadFile { file_id = 6105 priority = 1 offset = 0 limit = 0 synchronous = false }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 50 }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 50 limit = 50 }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 75 limit = 50 }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 1000 limit = 50 }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 50 }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6003 } block_list = blockListMain { } }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6003 } block_list = null }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6003 } block_list = blockListMain { } }
+setMessageSenderBlockList { sender_id = messageSenderChat { chat_id = -1000000006200 } block_list = blockListMain { } }
+setMessageSenderBlockList { sender_id = messageSenderChat { chat_id = -1000000006200 } block_list = null }
+setMessageSenderBlockList { sender_id = messageSenderChat { chat_id = 6200 } block_list = blockListMain { } }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6003 } block_list = blockListMain { } }
+getConnectedWebsites { }
+disconnectWebsite { website_id = 5001 }
+disconnectWebsite { website_id = 5001 }
+getConnectedWebsites { }
+disconnectWebsite { website_id = 5003 }
+disconnectAllWebsites { }
+getConnectedWebsites { }
+disconnectAllWebsites { }
+getConnectedWebsites { }
+deleteSavedOrderInfo { }
+deleteSavedCredentials { }
+deleteSavedOrderInfo { }
+deleteSavedCredentials { }
+deleteSavedOrderInfo { }
+deleteSavedCredentials { }
+clearImportedContacts { }
+getUserPrivacySettingRules { setting = userPrivacySettingShowPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowFindingByPhoneNumber { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowStatus { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfilePhoto { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowLinkInForwardedMessages { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowCalls { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBirthdate { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAutosaveGifts { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowBio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingShowProfileAudio { } }
+getUserPrivacySettingRules { setting = userPrivacySettingAllowChatInvites { } }
+getPasswordState { }
+getDefaultMessageAutoDeleteTime { }
+getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 1 }
+getAccountTtl { }
+getOption { name = "disable_top_chats" }
+getImportedContactCount { }
+clearImportedContacts { }
+changeImportedContacts { contacts = vector[3] { importedContact { phone_number = "393331234567" first_name = "Mario" last_name = "Rossi" note = null } importedContact { phone_number = "999000" first_name = "Solo" last_name = "" note = null } importedContact { phone_number = "442079460958" first_name = "Ann" last_name = "de Winter" note = null } } }
+changeImportedContacts { contacts = vector[0] { } }
+changeImportedContacts { contacts = vector[1] { importedContact { phone_number = "1" first_name = "A" last_name = "" note = null } } }
+getActiveSessions { }
+terminateSession { session_id = 1001 }
+terminateSession { session_id = 1001 }
+terminateSession { session_id = 1002 }
+confirmQrCodeAuthentication { link = "tg://login?token=abc" }
+confirmQrCodeAuthentication { link = "tg://login?token=expired" }
+getActiveSessions { }
+terminateAllOtherSessions { }
+getActiveSessions { }
+terminateAllOtherSessions { }
+terminateSession { session_id = 1002 }
+confirmQrCodeAuthentication { link = "tg://login?token=abc" }
+getActiveSessions { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 28 rows
+'-1000000006200' | 1 | 'Supergroup' | NULL | 6000 | 'Dora: last of Supergroup' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006201' | 1 | 'Admins only' | NULL | 6000 | 'Dora: last of Admins only' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006202' | 1 | 'Info error' | NULL | 6000 | 'Dora: last of Info error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006203' | 1 | 'Members error' | NULL | 6000 | 'Dora: last of Members error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006204' | 1 | 'Nobody clears' | NULL | 6000 | 'Dora: last of Nobody clears' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006205' | 1 | 'Delete me super' | NULL | 6000 | 'Dora: last of Delete me super' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006207' | 1 | 'Slow history' | NULL | 6000 | 'Dora: last of Slow history' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006300' | 3 | 'News/Wire: live' | '/files/cp6310.jpg' | 6000 | 'last of News/Wire: live' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006301' | 3 | 'Quiet' | NULL | 6000 | 'last of Quiet' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006302' | 3 | 'Orphan' | NULL | 6000 | 'last of Orphan' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006303' | 3 | 'Info broken' | NULL | 6000 | 'last of Info broken' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006304' | 3 | 'Leave me' | NULL | 6000 | 'last of Leave me' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-2000000006400' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | '' | NULL
+'-2000000006401' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | '' | NULL
+'-6100' | 1 | 'Family' | '/files/cp6300.jpg' | 6000 | 'Dora: last of Family' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6101' | 1 | 'Broken basic' | NULL | 6000 | 'Dora: last of Broken basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6103' | 1 | 'Delete me basic' | NULL | 6000 | 'Dora: last of Delete me basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6104' | 1 | '' | NULL | 6000 | 'Dora: last of ' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'123456789012345' | 0 | 'Saved Messages' | NULL | 6000 | 'last of Saved Messages' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6001' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6002' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6003' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6005' | 0 | 'Zed' | NULL | 6000 | 'last of Zed' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6009' | 0 | 'Gail' | NULL | 6000 | 'last of Gail' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 28 rows
+'-1000000006200' | '621' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Supergroup' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006201' | '622' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Admins only' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006202' | '623' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Info error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006203' | '624' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Members error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006204' | '625' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Nobody clears' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006205' | '626' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me super' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006207' | '627' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Slow history' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006300' | '701' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of News/Wire: live' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006301' | '702' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Quiet' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006302' | '703' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Orphan' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006303' | '704' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Info broken' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006304' | '705' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Leave me' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006400' | '651' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006401' | '652' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6100' | '601' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Family' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6101' | '611' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Broken basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6103' | '631' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6104' | '641' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of ' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'123456789012345' | '1145' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Saved Messages' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6001' | '801' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6002' | '802' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6003' | '803' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Cleo Cruz' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6005' | '805' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Zed' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6009' | '809' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Gail' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 19 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'123456789012345' | 0 | NULL
+'13' | 0 | NULL
+'6001' | 3 | '/files/photo6101.jpg'
+'6002' | 4 | NULL
+'6003' | 5 | NULL
+'6004' | 1 | NULL
+'6005' | 5 | '/files/photo6105.jpg'
+'6006' | 5 | NULL
+'6007' | 0 | NULL
+'6008' | 2 | NULL
+'6009' | 4 | NULL
+'6010' | 6 | NULL
+'6011' | 0 | NULL
+'6012' | 0 | NULL
+'6666' | 0 | NULL
+'6667' | 0 | NULL
+'6668' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

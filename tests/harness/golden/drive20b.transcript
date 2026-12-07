@@ -1,0 +1,876 @@
+=== engine u: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"@": "r1", "cmd": "contacts.list"}
+< {"@": "r1", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r2", "cmd": "group.create"}
+< {"@": "r2", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r3", "cmd": "invite.info"}
+< {"@": "r3", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r4", "cmd": "invite.accept"}
+< {"@": "r4", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r5", "cmd": "link.open"}
+< {"@": "r5", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r6", "cmd": "secret.start"}
+< {"@": "r6", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r7", "cmd": "chat.pinOrder"}
+< {"@": "r7", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r8", "cmd": "search.chats"}
+< {"@": "r8", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r9", "cmd": "search.messages"}
+< {"@": "r9", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r10", "cmd": "search.recentClear"}
+< {"@": "r10", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"@": "r11", "cmd": "chat.readAll"}
+< {"@": "r11", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r12", "cmd": "contact.info"}
+< {"@": "r12", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r13", "cmd": "contact.block"}
+< {"@": "r13", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r14", "cmd": "group.participants"}
+< {"@": "r14", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r15", "cmd": "poll.create"}
+< {"@": "r15", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r16", "cmd": "group.join"}
+< {"@": "r16", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r17", "cmd": "chat.ttl"}
+< {"@": "r17", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r18", "cmd": "chat.export"}
+< {"@": "r18", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r19", "cmd": "search.recentAdd"}
+< {"@": "r19", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r20", "cmd": "senders.get"}
+< {"@": "r20", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r21", "cmd": "chat.clear"}
+< {"@": "r21", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r22", "cmd": "chat.delete"}
+< {"@": "r22", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+> {"chat": "1", "@": "r23", "cmd": "channel.info"}
+< {"@": "r23", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 0 rows
+## engine_state (key, value) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
+## people (user, color, photo) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# pboot
+< {"ev": "chats", "jids": ["6001", "6002", "6003", "6005", "6009", "123456789012345", "-6100", "-6101", "-6103", "-6104", "-1000000006200", "-1000000006201", "-1000000006202", "-1000000006203", "-1000000006204", "-1000000006205", "-1000000006207", "-1000000006300", "-1000000006301", "-1000000006302", "-1000000006303", "-1000000006304", "-2000000006400", "-2000000006401"]}
+< {"ev": "msgs", "chat": "-2000000006401", "ids": ["652"]}
+< {"ev": "msgs", "chat": "-2000000006400", "ids": ["651"]}
+< {"ev": "msgs", "chat": "-1000000006304", "ids": ["705"]}
+< {"ev": "msgs", "chat": "-1000000006303", "ids": ["704"]}
+< {"ev": "msgs", "chat": "-1000000006302", "ids": ["703"]}
+< {"ev": "msgs", "chat": "-1000000006301", "ids": ["702"]}
+< {"ev": "msgs", "chat": "-1000000006300", "ids": ["701"]}
+< {"ev": "msgs", "chat": "-1000000006207", "ids": ["627"]}
+< {"ev": "msgs", "chat": "-1000000006205", "ids": ["626"]}
+< {"ev": "msgs", "chat": "-1000000006204", "ids": ["625"]}
+< {"ev": "msgs", "chat": "-1000000006203", "ids": ["624"]}
+< {"ev": "msgs", "chat": "-1000000006202", "ids": ["623"]}
+< {"ev": "msgs", "chat": "-1000000006201", "ids": ["622"]}
+< {"ev": "msgs", "chat": "-1000000006200", "ids": ["621"]}
+< {"ev": "msgs", "chat": "-6104", "ids": ["641"]}
+< {"ev": "msgs", "chat": "-6103", "ids": ["631"]}
+< {"ev": "msgs", "chat": "-6101", "ids": ["611"]}
+< {"ev": "msgs", "chat": "-6100", "ids": ["601"]}
+< {"ev": "msgs", "chat": "6001", "ids": ["801"]}
+< {"ev": "msgs", "chat": "6002", "ids": ["802"]}
+< {"ev": "msgs", "chat": "6003", "ids": ["803"]}
+< {"ev": "msgs", "chat": "6005", "ids": ["805"]}
+< {"ev": "msgs", "chat": "6009", "ids": ["809"]}
+< {"ev": "msgs", "chat": "123456789012345", "ids": ["1145"]}
+> {"@": "r1", "cmd": "contact.block"}
+< {"@": "r1", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "6001", "@": "r2", "cmd": "contact.block"}
+< {"@": "r2", "ok": false, "error": {"code": "bad_request", "message": "need the field block, true or false"}}
+> {"chat": "6001", "block": "true", "@": "r3", "cmd": "contact.block"}
+< {"@": "r3", "ok": false, "error": {"code": "bad_request", "message": "need the field block, true or false"}}
+> {"chat": "6001", "block": 1, "@": "r4", "cmd": "contact.block"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "need the field block, true or false"}}
+> {"chat": "-6100", "block": true, "@": "r5", "cmd": "contact.block"}
+< {"@": "r5", "ok": false, "error": {"code": "bad_chat", "message": "not a chat with a person"}}
+> {"chat": "999999", "block": true, "@": "r6", "cmd": "contact.block"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"chat": "6001", "block": true, "@": "r7", "cmd": "contact.block"}
+< {"@": "r7", "ok": true}
+> {"chat": "6001", "@": "r8", "cmd": "contact.info"}
+< {"@": "r8", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": true, "picture": "/files/dl6201"}}
+> {"chat": "6001", "block": false, "@": "r9", "cmd": "contact.block"}
+< {"@": "r9", "ok": true}
+> {"chat": "6001", "@": "r10", "cmd": "contact.info"}
+< {"@": "r10", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
+> {"chat": "-2000000006400", "block": true, "@": "r11", "cmd": "contact.block"}
+< {"@": "r11", "ok": true}
+# pfail setMessageSenderBlockList 1 400 BLOCK_FAILED
+> {"chat": "6003", "block": true, "@": "r12", "cmd": "contact.block"}
+< {"@": "r12", "ok": false, "error": {"code": "td", "message": "400 BLOCK_FAILED"}}
+> {"chat": "-6100", "action": "add", "@": "r13", "cmd": "group.participants"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
+> {"chat": "-6100", "jid": 6001, "action": "add", "@": "r14", "cmd": "group.participants"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
+> {"chat": "-6100", "jid": "x", "action": "add", "@": "r15", "cmd": "group.participants"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
+> {"chat": "-6100", "jid": "0", "action": "add", "@": "r16", "cmd": "group.participants"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
+> {"chat": "-6100", "jid": "-5", "action": "add", "@": "r17", "cmd": "group.participants"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
+> {"chat": "-6100", "jid": "6001", "@": "r18", "cmd": "group.participants"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "need the field action: add, remove, promote or demote"}}
+> {"chat": "-6100", "jid": "6001", "action": "kick", "@": "r19", "cmd": "group.participants"}
+< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "need the field action: add, remove, promote or demote"}}
+> {"chat": "-6100", "jid": "6001", "action": 1, "@": "r20", "cmd": "group.participants"}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "need the field action: add, remove, promote or demote"}}
+> {"jid": "6001", "action": "add", "@": "r21", "cmd": "group.participants"}
+< {"@": "r21", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "6001", "jid": "6001", "action": "add", "@": "r22", "cmd": "group.participants"}
+< {"@": "r22", "ok": false, "error": {"code": "bad_chat", "message": "not a group"}}
+> {"chat": "-1000000006300", "jid": "6001", "action": "add", "@": "r23", "cmd": "group.participants"}
+< {"@": "r23", "ok": false, "error": {"code": "bad_chat", "message": "not a group"}}
+> {"chat": "999999", "jid": "6001", "action": "add", "@": "r24", "cmd": "group.participants"}
+< {"@": "r24", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"chat": "-6100", "jid": "6003", "action": "add", "@": "r25", "cmd": "group.participants"}
+< {"@": "r25", "ok": true}
+> {"chat": "-6100", "jid": "6003", "action": "remove", "@": "r26", "cmd": "group.participants"}
+< {"@": "r26", "ok": true}
+> {"chat": "-6100", "jid": "6003", "action": "promote", "@": "r27", "cmd": "group.participants"}
+< {"@": "r27", "ok": true}
+> {"chat": "-6100", "jid": "6003", "action": "demote", "@": "r28", "cmd": "group.participants"}
+< {"@": "r28", "ok": true}
+> {"chat": "-1000000006200", "jid": "6003", "action": "add", "@": "r29", "cmd": "group.participants"}
+< {"@": "r29", "ok": true}
+> {"chat": "-1000000006200", "jid": "6003", "action": "remove", "@": "r30", "cmd": "group.participants"}
+< {"@": "r30", "ok": true}
+> {"chat": "-1000000006200", "jid": "6003", "action": "promote", "@": "r31", "cmd": "group.participants"}
+< {"@": "r31", "ok": true}
+> {"chat": "-1000000006200", "jid": "6003", "action": "demote", "@": "r32", "cmd": "group.participants"}
+< {"@": "r32", "ok": true}
+> {"chat": "-6100", "jid": "6008", "action": "add", "@": "r33", "cmd": "group.participants"}
+< {"@": "r33", "ok": false, "error": {"code": "refused", "message": "403"}}
+# pfail addChatMember 1 403 USER_PRIVACY_RESTRICTED
+> {"chat": "-6100", "jid": "6003", "action": "add", "@": "r34", "cmd": "group.participants"}
+< {"@": "r34", "ok": false, "error": {"code": "refused", "message": "403"}}
+# pfail addChatMember 1 400 USER_ALREADY_PARTICIPANT
+> {"chat": "-6100", "jid": "6003", "action": "add", "@": "r35", "cmd": "group.participants"}
+< {"@": "r35", "ok": false, "error": {"code": "refused", "message": "409"}}
+# pfail addChatMember 1 400 CHAT_ADMIN_REQUIRED
+> {"chat": "-6100", "jid": "6003", "action": "add", "@": "r36", "cmd": "group.participants"}
+< {"@": "r36", "ok": false, "error": {"code": "td", "message": "400 CHAT_ADMIN_REQUIRED"}}
+# pfail banChatMember 1 400 USER_PRIVACY_RESTRICTED
+> {"chat": "-1000000006200", "jid": "6003", "action": "remove", "@": "r37", "cmd": "group.participants"}
+< {"@": "r37", "ok": false, "error": {"code": "refused", "message": "403"}}
+# pfail setChatMemberStatus 1 400 USER_ALREADY_PARTICIPANT
+> {"chat": "-1000000006200", "jid": "6003", "action": "promote", "@": "r38", "cmd": "group.participants"}
+< {"@": "r38", "ok": false, "error": {"code": "refused", "message": "409"}}
+# pfail setChatMemberStatus 1 400 USER_NOT_PARTICIPANT
+> {"chat": "-1000000006200", "jid": "6003", "action": "demote", "@": "r39", "cmd": "group.participants"}
+< {"@": "r39", "ok": false, "error": {"code": "td", "message": "400 USER_NOT_PARTICIPANT"}}
+> {"@": "r40", "cmd": "group.create"}
+< {"@": "r40", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"name": "x", "@": "r41", "cmd": "group.create"}
+< {"@": "r41", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"participants": [], "@": "r42", "cmd": "group.create"}
+< {"@": "r42", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"name": 1, "participants": [], "@": "r43", "cmd": "group.create"}
+< {"@": "r43", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"name": "x", "participants": "6001", "@": "r44", "cmd": "group.create"}
+< {"@": "r44", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"name": "x", "participants": [6001], "@": "r45", "cmd": "group.create"}
+< {"@": "r45", "ok": false, "error": {"code": "bad_request", "message": "participants are strings with user ids"}}
+> {"name": "x", "participants": ["z"], "@": "r46", "cmd": "group.create"}
+< {"@": "r46", "ok": false, "error": {"code": "bad_request", "message": "participants are strings with user ids"}}
+> {"name": "x", "participants": ["0"], "@": "r47", "cmd": "group.create"}
+< {"@": "r47", "ok": false, "error": {"code": "bad_request", "message": "participants are strings with user ids"}}
+> {"name": "x", "participants": ["-4"], "@": "r48", "cmd": "group.create"}
+< {"@": "r48", "ok": false, "error": {"code": "bad_request", "message": "participants are strings with user ids"}}
+> {"name": " \t\n", "participants": [], "@": "r49", "cmd": "group.create"}
+< {"@": "r49", "ok": false, "error": {"code": "bad_request", "message": "name must not be empty"}}
+> {"name": "", "participants": ["6001"], "@": "r50", "cmd": "group.create"}
+< {"@": "r50", "ok": false, "error": {"code": "bad_request", "message": "name must not be empty"}}
+> {"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "participants": ["6001"], "@": "r51", "cmd": "group.create"}
+< {"@": "r51", "ok": false, "error": {"code": "name_too_long", "message": "a group name holds at most 128 characters"}}
+> <841 bytes>
+< {"@": "r52", "ok": false, "error": {"code": "name_too_long", "message": "a group name holds at most 128 characters"}}
+> {"name": "  Trip  ", "participants": ["6001", "6002"], "@": "r53", "cmd": "group.create"}
+< {"ev": "chats", "jids": ["-6900"]}
+< {"ev": "msgs", "chat": "-6900", "ids": ["900"]}
+< {"@": "r53", "ok": true, "result": {"jid": "-6900", "refused": 0}}
+> <849 bytes>
+< {"ev": "chats", "jids": ["-6901"]}
+< {"ev": "msgs", "chat": "-6901", "ids": ["901"]}
+< {"@": "r54", "ok": true, "result": {"jid": "-6901", "refused": 1}}
+> {"name": "\ud83d\ude00 emoji", "participants": [], "@": "r55", "cmd": "group.create"}
+< {"ev": "chats", "jids": ["-6902"]}
+< {"ev": "msgs", "chat": "-6902", "ids": ["902"]}
+< {"@": "r55", "ok": true, "result": {"jid": "-6902", "refused": 0}}
+# pfail createNewBasicGroupChat 1 400 USERS_TOO_FEW
+> {"name": "Few", "participants": ["6001"], "@": "r56", "cmd": "group.create"}
+< {"@": "r56", "ok": false, "error": {"code": "td", "message": "400 USERS_TOO_FEW"}}
+> {"chat": "-6100", "options": ["a", "b"], "@": "r57", "cmd": "poll.create"}
+< {"@": "r57", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
+> {"chat": "-6100", "question": "", "options": ["a", "b"], "@": "r58", "cmd": "poll.create"}
+< {"@": "r58", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
+> {"chat": "-6100", "question": "q", "@": "r59", "cmd": "poll.create"}
+< {"@": "r59", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
+> {"chat": "-6100", "question": "q", "options": "ab", "@": "r60", "cmd": "poll.create"}
+< {"@": "r60", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
+> {"chat": "-6100", "question": "q", "options": ["a"], "@": "r61", "cmd": "poll.create"}
+< {"@": "r61", "ok": false, "error": {"code": "bad_request", "message": "options holds 2 to 12 strings"}}
+> {"chat": "-6100", "question": "q", "options": ["a", ""], "@": "r62", "cmd": "poll.create"}
+< {"@": "r62", "ok": false, "error": {"code": "bad_request", "message": "options are strings that are not empty"}}
+> {"chat": "-6100", "question": "q", "options": ["a", 2], "@": "r63", "cmd": "poll.create"}
+< {"@": "r63", "ok": false, "error": {"code": "bad_request", "message": "options are strings that are not empty"}}
+> {"chat": "-6100", "question": "q", "options": ["o0", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "o9", "o10", "o11", "o12"], "@": "r64", "cmd": "poll.create"}
+< {"@": "r64", "ok": false, "error": {"code": "bad_request", "message": "options holds 2 to 12 strings"}}
+> {"chat": "-6100", "question": "Lunch?", "options": ["Pizza", "Pasta"], "multiple": "yes", "@": "r65", "cmd": "poll.create"}
+< {"@": "r65", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
+> {"chat": "-6100", "question": "Lunch?", "options": ["Pizza", "Pasta"], "topic": 0, "@": "r66", "cmd": "poll.create"}
+< {"@": "r66", "ok": false, "error": {"code": "bad_request", "message": "topic is a whole number, 1 or more"}}
+> {"chat": "-6100", "question": "Lunch?", "options": ["Pizza", "Pasta"], "thread": "x", "@": "r67", "cmd": "poll.create"}
+< {"@": "r67", "ok": false, "error": {"code": "bad_request", "message": "thread is a string with a message id"}}
+> {"chat": "-6100", "question": "Lunch?", "options": ["Pizza", "Pasta"], "topic": 2, "thread": "9", "@": "r68", "cmd": "poll.create"}
+< {"@": "r68", "ok": false, "error": {"code": "bad_request", "message": "topic and thread can't both be given"}}
+> {"chat": "999999", "question": "Lunch?", "options": ["Pizza", "Pasta"], "@": "r69", "cmd": "poll.create"}
+< {"@": "r69", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"chat": "-6100", "question": "Lunch?", "options": ["Pizza", "Pasta"], "@": "r70", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "-6100", "ids": ["7000"]}
+< {"@": "r70", "ok": true, "result": {"id": "7000"}}
+> {"chat": "-6100", "multiple": true, "question": "Many?", "options": ["o0", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "o9", "o10", "o11"], "@": "r71", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "-6100", "ids": ["7000"]}
+< {"@": "r71", "ok": true, "result": {"id": "7000"}}
+> {"chat": "-1000000006200", "topic": 3, "question": "Lunch?", "options": ["Pizza", "Pasta"], "@": "r72", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "-1000000006200", "ids": ["7000"]}
+< {"@": "r72", "ok": true, "result": {"id": "7000"}}
+> {"chat": "-1000000006300", "thread": "77", "question": "Lunch?", "options": ["Pizza", "Pasta"], "@": "r73", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "-1000000006300", "ids": ["7000"]}
+< {"@": "r73", "ok": true, "result": {"id": "7000"}}
+> {"chat": "6004", "multiple": false, "question": "Lunch?", "options": ["Pizza", "Pasta"], "@": "r74", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "6004", "ids": ["7000"]}
+< {"@": "r74", "ok": true, "result": {"id": "7000"}}
+> {"@": "r75", "cmd": "invite.info"}
+< {"@": "r75", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
+> {"@": "r76", "cmd": "invite.accept"}
+< {"@": "r76", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
+> {"url": "", "@": "r77", "cmd": "invite.info"}
+< {"@": "r77", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
+> {"code": "", "@": "r78", "cmd": "invite.accept"}
+< {"@": "r78", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
+> {"url": 1, "@": "r79", "cmd": "invite.info"}
+< {"@": "r79", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
+> {"code": 1, "@": "r80", "cmd": "invite.accept"}
+< {"@": "r80", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
+> {"url": "https://t.me/+member", "@": "r81", "cmd": "invite.info"}
+< {"@": "r81", "ok": true, "result": {"member": true, "jid": "-6100"}}
+> {"url": "https://t.me/joinchat/newgroup", "@": "r82", "cmd": "invite.info"}
+< {"@": "r82", "ok": true, "result": {"member": false, "jid": "", "kind": "group", "code": "https://t.me/joinchat/newgroup", "name": "Invited group", "count": 7}}
+> {"url": "https://t.me/+newsuper", "@": "r83", "cmd": "invite.info"}
+< {"@": "r83", "ok": true, "result": {"member": false, "jid": "", "kind": "group", "code": "https://t.me/+newsuper", "name": "Invited group", "count": 4000}}
+> {"url": "https://t.me/+newchan", "@": "r84", "cmd": "invite.info"}
+< {"@": "r84", "ok": true, "result": {"member": false, "jid": "", "kind": "channel", "code": "https://t.me/+newchan", "name": "Invited channel", "count": 1234}}
+> {"url": "https://t.me/+preview", "@": "r85", "cmd": "invite.info"}
+< {"@": "r85", "ok": true, "result": {"member": false, "jid": "-1000000006501", "kind": "channel", "code": "https://t.me/+preview", "name": "Public channel", "count": 99}}
+> {"url": "https://t.me/+expired", "@": "r86", "cmd": "invite.info"}
+< {"@": "r86", "ok": false, "error": {"code": "invite_invalid", "message": "400 INVITE_HASH_EXPIRED"}}
+> {"url": "https://t.me/+invalid", "@": "r87", "cmd": "invite.info"}
+< {"@": "r87", "ok": false, "error": {"code": "invite_invalid", "message": "400 INVITE_HASH_INVALID"}}
+> {"url": "https://t.me/+empty", "@": "r88", "cmd": "invite.info"}
+< {"@": "r88", "ok": false, "error": {"code": "invite_invalid", "message": "400 INVITE_HASH_EMPTY"}}
+> {"url": "some text", "@": "r89", "cmd": "invite.info"}
+< {"@": "r89", "ok": false, "error": {"code": "invite_invalid", "message": "400 Wrong invite link"}}
+> {"url": "https://t.me/+boom", "@": "r90", "cmd": "invite.info"}
+< {"@": "r90", "ok": false, "error": {"code": "td", "message": "500 Telegram is down"}}
+> {"code": "https://t.me/+joinok", "kind": "group", "jid": "", "name": "x", "@": "r91", "cmd": "invite.accept"}
+< {"ev": "chats", "jids": ["-1000000006600"]}
+< {"ev": "msgs", "chat": "-1000000006600", "ids": ["951"]}
+< {"@": "r91", "ok": true, "result": {"jid": "-1000000006600"}}
+> {"code": "https://t.me/+request", "kind": "group", "jid": "", "name": "x", "@": "r92", "cmd": "invite.accept"}
+< {"@": "r92", "ok": false, "error": {"code": "request_sent", "message": "an admin has to let the request in"}}
+> {"code": "https://t.me/+declined", "kind": "group", "jid": "", "name": "x", "@": "r93", "cmd": "invite.accept"}
+< {"@": "r93", "ok": false, "error": {"code": "invite_not_allowed", "message": "the link doesn't let this account in"}}
+> {"code": "https://t.me/+guard", "kind": "group", "jid": "", "name": "x", "@": "r94", "cmd": "invite.accept"}
+< {"@": "r94", "ok": false, "error": {"code": "invite_not_allowed", "message": "the link doesn't let this account in"}}
+> {"code": "https://t.me/+expired", "kind": "group", "jid": "", "name": "x", "@": "r95", "cmd": "invite.accept"}
+< {"@": "r95", "ok": false, "error": {"code": "invite_invalid", "message": "400 INVITE_HASH_EXPIRED"}}
+> {"code": "https://t.me/+banned", "kind": "group", "jid": "", "name": "x", "@": "r96", "cmd": "invite.accept"}
+< {"@": "r96", "ok": false, "error": {"code": "invite_not_allowed", "message": "400 USER_BANNED_IN_CHANNEL"}}
+> {"code": "https://t.me/+private", "kind": "group", "jid": "", "name": "x", "@": "r97", "cmd": "invite.accept"}
+< {"@": "r97", "ok": false, "error": {"code": "invite_not_allowed", "message": "403 CHANNEL_PRIVATE"}}
+> {"code": "https://t.me/+toomany", "kind": "group", "jid": "", "name": "x", "@": "r98", "cmd": "invite.accept"}
+< {"@": "r98", "ok": false, "error": {"code": "td", "message": "400 CHANNELS_TOO_MUCH"}}
+> {"@": "r99", "cmd": "link.open"}
+< {"@": "r99", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
+> {"url": "", "@": "r100", "cmd": "link.open"}
+< {"@": "r100", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
+> {"url": 3, "@": "r101", "cmd": "link.open"}
+< {"@": "r101", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
+> {"url": "https://example.com/page", "@": "r102", "cmd": "link.open"}
+< {"@": "r102", "ok": true, "result": {"open": "browser"}}
+> {"url": "https://t.me/botty_bot?start=go", "@": "r103", "cmd": "link.open"}
+< {"@": "r103", "ok": true, "result": {"open": "browser"}}
+> {"url": "https://t.me/addstickers/Pack", "@": "r104", "cmd": "link.open"}
+< {"@": "r104", "ok": true, "result": {"open": "browser"}}
+> {"url": "https://t.me/c/999/1", "@": "r105", "cmd": "link.open"}
+< {"@": "r105", "ok": true, "result": {"open": "browser"}}
+> {"url": "https://t.me/+member", "@": "r106", "cmd": "link.open"}
+< {"@": "r106", "ok": true, "result": {"member": true, "jid": "-6100"}}
+> {"url": "t.me/joinchat/newgroup", "@": "r107", "cmd": "link.open"}
+< {"@": "r107", "ok": true, "result": {"member": false, "jid": "", "kind": "group", "code": "https://t.me/+newgroup", "name": "Invited group", "count": 7}}
+> {"url": "tg:join?invite=newchan", "@": "r108", "cmd": "link.open"}
+< {"@": "r108", "ok": true, "result": {"member": false, "jid": "", "kind": "channel", "code": "https://t.me/+newchan", "name": "Invited channel", "count": 1234}}
+> {"url": "https://t.me/dora_d", "@": "r109", "cmd": "link.open"}
+< {"@": "r109", "ok": true, "result": {"person": "6001", "name": "Dora Dunn"}}
+> {"url": "https://telegram.me/botty_bot", "@": "r110", "cmd": "link.open"}
+< {"@": "r110", "ok": true, "result": {"person": "6004", "name": "Botty"}}
+> {"url": "https://telegram.dog/supergrp", "@": "r111", "cmd": "link.open"}
+< {"@": "r111", "ok": true, "result": {"member": true, "jid": "-1000000006200", "msg": ""}}
+> {"url": "tg://resolve?domain=newswire", "@": "r112", "cmd": "link.open"}
+< {"@": "r112", "ok": true, "result": {"member": true, "jid": "-1000000006300", "msg": ""}}
+> {"url": "https://t.me/famgroup", "@": "r113", "cmd": "link.open"}
+< {"@": "r113", "ok": true, "result": {"member": false, "join": "-1000000006500", "kind": "group", "name": "Family public", "count": 321}}
+> {"url": "https://t.me/pubchan", "@": "r114", "cmd": "link.open"}
+< {"@": "r114", "ok": true, "result": {"member": false, "join": "-1000000006501", "kind": "channel", "name": "Public channel", "count": 99}}
+> {"url": "https://t.me/nocount", "@": "r115", "cmd": "link.open"}
+< {"@": "r115", "ok": true, "result": {"member": false, "join": "-1000000006502", "kind": "group", "name": "Count unknown", "count": 0}}
+> {"url": "https://t.me/oldclub", "@": "r116", "cmd": "link.open"}
+< {"@": "r116", "ok": true, "result": {"member": false, "join": "-6102", "kind": "group", "name": "Old club", "count": 0}}
+> {"url": "https://t.me/supergrp/12", "@": "r117", "cmd": "link.open"}
+< {"@": "r117", "ok": true, "result": {"member": true, "jid": "-1000000006200", "msg": "12"}}
+> {"url": "https://t.me/newswire/45", "@": "r118", "cmd": "link.open"}
+< {"@": "r118", "ok": true, "result": {"member": true, "jid": "-1000000006300", "msg": "45"}}
+> {"url": "https://t.me/newswire/0", "@": "r119", "cmd": "link.open"}
+< {"@": "r119", "ok": true, "result": {"member": true, "jid": "-1000000006300", "msg": ""}}
+> {"url": "https://t.me/famgroup/3", "@": "r120", "cmd": "link.open"}
+< {"@": "r120", "ok": true, "result": {"member": false, "join": "-1000000006500", "kind": "group", "name": "Family public", "count": 321}}
+> {"url": "https://t.me/dora_d/4", "@": "r121", "cmd": "link.open"}
+< {"@": "r121", "ok": true, "result": {"person": "6001", "name": "Dora Dunn"}}
+> {"url": "https://t.me/nobody_here", "@": "r122", "cmd": "link.open"}
+< {"@": "r122", "ok": false, "error": {"code": "link_invalid", "message": "404 USERNAME_NOT_OCCUPIED"}}
+> {"url": "https://t.me/bad_name", "@": "r123", "cmd": "link.open"}
+< {"@": "r123", "ok": false, "error": {"code": "link_invalid", "message": "406 USERNAME_INVALID"}}
+> {"url": "https://t.me/odd400", "@": "r124", "cmd": "link.open"}
+< {"@": "r124", "ok": false, "error": {"code": "link_invalid", "message": "400 Something else"}}
+> {"url": "https://t.me/nochat/9", "@": "r125", "cmd": "link.open"}
+< {"@": "r125", "ok": false, "error": {"code": "link_invalid", "message": "400 USERNAME_NOT_OCCUPIED"}}
+> {"url": "https://t.me/flood", "@": "r126", "cmd": "link.open"}
+< {"@": "r126", "ok": false, "error": {"code": "td", "message": "429 Too Many Requests: retry after 5"}}
+> {"url": "https://t.me/flood/1", "@": "r127", "cmd": "link.open"}
+< {"@": "r127", "ok": false, "error": {"code": "td", "message": "500 Telegram is down"}}
+> {"url": "https://t.me/ghost/5", "@": "r128", "cmd": "link.open"}
+< {"@": "r128", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"url": "https://t.me/+expired", "@": "r129", "cmd": "link.open"}
+< {"@": "r129", "ok": false, "error": {"code": "invite_invalid", "message": "400 INVITE_HASH_EXPIRED"}}
+> {"@": "r130", "cmd": "group.join"}
+< {"@": "r130", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "-1000000006500", "@": "r131", "cmd": "group.join"}
+< {"ev": "chats", "jids": ["-1000000006500"]}
+< {"@": "r131", "ok": true, "result": {"jid": "-1000000006500"}}
+> {"chat": "-1000000006501", "@": "r132", "cmd": "group.join"}
+< {"ev": "chats", "jids": ["-1000000006501"]}
+< {"@": "r132", "ok": true, "result": {"jid": "-1000000006501"}}
+> {"chat": "-1000000006510", "@": "r133", "cmd": "group.join"}
+< {"@": "r133", "ok": false, "error": {"code": "request_sent", "message": "400 INVITE_REQUEST_SENT"}}
+> {"chat": "-1000000006514", "@": "r134", "cmd": "group.join"}
+< {"@": "r134", "ok": false, "error": {"code": "request_sent", "message": "an admin has to let the request in"}}
+> {"chat": "-1000000006511", "@": "r135", "cmd": "group.join"}
+< {"@": "r135", "ok": false, "error": {"code": "invite_not_allowed", "message": "403 CHANNEL_PRIVATE"}}
+> {"chat": "-1000000006512", "@": "r136", "cmd": "group.join"}
+< {"@": "r136", "ok": false, "error": {"code": "invite_not_allowed", "message": "403 USER_BANNED_IN_CHANNEL"}}
+> {"chat": "-1000000006513", "@": "r137", "cmd": "group.join"}
+< {"@": "r137", "ok": false, "error": {"code": "invite_not_allowed", "message": "400 CHANNELS_TOO_MUCH"}}
+> {"chat": "-1000000006515", "@": "r138", "cmd": "group.join"}
+< {"@": "r138", "ok": false, "error": {"code": "invite_not_allowed", "message": "the link doesn't let this account in"}}
+# pfail joinChat 1 500 JOIN_FAILED
+> {"chat": "-1000000006502", "@": "r139", "cmd": "group.join"}
+< {"@": "r139", "ok": false, "error": {"code": "td", "message": "500 JOIN_FAILED"}}
+> {"@": "r140", "cmd": "secret.start"}
+< {"@": "r140", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"user": 6003, "@": "r141", "cmd": "secret.start"}
+< {"@": "r141", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"user": "x", "@": "r142", "cmd": "secret.start"}
+< {"@": "r142", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"user": "0", "@": "r143", "cmd": "secret.start"}
+< {"@": "r143", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"user": "-5", "@": "r144", "cmd": "secret.start"}
+< {"@": "r144", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"chat": 6001, "@": "r145", "cmd": "secret.start"}
+< {"@": "r145", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"chat": "x", "@": "r146", "cmd": "secret.start"}
+< {"@": "r146", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"chat": "6001", "user": 7, "@": "r147", "cmd": "secret.start"}
+< {"@": "r147", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"chat": "-6100", "@": "r148", "cmd": "secret.start"}
+< {"@": "r148", "ok": false, "error": {"code": "bad_chat", "message": "not a chat with a person"}}
+> {"chat": "999999", "@": "r149", "cmd": "secret.start"}
+< {"@": "r149", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"user": "6003", "@": "r150", "cmd": "secret.start"}
+< {"ev": "chats", "jids": ["-2000000006402"]}
+< {"ev": "msgs", "chat": "-2000000006402", "ids": ["660"]}
+< {"@": "r150", "ok": true, "result": {"jid": "-2000000006402"}}
+> {"chat": "6001", "@": "r151", "cmd": "secret.start"}
+< {"ev": "chats", "jids": ["-2000000006403"]}
+< {"ev": "msgs", "chat": "-2000000006403", "ids": ["661"]}
+< {"@": "r151", "ok": true, "result": {"jid": "-2000000006403"}}
+> {"chat": "-2000000006400", "@": "r152", "cmd": "secret.start"}
+< {"ev": "chats", "jids": ["-2000000006404"]}
+< {"ev": "msgs", "chat": "-2000000006404", "ids": ["662"]}
+< {"@": "r152", "ok": true, "result": {"jid": "-2000000006404"}}
+> {"user": "6004", "chat": "6001", "@": "r153", "cmd": "secret.start"}
+< {"ev": "chats", "jids": ["-2000000006405"]}
+< {"ev": "msgs", "chat": "-2000000006405", "ids": ["663"]}
+< {"@": "r153", "ok": true, "result": {"jid": "-2000000006405"}}
+> {"user": "6980", "@": "r154", "cmd": "secret.start"}
+< {"@": "r154", "ok": false, "error": {"code": "bad_request", "message": "400 User not found"}}
+> {"user": "6981", "@": "r155", "cmd": "secret.start"}
+< {"@": "r155", "ok": false, "error": {"code": "bad_request", "message": "400 Have no access to the user"}}
+> {"user": "6982", "@": "r156", "cmd": "secret.start"}
+< {"@": "r156", "ok": false, "error": {"code": "bad_request", "message": "400 Can't create secret chat with the user"}}
+> {"user": "123456789012345", "@": "r157", "cmd": "secret.start"}
+< {"@": "r157", "ok": false, "error": {"code": "bad_request", "message": "400 Can't create secret chat with the user"}}
+> {"user": "6983", "@": "r158", "cmd": "secret.start"}
+< {"@": "r158", "ok": false, "error": {"code": "td", "message": "500 Internal Server Error"}}
+> {"chat": "-2000000006400", "@": "r159", "cmd": "chat.ttl"}
+< {"@": "r159", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, a whole number of seconds, 0 for off"}}
+> {"chat": "-2000000006400", "secs": "5", "@": "r160", "cmd": "chat.ttl"}
+< {"@": "r160", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, a whole number of seconds, 0 for off"}}
+> {"chat": "-2000000006400", "secs": -1, "@": "r161", "cmd": "chat.ttl"}
+< {"@": "r161", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, a whole number of seconds, 0 for off"}}
+> {"chat": "-2000000006400", "secs": 1.5, "@": "r162", "cmd": "chat.ttl"}
+< {"@": "r162", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, a whole number of seconds, 0 for off"}}
+> {"chat": "-2000000006400", "secs": 1e+30, "@": "r163", "cmd": "chat.ttl"}
+< {"@": "r163", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, a whole number of seconds, 0 for off"}}
+> {"chat": "-2000000006400", "secs": null, "@": "r164", "cmd": "chat.ttl"}
+< {"@": "r164", "ok": false, "error": {"code": "bad_request", "message": "need the field secs, a whole number of seconds, 0 for off"}}
+> {"secs": 5, "@": "r165", "cmd": "chat.ttl"}
+< {"@": "r165", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "999999", "secs": 5, "@": "r166", "cmd": "chat.ttl"}
+< {"@": "r166", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
+> {"chat": "-2000000006400", "secs": 5, "@": "r167", "cmd": "chat.ttl"}
+< {"@": "r167", "ok": true}
+> {"chat": "-2000000006400", "secs": 604800, "@": "r168", "cmd": "chat.ttl"}
+< {"@": "r168", "ok": true}
+> {"chat": "-2000000006400", "secs": 0, "@": "r169", "cmd": "chat.ttl"}
+< {"@": "r169", "ok": true}
+> {"chat": "-2000000006400", "secs": 604801, "@": "r170", "cmd": "chat.ttl"}
+< {"@": "r170", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 to 604800 in a secret chat"}}
+> {"chat": "-6100", "secs": 86400, "@": "r171", "cmd": "chat.ttl"}
+< {"@": "r171", "ok": true}
+> {"chat": "-6100", "secs": 0, "@": "r172", "cmd": "chat.ttl"}
+< {"@": "r172", "ok": true}
+> {"chat": "-6100", "secs": 31536000, "@": "r173", "cmd": "chat.ttl"}
+< {"@": "r173", "ok": true}
+> {"chat": "-6100", "secs": 3600, "@": "r174", "cmd": "chat.ttl"}
+< {"@": "r174", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "-6100", "secs": 86401, "@": "r175", "cmd": "chat.ttl"}
+< {"@": "r175", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "-6100", "secs": 31622400, "@": "r176", "cmd": "chat.ttl"}
+< {"@": "r176", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "6001", "secs": 86400, "@": "r177", "cmd": "chat.ttl"}
+< {"@": "r177", "ok": true}
+> {"chat": "6001", "secs": 0, "@": "r178", "cmd": "chat.ttl"}
+< {"@": "r178", "ok": true}
+> {"chat": "6001", "secs": 31536000, "@": "r179", "cmd": "chat.ttl"}
+< {"@": "r179", "ok": true}
+> {"chat": "6001", "secs": 3600, "@": "r180", "cmd": "chat.ttl"}
+< {"@": "r180", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "6001", "secs": 86401, "@": "r181", "cmd": "chat.ttl"}
+< {"@": "r181", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "6001", "secs": 31622400, "@": "r182", "cmd": "chat.ttl"}
+< {"@": "r182", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "-1000000006300", "secs": 86400, "@": "r183", "cmd": "chat.ttl"}
+< {"@": "r183", "ok": true}
+> {"chat": "-1000000006300", "secs": 0, "@": "r184", "cmd": "chat.ttl"}
+< {"@": "r184", "ok": true}
+> {"chat": "-1000000006300", "secs": 31536000, "@": "r185", "cmd": "chat.ttl"}
+< {"@": "r185", "ok": true}
+> {"chat": "-1000000006300", "secs": 3600, "@": "r186", "cmd": "chat.ttl"}
+< {"@": "r186", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "-1000000006300", "secs": 86401, "@": "r187", "cmd": "chat.ttl"}
+< {"@": "r187", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+> {"chat": "-1000000006300", "secs": 31622400, "@": "r188", "cmd": "chat.ttl"}
+< {"@": "r188", "ok": false, "error": {"code": "bad_request", "message": "secs is 0 or a whole number of days, up to 365"}}
+# pfail setChatMessageAutoDeleteTime 1 400 TTL_FAILED
+> {"chat": "-6100", "secs": 86400, "@": "r189", "cmd": "chat.ttl"}
+< {"@": "r189", "ok": false, "error": {"code": "td", "message": "400 TTL_FAILED"}}
+> {"@": "r190", "cmd": "chat.pinOrder"}
+< {"@": "r190", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of chat ids"}}
+> {"ids": "6001", "@": "r191", "cmd": "chat.pinOrder"}
+< {"@": "r191", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of chat ids"}}
+> {"ids": [6001], "@": "r192", "cmd": "chat.pinOrder"}
+< {"@": "r192", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with chat ids"}}
+> {"ids": ["x"], "@": "r193", "cmd": "chat.pinOrder"}
+< {"@": "r193", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with chat ids"}}
+> {"ids": [], "@": "r194", "cmd": "chat.pinOrder"}
+< {"@": "r194", "ok": false, "error": {"code": "bad_request", "message": "ids holds at least one chat"}}
+> {"ids": ["6001", "-6100", "999999"], "@": "r195", "cmd": "chat.pinOrder"}
+< {"@": "r195", "ok": true}
+< {"ev": "chats", "jids": ["6001", "-6100"]}
+# pfail setPinnedChats 1 400 PIN_FAILED
+> {"ids": ["6001"], "@": "r196", "cmd": "chat.pinOrder"}
+< {"@": "r196", "ok": false, "error": {"code": "td", "message": "400 PIN_FAILED"}}
+> {"@": "r197", "cmd": "chat.readAll"}
+< {"@": "r197", "ok": true}
+# pfail readChatList 1 400 READ_FAILED
+> {"@": "r198", "cmd": "chat.readAll"}
+< {"@": "r198", "ok": false, "error": {"code": "td", "message": "400 READ_FAILED"}}
+# pfail readChatList 2 400 READ_ARCHIVE_FAILED
+> {"@": "r199", "cmd": "chat.readAll"}
+< {"@": "r199", "ok": false, "error": {"code": "td", "message": "400 READ_ARCHIVE_FAILED"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getChat { chat_id = -6100 }
+createPrivateChat { user_id = 999999 force = true }
+createPrivateChat { user_id = 6001 force = true }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6001 } block_list = blockListMain { } }
+createPrivateChat { user_id = 6001 force = true }
+getUser { user_id = 6001 }
+downloadFile { file_id = 6201 priority = 16 offset = 0 limit = 0 synchronous = true }
+getUserFullInfo { user_id = 6001 }
+getGroupsInCommon { user_id = 6001 offset_chat_id = 0 limit = 100 }
+createPrivateChat { user_id = 6001 force = true }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6001 } block_list = null }
+createPrivateChat { user_id = 6001 force = true }
+getUser { user_id = 6001 }
+getUserFullInfo { user_id = 6001 }
+getGroupsInCommon { user_id = 6001 offset_chat_id = 0 limit = 100 }
+getChat { chat_id = -2000000006400 }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6001 } block_list = blockListMain { } }
+createPrivateChat { user_id = 6003 force = true }
+setMessageSenderBlockList { sender_id = messageSenderUser { user_id = 6003 } block_list = blockListMain { } }
+createPrivateChat { user_id = 6001 force = true }
+getChat { chat_id = -1000000006300 }
+createPrivateChat { user_id = 999999 force = true }
+getChat { chat_id = -6100 }
+addChatMember { chat_id = -6100 user_id = 6003 forward_limit = 100 }
+getChat { chat_id = -6100 }
+banChatMember { chat_id = -6100 member_id = messageSenderUser { user_id = 6003 } banned_until_date = 0 revoke_messages = false }
+getChat { chat_id = -6100 }
+setChatMemberStatus { chat_id = -6100 member_id = messageSenderUser { user_id = 6003 } status = chatMemberStatusAdministrator { can_be_edited = true rights = chatAdministratorRights { can_manage_chat = false can_change_info = true can_post_messages = false can_edit_messages = false can_delete_messages = true can_invite_users = true can_restrict_members = true can_pin_messages = true can_manage_topics = true can_promote_members = false can_manage_video_chats = true can_post_stories = false can_edit_stories = false can_delete_stories = false can_manage_direct_messages = false can_manage_tags = false can_send_welcome_messages = false is_anonymous = false } } }
+getChat { chat_id = -6100 }
+setChatMemberStatus { chat_id = -6100 member_id = messageSenderUser { user_id = 6003 } status = chatMemberStatusMember { member_until_date = 0 } }
+getChat { chat_id = -1000000006200 }
+addChatMember { chat_id = -1000000006200 user_id = 6003 forward_limit = 100 }
+getChat { chat_id = -1000000006200 }
+banChatMember { chat_id = -1000000006200 member_id = messageSenderUser { user_id = 6003 } banned_until_date = 0 revoke_messages = false }
+getChat { chat_id = -1000000006200 }
+setChatMemberStatus { chat_id = -1000000006200 member_id = messageSenderUser { user_id = 6003 } status = chatMemberStatusAdministrator { can_be_edited = true rights = chatAdministratorRights { can_manage_chat = false can_change_info = true can_post_messages = false can_edit_messages = false can_delete_messages = true can_invite_users = true can_restrict_members = true can_pin_messages = true can_manage_topics = true can_promote_members = false can_manage_video_chats = true can_post_stories = false can_edit_stories = false can_delete_stories = false can_manage_direct_messages = false can_manage_tags = false can_send_welcome_messages = false is_anonymous = false } } }
+getChat { chat_id = -1000000006200 }
+setChatMemberStatus { chat_id = -1000000006200 member_id = messageSenderUser { user_id = 6003 } status = chatMemberStatusMember { member_until_date = 0 } }
+getChat { chat_id = -6100 }
+addChatMember { chat_id = -6100 user_id = 6008 forward_limit = 100 }
+getChat { chat_id = -6100 }
+addChatMember { chat_id = -6100 user_id = 6003 forward_limit = 100 }
+getChat { chat_id = -6100 }
+addChatMember { chat_id = -6100 user_id = 6003 forward_limit = 100 }
+getChat { chat_id = -6100 }
+addChatMember { chat_id = -6100 user_id = 6003 forward_limit = 100 }
+getChat { chat_id = -1000000006200 }
+banChatMember { chat_id = -1000000006200 member_id = messageSenderUser { user_id = 6003 } banned_until_date = 0 revoke_messages = false }
+getChat { chat_id = -1000000006200 }
+setChatMemberStatus { chat_id = -1000000006200 member_id = messageSenderUser { user_id = 6003 } status = chatMemberStatusAdministrator { can_be_edited = true rights = chatAdministratorRights { can_manage_chat = false can_change_info = true can_post_messages = false can_edit_messages = false can_delete_messages = true can_invite_users = true can_restrict_members = true can_pin_messages = true can_manage_topics = true can_promote_members = false can_manage_video_chats = true can_post_stories = false can_edit_stories = false can_delete_stories = false can_manage_direct_messages = false can_manage_tags = false can_send_welcome_messages = false is_anonymous = false } } }
+getChat { chat_id = -1000000006200 }
+setChatMemberStatus { chat_id = -1000000006200 member_id = messageSenderUser { user_id = 6003 } status = chatMemberStatusMember { member_until_date = 0 } }
+createNewBasicGroupChat { user_ids = vector[2] { 6001 6002 } title = "Trip" message_auto_delete_time = 0 }
+createNewBasicGroupChat { user_ids = vector[2] { 6008 6003 } title = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" message_auto_delete_time = 0 }
+createNewBasicGroupChat { user_ids = vector[0] { } title = "😀 emoji" message_auto_delete_time = 0 }
+createNewBasicGroupChat { user_ids = vector[1] { 6001 } title = "Few" message_auto_delete_time = 0 }
+createPrivateChat { user_id = 999999 force = true }
+getChat { chat_id = -6100 }
+sendMessage { chat_id = -6100 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Lunch?" entities = vector[0] { } } options = vector[2] { inputPollOption { text = formattedText { text = "Pizza" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Pasta" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = true allows_multiple_answers = false allows_revoting = true members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeRegular { allow_adding_options = false } open_period = 0 close_date = 0 is_closed = false } }
+getChat { chat_id = -6100 }
+sendMessage { chat_id = -6100 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Many?" entities = vector[0] { } } options = vector[12] { inputPollOption { text = formattedText { text = "o0" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o1" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o2" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o3" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o4" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o5" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o6" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o7" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o8" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o9" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o10" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "o11" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = true allows_multiple_answers = true allows_revoting = true members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeRegular { allow_adding_options = false } open_period = 0 close_date = 0 is_closed = false } }
+getChat { chat_id = -1000000006200 }
+sendMessage { chat_id = -1000000006200 topic_id = messageTopicForum { forum_topic_id = 3 } reply_to = null options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Lunch?" entities = vector[0] { } } options = vector[2] { inputPollOption { text = formattedText { text = "Pizza" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Pasta" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = true allows_multiple_answers = false allows_revoting = true members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeRegular { allow_adding_options = false } open_period = 0 close_date = 0 is_closed = false } }
+getChat { chat_id = -1000000006300 }
+sendMessage { chat_id = -1000000006300 topic_id = messageTopicThread { message_thread_id = 77 } reply_to = null options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Lunch?" entities = vector[0] { } } options = vector[2] { inputPollOption { text = formattedText { text = "Pizza" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Pasta" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = true allows_multiple_answers = false allows_revoting = true members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeRegular { allow_adding_options = false } open_period = 0 close_date = 0 is_closed = false } }
+createPrivateChat { user_id = 6004 force = true }
+sendMessage { chat_id = 6004 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Lunch?" entities = vector[0] { } } options = vector[2] { inputPollOption { text = formattedText { text = "Pizza" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Pasta" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = false allows_multiple_answers = false allows_revoting = true members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeRegular { allow_adding_options = false } open_period = 0 close_date = 0 is_closed = false } }
+checkChatInviteLink { invite_link = "https://t.me/+member" }
+checkChatInviteLink { invite_link = "https://t.me/joinchat/newgroup" }
+checkChatInviteLink { invite_link = "https://t.me/+newsuper" }
+checkChatInviteLink { invite_link = "https://t.me/+newchan" }
+checkChatInviteLink { invite_link = "https://t.me/+preview" }
+checkChatInviteLink { invite_link = "https://t.me/+expired" }
+checkChatInviteLink { invite_link = "https://t.me/+invalid" }
+checkChatInviteLink { invite_link = "https://t.me/+empty" }
+checkChatInviteLink { invite_link = "some text" }
+checkChatInviteLink { invite_link = "https://t.me/+boom" }
+joinChatByInviteLink { invite_link = "https://t.me/+joinok" }
+joinChatByInviteLink { invite_link = "https://t.me/+request" }
+joinChatByInviteLink { invite_link = "https://t.me/+declined" }
+joinChatByInviteLink { invite_link = "https://t.me/+guard" }
+joinChatByInviteLink { invite_link = "https://t.me/+expired" }
+joinChatByInviteLink { invite_link = "https://t.me/+banned" }
+joinChatByInviteLink { invite_link = "https://t.me/+private" }
+joinChatByInviteLink { invite_link = "https://t.me/+toomany" }
+getInternalLinkType { link = "https://example.com/page" }
+getInternalLinkType { link = "https://t.me/botty_bot?start=go" }
+getInternalLinkType { link = "https://t.me/addstickers/Pack" }
+getInternalLinkType { link = "https://t.me/c/999/1" }
+getMessageLinkInfo { url = "https://t.me/c/999/1" }
+getInternalLinkType { link = "https://t.me/+member" }
+checkChatInviteLink { invite_link = "https://t.me/+member" }
+getInternalLinkType { link = "t.me/joinchat/newgroup" }
+checkChatInviteLink { invite_link = "https://t.me/+newgroup" }
+getInternalLinkType { link = "tg:join?invite=newchan" }
+checkChatInviteLink { invite_link = "https://t.me/+newchan" }
+getInternalLinkType { link = "https://t.me/dora_d" }
+searchPublicChat { username = "dora_d" }
+getInternalLinkType { link = "https://telegram.me/botty_bot" }
+searchPublicChat { username = "botty_bot" }
+getInternalLinkType { link = "https://telegram.dog/supergrp" }
+searchPublicChat { username = "supergrp" }
+getInternalLinkType { link = "tg://resolve?domain=newswire" }
+searchPublicChat { username = "newswire" }
+getInternalLinkType { link = "https://t.me/famgroup" }
+searchPublicChat { username = "famgroup" }
+getSupergroup { supergroup_id = 6500 }
+getInternalLinkType { link = "https://t.me/pubchan" }
+searchPublicChat { username = "pubchan" }
+getSupergroup { supergroup_id = 6501 }
+getInternalLinkType { link = "https://t.me/nocount" }
+searchPublicChat { username = "nocount" }
+getSupergroup { supergroup_id = 6502 }
+getInternalLinkType { link = "https://t.me/oldclub" }
+searchPublicChat { username = "oldclub" }
+getInternalLinkType { link = "https://t.me/supergrp/12" }
+getMessageLinkInfo { url = "https://t.me/supergrp/12" }
+getChat { chat_id = -1000000006200 }
+getInternalLinkType { link = "https://t.me/newswire/45" }
+getMessageLinkInfo { url = "https://t.me/newswire/45" }
+getChat { chat_id = -1000000006300 }
+getInternalLinkType { link = "https://t.me/newswire/0" }
+getMessageLinkInfo { url = "https://t.me/newswire/0" }
+getChat { chat_id = -1000000006300 }
+getInternalLinkType { link = "https://t.me/famgroup/3" }
+getMessageLinkInfo { url = "https://t.me/famgroup/3" }
+getChat { chat_id = -1000000006500 }
+getSupergroup { supergroup_id = 6500 }
+getInternalLinkType { link = "https://t.me/dora_d/4" }
+getMessageLinkInfo { url = "https://t.me/dora_d/4" }
+createPrivateChat { user_id = 6001 force = true }
+getInternalLinkType { link = "https://t.me/nobody_here" }
+searchPublicChat { username = "nobody_here" }
+getInternalLinkType { link = "https://t.me/bad_name" }
+searchPublicChat { username = "bad_name" }
+getInternalLinkType { link = "https://t.me/odd400" }
+searchPublicChat { username = "odd400" }
+getInternalLinkType { link = "https://t.me/nochat/9" }
+getMessageLinkInfo { url = "https://t.me/nochat/9" }
+getInternalLinkType { link = "https://t.me/flood" }
+searchPublicChat { username = "flood" }
+getInternalLinkType { link = "https://t.me/flood/1" }
+getMessageLinkInfo { url = "https://t.me/flood/1" }
+getInternalLinkType { link = "https://t.me/ghost/5" }
+getMessageLinkInfo { url = "https://t.me/ghost/5" }
+getChat { chat_id = -1000000006998 }
+getInternalLinkType { link = "https://t.me/+expired" }
+checkChatInviteLink { invite_link = "https://t.me/+expired" }
+joinChat { chat_id = -1000000006500 }
+joinChat { chat_id = -1000000006501 }
+joinChat { chat_id = -1000000006510 }
+joinChat { chat_id = -1000000006514 }
+joinChat { chat_id = -1000000006511 }
+joinChat { chat_id = -1000000006512 }
+joinChat { chat_id = -1000000006513 }
+joinChat { chat_id = -1000000006515 }
+joinChat { chat_id = -1000000006502 }
+getChat { chat_id = -6100 }
+createPrivateChat { user_id = 999999 force = true }
+createNewSecretChat { user_id = 6003 }
+createPrivateChat { user_id = 6001 force = true }
+createNewSecretChat { user_id = 6001 }
+getChat { chat_id = -2000000006400 }
+createNewSecretChat { user_id = 6001 }
+createNewSecretChat { user_id = 6004 }
+createNewSecretChat { user_id = 6980 }
+createNewSecretChat { user_id = 6981 }
+createNewSecretChat { user_id = 6982 }
+createNewSecretChat { user_id = 123456789012345 }
+createNewSecretChat { user_id = 6983 }
+createPrivateChat { user_id = 999999 force = true }
+getChat { chat_id = -2000000006400 }
+setChatMessageAutoDeleteTime { chat_id = -2000000006400 message_auto_delete_time = 5 }
+getChat { chat_id = -2000000006400 }
+setChatMessageAutoDeleteTime { chat_id = -2000000006400 message_auto_delete_time = 604800 }
+getChat { chat_id = -2000000006400 }
+setChatMessageAutoDeleteTime { chat_id = -2000000006400 message_auto_delete_time = 0 }
+getChat { chat_id = -2000000006400 }
+getChat { chat_id = -6100 }
+setChatMessageAutoDeleteTime { chat_id = -6100 message_auto_delete_time = 86400 }
+getChat { chat_id = -6100 }
+setChatMessageAutoDeleteTime { chat_id = -6100 message_auto_delete_time = 0 }
+getChat { chat_id = -6100 }
+setChatMessageAutoDeleteTime { chat_id = -6100 message_auto_delete_time = 31536000 }
+getChat { chat_id = -6100 }
+getChat { chat_id = -6100 }
+getChat { chat_id = -6100 }
+createPrivateChat { user_id = 6001 force = true }
+setChatMessageAutoDeleteTime { chat_id = 6001 message_auto_delete_time = 86400 }
+createPrivateChat { user_id = 6001 force = true }
+setChatMessageAutoDeleteTime { chat_id = 6001 message_auto_delete_time = 0 }
+createPrivateChat { user_id = 6001 force = true }
+setChatMessageAutoDeleteTime { chat_id = 6001 message_auto_delete_time = 31536000 }
+createPrivateChat { user_id = 6001 force = true }
+createPrivateChat { user_id = 6001 force = true }
+createPrivateChat { user_id = 6001 force = true }
+getChat { chat_id = -1000000006300 }
+setChatMessageAutoDeleteTime { chat_id = -1000000006300 message_auto_delete_time = 86400 }
+getChat { chat_id = -1000000006300 }
+setChatMessageAutoDeleteTime { chat_id = -1000000006300 message_auto_delete_time = 0 }
+getChat { chat_id = -1000000006300 }
+setChatMessageAutoDeleteTime { chat_id = -1000000006300 message_auto_delete_time = 31536000 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -1000000006300 }
+getChat { chat_id = -6100 }
+setChatMessageAutoDeleteTime { chat_id = -6100 message_auto_delete_time = 86400 }
+setPinnedChats { chat_list = chatListMain { } chat_ids = vector[3] { 6001 -6100 999999 } }
+setPinnedChats { chat_list = chatListMain { } chat_ids = vector[1] { 6001 } }
+readChatList { chat_list = chatListMain { } }
+readChatList { chat_list = chatListArchive { } }
+readChatList { chat_list = chatListMain { } }
+readChatList { chat_list = chatListMain { } }
+readChatList { chat_list = chatListArchive { } }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft) 38 rows
+'-1000000006200' | 1 | 'Supergroup' | NULL | 6000 | 'Dora: last of Supergroup' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006201' | 1 | 'Admins only' | NULL | 6000 | 'Dora: last of Admins only' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006202' | 1 | 'Info error' | NULL | 6000 | 'Dora: last of Info error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006203' | 1 | 'Members error' | NULL | 6000 | 'Dora: last of Members error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006204' | 1 | 'Nobody clears' | NULL | 6000 | 'Dora: last of Nobody clears' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006205' | 1 | 'Delete me super' | NULL | 6000 | 'Dora: last of Delete me super' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006207' | 1 | 'Slow history' | NULL | 6000 | 'Dora: last of Slow history' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006300' | 3 | 'News/Wire: live' | '/files/cp6310.jpg' | 6000 | 'last of News/Wire: live' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006301' | 3 | 'Quiet' | NULL | 6000 | 'last of Quiet' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006302' | 3 | 'Orphan' | NULL | 6000 | 'last of Orphan' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006303' | 3 | 'Info broken' | NULL | 6000 | 'last of Info broken' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006304' | 3 | 'Leave me' | NULL | 6000 | 'last of Leave me' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006500' | 1 | 'Family public' | '/files/cp6320.jpg' | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006501' | 3 | 'Public channel' | NULL | 0 | NULL | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-1000000006600' | 1 | 'Joined by link' | NULL | 6000 | 'Dora: last of Joined by link' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-2000000006400' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | '' | NULL
+'-2000000006401' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | '' | NULL
+'-2000000006402' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL
+'-2000000006403' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL
+'-2000000006404' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL
+'-2000000006405' | 0 | 'Botty' | NULL | 6000 | 'last of Botty' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL
+'-6100' | 1 | 'Family' | '/files/cp6300.jpg' | 6000 | 'Dora: last of Family' | 0 | 0 | 0 | 0 | 4999 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6101' | 1 | 'Broken basic' | NULL | 6000 | 'Dora: last of Broken basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6103' | 1 | 'Delete me basic' | NULL | 6000 | 'Dora: last of Delete me basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6104' | 1 | '' | NULL | 6000 | 'Dora: last of ' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6900' | 1 | 'Trip' | NULL | 6000 | 'Dora: last of Trip' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6901' | 1 | 'éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | NULL | 6000 | 'Dora: last of éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'-6902' | 1 | '😀 emoji' | NULL | 6000 | 'Dora: last of 😀 emoji' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'123456789012345' | 0 | 'Saved Messages' | NULL | 6000 | 'last of Saved Messages' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6001' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 5000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6002' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6003' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6005' | 0 | 'Zed' | NULL | 6000 | 'last of Zed' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+'6009' | 0 | 'Gail' | NULL | 6000 | 'last of Gail' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 40 rows
+'-1000000006200' | '621' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Supergroup' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006200' | '7000' | 8000 | 1 | 0 | '99' | NULL | 11 | 'Lunch?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"options":["Pizza","Pasta"],"max":1,"votes":[0,0],"mine":[],"voted":0,"fixed":true}' | 0 | <sig> | 0 | NULL | NULL
+'-1000000006201' | '622' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Admins only' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006202' | '623' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Info error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006203' | '624' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Members error' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006204' | '625' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Nobody clears' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006205' | '626' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me super' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006207' | '627' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Slow history' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006300' | '7000' | 8000 | 1 | 0 | NULL | NULL | 11 | 'Lunch?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"options":["Pizza","Pasta"],"max":1,"votes":[0,0],"mine":[],"voted":0,"fixed":true}' | 0 | <sig> | 0 | NULL | NULL
+'-1000000006300' | '701' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of News/Wire: live' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006301' | '702' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Quiet' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006302' | '703' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Orphan' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006303' | '704' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Info broken' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006304' | '705' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Leave me' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-1000000006600' | '951' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Joined by link' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006400' | '651' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006401' | '652' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006402' | '660' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Cleo Cruz' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006403' | '661' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006404' | '662' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-2000000006405' | '663' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Botty' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6100' | '601' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Family' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6100' | '7000' | 8000 | 1 | 0 | '99' | NULL | 11 | 'Many?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"options":["o0","o1","o2","o3","o4","o5","o6","o7","o8","o9","o10","o11"],"max":0,"votes":[0,0,0,0,0,0,0,0,0,0,0,0],"mine":[],"voted":0,"fixed":true}' | 0 | <sig> | 0 | NULL | NULL
+'-6101' | '611' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Broken basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6103' | '631' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Delete me basic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6104' | '641' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of ' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6900' | '900' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Trip' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6901' | '901' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'-6902' | '902' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of 😀 emoji' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'123456789012345' | '1145' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Saved Messages' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6001' | '801' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Dora Dunn' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6002' | '802' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of bob Bell' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6003' | '803' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Cleo Cruz' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6004' | '7000' | 8000 | 1 | 0 | NULL | NULL | 11 | 'Lunch?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"options":["Pizza","Pasta"],"max":1,"votes":[0,0],"mine":[],"voted":0,"fixed":true}' | 0 | <sig> | 0 | NULL | NULL
+'6005' | '805' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Zed' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'6009' | '809' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Gail' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 19 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'123456789012345' | 0 | NULL
+'13' | 0 | NULL
+'6001' | 3 | NULL
+'6002' | 4 | NULL
+'6003' | 5 | NULL
+'6004' | 1 | NULL
+'6005' | 5 | NULL
+'6006' | 5 | NULL
+'6007' | 0 | NULL
+'6008' | 2 | NULL
+'6009' | 4 | NULL
+'6010' | 6 | NULL
+'6011' | 0 | NULL
+'6012' | 0 | NULL
+'6666' | 0 | NULL
+'6667' | 0 | NULL
+'6668' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
