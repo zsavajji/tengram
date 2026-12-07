@@ -5,7 +5,7 @@
 - Engine: a sticker message is kind 5 in `chats.db`, with `extra.animated` (TGS and WebM alike) and `emoji`
   (`engine/messages.cpp`, `messageSticker`). `media.get` already downloads the sticker's own file, `.tgs` included
   (`message_file`).
-- UI: `app/src/Sticker.cpp` decodes only the first WebP frame with libwebp, into a 180 px PNG
+- UI: `app/src/media/Sticker.cpp` decodes only the first WebP frame with libwebp, into a 180 px PNG
   (`cache/previews/<id>.png`). A TGS doesn't decode, so its bubble shows the "Sticker" label. `MediaBubble` shows the
   PNG in a plain `ImageView`.
 - Sending: stickers can only be forwarded. There is no sticker list or picker.

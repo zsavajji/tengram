@@ -116,11 +116,15 @@ again); the editor's red C++ errors are noise (no SDK on the Mac). `../bb10-cxx2
   `ssh bb10rootx "cd /root/tengram && TG_API_ID=… TG_API_HASH=… $E --data data >engine.log 2>&1 </dev/null &"`;
   `tests/engine_smoke.py`, `tests/engine_client.py <cmd> '<json>' --listen 10`. It needs its own login. **Don't
   run it beside the app on the same session.**
-- **The Mac harness** (`build/harness/`, git-ignored, unreviewed): a scripted fake of TDLib's `ClientManager`
-  with drives `drive2`–`drive13` (`drive12`: `read_inbox`/`limit`; `drive13`: `chat.newer`, `chat.read upto`).
-  The sub-agents built it with a patched script at
-  `/private/tmp/claude-501/-Users-andreafaggin-own-projects-bb10-tengram/283e6744-93c6-4197-97ed-924a3b565cb6/scratchpad/harness-build.sh`
-  (a scratchpad that may be gone). Bringing it into `tests/` is still worth doing.
+- **The engine's regression harness** (`tests/harness/run.sh`, on the Mac, no phone): builds the engine against a
+  scripted fake of TDLib's `ClientManager` and runs 26 drives over the socket; each asserts and leaves a transcript
+  (requests, replies, events, the TDLib requests sent, Hub calls, every `chats.db` table) compared with
+  `tests/harness/golden/`. `calls.cpp`, `bb10.cpp`, `hub_qnx.cpp` and `https.cpp` are stubbed. About seven minutes.
+  `tests/harness/README.md` says how to record and how to build TDLib's host libraries.
+- **The UI's host tests** (`tests/ui/run.sh`, a Qt 5 container): 17 tests of the headers and classes that need no
+  Cascades (`Markup.h`, `BigEmoji.h`, `Albums`, `Polls`, `Pins`, `colors.h`, `sizes.h`, …).
+- **`tests/layers.py`**: fails when a folder of `app/src` includes a header of a folder above it (the order is in the
+  script: core, media, video, stickers, settings, storage, account, chat, cards, chatlist, people, location, calls).
 
 ## 6. What happened today (2026-11-17), in commit order
 
@@ -329,7 +333,7 @@ user batches: build one package when the round is ready, then ask to install it.
     photos (two albums), photos + a PDF, Send as files, a reply and a topic, edit then send, cross down to none.
 19. **Albums are Telegram's** (2026-11-18, 0.1.0.34): the chat grouped by HyperBerry's WhatsApp rule (4+ photos within
     a minute, no caption), so a sent album of 3 showed as 3 photos. The engine keeps `extra.album` (media_album_id) and
-    `Albums::find` groups 2+ consecutive photos/videos of one album id (`tests/albums_check.cpp`); a caption on any
+    `Albums::find` groups 2+ consecutive photos/videos of one album id (`tests/ui/albums_check.cpp`); a caption on any
     member shows under the tiles; 2 tiles side by side, 3 as two over one wide. Old rows group once the engine writes
     them again (opening the chat). Check: a received album of 2 and 3, one with a caption, 4 separate photos stay apart.
 
@@ -362,7 +366,7 @@ TDLib's partial file, risks the player stopping at the file's end when it catche
    the login page's gate (a phone that isn't logged in). The no-root dialog can't be reached: an unsigned app
    runs only on a rooted phone (the user), so it stays as a fallback and is not a test.
 
-1. **The memory patch in the app (done 2026-11-17, never run):** `MemoryPatch` (`app/src/`), the dialog in
+1. **The memory patch in the app (done 2026-11-17, never run):** `MemoryPatch` (`app/src/settings/`), the dialog in
    `main.qml`, `app/helper/tg-install-patcher.c`, the bar bundling `headless-mem.zip`, the engine's `memMB` in
    the link body. A phone with no addon and an engine at 30 MB gets one "Install" dialog; Install runs the addon's
    installer as root through AutoRoot's `__root` (output in Documents, `tengram-memory-patch.txt`) and ends

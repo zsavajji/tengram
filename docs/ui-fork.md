@@ -411,7 +411,7 @@ What HyperBerry's UI sends and listens for, where tengramd stands, and what to m
 `scripts/build-ui.sh` builds `build/ui/app/tengram` (5.2 MB) and the SDK's `lupdate` parses every
 QML and JS file. Nothing of it has run. In order of doubt:
 
-1. **`ChatsDb`** (`app/src/ChatsDb.cpp`) has never opened a real `chats.db`: the spike proved the
+1. **`ChatsDb`** (`app/src/core/ChatsDb.cpp`) has never opened a real `chats.db`: the spike proved the
    driver and the key, not this helper, its retry when the file is missing, or its reopen after
    the engine reconnects.
 2. **The application menu on the `NavigationPane`** (it sat on the `TabbedPane`).
