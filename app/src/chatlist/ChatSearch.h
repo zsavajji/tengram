@@ -74,6 +74,7 @@ private:
     void addRows(QVariantList &rows, const QString &header, bool clear, const QVariantList &chats) const;
     void takeMessages(const QVariantMap &r);
     void dropMessages();
+    void showHeld();
 
     QPointer<EngineLink> m_engine;
     QString m_tab;
@@ -85,6 +86,7 @@ private:
     QString m_msgId; // the search.messages awaited; "" for none, dropped as m_id is
     bool m_msgFirst; // the one out is the first page: it replaces the message rows, a next one adds to them
     QString m_next; // the offset of the messages' next page; "" when there is none
+    QVariantMap m_held; // a first page of messages that came before the chats: shown right after them
     bool m_searched;
     QTimer m_timer;
 };

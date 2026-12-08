@@ -48,6 +48,7 @@ void ChatSearch::setTab(const QString &tab)
     m_tab = tab;
     m_id.clear();
     m_msgId.clear();
+    m_held.clear();
     m_next.clear();
     m_searched = false;
     m_results->clear();
@@ -65,6 +66,7 @@ void ChatSearch::setQuery(const QString &query)
     m_query = text;
     m_id.clear();
     m_msgId.clear();
+    m_held.clear();
     m_next.clear();
     m_searched = false;
     if (modeChanged) {
@@ -95,6 +97,7 @@ void ChatSearch::onEngine()
 void ChatSearch::send()
 {
     m_timer.stop();
+    m_held.clear();
     if (m_engine && m_engine->connected() && m_engine->linked()) {
         QVariantMap args;
         args["query"] = m_query;
@@ -219,6 +222,12 @@ void ChatSearch::takeMessages(const QVariantMap &r)
 {
     const bool first = m_msgFirst;
     m_msgId.clear();
+    // The chats go first: a first page that beats them waits for them, so rows never grow above what is shown.
+    if (first && !m_id.isEmpty()) {
+        m_held = r;
+        emit stateChanged();
+        return;
+    }
     m_next = r["next"].toString();
     if (first)
         dropMessages();
@@ -281,19 +290,25 @@ void ChatSearch::onReplied(const QString &id, const QString &cmd, const QVariant
                 r["local"].toList());
         addRows(rows, tr("Global search"), false, r["global"].toList());
     }
-    if (m_query.isEmpty()) {
-        m_results->clear();
-        m_results->append(rows);
-    } else {
-        for (int i = 0; i < m_chatRows; ++i)
-            m_results->removeAt(0);
-        m_results->insert(0, rows);
-    }
+    // One reset, not a removal per row (each relays the list out). The messages under are this text's only once its first page
+    // comes, which follows.
+    m_results->clear();
+    m_results->append(rows);
     m_chatRows = rows.size();
     m_top->clear();
     m_top->append(top);
     m_searched = true;
     emit stateChanged();
+    showHeld();
+}
+
+void ChatSearch::showHeld()
+{
+    if (m_held.isEmpty())
+        return;
+    const QVariantMap held = m_held;
+    m_held.clear();
+    takeMessages(held);
 }
 
 // The failure carries no id: ours, when there is one out, is the search.chats or the search.messages that failed.
@@ -304,6 +319,7 @@ void ChatSearch::onFailure()
     const QString cmd = m_engine->failure().value("cmd").toString();
     if (cmd == "search.chats" && !m_id.isEmpty()) {
         m_id.clear();
+        showHeld();
     } else if (cmd == "search.messages" && !m_msgId.isEmpty()) {
         m_msgId.clear();
         if (m_msgFirst)
