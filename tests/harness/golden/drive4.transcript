@@ -218,6 +218,7 @@ loadChats { chat_list = chatListArchive { } limit = 100 }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
 createPrivateChat { user_id = 999 force = true }
 getChat { chat_id = 999 }
+getChat { chat_id = 999 }
 sendMessage { chat_id = 1 topic_id = null reply_to = inputMessageReplyToMessage { message_id = 3000 quote = null checklist_task_id = 0 poll_option_id = "" } options = null reply_markup = null input_message_content = inputMessageText { text = formattedText { text = "hi there" entities = vector[0] { } } link_preview_options = null clear_draft = true } }
 sendMessage { chat_id = 1 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageText { text = formattedText { text = "again" entities = vector[0] { } } link_preview_options = null clear_draft = true } }
 getMessage { chat_id = 2 message_id = 20 }

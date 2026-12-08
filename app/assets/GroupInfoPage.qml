@@ -251,6 +251,7 @@ Page {
                 property int smallSize: nav.smallSize
                 property string pressColor: nav.pressColor
                 property variant look: settings
+                property bool wide: screenWidth >= 1440 // the rows can't see screenWidth
                 property bool admin: page.amAdmin
                 function change(p, action) {
                     page.ctl.changeParticipant(p.jid, action)
@@ -292,7 +293,7 @@ Page {
                         // Larger on the Passport (1440 px) unless Compact.
                         Container {
                             id: memberLine
-                            property bool big: screenWidth >= 1440 && !(row.ListItem.view.look && row.ListItem.view.look.compact)
+                            property bool big: row.ListItem.view.wide && !(row.ListItem.view.look && row.ListItem.view.look.compact)
                             horizontalAlignment: HorizontalAlignment.Fill
                             minHeight: ui.du(big ? 11.4 : 9.4)
                             leftPadding: ui.du(1.5)

@@ -79,12 +79,18 @@ public slots:
 signals:
     void done(const ChatListRead &read);
     void rounds(const QHash<QString, QString> &found, int generation);
+private slots:
+    void moreRounds();
 private:
     QString m_dbName;
     // The pictures looked at, path -> round copy's file, "" for none; each once per run, on this thread.
     QHash<QString, QString> m_rounds;
     int m_roundGen; // roundGeneration's count m_rounds was found under
     QString roundOf(const QString &path); // m_rounds, looked up once
+    // The pictures still to look up after a read, a batch per event, so a read asked for meanwhile goes first: at start-up a
+    // lookup can take 20 ms.
+    QStringList m_rest;
+    bool m_restQueued;
 };
 
 // chats.db's chats that aren't archived (or, for the Archived page, only those), pinned first, then newest. Headers ("Pinned",

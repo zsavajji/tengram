@@ -160,8 +160,8 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     , m_mode(mode)
     , m_dbName(mode == Archived ? "chats-archived" : kDb)
     , m_unreadTotal(0)
-    , m_frameCounts(QVariantList() << 0 << 0 << 0)
-    , m_frameNames(QStringList() << QString() << QString() << QString())
+    , m_frameCounts(QVariantList() << 0 << 0 << 0 << 0)
+    , m_frameNames(QStringList() << QString() << QString() << QString() << QString())
     , m_revision(0)
     , m_stale(false)
     , m_full(false)
@@ -450,11 +450,14 @@ void ChatListModel::reload()
 ChatListReader::ChatListReader(const QString &connectionName)
     : m_dbName(connectionName)
     , m_roundGen(-1)
+    , m_restQueued(false)
 {
 }
 
-// Chats whose round picture the reader looks up before handing the rows over: more than a screen holds; rounds() does the rest.
+// Chats whose round picture the reader looks up before handing the rows over: more than a screen holds.
 static const int kFirstRounds = 20;
+// moreRounds() does the rest this many at a time: a lookup took 23 ms at start-up on the Classic, and a read waits for one batch.
+static const int kRoundBatch = 5;
 
 QString ChatListReader::roundOf(const QString &path)
 {
@@ -543,12 +546,32 @@ void ChatListReader::read(const ChatListRequest &request)
             out.rounds.insert(photo, file);
     }
     emit done(out);
-    QHash<QString, QString> found;
-    for (int i = first; i < rest.size(); ++i) {
-        const QString file = roundOf(rest.at(i));
-        if (!file.isEmpty())
-            found.insert(rest.at(i), file);
+    m_rest = rest.mid(first);
+    if (!m_rest.isEmpty() && !m_restQueued) {
+        m_restQueued = true;
+        QMetaObject::invokeMethod(this, "moreRounds", Qt::QueuedConnection);
     }
+}
+
+void ChatListReader::moreRounds()
+{
+    m_restQueued = false;
+    if (roundGeneration() != m_roundGen) {
+        m_rest.clear(); // a cache clear: the next read starts over
+        return;
+    }
+    QHash<QString, QString> found;
+    const int n = qMin(kRoundBatch, m_rest.size());
+    for (int i = 0; i < n; ++i) {
+        const QString file = roundOf(m_rest.at(i));
+        if (!file.isEmpty())
+            found.insert(m_rest.at(i), file);
+    }
+    m_rest = m_rest.mid(n);
     if (!found.isEmpty())
-        emit rounds(found, generation);
+        emit rounds(found, m_roundGen);
+    if (!m_rest.isEmpty()) {
+        m_restQueued = true;
+        QMetaObject::invokeMethod(this, "moreRounds", Qt::QueuedConnection);
+    }
 }

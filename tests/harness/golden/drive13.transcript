@@ -157,6 +157,7 @@ viewMessages { chat_id = 2 message_ids = vector[1] { 500 } source = null force_r
 viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
 viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
 viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
+getChat { chat_id = 999 }
 close { }
 -- hub
 hub: log backend

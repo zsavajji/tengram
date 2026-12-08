@@ -322,6 +322,7 @@ getForumTopic { chat_id = 5000 forum_topic_id = 2 }
 viewMessages { chat_id = 5000 message_ids = vector[1] { 2070 } source = messageSourceForumTopicHistory { } force_read = true }
 getForumTopic { chat_id = 5000 forum_topic_id = 2 }
 getForumTopic { chat_id = 5000 forum_topic_id = 5 }
+getChat { chat_id = 2 }
 getForumTopic { chat_id = 5000 forum_topic_id = 99 }
 getForumTopic { chat_id = 5000 forum_topic_id = 2 }
 getForumTopic { chat_id = 5000 forum_topic_id = 3 }

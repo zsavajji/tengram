@@ -544,7 +544,13 @@ bool requests_handle(std::uint64_t conn, const std::string &id, const std::strin
     }
     const bool known = topic > 0 ? topics_read(chat, topic, done, upto) : chats_read(chat, done, upto);
     if (!known) {
-      server.reply_error(conn, id, "bad_chat", "no such chat");
+      // At start-up TDLib may not have sent the chat yet: getChat sends its updateNewChat before answering.
+      tdlib.send(make_object<td_api::getChat>(chat), [conn, id, chat, topic, upto, done](Obj) {
+        const bool now = topic > 0 ? topics_read(chat, topic, done, upto) : chats_read(chat, done, upto);
+        if (!now) {
+          server.reply_error(conn, id, "bad_chat", "no such chat");
+        }
+      });
     }
   } else if (cmd == "chat.typing") {
     td::JsonValue on;

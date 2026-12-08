@@ -874,6 +874,7 @@ searchChatMessages { chat_id = 5099 topic_id = null query = "" sender_id = null 
 viewMessages { chat_id = 2 message_ids = vector[1] { 20 } source = null force_read = true }
 viewMessages { chat_id = 2 message_ids = vector[1] { 10 } source = null force_read = true }
 viewMessages { chat_id = 2 message_ids = vector[1] { 20 } source = null force_read = true }
+getChat { chat_id = 999 }
 getMessageThread { chat_id = 5011 message_id = 1100 }
 viewMessages { chat_id = 5011 message_ids = vector[1] { 1109 } source = messageSourceMessageThreadHistory { } force_read = true }
 viewMessages { chat_id = 5011 message_ids = vector[1] { 1103 } source = messageSourceMessageThreadHistory { } force_read = true }

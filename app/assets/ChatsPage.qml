@@ -8,13 +8,23 @@ Page {
     property variant groupPage
     // The next chat page, built ahead while the list is on top (one idle page): building ChatPage.qml is the wait after a tap.
     property variant spareChat
-    // Delayed 2 s after the app's start, 700 ms after a pop's animation.
+    // Delayed 500 ms after the app's start (the compiling comes first), 700 ms after a pop's animation.
     property bool spareLater: false
+    // Compiling ChatPage.qml and its parts takes 2 s the first time in a run, on the UI thread. Each part is compiled on its
+    // own timer tick (Qt keeps a compiled file by URL), so a tap waits for one file at most; leaves first, the page last.
+    property variant warmParts: ["TapArea", "Composer", "MentionBar", "Recorder", "RecordingBar", "ReplyBar", "RoundFill",
+        "StagedBar", "TrackpadScroll", "ChatInput", "Tile", "ChatTitleBar", "EmptyNote", "InfoAction", "JumpButton",
+        "LiveActions", "LiveBar", "LocationAction", "KeyboardScroll", "MessageList", "PinnedAction", "PollAction", "ReactBar",
+        "RevokeDialog", "SearchBar", "TimerAction", "Busy", "TranslateDialog", "TranslatePicker", "VoicePlayer", "ChatPage"]
+    property int warmed: 0
     attachedObjects: [
         Timer {
             id: spareTimer
             singleShot: true
             onTimeout: page.makeSpare()
+        },
+        ComponentDefinition {
+            id: warmDef
         },
         ComponentDefinition {
             id: chatDef
@@ -137,6 +147,7 @@ Page {
         return chatPage
     }
     function takeChatPage() {
+        spareTimer.stop() // no compiling under the push; uncovered() goes on
         var chatPage = page.spareChat
         if (chatPage) {
             page.spareChat = null
@@ -150,11 +161,19 @@ Page {
         if (page.spareChat) {
             return
         }
+        if (page.warmed < page.warmParts.length) {
+            warmDef.source = "asset:///" + page.warmParts[page.warmed] + ".qml"
+            warmDef.load()
+            page.warmed = page.warmed + 1
+            spareTimer.interval = 50
+            spareTimer.start()
+            return
+        }
         page.spareChat = chatDef.createObject(nav)
     }
     // Called by nav when this page is on top: builds the next page after the delay (building stutters the pop animation).
     function uncovered() {
-        spareTimer.interval = page.spareLater ? 700 : 2000
+        spareTimer.interval = page.spareLater ? 700 : 500
         page.spareLater = true
         spareTimer.start()
         refocus()
