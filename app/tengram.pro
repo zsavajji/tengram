@@ -29,6 +29,9 @@ SOURCES += $$files($$PWD/src/cards/*Bubble.cpp) $$files($$PWD/src/cards/LinkPrev
 HEADERS += $$files($$PWD/src/cards/*Bubble.h) $$files($$PWD/src/cards/LinkPreview.h)
 
 INCLUDEPATH += $$PWD/src
+# qmake 4.8 makes an object depend on the headers it includes only when they are found in DEPENDPATH: without it, a changed
+# header rebuilt only the edited .cpp files and the others kept the old class layout (a crash in MessageCard::restyle).
+DEPENDPATH += $$PWD/src
 DESTDIR = app
 OBJECTS_DIR = obj
 MOC_DIR = moc
