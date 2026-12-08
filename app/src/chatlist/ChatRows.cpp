@@ -26,6 +26,7 @@
 
 #include "core/CardStyle.h"
 #include "chatlist/ChatListModel.h"
+#include "chatlist/SearchHeader.h"
 #include "chat/Markup.h"
 #include "settings/Settings.h"
 #include "media/RoundPicture.h"
@@ -68,17 +69,23 @@ VisualNode *ChatRows::createItem(ListView *list, const QString &type)
         if (!connect(list, SIGNAL(roundChanged()), this, SIGNAL(itemUpdatesNeeded())))
             qWarning("chat rows: the list has no roundChanged");
     }
-    if (type == "header")
+    if (type == "header") {
+        if (list->property("searchList").toBool())
+            return new SearchHeader(list);
         return new Header();
+    }
     return new ChatRow(list);
 }
 
 void ChatRows::updateItem(ListView *, VisualNode *listItem, const QString &type,
                           const QVariantList &, const QVariant &data)
 {
-    if (type == "header")
-        static_cast<Header *>(listItem)->setTitle(data.toString());
-    else
+    if (type == "header") {
+        if (SearchHeader *head = qobject_cast<SearchHeader *>(listItem))
+            head->show(data.toMap());
+        else
+            static_cast<Header *>(listItem)->setTitle(data.toString());
+    } else
         static_cast<ChatRow *>(listItem)->show(data.toMap());
 }
 
@@ -90,6 +97,7 @@ ChatRow::ChatRow(ListView *list)
     , m_scale(0)
     , m_compact(false)
     , m_topics(list->property("topicList").toBool())
+    , m_search(list->property("searchList").toBool())
     , m_bottom(0)
     , m_at(0)
     , m_atDisc(0)
@@ -250,7 +258,7 @@ ChatRow::ChatRow(ListView *list)
     setRoot(m_root);
 
     // Actions are made at the first populating and their titles set at each: ActionItem has no visible, so each follows the row's state.
-    if (m_topics)
+    if (m_topics || m_search)
         return;
     m_menu = new ActionSet();
     addActionSet(m_menu);

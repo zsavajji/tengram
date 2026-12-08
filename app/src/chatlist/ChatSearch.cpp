@@ -3,6 +3,7 @@
 #include "chatlist/ChatListModel.h"
 #include "core/EngineLink.h"
 #include "core/colors.h"
+#include "media/PreviewMaker.h"
 
 #include <QLocale>
 
@@ -19,6 +20,7 @@ ChatSearch::ChatSearch(QObject *parent)
     m_timer.setSingleShot(true);
     m_timer.setInterval(300);
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(send()));
+    connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPictures(QStringList)));
 }
 
 QObject *ChatSearch::link() const
@@ -189,7 +191,7 @@ void ChatSearch::addRows(QVariantList &rows, const QString &header, bool clear, 
     rows << QVariant(head);
     foreach (const QVariant &c, chats) {
         QVariantMap row = base(c.toMap());
-        row["sub"] = sub(c.toMap());
+        row["preview"] = sub(c.toMap());
         rows << QVariant(row);
     }
 }
@@ -255,7 +257,10 @@ void ChatSearch::takeMessages(const QVariantMap &r)
             row["color"] = pickColor(m["chat"].toString(), kSenders, kSenderCount);
             if (!m["photo"].toString().isEmpty())
                 row["photo"] = m["photo"];
-            row["sub"] = (sender.isEmpty() ? QString() : sender + ": ") + snippet(m["text"].toString(), m_query);
+            row["preview"] = (sender.isEmpty() ? QString() : sender + ": ") + snippet(m["text"].toString(), m_query);
+            // The row colours the sender's part as a group's chat row does.
+            if (!sender.isEmpty())
+                row["kind"] = 1;
             QVariantMap t;
             clock.place(&t, m["ts"], false);
             row["time"] = t["time"];
@@ -346,4 +351,19 @@ void ChatSearch::onPhoto(const QString &jid, const QString &path)
 {
     setPhoto(m_results, jid, path);
     setPhoto(m_top, jid, path);
+}
+
+// A round copy of a picture is made: the rows showing it are shown again, which asks for the copy.
+void ChatSearch::onPictures(const QStringList &ids)
+{
+    foreach (const QString &id, ids) {
+        if (!id.startsWith("round:"))
+            continue;
+        const QString path = id.mid(6);
+        for (int i = 0; i < m_results->size(); ++i) {
+            const QVariantMap row = m_results->value(i).toMap();
+            if (row["photo"].toString() == path)
+                m_results->replace(i, row);
+        }
+    }
 }

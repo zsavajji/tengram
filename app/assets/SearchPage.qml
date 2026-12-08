@@ -181,11 +181,17 @@ Page {
                 eventHandlers: KeyboardScroll {
                     list: results
                 }
+                // What the C++ rows (ChatRows.cpp) read from the list.
                 property variant emojiStyle: nav.emojiStyle
                 property int bodySize: nav.bodySize
                 property int smallSize: nav.smallSize
+                property real textScale: settings.textScale
+                property bool compact: settings.compact
+                property bool round: settings.round
                 property string pressColor: nav.pressColor
-                property variant look: settings
+                property string secretColor: nav.secretColor
+                // Header rows are SearchHeaders and rows have no long-press menu.
+                property bool searchList: true
                 dataModel: search.results
                 attachedObjects: [
                     ListScrollStateHandler {
@@ -196,7 +202,7 @@ Page {
                         }
                     }
                 ]
-                // A list item doesn't see the page's ids: "Clear all" comes through the view.
+                // The header's "Clear all" calls this (SearchHeader.cpp).
                 function clearRecent() {
                     search.clearRecent()
                 }
@@ -209,62 +215,7 @@ Page {
                         page.open(r)
                     }
                 }
-                listItemComponents: [
-                    ListItemComponent {
-                        type: "header"
-                        Container {
-                            id: head
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            leftPadding: ui.du(1.5)
-                            rightPadding: ui.du(1.5)
-                            topPadding: ui.du(1.5)
-                            bottomPadding: ui.du(0.5)
-                            layout: StackLayout {
-                                orientation: LayoutOrientation.LeftToRight
-                            }
-                            Label {
-                                verticalAlignment: VerticalAlignment.Center
-                                layoutProperties: StackLayoutProperties {
-                                    spaceQuota: 1
-                                }
-                                text: ListItemData.header
-                                textFormat: TextFormat.Plain
-                                textStyle.fontSize: FontSize.PercentageValue
-                                textStyle.fontSizeValue: head.ListItem.view.smallSize
-                                textStyle.color: ui.palette.secondaryTextOnPlain
-                            }
-                            // A separate button so the trackpad reaches it (FocusPolicy.Key: a touch leaves the search field's focus alone); dimmed with the focus, Enter taps.
-                            Label {
-                                id: clearBtn
-                                visible: !!ListItemData.clear
-                                verticalAlignment: VerticalAlignment.Center
-                                focusPolicy: FocusPolicy.Key
-                                opacity: clearBtn.focused ? 0.5 : 1
-                                text: qsTr("Clear all")
-                                textFormat: TextFormat.Plain
-                                textStyle.fontSize: FontSize.PercentageValue
-                                textStyle.fontSizeValue: head.ListItem.view.smallSize
-                                textStyle.color: ui.palette.primary
-                                gestureHandlers: TapHandler {
-                                    onTapped: head.ListItem.view.clearRecent()
-                                }
-                                keyListeners: KeyListener {
-                                    onKeyReleased: {
-                                        if (event.key == 13 || event.key == 10) {
-                                            head.ListItem.view.clearRecent()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    ListItemComponent {
-                        type: ""
-                        ContactRow {
-                            contact: ListItemData
-                        }
-                    }
-                ]
+                listItemProvider: ChatRows {}
             }
         }
         Busy {

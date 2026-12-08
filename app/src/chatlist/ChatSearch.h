@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
@@ -21,10 +22,11 @@ class ChatSearch : public QObject
     Q_PROPERTY(QString tab READ tab WRITE setTab)
     // A change searches 300 ms after the last one, an empty one at once.
     Q_PROPERTY(QString query READ query WRITE setQuery)
-    // The list under the field: rows {jid, kind, name, initials, color, photo, username, member, sub} under header rows {header, clear}.
-    // A model, so a photo that arrives later replaces its row alone. No text: the recent chats under "Recent" (clear: true). With
-    // text: local results, then global ones, then (Chats tab) message search under "Messages": rows {msg: true, jid, id, name,
-    // initials, color, photo, sub, time}, `sub` the sender's name and the line around the word found; more() adds the next page.
+    // The list under the field, drawn by ChatRows: rows {jid, kind, name, initials, color, photo, username, member, preview} under
+    // header rows {header, clear}. A model, so a photo that arrives later replaces its row alone. No text: the recent chats under
+    // "Recent" (clear: true). With text: local results, then global ones, then (Chats tab) message search under "Messages": rows
+    // {msg: true, jid, id, name, initials, color, photo, preview, time, kind}, `preview` the sender's name and the line around the
+    // word found, `kind` 1 when there is a sender (the row colours its name); more() adds the next page.
     Q_PROPERTY(bb::cascades::DataModel *results READ results CONSTANT)
     // The suggested people (or channels, or bots) shown with no text: {jid, kind, name, first, initials, color, photo, username,
     // member}. Empty while there is text.
@@ -67,6 +69,7 @@ private slots:
     void onFailure();
     void onEngine();
     void onPhoto(const QString &jid, const QString &path);
+    void onPictures(const QStringList &ids);
 
 private:
     QVariantMap base(const QVariantMap &chat) const;

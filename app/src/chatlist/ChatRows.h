@@ -23,7 +23,7 @@ class UIConfig;
 }
 
 // The rows of the chat lists, in C++ like the message cards. Types: "header" and "item" (a forum's topics are items too, in a list
-// with topicList set).
+// with topicList set). In a list with searchList set (the search page) a header is a SearchHeader and a row has no menu.
 class ChatRows : public bb::cascades::ListItemProvider
 {
     Q_OBJECT
@@ -84,6 +84,7 @@ private:
     float m_scale; // the text scale the sizes below were last set for
     bool m_compact; // and the interface
     bool m_topics; // the list is a forum's topics (TopicModel): no long-press menu, the name bold while unread
+    bool m_search; // the list is the search page's: no long-press menu
 
     bb::cascades::Container *m_root; // carries the press colour, the separator included
     bb::cascades::Container *m_row;
