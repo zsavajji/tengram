@@ -141,6 +141,7 @@ private:
     bb::cascades::UIConfig *m_ui;
     bool m_rich;
     QVariantMap m_msg;
+    QVariantMap m_downloadMsg; // what Download saves: the pressed file of an album of files, else m_msg; set by onPopulating
     bool m_pressed;
     int m_timePlace; // where m_timeBox is: -1 nowhere yet, 0 beside the column, 1 at the text's end, 2 on the picture, 3 under the voice note, 4 on the sticker, 5 on the album
     float m_timeTop;

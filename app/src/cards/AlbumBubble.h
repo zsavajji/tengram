@@ -11,6 +11,7 @@ namespace cascades {
 class Container;
 class Label;
 class ListView;
+class TouchEvent;
 class UIConfig;
 }
 }
@@ -24,8 +25,8 @@ class MediaBubble;
 // fixed and take their picture from the current msg, so a recycled row never keeps the previous row's. msg is the first member's
 // map plus album (members' maps, oldest first) and albumCount. An album of files (albumFiles) is a column of MediaBubbles, each
 // with its caption but the last's, which is the card's text. Its bubbles are made for the largest album shown and kept.
-// ponytail: the long-press menu, reactions and search tint are the first photo's, so Delete and Reply act on that one only;
-// per-member menus if that is missed.
+// ponytail: the long-press menu, reactions and search tint are the first member's, so Reply, Delete and Forward act on that one
+// only; Download acts on the file the finger is on (pressedFile), none with the trackpad; per-member menus if that is missed.
 class AlbumBubble : public bb::cascades::CustomControl
 {
     Q_OBJECT
@@ -34,14 +35,26 @@ public:
 
     void show(const QVariantMap &msg);
     bb::cascades::Container *stamp() const { return m_stamp; }
+    // The file under the finger (an album of files): its map, empty when none.
+    QVariantMap pressedFile() const;
+    // The long-press menu is open: the pressed file stays tinted until release() (the menu hides).
+    void hold();
+    void release();
+    bool lit() const { return m_lit >= 0; }
+
+signals:
+    void litChanged();
 
 private slots:
     void refresh();
     void onTap();
+    void onFileTouch(bb::cascades::TouchEvent *event);
+    void onCapture(bb::cascades::TouchEvent *event);
 
 private:
     QVariantMap memberAt(int i) const;
     void showFiles();
+    void light(int i);
 
     bb::cascades::ListView *m_list;
     bb::cascades::UIConfig *m_ui;
@@ -53,6 +66,9 @@ private:
     bb::cascades::Container *m_column;   // the files
     QList<MediaBubble *> m_files;
     QList<bb::cascades::Label *> m_captions;
+    int m_pressed; // the file bubble the finger is on, -1 none
+    int m_lit;     // the file bubble tinted, -1 none
+    bool m_held;   // the long-press menu is open on m_pressed
     float m_size; // a tile's side, set by show()
     bool m_wide;  // the third tile spans the row (an album of three)
 };

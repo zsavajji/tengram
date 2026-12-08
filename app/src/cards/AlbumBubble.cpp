@@ -17,6 +17,7 @@
 #include <bb/cascades/TextContentProperties>
 #include <bb/cascades/TextFormat>
 #include <bb/cascades/TextStyleDefinition>
+#include <bb/cascades/TouchEvent>
 #include <bb/cascades/UIConfig>
 #include <bb/cascades/UIPalette>
 #include <bb/cascades/VerticalAlignment>
@@ -118,8 +119,11 @@ private:
 AlbumBubble::AlbumBubble(ListView *list)
     : m_list(list)
     , m_ui(list->ui())
-    , m_size(0)
     , m_second(0)
+    , m_pressed(-1)
+    , m_lit(-1)
+    , m_held(false)
+    , m_size(0)
     , m_wide(false)
 {
     // As MediaBubble's picture: no margin above, air above and below.
@@ -162,6 +166,8 @@ AlbumBubble::AlbumBubble(ListView *list)
             m_second = tiles;
     }
     setRoot(root);
+    // Capture runs root-first, before the target's touch: a press on a caption leaves no file pressed.
+    connect(this, SIGNAL(touchCapture(bb::cascades::TouchEvent *)), this, SLOT(onCapture(bb::cascades::TouchEvent *)));
 
     if (!connect(list, SIGNAL(mediaLoadingIdChanged()), this, SLOT(refresh())))
         qWarning("cards: the list has no mediaLoadingIdChanged");
@@ -177,6 +183,7 @@ QVariantMap AlbumBubble::memberAt(int i) const
 void AlbumBubble::show(const QVariantMap &msg)
 {
     m_msg = msg;
+    release();
     const bool files = m_msg.value("albumFiles").toBool();
     m_pictures->setVisible(!files);
     m_column->setVisible(files);
@@ -215,6 +222,8 @@ void AlbumBubble::showFiles()
         caption->setTopMargin(0);
         m_column->add(file);
         m_column->add(caption);
+        file->setProperty("file", m_files.size());
+        connect(file, SIGNAL(touch(bb::cascades::TouchEvent *)), this, SLOT(onFileTouch(bb::cascades::TouchEvent *)));
         m_files << file;
         m_captions << caption;
     }
@@ -238,6 +247,56 @@ void AlbumBubble::showFiles()
         caption->setText(html.isEmpty() ? Card::noKeycaps(text) : html);
         caption->content()->setFlags(TextContentFlag::ActiveText);
     }
+}
+
+void AlbumBubble::onCapture(TouchEvent *event)
+{
+    if (event->isDown())
+        release();
+}
+
+// A tap ends in up. A long-press's menu may cancel the touch before populating reads the file, so a cancel only takes the tint off;
+// hold() puts it back for the menu.
+void AlbumBubble::onFileTouch(TouchEvent *event)
+{
+    if (event->isDown()) {
+        m_pressed = sender()->property("file").toInt();
+        light(m_pressed);
+    } else if (event->isUp() && !m_held) {
+        release();
+    } else if (event->isCancel() && !m_held) {
+        light(-1);
+    }
+}
+
+void AlbumBubble::hold()
+{
+    m_held = m_pressed >= 0;
+    light(m_pressed);
+}
+
+void AlbumBubble::release()
+{
+    m_pressed = -1;
+    m_held = false;
+    light(-1);
+}
+
+// The tinted file row; the card keeps its own colour meanwhile (MessageCard::paintBackground).
+void AlbumBubble::light(int i)
+{
+    if (i == m_lit)
+        return;
+    m_lit = i;
+    for (int j = 0; j < m_files.size(); ++j)
+        m_files[j]->setPressed(j == i);
+    emit litChanged();
+}
+
+QVariantMap AlbumBubble::pressedFile() const
+{
+    const QVariantList album = m_msg.value("album").toList();
+    return m_pressed >= 0 && m_pressed < album.size() ? album.at(m_pressed).toMap() : QVariantMap();
 }
 
 void AlbumBubble::refresh()

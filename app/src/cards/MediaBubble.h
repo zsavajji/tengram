@@ -39,6 +39,8 @@ public:
     void setCorner(int corner, const bb::cascades::Color &behind, int radius);
 
     void show(const QVariantMap &msg);
+    // A file row in an album tinted as a pressed card.
+    void setPressed(bool on);
 
 private slots:
     void refresh();

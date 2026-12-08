@@ -10,6 +10,7 @@
 #include <bb/cascades/TouchEvent>
 
 #include "core/CardStyle.h"
+#include "cards/AlbumBubble.h"
 #include "cards/VoiceBubble.h"
 #include "chat/Invites.h"
 #include "chat/MessageModel.h"
@@ -55,8 +56,14 @@ void MessageCard::onPopulating()
     m_commentsItem->setEnabled(m_msg.value("comments", -1).toInt() >= 0 && !deleted); // a channel post with a discussion group
     if (m_votes)
         m_votes->setEnabled(flag("poll") && !deleted);
-    if (m_download)
-        m_download->setEnabled(!deleted && !flag("secret") && (str("media") == "doc" || str("media") == "audio"));
+    // In an album of files the long-pressed file (the finger is still down); none with the trackpad.
+    m_downloadMsg = flag("albumFiles") && m_album ? m_album->pressedFile() : m_msg;
+    if (flag("albumFiles") && m_album)
+        m_album->hold();
+    if (m_download) {
+        const QString media = m_downloadMsg.value("media").toString();
+        m_download->setEnabled(!deleted && !flag("secret") && (media == "doc" || media == "audio"));
+    }
     // A live location still running: ours to stop, extend or alert from, theirs to alert from where we may write. In the menu only
     // then, and out of it for every other row (populating changes the set; a removed action stays the set's child).
     if (m_live) {
@@ -84,8 +91,11 @@ void MessageCard::setKeys(bool on)
 
 void MessageCard::onMenuState(ContextMenuVisualState::Type state)
 {
-    if (state == ContextMenuVisualState::Hidden)
+    if (state == ContextMenuVisualState::Hidden) {
         setKeys(false);
+        if (m_album)
+            m_album->release();
+    }
 }
 
 ActionItem *MessageCard::action(const char *title, const char *icon, const char *slot, const char *key)
@@ -189,7 +199,7 @@ void MessageCard::onTouch(TouchEvent *event)
 void MessageCard::onReact() { Card::call(m_list, "react", m_msg); }
 void MessageCard::onForward() { Card::call(m_list, "forward", m_msg); }
 void MessageCard::onComments() { Card::call(m_list, "openComments", str("id")); }
-void MessageCard::onDownload() { Card::call(m_list, "download", m_msg); }
+void MessageCard::onDownload() { Card::call(m_list, "download", m_downloadMsg); }
 void MessageCard::onLiveMenu() { Card::call(m_list, "liveMenu", m_msg); }
 void MessageCard::onVotes() { Card::call(m_list, "showVoters", str("votesText")); }
 void MessageCard::onCopy() { Card::call(m_list, "copy", str("text")); }

@@ -61,6 +61,7 @@ void MessageCard::makeBubbles()
     }
     if (!m_msg.value("album").toList().isEmpty() && !m_album) {
         m_album = new AlbumBubble(m_list);
+        connect(m_album, SIGNAL(litChanged()), this, SLOT(paintBackground()));
         place(m_album, m_label, m_words);
     }
     if (!str("linkTitle").isEmpty() && !deleted && !m_link) {

@@ -55,11 +55,13 @@ void MessageCard::paintBackground()
 {
     const QString found = Card::foundId(m_list);
     const bool match = !found.isEmpty() && found == str("id");
-    const Color c = m_pressed ? Card::color(Card::pressColor(m_list))
+    // A pressed file of an album is tinted alone.
+    const bool pressed = m_pressed && !(m_album && flag("albumFiles") && m_album->lit());
+    const Color c = pressed ? Card::color(Card::pressColor(m_list))
                   : match ? Card::color("#3324a1de")
                   : flag("out") ? Card::color(Card::outColor(m_list)) : Card::color(Card::inColor(m_list));
-    const bool shown = m_pressed || match || str("media") != "sticker";
-    const QString key = (m_pressed ? "p" + Card::pressColor(m_list) : match ? QString::fromLatin1("m")
+    const bool shown = pressed || match || str("media") != "sticker";
+    const QString key = (pressed ? "p" + Card::pressColor(m_list) : match ? QString::fromLatin1("m")
                          : flag("out") ? "o" + Card::outColor(m_list) : "i" + Card::inColor(m_list))
                         + (shown ? "1" : "0");
     if (key != m_bgKey) {

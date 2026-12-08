@@ -376,7 +376,9 @@ void MediaBubble::show(const QVariantMap &msg)
         if (contact)
             m_icon->setImageSource(Card::url("file:///usr/share/icons/ic_add_contact.png"));
         m_emoji->setVisible(!contact);
-        m_emoji->setText(QString::fromUtf8(media == "audio" ? "\xF0\x9F\x8E\xB5" : "\xF0\x9F\x93\x84"));
+        // A download arrow until the file is on the phone (set at each show: a recycled bubble, a row rewritten after the download).
+        m_emoji->setText(QString::fromUtf8(m_msg.value("mediaState").toInt() != 2 ? "\xE2\xAC\x87\xEF\xB8\x8F"
+                                           : media == "audio" ? "\xF0\x9F\x8E\xB5" : "\xF0\x9F\x93\x84"));
 
         const QString fileName = str("fileName");
         m_name->setText(contact ? str("summary")
@@ -429,6 +431,14 @@ void MediaBubble::refresh()
                                   .arg(qRound(progress * 24), 2, 10, QLatin1Char('0'));
         (m_picture ? m_photoRing : m_fileRing)->setImageSource(QUrl(frame));
     }
+}
+
+void MediaBubble::setPressed(bool on)
+{
+    if (on)
+        m_file->setBackground(Card::color(Card::pressColor(m_list)));
+    else
+        m_file->resetBackground();
 }
 
 void MediaBubble::onTap()
