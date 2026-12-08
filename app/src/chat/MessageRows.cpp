@@ -135,6 +135,12 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     // A document's text is its name, which the bubble shows; the card's text is its caption (extra.caption), as an audio file's.
     if (filled && kind == 4)
         shown = extra.value("caption").toString();
+    // An audio file's name line: "performer – title" as Telegram's apps, else the title, else its file name.
+    if (filled && kind == 8) {
+        const QString title = extra.value("title").toString(), performer = extra.value("performer").toString();
+        m.data["fileName"] = !title.isEmpty() && !performer.isEmpty() ? performer + QString::fromUtf8(" \xE2\x80\x93 ") + title
+                             : !title.isEmpty() ? title : extra.value("name").toString();
+    }
     if (deleted) {
         label = QString();
         shown = tr("This message was deleted");

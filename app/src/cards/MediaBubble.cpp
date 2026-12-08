@@ -380,8 +380,9 @@ void MediaBubble::show(const QVariantMap &msg)
 
         const QString fileName = str("fileName");
         m_name->setText(contact ? str("summary")
+                        : !fileName.isEmpty() ? fileName
                         : media == "audio" ? Card::tr(kContext, QT_TRANSLATE_NOOP("MediaBubble", "Audio file"))
-                        : (fileName.isEmpty() ? Card::tr(kContext, QT_TRANSLATE_NOOP("MediaBubble", "Document")) : fileName));
+                        : Card::tr(kContext, QT_TRANSLATE_NOOP("MediaBubble", "Document")));
 
         const QString contactInfo = str("contactInfo");
         m_info->setVisible(!contact || !contactInfo.isEmpty());

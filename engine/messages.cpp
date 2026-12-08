@@ -473,6 +473,9 @@ void content(Row &r, const td_api::message &m) {
           if (!a->performer_.empty()) {
             o("performer", a->performer_);
           }
+          if (!a->file_name_.empty()) {
+            o("name", a->file_name_);
+          }
         });
       }
       break;
