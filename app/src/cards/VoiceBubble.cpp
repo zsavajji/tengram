@@ -27,10 +27,14 @@ using namespace bb::cascades;
 
 namespace {
 
+const int kDisc = 72;
+const int kWave = 381;
+const float kGap = 1.5f; // du
+
 ImageView *waveView()
 {
     ImageView *view = new ImageView();
-    view->setPreferredWidth(381);
+    view->setPreferredWidth(kWave);
     view->setPreferredHeight(45);
     view->setScalingMethod(ScalingMethod::None);
     return view;
@@ -52,7 +56,7 @@ VoiceBubble::VoiceBubble(ListView *list)
     , m_settling(false)
     , m_settlePos(0)
     , m_waveLeft(0)
-    , m_waveWidth(381)
+    , m_waveWidth(kWave)
     , m_downX(0)
     , m_downY(0)
     , m_scrubFrac(0)
@@ -64,12 +68,12 @@ VoiceBubble::VoiceBubble(ListView *list)
 
     Container *disc = new Container();
     disc->setLayout(new DockLayout());
-    disc->setPreferredWidth(72);
-    disc->setPreferredHeight(72);
+    disc->setPreferredWidth(kDisc);
+    disc->setPreferredHeight(kDisc);
     // Its least size too: the disc and the 381 px waveform need 467 px, and beside a 12-hour time the column is 427, which would
     // squeeze the disc to 52 px. The waveform gives way instead and loses its last bars.
-    disc->setMinWidth(72);
-    disc->setMinHeight(72);
+    disc->setMinWidth(kDisc);
+    disc->setMinHeight(kDisc);
     disc->setVerticalAlignment(VerticalAlignment::Center);
     m_icon = new ImageView();
     m_icon->setHorizontalAlignment(HorizontalAlignment::Fill);
@@ -84,7 +88,7 @@ VoiceBubble::VoiceBubble(ListView *list)
     connect(tap, SIGNAL(tapped(bb::cascades::TapEvent *)), this, SLOT(onPlay()));
 
     Container *right = new Container();
-    right->setLeftMargin(m_ui->du(1.5));
+    right->setLeftMargin(m_ui->du(kGap));
     right->setVerticalAlignment(VerticalAlignment::Center);
     Container *waves = new Container();
     waves->setLayout(new DockLayout());
@@ -131,6 +135,11 @@ VoiceBubble::VoiceBubble(ListView *list)
     for (unsigned i = 0; i < sizeof(live) / sizeof(live[0]); ++i)
         if (!connect(list, live[i], this, SLOT(refresh())))
             qWarning("cards: the list has no %s", live[i] + 1);
+}
+
+float VoiceBubble::width(UIConfig *ui)
+{
+    return kDisc + ui->du(kGap) + kWave;
 }
 
 void VoiceBubble::show(const QVariantMap &msg)

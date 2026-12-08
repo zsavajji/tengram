@@ -146,8 +146,10 @@ void MessageCard::fillFoot()
 
     // Without a width cap a long text asks for the whole row and the stack takes the excess from both, so the time is cut.
     if (!m_head) {
-        const float most = Card::width(m_ui) - 2 * Card::side(m_ui, m_scale, m_round)
-                           - (place == 0 ? m_ui->du(1) + timeWidth() : 0);
+        float most = Card::width(m_ui) - 2 * Card::side(m_ui, m_scale, m_round)
+                     - (place == 0 ? m_ui->du(1) + timeWidth() : 0);
+        if (place == 3)
+            most = qMin(most, VoiceBubble::width(m_ui));
         if (most != m_colMax) {
             m_colMax = most;
             m_col->setMaxWidth(most);

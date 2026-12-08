@@ -35,6 +35,9 @@ public:
 
     bb::cascades::Container *stamp() const { return m_stamp; }
 
+    // The width it takes: the disc, the gap and the waveform. A card with no text is no wider, whatever its quote or names.
+    static float width(bb::cascades::UIConfig *ui);
+
     // A finger is on the waveform and has not turned to scroll: the card's swipe to reply leaves it be.
     bool scrubbing() const { return m_scrubbing; }
 
