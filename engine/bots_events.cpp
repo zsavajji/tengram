@@ -188,6 +188,20 @@ void bots_update(td_api::Object &update) {
       }
       break;
     }
+    case td_api::updateChatLastMessage::ID: {
+      // Clear chat took the last message: the UI offers Start again. (The empty of a `bot` event is only worked out at
+      // chat.open and at a full info's update, neither of which comes then.)
+      const auto &u = static_cast<const td_api::updateChatLastMessage &>(update);
+      const std::int64_t chat = u.chat_id_;
+      if (!u.last_message_ && chat > 0 && live_is_open(chat) && user_is_bot(chat)) {
+        tdlib.send(make_object<td_api::getUserFullInfo>(chat), [chat](Obj f) {
+          if (!as_error(f) && live_is_open(chat)) {
+            send_bot(chat, static_cast<const td_api::userFullInfo &>(*f), true);
+          }
+        });
+      }
+      break;
+    }
     case td_api::updateUserFullInfo::ID: {
       const auto &u = static_cast<const td_api::updateUserFullInfo &>(update);
       ChatBrief brief = {};  // a chat with no message is not mirrored, or has no last message

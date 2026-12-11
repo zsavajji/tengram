@@ -705,6 +705,17 @@ bool chat_brief(std::int64_t chat_id, ChatBrief &out) {
   return true;
 }
 
+std::vector<std::int64_t> chats_of_kind(int a, int b) {
+  std::vector<std::int64_t> out;
+  for (const auto &entry : chats) {
+    if (entry.second.kind == a || entry.second.kind == b) {
+      out.push_back(entry.first);
+    }
+  }
+  std::sort(out.begin(), out.end());  // the map's order is not stable; the harness's transcripts are
+  return out;
+}
+
 bool chat_marked_unread(std::int64_t chat_id) {
   auto it = chats.find(chat_id);
   return it != chats.end() && it->second.marked_unread;

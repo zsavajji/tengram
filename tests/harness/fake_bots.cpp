@@ -10,11 +10,16 @@
 //   bedit <chat> <id> <markup>  the bot changes the message's keyboard (updateMessageEdited)
 //   bkb <chat> <id>             the chat's keyboard is now that message's, 0 none (updateChatReplyMarkup)
 //   bfull user|basic|super      a new full info of 7701, -7710 or S(7720), as its update
+//   bextra                      Nameless (7704, a bot with no username) and the channel S(7730) "Bot channel", in the main list
+//   bclear <chat>               Clear chat: the stored messages go, and updateChatLastMessage has no last message
+//   bsvc <chat> <id> <sender> <kind>   a new service message, the chat's newest: users1 (Gif shared), users3, chat (Bot club),
+//                               chat2 (a chat nobody has, with its own title), chat3 (the same, no title), write
 //   back                        nothing, only the ack
 // Every command ends with the line "FAKE bots ack <cmd>" on stderr, which the drive waits for before it goes on.
 // Answers: getCallbackQueryAnswer by the button's data (yes, alert, url; err is BOT_RESPONSE_TIMEOUT; the password
 // button takes "pw"), getLoginUrlInfo by the button's id (31 opens at once, 32 asks), getLoginUrl, sendBotStartMessage,
-// deleteChatReplyMarkup, shareUsersWithBot (at most 3), shareChatWithBot (not chat 999).
+// deleteChatReplyMarkup, shareUsersWithBot (at most 3; with only_check only an odd user id is accepted, none for button 24), shareChatWithBot
+// (not chat 999; with only_check not the supergroup, no chat for button 23), getRecentInlineBots (Gif, Nameless, Kbot).
 #include "fake.h"
 
 #include <cstdio>
@@ -31,7 +36,8 @@ template <class X> using P = T::object_ptr<X>;
 template <class X, class... A> P<X> mk(A &&...a) { return T::make_object<X>(std::forward<A>(a)...); }
 
 constexpr int64_t kMe = 123456789012345LL;
-constexpr int64_t kBasic = -7710, kSuper = -1000000000000LL - 7720;
+constexpr int64_t kBasic = -7710, kSuper = -1000000000000LL - 7720, kChannel = -1000000000000LL - 7730;
+constexpr int64_t kNameless = 7704;
 
 struct Bot {
   int64_t id;
@@ -50,11 +56,11 @@ const Bot *bot_of(int64_t id) {
   }
   return nullptr;
 }
-bool mine(int64_t chat) { return bot_of(chat) || chat == kBasic || chat == kSuper; }
+bool mine(int64_t chat) { return bot_of(chat) || chat == kBasic || chat == kSuper || chat == kChannel; }
 
 struct Msg {
   int64_t sender = 0, via = 0;
-  std::string markup, text;
+  std::string markup, text, service;  // service: bsvc's kind, then text is unused
 };
 std::mutex mu;
 std::map<std::pair<int64_t, int64_t>, Msg> store;
@@ -173,10 +179,28 @@ P<T::ReplyMarkup> markup(const std::string &name) {
   return nullptr;
 }
 
+P<T::MessageContent> service(const std::string &kind) {
+  auto user = [](int64_t id, const char *first) { return mk<T::sharedUser>(id, first, "", "", nullptr); };
+  if (kind == "users1" || kind == "users3") {
+    std::vector<P<T::sharedUser>> users;
+    users.push_back(user(7702, "Gif"));
+    if (kind == "users3") {
+      users.push_back(user(6001, "A"));
+      users.push_back(user(6002, "B"));
+    }
+    return mk<T::messageUsersShared>(std::move(users), 21);
+  }
+  if (kind == "chat") return mk<T::messageChatShared>(mk<T::sharedChat>(kBasic, "Old title", "", nullptr), 22);
+  if (kind == "chat2") return mk<T::messageChatShared>(mk<T::sharedChat>(8888, "Elsewhere", "", nullptr), 22);
+  if (kind == "chat3") return mk<T::messageChatShared>(mk<T::sharedChat>(8889, "", "", nullptr), 22);
+  return mk<T::messageBotWriteAccessAllowed>(mk<T::botWriteAccessAllowReasonAcceptedRequest>());
+}
+
 P<T::message> build(int64_t chat, int64_t id, const Msg &m) {
   auto x = fake::message(chat, id, m.sender, m.sender == kMe, "text", m.text);
   x->via_bot_user_id_ = m.via;
   x->reply_markup_ = markup(m.markup);
+  if (!m.service.empty()) x->content_ = service(m.service);
   return x;
 }
 
@@ -189,11 +213,14 @@ P<T::chat> mkchat(int64_t id) {
   } else if (id == kSuper) {
     c->type_ = mk<T::chatTypeSupergroup>(7720, false);
     c->title_ = "Bot super";
+  } else if (id == kChannel) {
+    c->type_ = mk<T::chatTypeSupergroup>(7730, true);
+    c->title_ = "Bot channel";
   } else {
     c->type_ = mk<T::chatTypePrivate>(id);
     c->title_ = bot_of(id)->first;
   }
-  if (id == 7701 || id == kBasic || id == kSuper) {
+  if (id == 7701 || id == kBasic || id == kSuper || id == kChannel) {
     c->chat_lists_.push_back(mk<T::chatListMain>());
     c->positions_.push_back(mk<T::chatPosition>(mk<T::chatListMain>(), 1500, false, nullptr));
   }
@@ -334,15 +361,22 @@ bool request(T::Function &f, Ctx &ctx) {
       return true;
     }
     case T::shareUsersWithBot::ID: {
-      if (static_cast<T::shareUsersWithBot &>(f).shared_user_ids_.size() > 3) return ctx.error(400, "Too many users specified"), true;
+      auto &p = static_cast<T::shareUsersWithBot &>(f);
+      if (p.shared_user_ids_.size() > 3) return ctx.error(400, "Too many users specified"), true;
+      if (p.only_check_ && (p.button_id_ == 24 || p.shared_user_ids_[0] % 2 == 0)) return ctx.error(400, "User can't be shared"), true;
       ctx.ok();
       return true;
     }
     case T::shareChatWithBot::ID: {
-      if (static_cast<T::shareChatWithBot &>(f).shared_chat_id_ == 999) return ctx.error(400, "Chat not found"), true;
+      auto &p = static_cast<T::shareChatWithBot &>(f);
+      if (p.shared_chat_id_ == 999) return ctx.error(400, "Chat not found"), true;
+      if (p.only_check_ && (p.button_id_ == 23 || p.shared_chat_id_ == kSuper)) return ctx.error(400, "Chat can't be shared"), true;
       ctx.ok();
       return true;
     }
+    case T::getRecentInlineBots::ID:
+      ctx.reply(mk<T::users>(3, std::vector<int64_t>{7702, kNameless, 7701}));
+      return true;
     default:
       return false;
   }
@@ -365,6 +399,33 @@ bool command(const std::string &cmd, std::istringstream &in, Ctx &ctx) {
     ctx.update(mk<T::updateNewMessage>(build(chat, id, m)));
     std::vector<P<T::chatPosition>> positions;  // as TDLib: the chat's newest message, and its place in the main list
     if (chat == 7701 || chat == kBasic || chat == kSuper) positions.push_back(mk<T::chatPosition>(mk<T::chatListMain>(), 1500, false, nullptr));
+    ctx.update(mk<T::updateChatLastMessage>(chat, build(chat, id, m), std::move(positions)));
+  } else if (cmd == "bextra") {
+    auto u = mk<T::user>();
+    u->id_ = kNameless;
+    u->first_name_ = "Nameless";
+    u->type_ = mk<T::userTypeBot>();
+    ctx.update(mk<T::updateUser>(std::move(u)));
+    ctx.update(mk<T::updateNewChat>(mkchat(kChannel)));
+  } else if (cmd == "bclear") {
+    int64_t chat;
+    in >> chat;
+    {
+      std::lock_guard<std::mutex> l(mu);
+      for (auto it = store.begin(); it != store.end();) it = it->first.first == chat ? store.erase(it) : std::next(it);
+    }
+    ctx.update(mk<T::updateChatLastMessage>(chat, nullptr, std::vector<P<T::chatPosition>>()));
+  } else if (cmd == "bsvc") {
+    int64_t chat, id;
+    Msg m;
+    in >> chat >> id >> m.sender >> m.service;
+    {
+      std::lock_guard<std::mutex> l(mu);
+      store[{chat, id}] = m;
+    }
+    ctx.update(mk<T::updateNewMessage>(build(chat, id, m)));
+    std::vector<P<T::chatPosition>> positions;
+    positions.push_back(mk<T::chatPosition>(mk<T::chatListMain>(), 1500, false, nullptr));
     ctx.update(mk<T::updateChatLastMessage>(chat, build(chat, id, m), std::move(positions)));
   } else if (cmd == "bedit") {
     int64_t chat, id;

@@ -1,0 +1,201 @@
+=== engine u: tengramd_host
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "unlinked", "conn": "ready", "memMB": 0}}
+> {"@": "r1", "cmd": "bot.recent"}
+< {"@": "r1", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+getCountryCode { }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 0 rows
+## engine_state (key, value) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
+## people (user, color, photo) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# bboot
+< {"ev": "chats", "jids": ["7701", "-7710", "-1000000007720"]}
+# bextra
+< {"ev": "chats", "jids": ["-1000000007730"]}
+# bmsg 7701 12 7701 rk 0 Use the keyboard
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["12"]}
+# bkb 7701 12
+# bmsg 7701 13 7701 - 0 Hello
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["13"]}
+> {"@": "r1", "cmd": "bot.recent"}
+< {"@": "r1", "ok": true, "result": [{"name": "gif", "title": "Gif"}, {"name": "kb_bot", "title": "Kbot"}]}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "@": "r2", "cmd": "bot.share.options"}
+< {"@": "r2", "ok": true, "result": {"chats": ["-1000000007730", "-7710", "2", "3"]}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "@": "r3", "cmd": "bot.share.options"}
+< {"@": "r3", "ok": true, "result": {"people": [{"jid": "1", "name": ""}, {"jid": "6001", "name": ""}, {"jid": "6003", "name": ""}, {"jid": "6005", "name": ""}, {"jid": "6007", "name": ""}, {"jid": "7701", "name": "Kbot"}]}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 2, "text": "A channel", "@": "r4", "cmd": "bot.share.options"}
+< {"@": "r4", "ok": true, "result": {"chats": []}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 3, "text": "Anyone", "@": "r5", "cmd": "bot.share.options"}
+< {"@": "r5", "ok": true, "result": {"people": []}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 0, "text": "Hello", "@": "r6", "cmd": "bot.share.options"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 1, "text": "Send phone", "@": "r7", "cmd": "bot.share.options"}
+< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friend", "@": "r8", "cmd": "bot.share.options"}
+< {"@": "r8", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "id": "13", "row": 2, "col": 0, "text": "Friends", "@": "r9", "cmd": "bot.share.options"}
+< {"@": "r9", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "@": "r10", "cmd": "bot.share.options"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "need the field text, the button's text"}}
+> {"chat": "7701", "row": 2, "col": 0, "text": "Friends", "@": "r11", "cmd": "bot.share.options"}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+# bsvc 7701 30 7701 users1
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["30"]}
+# bsvc 7701 31 7701 users3
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["31"]}
+# bsvc 7701 32 7701 chat
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["32"]}
+# bsvc 7701 33 7701 chat2
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["33"]}
+# bsvc 7701 34 7701 chat3
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["34"]}
+# bsvc 7701 35 7701 write
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["35"]}
+> {"chat": "7701", "@": "r12", "cmd": "chat.open"}
+< {"ev": "keyboard", "chat": "7701", "id": "12", "rows": [[["Hello", "t"], ["Send phone", "ph"], ["Where", "loc"]], [["Quiz", "poll", "quiz"], ["Poll", "poll"], ["Regular", "poll", "regular"]], [["Friends", "users", 3], ["A group", "chat", "group"], ["A channel", "chat", "channel"], ["Anyone", "users", 1]]], "resize": true, "once": true, "personal": false, "placeholder": "Pick one"}
+< {"ev": "bot", "chat": "7701", "bot": true, "desc": "I press buttons", "commands": [{"c": "start", "d": "Start it"}, {"c": "help", "d": "Help me"}], "empty": false, "blocked": false}
+< {"@": "r12", "ok": true, "result": {"oldest": "12", "newest": "35", "count": 8, "more": false}}
+# bclear 7701
+< {"ev": "bot", "chat": "7701", "bot": true, "desc": "I press buttons", "commands": [{"c": "start", "d": "Start it"}, {"c": "help", "d": "Help me"}], "empty": true, "blocked": false}
+> {"chat": "7701", "@": "r13", "cmd": "chat.close"}
+< {"@": "r13", "ok": true}
+# bmsg 7701 40 7701 - 0 Again
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["40"]}
+# bclear 7701
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getRecentInlineBots { }
+getMessage { chat_id = 7701 message_id = 12 }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = -1000000007730 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = -1000000007720 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = -7710 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = 2 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = 3 only_check = true }
+getMessage { chat_id = 7701 message_id = 12 }
+getContacts { }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 1 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 4 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6001 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6002 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6003 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6005 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6006 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6007 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 6998 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[1] { 7701 } only_check = true }
+getMessage { chat_id = 7701 message_id = 12 }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 23 shared_chat_id = -1000000007730 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 23 shared_chat_id = -1000000007720 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 23 shared_chat_id = -7710 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 23 shared_chat_id = 2 only_check = true }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 23 shared_chat_id = 3 only_check = true }
+getMessage { chat_id = 7701 message_id = 12 }
+getContacts { }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 1 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 4 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6001 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6002 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6003 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6005 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6006 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6007 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 6998 } only_check = true }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 24 shared_user_ids = vector[1] { 7701 } only_check = true }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 13 }
+createPrivateChat { user_id = 7701 force = true }
+openChat { chat_id = 7701 }
+createPrivateChat { user_id = 7701 force = true }
+getChatHistory { chat_id = 7701 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getMessage { chat_id = 7701 message_id = 12 }
+getUserFullInfo { user_id = 7701 }
+getChatHistory { chat_id = 7701 from_message_id = 12 offset = 0 limit = 42 only_local = false }
+getUserFullInfo { user_id = 7701 }
+closeChat { chat_id = 7701 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 8 rows
+'-1000000007720' | 1 | 'Bot super' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'-1000000007730' | 3 | 'Bot channel' | NULL | 0 | NULL | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'-7710' | 1 | 'Bot club' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'7701' | 0 | 'Kbot' | NULL | 6000 | 'Again' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 1
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 13 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '12' | 6000 | 0 | 0 | NULL | NULL | 0 | 'Use the keyboard' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '13' | 6000 | 0 | 0 | NULL | NULL | 0 | 'Hello' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '30' | 6000 | 0 | 0 | NULL | NULL | 6 | 'Kbot shared Gif with the bot' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '31' | 6000 | 0 | 0 | NULL | NULL | 6 | 'Kbot shared 3 people with the bot' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '32' | 6000 | 0 | 0 | NULL | NULL | 6 | 'Kbot shared Bot club with the bot' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '33' | 6000 | 0 | 0 | NULL | NULL | 6 | 'Kbot shared Elsewhere with the bot' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '34' | 6000 | 0 | 0 | NULL | NULL | 6 | 'Kbot shared a chat with the bot' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '35' | 6000 | 0 | 0 | NULL | NULL | 6 | 'You allowed this bot to message you' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '40' | 6000 | 0 | 0 | NULL | NULL | 0 | 'Again' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 7 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+'7701' | 0 | NULL
+'7702' | 0 | NULL
+'7703' | 0 | NULL
+'7704' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

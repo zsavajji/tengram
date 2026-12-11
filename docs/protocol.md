@@ -101,10 +101,10 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `sessions.terminate` | `id` (a session's id) | — | |
 | `sessions.terminateOthers` | — | — | |
 | `sessions.confirmQr` | `link` (the `tg://login?token=` link of a QR code) | the new session, as a `sessions.list` entry | |
-| `contact.info` | `chat` (a person: a private or a secret chat) | `{phone, about, groups: [{jid, name}], blocked, picture}` | `bad_chat` |
+| `contact.info` | `chat` (a person: a private or a secret chat) | `{phone, about, groups: [{jid, name}], blocked, bot?, picture}`; `bot: true` when the user is a bot, absent otherwise | `bad_chat` |
 | `channel.info` | `chat` (a channel) | `{followers, description, picture}` | `bad_chat` |
 | `channel.discuss` | `chat` (a channel) | `{jid, name}`: its discussion group, "" for both when none | `bad_chat` |
-| `group.info` | `chat` (a basic group, or a supergroup that is not a channel) | `{subject, description, participants: [{jid, name, admin, me, photo}], count, picture, membersAdd}`; `photo` is absent when not downloaded yet | `bad_chat` |
+| `group.info` | `chat` (a basic group, or a supergroup that is not a channel) | `{subject, description, participants: [{jid, name, admin, me, user, photo}], count, picture, membersAdd}`; `user` (the first active username) is absent when there is none, `photo` when not downloaded yet | `bad_chat` |
 | `contacts.list` | — | `[{jid, name, photo}]`, an array: the account's contacts by name; `photo` is absent when not downloaded yet | |
 | `senders.get` | `chat` (a basic group, or a supergroup that is not a channel), `users` [user ids, 1 to 100] | `{"<user id>": {color, tag, photo}, …}`, `photo` is absent when not downloaded yet; a user the engine does not know is left out | `bad_chat` |
 | `chat.clear` | `chat` | — | `cant_clear` |
@@ -159,6 +159,8 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `bot.keyboard.done` | `chat`, `id` (the `keyboard` event's message) | — | `td` |
 | `bot.phone` | `chat`, `id`, `row`, `col`, `text`, as `bot.press` for a reply-keyboard button of kind `ph` | `{id}`, as `msg.send`: our own contact | `changed`, `bad_request`, `td` |
 | `bot.share` | `chat`, `id`, `row`, `col`, `text`, as `bot.press` for a reply-keyboard button of kind `users` or `chat`; `users` (user ids, strings, at least one) for `users`, `to` (a chat key) for `chat` | — | `changed`, `bad_request`, `td` |
+| `bot.share.options` | `chat`, `id`, `row`, `col`, `text`, as `bot.share` | for a `chat` button `{chats: [chat key, …]}`, for a `users` one `{people: [{jid, name, photo?}, …]}`: those TDLib accepts for the button | `changed`, `bad_request`, `td` |
+| `bot.recent` | — | `[{name, title}, …]`: the inline bots the user used lately (`name` the username, no `@`; `title` the full name), in TDLib's order | `unlinked`, `td` |
 | `bot.inline` | `chat` (where the user types), `bot` (an inline bot's username, no `@`), `query` (a string, "" too); optional `offset` (the previous reply's `next`), `lat` and `lon` (degrees, both or neither) | `{query, next, placeholder, location, results, button?}`, see *Bots* | `not_inline`, `bad_request`, `td` |
 | `bot.inline.send` | `chat`, `query` (`bot.inline`'s `query`), `result` (a result's `id`); optional `quote` (a message id), `topic` or `thread` | `{id}`, as `msg.send` | `bad_request`, `td` |
 
@@ -488,7 +490,7 @@ TDLib refusal that is not listed below is the `td` error.
 number with a "+" in front, "" when the user hides it or Telegram has none; `about` the bio; `blocked` whether the
 user is on our block list; `groups` the groups we both are in (at most 100, in TDLib's order), each with `jid` (the
 chat id) and `name` (its title); `[]` for our own chat, Saved Messages, since TDLib has no groups in common with
-ourselves; `picture` the absolute path of the user's big profile photo, downloaded first when it is not here ("" when
+ourselves; `bot: true` when the user is a bot, left out otherwise; `picture` the absolute path of the user's big profile photo, downloaded first when it is not here ("" when
 there is none, or when the download fails: that is only logged). A TDLib error is the `td` reply.
 
 **`channel.info`:** a channel's page. `chat` is a channel (a supergroup with `is_channel`), any other is `bad_chat`.
@@ -506,7 +508,7 @@ logged). Unlike `channel.info` it fetches no picture, so it costs nothing to ask
 are the members that are users (a member that is a chat is left out), at most 200, in TDLib's order: the basic
 group's own, or for a supergroup the recent ones, or only its administrators when Telegram does not let us list its
 members. Each has `jid` (the user id), `name` (the full name as the engine knows it; "" when it does not), `admin`
-(the creator or an administrator) and `me` (it is us). `count` is how many members the group has in all, which can be
+(the creator or an administrator), `me` (it is us) and `user`, the first active username (no `@`; left out when the user has none). `count` is how many members the group has in all, which can be
 more than the list holds. A participant's `photo` is the path of their small profile photo, and is absent when it is
 not downloaded yet: the engine then asks TDLib for it in the background (for at most 50 members a request), after
 the reply, and each one that comes arrives as a `photo` event.
@@ -966,6 +968,14 @@ A text button sends its text (`msg.send`, with `quote` the keyboard's message ou
 - **`bot.share`**: `users` for a `users` button (`shareUsersWithBot`), `to` for a `chat` button (`shareChatWithBot`), both with the
   message as the button's source. TDLib checks the button's limits (how many users, which chats): its refusal is `td`. A missing
   field, or any other button, is `bad_request`.
+- **`bot.share.options`**: which chats or people the pick button accepts, for the UI to list (same fields as `bot.share`, and `changed`
+  the same). For a `chat` button the candidates are every chat of the mirror that is a group or a channel (`chats.kind` 1 or 3), for a
+  `users` button the users of our private chats (`chats.kind` 0, a positive chat key: a secret chat's is not) and our contacts,
+  each once. TDLib is asked about each one with `only_check` (`shareChatWithBot`, `shareUsersWithBot` with that one user; answered
+  from its cache, no network) and the accepted ones are the answer, in one reply after the last answer: `{chats: ["<key>", …]}`
+  in key order, or `{people: [{jid, name, photo?}, …]}` as `contacts.list` gives its rows (by name, `photo` as there, asked in
+  the background for those that lack it). Nothing accepted, or no candidate, is the empty list. Any other button is `bad_request`.
+- **`bot.recent`**: `getRecentInlineBots`, for the list of bots offered after "@" in a composer; a bot with no username is left out.
 
 **The `bot` event.** Once after `chat.open`, and again at `updateUserFullInfo`, `updateBasicGroupFullInfo` or
 `updateSupergroupFullInfo` of that chat's bot or group until `chat.close`:
@@ -974,6 +984,9 @@ A text button sends its text (`msg.send`, with `quote` the keyboard's message ou
   stopped the bot (Restart: unblock, then `bot.start`).
 - every basic group, and every supergroup that is not a channel: `{chat, commands: [{c, d, bot}]}`, `bot` the command's bot's
   username (`/c@bot` in a group); `commands: []` when its bots have none, or it has no bot (so commands that went are not listed).
+
+A bot's chat whose last message goes (Clear chat: `updateChatLastMessage` with no message) while it is open gets the `bot` event
+again, with `empty: true`, so Start comes back.
 
 Nothing is sent for a person's chat or a channel. A person's chat costs no request at `chat.open`, nor does a channel or a secret
 chat in the chat list; any other chat costs `getChat` and its full info (TDLib answers both from memory when it can).
@@ -1001,6 +1014,11 @@ chat in the chat list; any other chat costs `getChat` and its full info (TDLib a
 
 **`bot.inline.send`** sends the result `result` of the inline query `query` (`sendInlineQueryResultMessage`), as a new message of
 `chat`, via the bot; `{id}` as `msg.send`.
+
+**Service messages of the buttons** (kind 6, worded in English like the others): a pick-users answer is "Anna shared Bob with the bot" (one
+user, by first name) or "Anna shared 3 people with the bot"; a pick-chat answer "Anna shared Family with the bot" (the title of the
+chat as the mirror has it, else the message's own, else "a chat"); a bot's write access "You allowed this bot to message you", for
+whatever reason.
 
 Never logged: the password, our phone number, a button's callback data.
 

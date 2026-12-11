@@ -76,6 +76,8 @@ struct ChatBrief {
 };
 bool chat_brief(std::int64_t chat_id, ChatBrief &out);  // false when the chat is not mirrored
 bool chat_marked_unread(std::int64_t chat_id);          // false when not mirrored
+// The ids of the mirrored chats whose chats.kind is a or b (0 a person's, 1 a group, 3 a channel), in order.
+std::vector<std::int64_t> chats_of_kind(int a, int b);
 void chats_last_message(const td_api::message &m);      // m is the chat's newest message: refresh its preview
 void chats_rewrite(std::int64_t chat, bool emptied);    // emptied: chat.clear took its history
 std::string message_preview(const td_api::message &m);  // the chat list's one line, sender prefix included
@@ -342,7 +344,23 @@ void live_reset();                                       // a new client after a
 void live_update(td_api::Object &update);                // updateChatAction, updateUser, updateUserStatus
 bool live_is_open(std::int64_t chat);                    // between a chat.open and its chat.close, on any connection
 
-// bot.press, bot.login, bot.start, bot.keyboard.done, bot.phone, bot.share (bots.cpp).
+// A bot request that names a button (bots.cpp's press fields, bots_share.cpp's too).
+struct Press {
+  std::uint64_t conn = 0;
+  std::string id;
+  std::int64_t chat = 0, msg = 0, row = 0, col = 0;
+  std::string text;
+};
+// Fetches the press's message again and gives `next` its reply keyboard's button; `changed` when it is not there now.
+void with_reply_button(const Press &p, std::function<void(const td_api::message &, const td_api::keyboardButton &)> next);
+// bot.share and bot.share.options (bots_share.cpp), after bots.cpp has read the press. users and to: bot.share's fields.
+void bot_share(const Press &p, const std::vector<std::int64_t> &users, std::int64_t to);
+void bot_share_options(const Press &p);
+// A list of people as contacts.list gives it, the JSON array of {jid, name, photo?} by name: handed to `use`, and after it
+// the photos of those that lack one are asked for.
+void people_list(const std::vector<std::int64_t> &users, const std::function<void(const std::string &)> &use);
+
+// bot.press, bot.login, bot.start, bot.keyboard.done, bot.phone, bot.share, bot.share.options (bots.cpp).
 bool bots_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // The `bot` and `keyboard` events (bots_events.cpp): updateChatReplyMarkup and the full infos of users, basic groups and
 // supergroups; anything else is ignored.

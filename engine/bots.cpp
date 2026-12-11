@@ -1,4 +1,5 @@
-// bot.press, bot.login, bot.start, bot.keyboard.done, bot.phone and bot.share, and the keyboards' filters (the `bot`
+// bot.press, bot.login, bot.start, bot.keyboard.done, bot.phone, bot.share (bots_share.cpp has its work) and
+// bot.share.options, and the keyboards' filters (the `bot`
 // and `keyboard` events are bots_events.cpp's). A press names its button by (row, col) in the keyboard as inline_rows or
 // reply_rows filter it, and by its text: the message is fetched again (TDLib answers from its cache), and a button that
 // is no longer there with that text is `changed`.
@@ -49,14 +50,6 @@ std::vector<std::vector<const td_api::keyboardButton *>> reply_rows(const td_api
 
 namespace {
 
-// A press: the message, the button's place in the filtered keyboard and its text as the UI showed it.
-struct Press {
-  std::uint64_t conn = 0;
-  std::string id;
-  std::int64_t chat = 0, msg = 0, row = 0, col = 0;
-  std::string text;
-};
-
 // id, row, col and text into p (its chat is read already). False after the bad_request reply.
 bool press_fields(td::JsonObject &req, Press &p) {
   if (!message_id(p.conn, p.id, req, "id", p.msg) || !whole_field(p.conn, p.id, req, "row", 0, 1000, false, p.row) ||
@@ -95,6 +88,14 @@ void with_button(const Press &p, std::vector<std::vector<const Button *>> (*rows
     next(m, *b);
   });
 }
+
+}  // namespace
+
+void with_reply_button(const Press &p, std::function<void(const td_api::message &, const td_api::keyboardButton &)> next) {
+  with_button(p, reply_rows, std::move(next));
+}
+
+namespace {
 
 void reply_json(const Press &p, const std::string &json) {
   server.reply_ok(p.conn, p.id, json);
@@ -301,33 +302,6 @@ void bot_phone(const Press &p) {
   });
 }
 
-// `users` for a pick-users button, `to` (0: not given) for a pick-chat one. TDLib checks the button's limits.
-void bot_share(const Press &p, const std::vector<std::int64_t> &users, std::int64_t to) {
-  with_button(p, reply_rows, [p, users, to](const td_api::message &, const td_api::keyboardButton &b) {
-    auto done = [p](Obj o) { answer(p.conn, p.id, o); };
-    auto source = [&p] { return make_object<td_api::keyboardButtonSourceMessage>(p.chat, p.msg); };
-    switch (b.type_->get_id()) {
-      case td_api::keyboardButtonTypeRequestUsers::ID:
-        if (users.empty()) {
-          return bad_request(p.conn, p.id, "need the field users, the user ids to share");
-        }
-        return tdlib.send(make_object<td_api::shareUsersWithBot>(
-                              source(), static_cast<const td_api::keyboardButtonTypeRequestUsers &>(*b.type_).id_,
-                              std::vector<std::int64_t>(users), false),
-                          done);
-      case td_api::keyboardButtonTypeRequestChat::ID:
-        if (to == 0) {
-          return bad_request(p.conn, p.id, "need the field to, the chat to share");
-        }
-        return tdlib.send(make_object<td_api::shareChatWithBot>(
-                              source(), static_cast<const td_api::keyboardButtonTypeRequestChat &>(*b.type_).id_, to, false),
-                          done);
-      default:
-        return bad_request(p.conn, p.id, "not a share button");
-    }
-  });
-}
-
 // bot.share's users (a list of user ids as strings, at least one) and to (a chat id), both optional here.
 bool share_fields(const Press &p, td::JsonObject &req, std::vector<std::int64_t> &users, std::int64_t &to) {
   td::JsonValue list, chat;
@@ -366,7 +340,7 @@ void bot_start(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
 }  // namespace
 
 bool bots_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
-  static const char *const ours[] = {"bot.press", "bot.login", "bot.start", "bot.keyboard.done", "bot.phone", "bot.share"};
+  static const char *const ours[] = {"bot.press", "bot.login", "bot.start", "bot.keyboard.done", "bot.phone", "bot.share", "bot.share.options"};
   if (std::find(std::begin(ours), std::end(ours), cmd) == std::end(ours)) {
     return false;
   }
@@ -409,6 +383,8 @@ bool bots_handle(std::uint64_t conn, const std::string &id, const std::string &c
     }
   } else if (cmd == "bot.phone") {
     bot_phone(p);
+  } else if (cmd == "bot.share.options") {
+    bot_share_options(p);
   } else {
     std::vector<std::int64_t> users;
     std::int64_t to = 0;

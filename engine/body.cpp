@@ -74,6 +74,23 @@ std::string service_text(const td_api::message &m, const std::string &who, std::
       return m.is_channel_post_ ? "Channel created" : who + " created the group";
     case td_api::messagePinMessage::ID:
       return who + " pinned a message";
+    case td_api::messageUsersShared::ID: {
+      const auto &users = static_cast<const td_api::messageUsersShared &>(*m.content_).users_;
+      if (users.size() == 1 && users[0]) {
+        return who + " shared " + name_of(users[0]->user_id_) + " with the bot";
+      }
+      return who + " shared " + std::to_string(users.size()) + " people with the bot";
+    }
+    case td_api::messageChatShared::ID: {
+      const auto &shared = static_cast<const td_api::messageChatShared &>(*m.content_).chat_;
+      std::string title = shared ? chat_title(shared->chat_id_) : "";
+      if (title.empty() && shared) {
+        title = shared->title_;
+      }
+      return who + " shared " + or_default(title, "a chat") + " with the bot";
+    }
+    case td_api::messageBotWriteAccessAllowed::ID:
+      return "You allowed this bot to message you";
     case td_api::messageContactRegistered::ID:
       return who + " joined Telegram";
     case td_api::messageScreenshotTaken::ID:  // a secret chat's

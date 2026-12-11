@@ -92,7 +92,7 @@ void ask_photos(const std::vector<std::int64_t> &users, int cap) {
 
 struct Contact {
   std::string phone, about, picture;
-  bool blocked = false;
+  bool blocked = false, bot = false;
   std::vector<std::int64_t> groups;
 };
 
@@ -109,6 +109,9 @@ void contact_reply(std::uint64_t conn, const std::string &id, const Contact &c) 
                       }
                     }));
                     o("blocked", td::JsonBool(c.blocked));
+                    if (c.bot) {
+                      o("bot", td::JsonTrue());
+                    }
                     o("picture", c.picture);
                   })));
 }
@@ -147,6 +150,7 @@ void contact_info(std::uint64_t conn, const std::string &id, std::int64_t chat) 
       const auto &u = static_cast<const td_api::user &>(*o);
       auto contact = std::make_shared<Contact>();
       contact->phone = u.phone_number_.empty() ? "" : "+" + u.phone_number_;
+      contact->bot = user_is_bot(user);
       download_path(u.profile_photo_ ? u.profile_photo_->big_.get() : nullptr, "contact.info: the picture",
                     [conn, id, user, contact](const std::string &path) {
                       contact->picture = path;
@@ -259,6 +263,9 @@ void group_reply(std::uint64_t conn, const std::string &id, const Group &g) {
                           one("name", user_name(m.user, true));  // "" when unknown: the UI says "Unknown"
                           one("admin", td::JsonBool(m.admin));
                           one("me", td::JsonBool(m.user == link_me_id()));
+                          if (!user_username(m.user).empty()) {
+                            one("user", user_username(m.user));
+                          }
                           if (!photo.empty()) {
                             one("photo", photo);
                           }
@@ -335,48 +342,13 @@ void group_info(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   });
 }
 
-struct Person {
-  std::int64_t user;
-  std::string name, key;  // key: the name in lower case, what the list is sorted by
-};
-
 void contacts_list(std::uint64_t conn, const std::string &id) {
   tdlib.send(make_object<td_api::getContacts>(), [conn, id](Obj o) {
     if (auto e = as_error(o)) {
       return td_failed(conn, id, *e);
     }
-    std::vector<Person> people;
-    for (std::int64_t user : static_cast<const td_api::users &>(*o).user_ids_) {
-      Person p = {user, user_name(user, true), ""};
-      p.key = p.name;
-      // ponytail: ASCII only, a name in another script sorts by its bytes; ICU would fold it, the phone has none.
-      for (char &ch : p.key) {
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-      }
-      people.push_back(std::move(p));
-    }
-    std::sort(people.begin(), people.end(), [](const Person &a, const Person &b) {
-      return a.key != b.key ? a.key < b.key : a.user < b.user;
-    });
-    std::vector<std::int64_t> missing;  // the contacts whose photo is not here
-    for (const Person &p : people) {
-      if (user_photo(p.user).empty()) {
-        missing.push_back(p.user);
-      }
-    }
-    server.reply_ok(conn, id, td::json_encode<std::string>(td::json_array([&](auto &list) {
-                      for (const Person &p : people) {
-                        const std::string &photo = user_photo(p.user);
-                        list(td::json_object([&](auto &one) {
-                          one("jid", std::to_string(p.user));
-                          one("name", p.name);
-                          if (!photo.empty()) {
-                            one("photo", photo);
-                          }
-                        }));
-                      }
-                    })));
-    ask_photos(missing, kContactPhotos);
+    people_list(static_cast<const td_api::users &>(*o).user_ids_,
+                [conn, id](const std::string &json) { server.reply_ok(conn, id, json); });
   });
 }
 
@@ -509,6 +481,45 @@ void chat_delete(std::uint64_t conn, const std::string &id, std::int64_t chat) {
       leave(conn, id, chat, basic_group_of(c) != 0);
     }
   });
+}
+
+void people_list(const std::vector<std::int64_t> &users, const std::function<void(const std::string &)> &use) {
+  struct Person {
+    std::int64_t user;
+    std::string name, key;  // key: the name in lower case, what the list is sorted by
+  };
+  std::vector<Person> people;
+  for (std::int64_t user : users) {
+    Person p = {user, user_name(user, true), ""};
+    p.key = p.name;
+    // ponytail: ASCII only, a name in another script sorts by its bytes; ICU would fold it, the phone has none.
+    for (char &ch : p.key) {
+      ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    people.push_back(std::move(p));
+  }
+  std::sort(people.begin(), people.end(), [](const Person &a, const Person &b) {
+    return a.key != b.key ? a.key < b.key : a.user < b.user;
+  });
+  std::vector<std::int64_t> missing;  // the people whose photo is not here
+  for (const Person &p : people) {
+    if (user_photo(p.user).empty()) {
+      missing.push_back(p.user);
+    }
+  }
+  use(td::json_encode<std::string>(td::json_array([&](auto &list) {
+    for (const Person &p : people) {
+      const std::string &photo = user_photo(p.user);
+      list(td::json_object([&](auto &one) {
+        one("jid", std::to_string(p.user));
+        one("name", p.name);
+        if (!photo.empty()) {
+          one("photo", photo);
+        }
+      }));
+    }
+  })));
+  ask_photos(missing, kContactPhotos);
 }
 
 bool pages_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {

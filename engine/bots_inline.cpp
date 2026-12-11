@@ -342,9 +342,36 @@ void inline_send(std::uint64_t conn, const std::string &id, td::JsonObject &req,
              [conn, id](Obj o) { reply_sent(conn, id, o); });
 }
 
+// The bots the user used lately, in TDLib's order, for the composer's "@" list. A bot with no username can't be typed.
+void bot_recent(std::uint64_t conn, const std::string &id) {
+  tdlib.send(make_object<td_api::getRecentInlineBots>(), [conn, id](Obj o) {
+    if (auto e = as_error(o)) {
+      return manage_td_failed(conn, id, *e);
+    }
+    server.reply_ok(conn, id, td::json_encode<std::string>(td::json_array([&](auto &list) {
+                      for (std::int64_t bot : static_cast<const td_api::users &>(*o).user_ids_) {
+                        if (!user_username(bot).empty()) {
+                          list(td::json_object([&](auto &one) {
+                            one("name", user_username(bot));
+                            one("title", user_name(bot, true));
+                          }));
+                        }
+                      }
+                    })));
+  });
+}
+
 }  // namespace
 
 bool bots_inline_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
+  if (cmd == "bot.recent") {  // no chat
+    if (link_ready()) {
+      bot_recent(conn, id);
+    } else {
+      server.reply_error(conn, id, "unlinked", "not logged in");
+    }
+    return true;
+  }
   if (cmd != "bot.inline" && cmd != "bot.inline.send") {
     return false;
   }
