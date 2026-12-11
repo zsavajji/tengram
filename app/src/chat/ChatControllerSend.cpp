@@ -59,6 +59,8 @@ bool ChatController::send(const QString &text, const QVariantList &mentions, boo
     const QString request = m_engine->request(m_editId.isEmpty() ? "msg.send" : "msg.edit", args);
     if (request.isEmpty() && !local.isEmpty())
         m_messages->dropLocal(local); // nothing was sent: no row will come for it
+    if (!request.isEmpty())
+        forcedReplySent();
     cancelReply();
     return true;
 }
@@ -96,6 +98,7 @@ void ChatController::sendVoice()
     m_engine->request("voice.send", args);
     m_voicePath.clear();
     keepAwake(false);
+    forcedReplySent();
     cancelReply();
 }
 
@@ -179,4 +182,53 @@ void ChatController::saveDraft(const QString &text)
         return;
     m_draftText = t;
     m_draftQuote = quote;
+}
+
+void ChatController::deleteForMe(const QString &id)
+{
+    if (!m_messages)
+        return;
+    m_pending << id;
+    m_messages->hide(QStringList(id));
+    if (id == m_quoteId)
+        cancelReply();
+}
+
+void ChatController::undoDelete()
+{
+    if (m_pending.isEmpty() || !m_messages)
+        return;
+    m_messages->unhide(m_pending);
+    m_pending.clear();
+}
+
+// A committed id stays hidden for the page's life, so the card doesn't flash back before the engine's msgs event removes it.
+// ponytail: with the engine down the request fails and the card stays hidden until the page is reopened (engine.failure shows it).
+void ChatController::commitDelete()
+{
+    if (m_pending.isEmpty())
+        return;
+    if (m_engine) {
+        QVariantList ids;
+        foreach (const QString &id, m_pending)
+            ids << id;
+        QVariantMap args;
+        args["chat"] = m_jid;
+        args["ids"] = ids;
+        args["everyone"] = false;
+        m_engine->request("msg.delete", args);
+    }
+    m_pending.clear();
+}
+
+bool ChatController::deleteForEveryone(const QString &id)
+{
+    if (!m_engine || !m_engine->connected())
+        return false;
+    QVariantMap args;
+    args["chat"] = m_jid;
+    args["ids"] = QVariantList() << id;
+    args["everyone"] = true;
+    m_engine->request("msg.delete", args);
+    return true;
 }

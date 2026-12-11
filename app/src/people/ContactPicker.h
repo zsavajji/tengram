@@ -28,6 +28,8 @@ class ContactPicker : public QObject
     Q_PROPERTY(int total READ total NOTIFY loadedChanged)
     Q_PROPERTY(int shown READ shown NOTIFY shownChanged)
     Q_PROPERTY(int chosenCount READ chosenCount NOTIFY chosenChanged)
+    // The most that may be ticked, 0 for no limit (loadGroup sets 31; a bot's users button its own).
+    Q_PROPERTY(int limit READ limit WRITE setLimit)
 public:
     explicit ContactPicker(QObject *parent = 0);
 
@@ -38,6 +40,8 @@ public:
     int total() const;
     int shown() const;
     int chosenCount() const;
+    int limit() const { return m_limit; }
+    void setLimit(int limit) { m_limit = limit; }
 
     Q_INVOKABLE void load();
     // Asks group.info and lists the members but us, with a limit of 31 ticks (a group call's most).

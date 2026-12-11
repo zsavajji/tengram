@@ -23,6 +23,9 @@ ListView {
     signal liveMenuRequested(variant msg)
     signal deleted()
     signal revokeRequested(string id)
+    // A bot's inline button (KeyboardBubble) and a /command tapped in a message (MessageCard::onLink).
+    signal buttonPressed(variant msg, int row, int col)
+    signal commandTapped(string command, string bot)
     // Set by a send until our row goes in at the bottom.
     property bool followOwn: false
     // coming() unpins the list so a new message at the bottom lands below the screen and slides in.
@@ -225,6 +228,15 @@ ListView {
     function toggleReaction(id, emoji, mine) {
         list.reactionToggled(id, emoji, mine)
     }
+    function pressButton(msg, row, col) {
+        list.buttonPressed(msg, row, col)
+    }
+    // bot: in a group, the username of the bot that sent the message ("" none).
+    function sendCommand(command, bot) {
+        list.commandTapped(command, bot)
+    }
+    // The inline button whose answer is awaited, "<id>:<row>:<col>": its spinner.
+    property string pressingKey: list.chatCtl ? list.chatCtl.pressing : ""
     function vote(id, options) {
         engine.request("poll.vote", {"chat": list.jid, "id": id, "options": options})
     }

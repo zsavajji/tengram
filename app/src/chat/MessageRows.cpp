@@ -199,6 +199,10 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     const bool media = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5 || kind == 8;
     m.data["forwardable"] = !m_secret && !deleted && (kind == 0 || media) && !(out && media && (state == 0 || state == 4));
     m.data["secret"] = m_secret;
+    // A bot's inline keyboard ([[[text, kind(, style)]]], KeyboardBubble) and the inline bot it came through (a username, "" none).
+    m.data["kb"] = deleted ? QVariantList() : extra.value("kb").toList();
+    m.data["via"] = deleted ? QString() : extra.value("via").toString();
+    m.data["bot"] = extra.value("bot").toString(); // in a group, the sending bot's username: a tapped /command names it
     m.data["time"] = time;
     // A self-destructing message: its timer's seconds (none after one view), and when it goes once the countdown runs (unix seconds).
     const int ttl = extra.value("ttl").toInt();

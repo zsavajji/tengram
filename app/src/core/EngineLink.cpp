@@ -333,6 +333,12 @@ void EngineLink::readLines()
                               map["lastSeen"].toLongLong());
             else if (ev == "photo")
                 emit photo(map["jid"].toString(), map["photo"].toString());
+            else if (ev == "bot")
+                emit botEvent(map);
+            else if (ev == "keyboard")
+                emit keyboardEvent(map);
+            else if (ev == "inline.thumb")
+                emit inlineThumb(map["query"].toString(), map["id"].toString(), map["path"].toString());
             else if (ev == "media.progress")
                 emit mediaProgress(map["chat"].toString(), map["id"].toString(), map["done"].toLongLong(),
                                    map["size"].toLongLong(), map["up"].toBool());

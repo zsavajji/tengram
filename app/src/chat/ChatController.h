@@ -10,8 +10,16 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
+#include <QHash>
+#include <QSet>
 #include <QVariantList>
 #include <QVariantMap>
+
+namespace bb {
+namespace cascades {
+class ArrayDataModel;
+}
+}
 
 class EngineLink;
 class MessageModel;
@@ -32,6 +40,22 @@ class ChatController : public QObject
     // Unread mentions and replies to us, and our messages with unread reactions (the chat's or topic's).
     Q_PROPERTY(int mentions READ mentions NOTIFY mentionsChanged)
     Q_PROPERTY(int reactions READ reactions NOTIFY mentionsChanged)
+    // Bots (ChatControllerBots.cpp). The `bot` event: a bot's chat {bot: true, desc, commands: [{c, d}], empty, blocked}, a group
+    // with bots {commands: [{c, d, bot}]}, {} for any other chat.
+    Q_PROPERTY(QVariantMap bot READ bot NOTIFY botChanged)
+    // Start (Restart when blocked) in place of the composer: a bot's chat with no message, a blocked bot, or a start link's parameter.
+    Q_PROPERTY(bool startShown READ startShown NOTIFY botChanged)
+    // The bot's reply keyboard as the `keyboard` event gave it ({id, rows, resize, once, placeholder}); {} for none. A force reply
+    // is not one: it puts its message in the reply bar.
+    Q_PROPERTY(QVariantMap keyboard READ keyboard NOTIFY keyboardChanged)
+    // The composer's hint from the bot (the keyboard's or the force reply's placeholder), "" for the usual one.
+    Q_PROPERTY(QString botHint READ botHint NOTIFY keyboardChanged)
+    // "<message id>:<row>:<col>" of the inline button whose answer is awaited, "" for none (KeyboardBubble's spinner).
+    Q_PROPERTY(QString pressing READ pressing NOTIFY pressingChanged)
+    // Inline mode (ChatControllerInline.cpp): the results of `@bot query` in the composer, and {bot, placeholder, grid, button,
+    // query} (bot "" when the composer holds no inline query).
+    Q_PROPERTY(bb::cascades::DataModel *inlineResults READ inlineResults CONSTANT)
+    Q_PROPERTY(QVariantMap inlineInfo READ inlineInfo NOTIFY inlineChanged)
 public:
     explicit ChatController(QObject *parent = 0);
     ~ChatController();
@@ -99,6 +123,50 @@ public:
     Q_INVOKABLE bool find(const QString &text);
     Q_INVOKABLE QString languageName(const QString &code) const;
 
+    QVariantMap bot() const { return m_botInfo; }
+    bool startShown() const;
+    QVariantMap keyboard() const { return m_keyboard; }
+    QString botHint() const;
+    QString pressing() const { return m_pressing; }
+    bb::cascades::DataModel *inlineResults() const;
+    QVariantMap inlineInfo() const { return m_inlineInfo; }
+    // An inline button of message id (KeyboardBubble): bot.press; password for kind pw, else "". botAnswered or botFailed follows.
+    Q_INVOKABLE void pressButton(const QString &id, int row, int col, const QString &text, const QString &password);
+    // A login button whose bot.press answered {login}, once the user agreed: bot.login with the press's own fields (the answer's
+    // `press`); write: the bot may message us.
+    Q_INVOKABLE void login(const QVariantMap &press, bool write);
+    // Sends bot.start with the start link's parameter, if any; a blocked bot is unblocked first.
+    Q_INVOKABLE void startBot();
+    // A start link opened this chat: Start shows for its parameter, or with now it is sent at once.
+    Q_INVOKABLE void armStart(const QString &param, bool now);
+    // A text that bypasses the composer (a command, a reply keyboard's button): msg.send with quote ("" none), the page's topic or
+    // thread, a local row at once. False when not connected.
+    Q_INVOKABLE bool sendPlain(const QString &text, const QString &quote);
+    // A reply keyboard's text button was sent: a one-time keyboard goes (bot.keyboard.done, on the next turn of the event loop:
+    // the panel's rows are made again, the pressed Button among them).
+    Q_INVOKABLE void keyboardUsed();
+    // The same once request (poll.create's, from PollPage) succeeds; its failure keeps the keyboard.
+    Q_INVOKABLE void useKeyboardOn(const QString &request);
+    // The reply keyboard's request buttons: our phone number (bot.phone); users or a chat (bot.share; extra {users} or {to}). A
+    // one-time keyboard goes once the engine answers.
+    Q_INVOKABLE void sharePhone(int row, int col, const QString &text);
+    Q_INVOKABLE void shareWithBot(int row, int col, const QString &text, const QVariantMap &extra);
+    // A location button: the phone's position (location.get), then location.send with quote ("" none).
+    Q_INVOKABLE void sendLocation(const QString &quote);
+    // Who a reply keyboard's request goes to, for its question: the bot's name in its own chat, "@" and its username in a group
+    // (extra.bot of the keyboard's message), "" when not known.
+    Q_INVOKABLE QString keyboardBot();
+    // A file, sticker, album or location sent from the page as the reply bar's message: the force reply it answers is done.
+    Q_INVOKABLE void forcedReplySent();
+    // The composer's text changed: `@bot query` asks bot.inline 400 ms after the last change; anything else ends inline mode.
+    Q_INVOKABLE void inlineText(const QString &text);
+    // The next page of results, when there is one and none is awaited.
+    Q_INVOKABLE void inlineMore();
+    // Sends result `index` of inlineResults (bot.inline.send) with the reply bar's message; false when not connected.
+    Q_INVOKABLE bool sendInline(int index);
+    // The answer to inlineLocationWanted: allowed, the position is asked and the query goes again with it.
+    Q_INVOKABLE void inlineLocation(bool allowed);
+
 signals:
     void messagesChanged();
     void statusChanged();
@@ -123,6 +191,16 @@ signals:
     void minimised();
     // The ids of the messages found, newest first; empty when none matched or the search failed.
     void found(const QVariant &ids);
+    void botChanged();
+    void keyboardChanged();
+    void pressingChanged();
+    void inlineChanged();
+    // A bot.press or bot.login reply, as the engine gave it (see docs/next/bots-plan.md).
+    void botAnswered(const QVariantMap &answer);
+    // A bot request failed: cmd and the engine's code (changed: the bot redrew the keyboard). location.get's own codes too.
+    void botFailed(const QString &cmd, const QString &code);
+    // The inline bot asks for our position (once per bot while the page is open).
+    void inlineLocationWanted(const QString &bot);
 
 private slots:
     void sendReadUpto();
@@ -149,6 +227,14 @@ private slots:
     void onThreadFailure();
     void onFindReplied(const QString &id, const QString &cmd, const QVariant &result);
     void onFindFailure();
+    void onBotEvent(const QVariantMap &info);
+    void onKeyboardEvent(const QVariantMap &keyboard);
+    void onBotReplied(const QString &id, const QString &cmd, const QVariant &result);
+    void onBotFailed(const QString &id, const QString &cmd, const QString &code);
+    void askInline();
+    void onInlineThumb(const QString &query, const QString &id, const QString &path);
+    void onInlinePictures(const QStringList &ids);
+    void finishKeyboard();
 
 private:
     void takeGroupInfo(QVariantMap info);
@@ -158,6 +244,16 @@ private:
     void markRead();
     void setTyping(const QString &text);
     void setComposing(bool on);
+    void initBots();
+    void connectBots();
+    QVariantMap keyArgs(int row, int col, const QString &text) const;
+    QString botRequest(const QString &cmd, const QVariantMap &args);
+    void keyboardDone();
+    void sendStart();
+    void takeInline(const QString &id, const QVariantMap &reply);
+    void endInline();
+    void setInlineInfo();
+    QVariantMap pictured(QVariantMap result, const QString &key) const;
 
     QPointer<EngineLink> m_engine;
     MessageModel *m_messages;
@@ -202,6 +298,37 @@ private:
     QTimer m_composeRepeat;
     QTimer m_composePause;
     bb::system::LocaleHandler m_region;
+
+    // Bots.
+    QVariantMap m_botInfo;
+    QVariantMap m_keyboard;
+    QString m_startParam; // the start link's parameter, "" for none
+    bool m_startArmed = false;
+    QString m_pressing;
+    QString m_pressRequest; // the bot.press or bot.login whose button shows the spinner
+    QHash<QString, QVariantMap> m_pressAsks; // the bot.press requests awaited, by id: their {chat, id, row, col, text}
+    QSet<QString> m_botAsks; // the bot requests awaited (bot.press, bot.login, bot.start, bot.phone, bot.share, ...)
+    QString m_unblockId; // the contact.block that unblocks the bot before bot.start
+    // The location.get requests awaited, by id: what each is for, {send: true, quote, kb} (a location button) or {bot} (an inline
+    // bot's username, lower case).
+    QHash<QString, QVariantMap> m_locationAsks;
+    QHash<QString, QString> m_keyUses; // requests whose success uses the one-time keyboard: that keyboard's message id
+    QString m_doneId; // the one-time keyboard finishKeyboard ends
+    bool m_chatBot = false; // chats.bot of the row the page opened with: "bot" in the title bar before the `bot` event
+    QString m_forceId; // the force reply's message: bot.keyboard.done once our reply to it is sent
+
+    // Inline mode.
+    bb::cascades::ArrayDataModel *m_inline = nullptr;
+    QVariantMap m_inlineInfo;
+    QString m_inlineBot; // the bot of the composer's `@bot query`, "" for none
+    QString m_inlineQuery;
+    QString m_inlineAsk; // the bot.inline request awaited (an older reply is stale)
+    bool m_inlinePage = false; // it asks the next page
+    QString m_inlineNext; // their next offset, "" for none
+    QTimer m_inlineSoon;
+    QSet<QString> m_notInline; // usernames that are no inline bot
+    QSet<QString> m_locationAsked; // bots whose location question was asked in this page
+    QHash<QString, QVariantMap> m_inlineGeo; // our position given to a bot: {lat, lon}
 };
 
 #endif

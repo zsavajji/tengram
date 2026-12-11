@@ -23,7 +23,7 @@ inline QString escaped(QString s)
 }
 
 // What opens and closes entity `e` around `covered`: tags (rich) or Markdown marks. False for a type that shows nothing (hashtag,
-// bot command, quote, e-mail or phone number, which the Label links itself; in Markdown also underline and a bare link; in rich
+// quote, e-mail or phone number, which the Label links itself; in Markdown also underline, a bare link and a bot command; in rich
 // text a spoiler tapped open). `base` is where the rendered text starts in the row's whole text (see parts).
 inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool revealed, int base, QString &open,
                   QString &close)
@@ -75,6 +75,9 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
     } else if (type == "m") {
         // By id: the person's page (MessageCard::onLink). "@name": Telegram's link, which Invites opens.
         href = arg.isEmpty() ? "https://t.me/" + covered.mid(1) : "hbmention:" + arg;
+    } else if (type == "cmd") {
+        // A bot command ("/start", "/help@bot"): a tap sends it (MessageCard::onLink).
+        href = "hbcmd:" + covered;
     } else {
         return false;
     }

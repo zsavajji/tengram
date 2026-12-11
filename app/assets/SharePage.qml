@@ -7,6 +7,12 @@ Page {
     property variant share
     // A message to forward, {chat, id}, instead of a share: a tap sends it to the chat (a forum asks for its topic first).
     property variant forward
+    // A chat to pick for a bot (a switch inline button, a reply keyboard's chat button): a tap gives it to picked().
+    property bool picking: false
+    signal picked(variant chat)
+    // Only chats of these kinds while picking (ChatListModel.setKinds: user, bot, group, channel; "" all), cleared with the text filter.
+    property string kinds: ""
+    onKindsChanged: chats.setKinds(kinds)
     titleBar: PageBar {
         title: page.forward ? qsTr("Forward to") : qsTr("Send to")
         scrollBehavior: TitleBarScrollBehavior.Sticky
@@ -29,7 +35,7 @@ Page {
             emojiStyle: nav.emojiStyle
             bodySize: nav.bodySize
             smallSize: nav.smallSize
-            onChatTapped: page.forward ? nav.forwardTo(chat, page.forward) : nav.shareTo(chat, page.share)
+            onChatTapped: page.picking ? page.picked(chat) : page.forward ? nav.forwardTo(chat, page.forward) : nav.shareTo(chat, page.share)
         }
     }
 }

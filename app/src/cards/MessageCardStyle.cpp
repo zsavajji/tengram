@@ -170,6 +170,8 @@ void MessageCard::restyle(bool out)
     m_tick = -1;
     if (m_sender)
         Card::style(m_sender, m_list, small);
+    if (m_via)
+        Card::style(m_via, m_list, small);
     if (m_tag) {
         Card::style(m_tag, m_list, small);
         Card::style(m_tagRoom, m_list, small);
@@ -205,6 +207,8 @@ void MessageCard::restyle(bool out)
 
 void MessageCard::paintQuiet(const Color &quiet)
 {
+    if (m_via)
+        m_via->textStyle()->setColor(quiet);
     if (m_tag)
         m_tag->textStyle()->setColor(quiet);
     if (m_fwd) {

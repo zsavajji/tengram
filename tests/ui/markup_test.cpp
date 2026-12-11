@@ -68,9 +68,15 @@ int main()
     same(html("abcd", L() << ent(0, 2, "b") << ent(1, 3, "i")), "<b>a<i>b</i></b>cd");
     // Nothing to show: "" comes back and the Label shows the plain text.
     same(html("a secret", L() << ent(2, 6, "sp"), true), "");
-    same(html("#tag /cmd", L() << ent(0, 4, "h") << ent(5, 4, "cmd")), "");
+    same(html("#tag", L() << ent(0, 4, "h")), "");
     same(html("abc", L() << ent(9, 2, "b")), "");
     same(html("no entities", L()), "");
+    // A bot command is ours to send (hbcmd:, MessageCard::onLink), its bot's name too; a hashtag beside it stays plain.
+    same(html("#tag /cmd", L() << ent(0, 4, "h") << ent(5, 4, "cmd")), "#tag <a href=\"hbcmd:/cmd\">/cmd</a>");
+    same(html("try /start@quiz_bot now", L() << ent(4, 15, "cmd")), "try <a href=\"hbcmd:/start@quiz_bot\">/start@quiz_bot</a> now");
+    same(html("<b>/help</b>", L() << ent(0, 3, "b") << ent(3, 5, "cmd")), "<b>&lt;b&gt;</b><a href=\"hbcmd:/help\">/help</a>&lt;/b&gt;");
+    // In Markdown a command is the text alone.
+    same(source("/start now", L() << ent(0, 6, "cmd")), "/start now");
     // Code blocks are cut out as parts of their own; the text around them loses the line break beside the block.
     same(QString::number(parts("no code", L() << ent(0, 2, "b")).size()), "0");
     L p = parts("see\nx=1\nbold end", L() << ent(4, 3, "p", "py") << ent(8, 4, "b"));

@@ -12,10 +12,11 @@ Page {
     property bool spareLater: false
     // Compiling ChatPage.qml and its parts takes 2 s the first time in a run, on the UI thread. Each part is compiled on its
     // own timer tick (Qt keeps a compiled file by URL), so a tap waits for one file at most; leaves first, the page last.
-    property variant warmParts: ["TapArea", "Composer", "MentionBar", "Recorder", "RecordingBar", "ReplyBar", "RoundFill",
-        "StagedBar", "TrackpadScroll", "ChatInput", "Tile", "ChatTitleBar", "EmptyNote", "InfoAction", "JumpButton",
-        "LiveActions", "LiveBar", "LocationAction", "KeyboardScroll", "MessageList", "PinnedAction", "PollAction", "ReactBar",
-        "RevokeDialog", "SearchBar", "TimerAction", "Busy", "TranslateDialog", "TranslatePicker", "VoicePlayer", "ChatPage"]
+    property variant warmParts: ["TapArea", "Composer", "MentionBar", "CommandBar", "InlineResults", "ReplyKeyboard", "Recorder",
+        "RecordingBar", "ReplyBar", "RoundFill", "StagedBar", "TrackpadScroll", "ChatInput", "Tile", "ChatTitleBar", "EmptyNote",
+        "InfoAction", "JumpButton", "LiveActions", "BotActions", "LiveBar", "LocationAction", "KeyboardScroll", "MessageList",
+        "PinnedAction", "PollAction", "ReactBar", "RevokeDialog", "SearchBar", "TimerAction", "Busy", "TranslateDialog",
+        "TranslatePicker", "VoicePlayer", "ChatPage"]
     property int warmed: 0
     attachedObjects: [
         Timer {
@@ -190,6 +191,7 @@ Page {
     // Called as the Send to page goes: its field filtered the chat list's model.
     function closeSearch() {
         chats.setFilter("")
+        chats.setKinds("")
     }
     function newChat() {
         picker = newChatDef.createObject()

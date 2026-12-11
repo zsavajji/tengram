@@ -21,6 +21,7 @@
 #include <bb/cascades/VerticalAlignment>
 
 #include "cards/AlbumBubble.h"
+#include "cards/KeyboardBubble.h"
 #include "core/CardStyle.h"
 #include "cards/LinkPreview.h"
 #include "cards/MediaBubble.h"
@@ -104,6 +105,23 @@ void MessageCard::fillBubbles()
         if (on[4])
             m_poll->show(m_msg);
     }
+}
+
+// A bot's inline keyboard (kb): made the first time a message has one, under the card and its foot; any card type has it, the
+// light text card too.
+void MessageCard::fillKeyboard()
+{
+    const bool keys = !m_msg.value("kb").toList().isEmpty();
+    if (keys && !m_keyboard) {
+        m_keyboard = new KeyboardBubble(m_list);
+        m_keyboard->setTopMargin(m_ui->du(0.5));
+        m_box->add(m_keyboard);
+    }
+    if (!m_keyboard)
+        return;
+    m_keyboard->setVisible(keys);
+    if (keys)
+        m_keyboard->show(m_msg);
 }
 
 // A text's code blocks (data parts: MessageRows, Markup::parts), each a box above the card's text: an accent bar, its language and a

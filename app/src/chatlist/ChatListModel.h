@@ -48,6 +48,7 @@ struct ChatListRequest
 {
     bool archived;
     QString filter;
+    QString kinds; // setKinds'
     RowClock clock;
 };
 
@@ -95,7 +96,8 @@ private:
 
 // chats.db's chats that aren't archived (or, for the Archived page, only those), pinned first, then newest. Headers ("Pinned",
 // "Today", "Monday", "Jan 20") are the top level ([g]), their chats the children ([g, i]): a map of jid, kind, name, initials,
-// color, preview, time, out, state, unread, muted, pinned, pinOrder (a qint64), ts (last_ts, -1 for none), photo (a path, or "") and forum.
+// color, preview, time, out, state, unread, muted, pinned, pinOrder (a qint64), ts (last_ts, -1 for none), photo (a path, or ""), forum
+// and bot (chats.bot).
 class ChatListModel : public bb::cascades::DataModel
 {
     Q_OBJECT
@@ -128,6 +130,8 @@ public:
     // The jids of the main list's pinned chats, top first (all of them, whatever the filter), for chat.pinOrder.
     Q_INVOKABLE QStringList pinnedJids();
     Q_INVOKABLE void setFilter(const QString &text);
+    // Only chats of these kinds, comma-separated: user, bot, group, channel ("" all). The bot pickers' (SharePage.kinds).
+    Q_INVOKABLE void setKinds(const QString &kinds);
 
 signals:
     void emptyChanged();
@@ -148,7 +152,7 @@ private slots:
     void onPictures(const QStringList &ids);
 
 private:
-    bool matches(const QString &name) const;
+    bool matches(const QVariantMap &row) const;
     typedef QMap<QPair<int, int>, QVariantMap> Patches; // new rows, by [g, i]
     typedef ChatListGroup Group;
     bool patch();
@@ -165,6 +169,7 @@ private:
     bool m_full;           // the changed jids are not all there is: reload, don't patch
     QSet<QString> m_changed; // jids of chats events since the last update
     QString m_filter;
+    QString m_kinds;
     QTimer m_soon;
     bb::system::LocaleHandler m_region;
     QThread *m_thread;       // no parent, see ~ChatListModel

@@ -125,6 +125,7 @@ Page {
             chatCtl: ctl
             onSent: {
                 ctl.messages.toLiveEnd()
+                ctl.forcedReplySent()
                 ctl.cancelReply()
                 list.followOwn = true
             }
@@ -337,6 +338,9 @@ Page {
     function share(path, text) {
         input.share(path, text)
     }
+    // A start link (main.qml's openBot), and a bot's switch inline into this chat.
+    function armStart(param, now) { ctl.armStart(param, now) }
+    function putText(text) { input.putText(text) }
     function nextReaction() { ctl.nextReaction() }
     function nextMention() { ctl.nextMention() }
     // Assigned, not bound: the delegates are made late.
@@ -421,6 +425,13 @@ Page {
                     id: liveActions
                     chat: page.chat
                 }
+                BotActions {
+                    id: bots
+                    chat: page.chat
+                    chatCtl: ctl
+                    messages: list
+                    inputArea: input
+                }
             }
             // The page's own colour is painted here so the picture cards' corner masks (MediaBubble) match what is behind them.
             Container {
@@ -461,6 +472,8 @@ Page {
                     onVoiceToggled: page.player().toggle(id)
                     onVoiceSought: page.player().seek(id, ms)
                     onLiveMenuRequested: liveActions.open(msg)
+                    onButtonPressed: bots.press(msg, row, col)
+                    onCommandTapped: bots.command(command, bot)
                     onDeleted: deletedToast.show()
                     onRevokeRequested: {
                         revokeDialog.msgId = id
@@ -471,6 +484,7 @@ Page {
                 EmptyNote {
                     model: ctl.messages
                     placing: list.listHidden
+                    about: ctl.bot.desc || ""
                 }
                 // A window of history waiting for its newer page: a spinner at the bottom edge; the padding is the gap (a docked control's margins are ignored).
                 Container {
@@ -553,6 +567,7 @@ Page {
                 notJoined: page.notJoined
                 discussion: discussInfo
                 onOffline: notSent.show()
+                onKeyPressed: bots.key(row, col, text, kind, arg)
                 onMenu: page.openActionMenu()
                 onSearch: page.searchBar().open()
             }

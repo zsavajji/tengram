@@ -46,7 +46,7 @@ static QString placeholder(int kind)
 }
 
 static const char *const kRowColumns =
-    "jid, kind, name, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, photo, forum, secret, mentions, translate, draft";
+    "jid, kind, name, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, photo, forum, secret, mentions, translate, draft, bot";
 
 static QVariantMap baseRow(const QSqlQuery &q, qint64 now)
 {
@@ -75,6 +75,7 @@ static QVariantMap baseRow(const QSqlQuery &q, qint64 now)
     row["mentions"] = q.value(13).toInt(); // unread mentions and replies to us: the row's @ beside the count
     row["translate"] = q.value(14).toString(); // the language incoming messages are shown in, "" for off
     row["draft"] = q.value(15).toString(); // Telegram's draft of the chat, "" for none
+    row["bot"] = q.value(16).toInt() != 0; // a bot's private chat (kind 0 holds people and bots)
     return row;
 }
 
@@ -152,6 +153,16 @@ static bool nameMatches(const QString &filter, const QString &name)
             return true;
     }
     return false;
+}
+
+// The bot pickers' kinds, comma-separated ("" all): user, bot (kind 0 by chats.bot), group (1), channel (3).
+static bool kindMatches(const QString &kinds, const QVariantMap &row)
+{
+    if (kinds.isEmpty())
+        return true;
+    const int kind = row.value("kind").toInt();
+    const char *k = kind == 0 ? (row.value("bot").toBool() ? "bot" : "user") : kind == 1 ? "group" : kind == 3 ? "channel" : "-";
+    return kinds.split(',').contains(QString::fromLatin1(k));
 }
 
 ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
@@ -368,9 +379,9 @@ bool ChatListModel::patch()
         }
         QVariantMap row;
         bool here = false;
-        if (q.next() && (q.value(16).toInt() != 0) == (m_mode == Archived)) {
+        if (q.next() && (q.value(17).toInt() != 0) == (m_mode == Archived)) {
             row = baseRow(q, clock.now);
-            here = matches(row["name"].toString());
+            here = matches(row);
         }
         const QHash<QString, QPair<int, int> >::const_iterator was = at.constFind(jid);
         if (was == at.constEnd()) {
@@ -402,9 +413,17 @@ bool ChatListModel::patch()
     return true;
 }
 
-bool ChatListModel::matches(const QString &name) const
+bool ChatListModel::matches(const QVariantMap &row) const
 {
-    return nameMatches(m_filter, name);
+    return nameMatches(m_filter, row.value("name").toString()) && kindMatches(m_kinds, row);
+}
+
+void ChatListModel::setKinds(const QString &kinds)
+{
+    if (kinds == m_kinds)
+        return;
+    m_kinds = kinds;
+    reload();
 }
 
 void ChatListModel::setFilter(const QString &text)
@@ -443,6 +462,7 @@ void ChatListModel::reload()
     ChatListRequest request;
     request.archived = m_mode == Archived;
     request.filter = m_filter;
+    request.kinds = m_kinds;
     request.clock = RowClock(m_region.locale());
     emit readWanted(request);
 }
@@ -501,7 +521,7 @@ void ChatListReader::read(const ChatListRequest &request)
             break;
         const QString jid = q.value(0).toString();
         QVariantMap row = baseRow(q, clock.now);
-        if (!nameMatches(request.filter, row["name"].toString()))
+        if (!nameMatches(request.filter, row["name"].toString()) || !kindMatches(request.kinds, row))
             continue;
         const QString title = clock.place(&row, q.value(3), row["pinned"].toBool());
         if (out.groups.isEmpty() || out.groups.last().title != title) {

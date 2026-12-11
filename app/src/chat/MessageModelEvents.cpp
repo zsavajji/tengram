@@ -390,3 +390,9 @@ void MessageModel::reload()
         asked << m.id;
     merge(asked, fresh, false);
 }
+
+QVariantMap MessageModel::rowOf(const QString &id)
+{
+    const int entry = entryOf(id);
+    return entry < 0 ? QVariantMap() : data(QVariantList() << entry).toMap();
+}

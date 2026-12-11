@@ -209,6 +209,74 @@
     </message>
 </context>
 <context>
+    <name>BotActions</name>
+    <message>
+        <location filename="../assets/BotActions.qml" line="52"/>
+        <source>Log in to %1 as %2?</source>
+        <translation>Đăng nhập vào %1 với tên %2?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="54"/>
+        <source>Allow %1 to message me</source>
+        <translation>Cho phép %1 nhắn tin cho tôi</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="176"/>
+        <source>The bot didn&apos;t answer. Try again in a moment.</source>
+        <translation>Bot không trả lời. Hãy thử lại sau giây lát.</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="178"/>
+        <source>Couldn&apos;t send this to the bot</source>
+        <translation>Không thể gửi cho bot</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="198"/>
+        <source>Share your phone number with %1?</source>
+        <translation>Chia sẻ số điện thoại của bạn với %1?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="198"/>
+        <source>Share your phone number?</source>
+        <translation>Chia sẻ số điện thoại của bạn?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="248"/>
+        <source>Open this link?</source>
+        <translation>Mở liên kết này?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="249"/>
+        <source>Open</source>
+        <translation>Mở</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="260"/>
+        <source>Log in</source>
+        <translation>Đăng nhập</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="270"/>
+        <source>Your account&apos;s password</source>
+        <translation>Mật khẩu tài khoản của bạn</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="271"/>
+        <source>The bot asks for your two-step verification password.</source>
+        <translation>Bot yêu cầu mật khẩu xác minh hai bước của bạn.</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="202"/>
+        <source>Share your location with %1?</source>
+        <translation>Chia sẻ vị trí của bạn với %1?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="202"/>
+        <source>Share your location?</source>
+        <translation>Chia sẻ vị trí của bạn?</translation>
+    </message>
+</context>
+<context>
     <name>CallDrawer</name>
     <message>
         <source>Swipe from the left edge to see who is in the call</source>
@@ -678,6 +746,11 @@
         <source>last seen %1 at %2</source>
         <translation>truy cập lần cuối %1 lúc %2</translation>
     </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="97"/>
+        <source>bot</source>
+        <translation>bot</translation>
+    </message>
 </context>
 <context>
     <name>ChatList</name>
@@ -994,6 +1067,16 @@
         <location filename="../assets/ChatInput.qml" line="864"/>
         <source>Secret chat cancelled</source>
         <translation>Đã hủy đoạn chat bí mật</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="439"/>
+        <source>Start</source>
+        <translation>Bắt đầu</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="439"/>
+        <source>Restart</source>
+        <translation>Khởi động lại</translation>
     </message>
 </context>
 <context>
@@ -1864,6 +1947,11 @@
         <source>No messages here</source>
         <translation>Chưa có tin nhắn nào ở đây</translation>
     </message>
+    <message>
+        <location filename="../assets/EmptyNote.qml" line="26"/>
+        <source>What can this bot do?</source>
+        <translation>Bot này có thể làm gì?</translation>
+    </message>
 </context>
 <context>
     <name>EngineLink</name>
@@ -2651,6 +2739,11 @@
         <source>Live location…</source>
         <translation>Vị trí trực tiếp…</translation>
     </message>
+    <message>
+        <location filename="../src/cards/MessageCard.cpp" line="381"/>
+        <source>via %1</source>
+        <translation>qua %1</translation>
+    </message>
 </context>
 <context>
     <name>MessageKinds</name>
@@ -3267,6 +3360,14 @@
     </message>
 </context>
 <context>
+    <name>PickPeoplePage</name>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="12"/>
+        <source>Choose people</source>
+        <translation>Chọn người</translation>
+    </message>
+</context>
+<context>
     <name>PinnedAction</name>
     <message>
         <location filename="../assets/PinnedAction.qml" line="14"/>
@@ -3366,6 +3467,16 @@
         <location filename="../assets/PollPage.qml" line="101"/>
         <source>Option %1</source>
         <translation>Lựa chọn %1</translation>
+    </message>
+    <message>
+        <location filename="../assets/PollPage.qml" line="81"/>
+        <source>Quiz</source>
+        <translation>Câu đố</translation>
+    </message>
+    <message>
+        <location filename="../assets/PollPage.qml" line="102"/>
+        <source>Tick the correct answer</source>
+        <translation>Hãy đánh dấu câu trả lời đúng</translation>
     </message>
 </context>
 <context>

@@ -103,7 +103,7 @@ void MessageCard::fillFoot()
     // Where the time goes: on a picture with no caption, at the text's end, under a voice note's waveform, at a sticker's bottom
     // right, or else beside the column's first line. Top-aligned boxes put its baseline above the first line's, scaled with the text size.
     // ponytail: linear in the scale, not measured at 90-140 %.
-    const bool small = !m_head && (named() || (!flag("deleted") && m_msg.value("forwarded").toInt() > 0) || !str("quote").isEmpty());
+    const bool small = !m_head && (nameLine() || (!flag("deleted") && m_msg.value("forwarded").toInt() > 0) || !str("quote").isEmpty());
     const bool onPicture = m_head && !m_card->isVisible();
     const bool onSticker = m_media && str("media") == "sticker" && (flag("hasThumb") || !flag("stickerFailed"));
     const bool onAlbum = m_album && !m_msg.value("album").toList().isEmpty() && !flag("albumFiles");
@@ -237,4 +237,42 @@ void MessageCard::placeTime(int place)
         m_timeBox->setBackground(Card::color("#80000000"));
     else
         m_timeBox->resetBackground();
+}
+
+// A new message at the bottom: the page names its row in slideId and the card showing it reports each height it is laid out at
+// (slideMeasured); the page slides once the height has held (a text's first layout can come before its lines wrap).
+void MessageCard::onLaidOut(const QRectF &frame)
+{
+    m_laidHeight = frame.height();
+    reportSlide(m_list->property("slideId").toString());
+}
+
+// Also from show() and MessageCards::slideRow: a card reused at the same size and place isn't laid out again, so it reports its
+// last height itself. A text of ours slides in as a local row and the engine's row can take its place before this card is
+// measured: the row carries the local id as `local`.
+void MessageCard::reportSlide(const QString &id)
+{
+    m_sliding = !id.isEmpty() && (id == str("id") || id == str("local"));
+    if (!m_sliding || m_laidHeight <= 0)
+        return;
+    Card::call(m_list, "slideMeasured", m_laidHeight);
+}
+
+// The page's slide starts: it clears slideId, jumps the list to the bottom and moves it back by the row's height less what the
+// cards said they lose (ChatPage's slideIn), in one turn. The card that held its tail drops it now.
+void MessageCard::onSlide()
+{
+    if (!m_list->property("slideId").toString().isEmpty())
+        return;
+    if (m_holdTail) {
+        m_holdTail = false;
+        fillFoot();
+        paintBackground();
+    }
+    if (m_sliding) {
+        m_sliding = false;
+        const float loss = m_list->property("slideLoss").toFloat();
+        if (loss > 0)
+            joinIn(loss, m_list->property("slideTail").toBool());
+    }
 }

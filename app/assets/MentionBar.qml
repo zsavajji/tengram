@@ -43,17 +43,27 @@ Container {
         }
     }
     function pick(p) {
+        // Remembered before the text changes: the change asks leads() at once.
+        var list = mentioned.slice(0)
+        list.push({"jid": p.jid, "name": p.name})
+        mentioned = list
         // The function form: a name may hold a "$", which a string would read as a pattern.
         field.text = field.text.replace(/@[^\s@]*$/, function () {
             return "@" + p.name + " "
         })
-        var list = mentioned.slice(0)
-        list.push({"jid": p.jid, "name": p.name})
-        mentioned = list
         matches.clear()
         count = 0
         field.requestFocus()
         field.editor.cursorPosition = field.text.length
+    }
+    // The text starts with a name picked here: a mention, never an inline bot's query (ChatController.inlineText).
+    function leads(text) {
+        for (var i = 0; i < mentioned.length; i++) {
+            if (text.indexOf("@" + mentioned[i].name) == 0) {
+                return true
+            }
+        }
+        return false
     }
     function take(text) {
         var out = []

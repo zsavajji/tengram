@@ -1,11 +1,19 @@
 import bb.cascades 1.4
 import bb.system 1.2
 
-// Create poll: the question, the options (two to start, up to 12) and whether several can be picked. The engine checks Telegram's limits (poll.create); a failure toasts on the chat page, which this page has gone back to.
+// Create poll: the question, the options (two to start, up to 12) and whether several can be picked, or a quiz with its correct option
+// ticked (one answer then). The engine checks Telegram's limits (poll.create); a failure toasts on the chat page, which this page has gone back to.
 Page {
     id: page
     property string jid
     property int topic: 0
+    // The message it replies to ("" none): a bot's reply keyboard asks for the poll.
+    property string quote
+    // A bot's poll button: "quiz" asks a quiz (the switch on and fixed), "regular" a plain poll (no switch); "" lets the user choose.
+    property string quizMode
+    property bool quiz: quizMode == "quiz" || (quizMode == "" && quizToggle.checked)
+    // poll.create went out: its request id (the reply comes to the chat page's controller).
+    signal sent(string request)
     titleBar: PageBar {
         title: qsTr("Create poll")
     }
@@ -61,7 +69,39 @@ Page {
                     ToggleButton {
                         id: several
                         verticalAlignment: VerticalAlignment.Center
+                        enabled: !page.quiz
                     }
+                }
+                Container {
+                    visible: page.quizMode != "regular"
+                    topMargin: ui.du(2)
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    Label {
+                        text: qsTr("Quiz")
+                        verticalAlignment: VerticalAlignment.Center
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                    }
+                    ToggleButton {
+                        id: quizToggle
+                        verticalAlignment: VerticalAlignment.Center
+                        checked: page.quizMode == "quiz"
+                        enabled: page.quizMode == ""
+                        onCheckedChanged: {
+                            if (checked) {
+                                several.checked = false
+                            }
+                        }
+                    }
+                }
+                Label {
+                    visible: page.quiz
+                    multiline: true
+                    text: qsTr("Tick the correct answer")
+                    textStyle.color: ui.palette.secondaryTextOnPlain
                 }
             }
         }
@@ -75,14 +115,44 @@ Page {
         }
     ]
     attachedObjects: [
+        // An option: its field and, in a quiz, the box that marks it correct (one at a time).
         ComponentDefinition {
             id: optionDef
-            TextField {
+            Container {
+                id: option
+                property alias field: optionField
+                property alias correct: correctBox.checked
+                property int number
                 topMargin: ui.du(1)
                 horizontalAlignment: HorizontalAlignment.Fill
-                input.submitKey: SubmitKey.Next
-                input.submitKeyFocusBehavior: SubmitKeyFocusBehavior.Next
+                layout: StackLayout {
+                    orientation: LayoutOrientation.LeftToRight
+                }
+                TextField {
+                    id: optionField
+                    layoutProperties: StackLayoutProperties {
+                        spaceQuota: 1
+                    }
+                    verticalAlignment: VerticalAlignment.Center
+                    input.submitKey: SubmitKey.Next
+                    input.submitKeyFocusBehavior: SubmitKeyFocusBehavior.Next
+                }
+                CheckBox {
+                    id: correctBox
+                    visible: page.quiz
+                    verticalAlignment: VerticalAlignment.Center
+                    leftMargin: ui.du(1)
+                    onCheckedChanged: {
+                        if (checked) {
+                            page.markCorrect(option.number)
+                        }
+                    }
+                }
             }
+        },
+        SystemToast {
+            id: noAnswer
+            body: qsTr("Tick the correct answer")
         },
         SystemToast {
             id: tooFew
@@ -101,19 +171,31 @@ Page {
     function focusQuestion() {
         question.requestFocus()
     }
-    // A new option field, up to 12. Returns it, so Add option can focus it.
+    // A new option field, up to 12. Returns the field, so Add option can focus it.
     function addOption() {
-        var f = optionDef.createObject()
-        f.hintText = qsTr("Option %1").arg(options.count() + 1)
-        options.add(f)
+        var o = optionDef.createObject()
+        o.number = options.count()
+        o.field.hintText = qsTr("Option %1").arg(options.count() + 1)
+        options.add(o)
         addButton.enabled = options.count() < 12
-        return f
+        return o.field
+    }
+    function markCorrect(number) {
+        for (var i = 0; i < options.count(); i++) {
+            if (i != number) {
+                options.at(i).correct = false
+            }
+        }
     }
     function send() {
         var list = []
+        var correct = -1 // its number among the options sent (blank ones are left out)
         for (var i = 0; i < options.count(); i++) {
-            var t = options.at(i).text.trim()
+            var t = options.at(i).field.text.trim()
             if (t != "") {
+                if (options.at(i).correct) {
+                    correct = list.length
+                }
                 list.push(t)
             }
         }
@@ -121,14 +203,26 @@ Page {
             tooFew.show()
             return
         }
-        var args = {"chat": page.jid, "question": question.text.trim(), "options": list, "multiple": several.checked}
+        if (page.quiz && correct < 0) {
+            noAnswer.show()
+            return
+        }
+        var args = {"chat": page.jid, "question": question.text.trim(), "options": list, "multiple": !page.quiz && several.checked}
+        if (page.quiz) {
+            args.quiz = correct
+        }
         if (page.topic) {
             args.topic = page.topic
         }
-        if (!engine.request("poll.create", args)) {
+        if (page.quote != "") {
+            args.quote = page.quote
+        }
+        var request = engine.request("poll.create", args)
+        if (!request) {
             offline.show()
             return
         }
+        page.sent(request)
         nav.pop()
     }
 }

@@ -69,7 +69,12 @@ void MessageCard::makeSender()
     m_tag->setTopMargin(0);
     m_tag->setBottomMargin(0);
     m_tag->setRightMargin(0);
+    m_via = new Label();
+    m_via->setTopMargin(0);
+    m_via->setBottomMargin(0);
+    m_via->setRightMargin(0);
     m_names->add(m_sender);
+    m_names->add(m_via);
     m_names->add(m_tagRoom);
     m_nameLine->add(m_names);
     m_nameLine->add(m_tag);

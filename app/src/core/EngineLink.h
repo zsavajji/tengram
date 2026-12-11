@@ -90,6 +90,12 @@ signals:
     void mediaProgress(const QString &chat, const QString &id, qint64 done, qint64 size, bool up);
     // path "" when the member has none.
     void photo(const QString &jid, const QString &path);
+    // The `bot` event: a bot's chat {chat, bot, desc, commands, empty, blocked}, or a group with bots {chat, commands}.
+    void botEvent(const QVariantMap &info);
+    // The `keyboard` event: a chat's reply keyboard, a force reply, or none ({chat, id: ""}).
+    void keyboardEvent(const QVariantMap &keyboard);
+    // An inline result's thumbnail is on the phone (`inline.thumb`): query is the inline query's id.
+    void inlineThumb(const QString &query, const QString &id, const QString &path);
     // Not emitted for hello. For C++ objects only: a connection ends with its object.
     void replied(const QString &id, const QString &cmd, const QVariant &result);
     // Every failed request, quiet ones too. code "no_engine" when the engine went down before replying. For C++ objects

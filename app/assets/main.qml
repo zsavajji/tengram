@@ -232,6 +232,7 @@ NavigationPane {
         invites.offered.connect(nav.askToJoin)
         invites.joined.connect(nav.openRequested)
         invites.person.connect(nav.showPerson)
+        invites.botStart.connect(nav.openBot)
         engine.linkChanged.connect(nav.checkMemory)
         engine.linkChanged.connect(nav.checkHub)
         memPatch.finished.connect(nav.memFinished)
@@ -441,6 +442,19 @@ NavigationPane {
         var opened = at(0).openChat(chat)
         if (topic) {
             opened.openTopic(topic)
+        }
+    }
+
+    // A bot's start link: its chat (a bare row when the list hasn't it yet) with Start armed for the parameter, or sent at once.
+    function openBot(jid, name, start, now) {
+        var row = chats.chat(jid)
+        if (!row.jid) {
+            row = {"kind": 0, "jid": jid, "name": name, "initials": name.charAt(0).toUpperCase() || "#", "color": "#087099"}
+        }
+        backToList()
+        var opened = at(0).openChat(row)
+        if (opened.armStart) {
+            opened.armStart(start, now)
         }
     }
 

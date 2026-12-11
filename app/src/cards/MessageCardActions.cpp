@@ -252,6 +252,11 @@ void MessageCard::onLink(ActiveTextTriggeredEvent *event)
         Card::call(m_list, "copyCode", str("text").mid(at.value(0).toInt(), at.value(1).toInt()));
         return;
     }
+    if (href.startsWith("hbcmd:")) {
+        event->abort(); // ours: a bot command (Markup.h), which a tap sends
+        Card::call(m_list, "sendCommand", href.mid(6), str("bot"));
+        return;
+    }
     if (href.startsWith("hbmention:")) {
         event->abort(); // ours: the system can't open it
         Card::call(m_list, "openPerson", href.mid(10), event->text());

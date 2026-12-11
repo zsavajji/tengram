@@ -17,6 +17,18 @@ Container {
     property bool discuss: false
     // Not joined: Join takes the row but for the menu (and a channel's Search and Discuss). Set with readOnly.
     property bool join: false
+    // A bot's chat: Start (startText) takes the row but for the menu, as Join does. Set with readOnly.
+    property bool start: false
+    property string startText
+    // A chat with bot commands: the "/" key; a bot's reply keyboard: its toggle (keysShown while the panel shows).
+    property bool commands: false
+    property bool keys: false
+    property bool keysShown: false
+    // The bot's placeholder, "" for the usual hint.
+    property string hint
+    signal startTapped
+    signal slashTapped
+    signal keysTapped
     signal emoji
     signal discard
     signal attach
@@ -240,7 +252,7 @@ Container {
                     spaceQuota: 1
                 }
                 verticalAlignment: VerticalAlignment.Center
-                hintText: qsTr("Message")
+                hintText: bar.hint != "" ? bar.hint : qsTr("Message")
                 textFormat: TextFormat.Plain
                 textStyle.base: nav.emojiStyle
                 textStyle.fontSize: FontSize.PercentageValue
@@ -295,6 +307,47 @@ Container {
                         }
                     }
                 ]
+            }
+            // Key, not KeyAndTouch, as Attach: a touch must leave the field its focus.
+            TapArea {
+                id: slashBtn
+                visible: bar.commands
+                verticalAlignment: VerticalAlignment.Bottom
+                preferredWidth: ui.du(6 * bar.big)
+                minHeight: ui.du(8 * bar.big)
+                layout: DockLayout {}
+                focusPolicy: FocusPolicy.Key
+                background: slashBtn.focused ? Color.create(nav.pressColor) : Color.Transparent
+                onClicked: bar.slashTapped()
+                Label {
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Center
+                    text: "/"
+                    textStyle.fontSize: FontSize.PercentageValue
+                    textStyle.fontSizeValue: 150 * bar.big
+                    textStyle.fontWeight: FontWeight.Bold
+                    textStyle.color: ui.palette.textOnPlain
+                }
+            }
+            TapArea {
+                id: keysBtn
+                visible: bar.keys
+                verticalAlignment: VerticalAlignment.Bottom
+                preferredWidth: ui.du(7 * bar.big)
+                minHeight: ui.du(8 * bar.big)
+                layout: DockLayout {}
+                focusPolicy: FocusPolicy.Key
+                background: keysBtn.focused ? Color.create(nav.pressColor) : Color.Transparent
+                onClicked: bar.keysTapped()
+                ImageView {
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Center
+                    preferredWidth: ui.du(6 * bar.big)
+                    preferredHeight: ui.du(6 * bar.big)
+                    scalingMethod: ScalingMethod.AspectFit
+                    imageSource: "asset:///images/keyboard.png"
+                    filterColor: bar.keysShown ? ui.palette.primary : ui.palette.textOnPlain
+                }
             }
             TapArea {
                 id: attachBtn
@@ -368,18 +421,18 @@ Container {
             onClicked: bar.muteTapped()
         }
         Button {
-            visible: bar.join
+            visible: bar.join || bar.start
             layoutProperties: StackLayoutProperties {
                 spaceQuota: 1
             }
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Center
-            text: qsTr("Join")
+            text: bar.start ? bar.startText : qsTr("Join")
             color: ui.palette.primary
-            onClicked: bar.joinTapped()
+            onClicked: bar.start ? bar.startTapped() : bar.joinTapped()
         }
         Container {
-            visible: bar.readOnly && !bar.channel && !bar.join
+            visible: bar.readOnly && !bar.channel && !bar.join && !bar.start
             layoutProperties: StackLayoutProperties {
                 spaceQuota: 1
             }

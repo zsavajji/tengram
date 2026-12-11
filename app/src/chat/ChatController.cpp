@@ -50,6 +50,7 @@ ChatController::ChatController(QObject *parent)
     m_composePause.setSingleShot(true);
     m_composePause.setInterval(5000);
     connect(&m_composePause, SIGNAL(timeout()), this, SLOT(composePaused()));
+    initBots();
 }
 
 ChatController::~ChatController()
@@ -93,7 +94,7 @@ QString ChatController::status() const
         return m_typing;
     if (m_topic || !m_thread.isEmpty())
         return m_name;
-    return m_group ? m_participants : m_presence;
+    return m_group ? m_participants : (m_chatBot || m_botInfo.value("bot").toBool()) ? tr("bot") : m_presence;
 }
 
 QVariant ChatController::playedWave(const QVariant &values, int bars) const
@@ -290,8 +291,11 @@ void ChatController::open(const QVariantMap &chat, int topic, const QString &thr
     m_thread = thread;
     m_name = chat["name"].toString();
     m_group = chat["kind"].toInt() == 1;
+    m_chatBot = chat["bot"].toBool();
     m_messages = new MessageModel(m_engine, m_jid, m_group, chat["kind"].toInt() == 3, chat["secret"].toInt() > 0, m_topic, m_thread, this);
     emit messagesChanged();
+    if (m_chatBot)
+        emit statusChanged(); // "bot" at once
     connect(m_engine, SIGNAL(typing(QString, QString, bool, bool, int)), this,
             SLOT(onTyping(QString, QString, bool, bool, int)));
     connect(m_engine, SIGNAL(presence(QString, bool, qint64)), this,
@@ -306,6 +310,7 @@ void ChatController::open(const QVariantMap &chat, int topic, const QString &thr
     connect(m_engine, SIGNAL(topicsChanged(QString)), this, SLOT(onTopics(QString)));
     connect(m_messages, SIGNAL(incoming()), this, SLOT(onIncoming()));
     connect(m_messages, SIGNAL(wantOpen()), this, SLOT(onWantOpen()));
+    connectBots();
     // From chats.db, not the row given: a contact from the picker or a notification tap has no unread. Marked unread is -1.
     m_unseen = m_messages->unread() != 0;
     m_engine->setOpenChat(m_jid);
@@ -440,53 +445,4 @@ void ChatController::copy(const QString &text)
     bb::system::Clipboard clipboard;
     clipboard.clear();
     clipboard.insert("text/plain", text.toUtf8());
-}
-
-void ChatController::deleteForMe(const QString &id)
-{
-    if (!m_messages)
-        return;
-    m_pending << id;
-    m_messages->hide(QStringList(id));
-    if (id == m_quoteId)
-        cancelReply();
-}
-
-void ChatController::undoDelete()
-{
-    if (m_pending.isEmpty() || !m_messages)
-        return;
-    m_messages->unhide(m_pending);
-    m_pending.clear();
-}
-
-// A committed id stays hidden for the page's life, so the card doesn't flash back before the engine's msgs event removes it.
-// ponytail: with the engine down the request fails and the card stays hidden until the page is reopened (engine.failure shows it).
-void ChatController::commitDelete()
-{
-    if (m_pending.isEmpty())
-        return;
-    if (m_engine) {
-        QVariantList ids;
-        foreach (const QString &id, m_pending)
-            ids << id;
-        QVariantMap args;
-        args["chat"] = m_jid;
-        args["ids"] = ids;
-        args["everyone"] = false;
-        m_engine->request("msg.delete", args);
-    }
-    m_pending.clear();
-}
-
-bool ChatController::deleteForEveryone(const QString &id)
-{
-    if (!m_engine || !m_engine->connected())
-        return false;
-    QVariantMap args;
-    args["chat"] = m_jid;
-    args["ids"] = QVariantList() << id;
-    args["everyone"] = true;
-    m_engine->request("msg.delete", args);
-    return true;
 }

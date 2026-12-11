@@ -78,6 +78,8 @@ public:
     // The "id" data(entry) carries, without building its map; "" for a header, the divider or out of range.
     Q_INVOKABLE QString idAt(int entry) const;
     Q_INVOKABLE void unspoil(const QString &id);
+    // The map data() gives the entry holding message id (an album's for a member), empty when it isn't loaded.
+    QVariantMap rowOf(const QString &id);
 
     bool empty() const { return m_entries.isEmpty(); }
     bool loading() const { return m_loading; }

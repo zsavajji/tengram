@@ -19,6 +19,30 @@ Container {
     signal offline()
     signal menu()
     signal search()
+    // A bot's reply keyboard: a button pressed (the page's BotActions acts), arg as the `keyboard` event gives it.
+    signal keyPressed(int row, int col, string text, string kind, string arg)
+    // A command of the command list: sent at once. Typed as "/cmd" it takes the composer's place (cleared) and its reply; listed
+    // by the / key over other text it leaves both alone.
+    function sendCommand(text) {
+        var typed = /^\/[A-Za-z0-9_]*$/.test(composer.text)
+        messages.followOwn = true
+        if (!chatCtl.sendPlain(text, typed ? chatCtl.quoteId() : "")) {
+            messages.followOwn = false
+            input.offline()
+            return
+        }
+        if (typed) {
+            composer.text = ""
+            chatCtl.forcedReplySent()
+            chatCtl.cancelReply()
+        }
+    }
+    // A bot's switch inline: "@bot query" in the composer.
+    function putText(text) {
+        composer.text = text
+        composer.requestFocus()
+        composer.editor.cursorPosition = text.length
+    }
     horizontalAlignment: HorizontalAlignment.Fill
     property bool picking: false
     property string staged: ""
@@ -125,6 +149,7 @@ Container {
         composer.text = ""
         input.picking = false
         input.unstage()
+        chatCtl.forcedReplySent() // a text's send did it already; a staged file's not
         chatCtl.cancelReply()
         if (!plain) {
             messages.followOwn = !editing
@@ -245,6 +270,7 @@ Container {
             }
         }
         composer.text = ""
+        chatCtl.forcedReplySent()
         chatCtl.cancelReply()
         messages.followOwn = true
         if (filesPage && nav.top == filesPage) {
@@ -301,6 +327,7 @@ Container {
             input.offline()
             return
         }
+        chatCtl.forcedReplySent()
         chatCtl.cancelReply()
         messages.followOwn = true
         nav.pop()
@@ -348,6 +375,21 @@ Container {
         id: recorderSlot
         visible: false
     }
+    CommandBar {
+        id: commandBar
+        commands: input.chatCtl && input.chatCtl.bot.commands ? input.chatCtl.bot.commands : []
+        group: input.chat ? input.chat.kind == 1 : false
+        onPicked: input.sendCommand(text)
+    }
+    InlineResults {
+        chatCtl: input.chatCtl
+        onSending: input.messages.followOwn = true
+        onSent: input.composer.text = ""
+        onFailed: {
+            input.messages.followOwn = false
+            input.offline()
+        }
+    }
     MentionBar {
         id: mentionBar
         people: input.chat && input.chat.kind == 1 && input.chatCtl.groupInfo.participants ? input.chatCtl.groupInfo.participants : []
@@ -386,14 +428,34 @@ Container {
             }
         }
     }
+    ReplyKeyboard {
+        id: replyKeys
+        chatCtl: input.chatCtl
+        covered: input.picking
+        onOpened: input.picking = false
+        onPressed: input.keyPressed(row, col, text, kind, arg)
+    }
     Composer {
         id: composerBar
         mic: input.mic
         recording: input.recording
         // A channel, or a secret chat that can't take a message: pending or closed.
-        readOnly: input.chat ? input.chat.kind == 3 || input.secret == 1 || input.secret == 3 || input.notJoined : false
+        readOnly: input.chat ? input.chat.kind == 3 || input.secret == 1 || input.secret == 3 || input.notJoined || start : false
         join: input.notJoined
         onJoinTapped: engine.request("group.join", {"chat": input.chat.jid})
+        start: !!input.chatCtl && input.chatCtl.startShown
+        startText: !!input.chatCtl && input.chatCtl.bot.blocked ? qsTr("Restart") : qsTr("Start")
+        onStartTapped: {
+            input.messages.followOwn = true
+            input.chatCtl.startBot()
+        }
+        commands: !!input.chatCtl && !!input.chatCtl.bot.commands && input.chatCtl.bot.commands.length > 0
+        // "/" in an empty composer (the list follows it); over text, the whole list and the text untouched.
+        onSlashTapped: input.composer.text == "" ? input.putText("/") : commandBar.showAll()
+        keys: replyKeys.hasKeys
+        keysShown: replyKeys.visible
+        onKeysTapped: replyKeys.toggle()
+        hint: input.chatCtl ? input.chatCtl.botHint : ""
         notice: input.secret == 1 ? qsTr("Waiting for %1 to get online…").arg(input.chat ? (chats.revision >= 0 && chats.chat(input.chat.jid).name) || input.chat.name : "")
               : input.secret == 3 ? qsTr("Secret chat cancelled") : ""
         onEmoji: input.picking = !input.picking
@@ -406,6 +468,8 @@ Container {
         onChanging: {
             input.typed = /\S/.test(text)
             mentionBar.find(text)
+            commandBar.find(input.chatCtl.editing ? "" : text)
+            input.chatCtl.inlineText(mentionBar.leads(text) ? "" : text)
             input.chatCtl.composing(text)
         }
         onMenu: input.menu()

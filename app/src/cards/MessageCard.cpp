@@ -82,6 +82,7 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     , m_nameLine(0)
     , m_names(0)
     , m_sender(0)
+    , m_via(0)
     , m_tagRoom(0)
     , m_tag(0)
     , m_fwd(0)
@@ -102,6 +103,8 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     , m_album(0)
     , m_link(0)
     , m_poll(0)
+    , m_box(0)
+    , m_keyboard(0)
     , m_timer(0)
     , m_barL(0)
     , m_barR(0)
@@ -225,6 +228,7 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
         box->setMaxWidth(Card::width(m_ui));
     box->add(body);
     box->add(m_foot);
+    m_box = box;
     m_row->add(m_gapL);
     m_row->add(box);
     m_row->add(m_gapR);
@@ -311,7 +315,7 @@ void MessageCard::show(const QVariantMap &msg)
 
     const bool tiled = !out && !str("senderId").isEmpty();
 
-    if (named() && !m_sender)
+    if (nameLine() && !m_sender)
         makeSender();
     if (tiled && !m_avatar)
         makeTile();
@@ -343,6 +347,7 @@ void MessageCard::show(const QVariantMap &msg)
     if (m_rich)
         fillBubbles();
     fillFoot();
+    fillKeyboard();
     fillMenu();
     paintBackground();
 }
@@ -362,13 +367,19 @@ void MessageCard::fillColumn()
     const bool deleted = flag("deleted");
     const QString sender = str("sender");
     const bool hasName = named();
+    const bool line = nameLine();
     if (m_nameLine) {
-        m_nameLine->setVisible(hasName);
-        if (hasName) {
+        m_nameLine->setVisible(line);
+        if (line) {
             const QString tint = str("senderColor");
+            const QString via = deleted ? QString() : str("via");
+            m_sender->setVisible(hasName);
             m_sender->setText(sender);
             m_sender->textStyle()->setColor(Card::color(tint.isEmpty() ? QString("#FFFFFF") : tint));
-            const QString tag = str("senderTag");
+            m_via->setVisible(!via.isEmpty());
+            m_via->setLeftMargin(hasName ? m_ui->du(1) : 0);
+            m_via->setText(Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "via %1")).arg("@" + via));
+            const QString tag = hasName ? str("senderTag") : QString();
             m_tag->setVisible(!tag.isEmpty());
             m_tagRoom->setVisible(!tag.isEmpty());
             m_tag->setText(tag);
@@ -448,45 +459,7 @@ void MessageCard::fillColumn()
         m_join->setVisible(!str("invite").isEmpty() && !deleted);
 
     if (m_head) {
-        m_head->setVisible(hasName || fwd > 0 || !quote.isEmpty());
+        m_head->setVisible(line || fwd > 0 || !quote.isEmpty());
         m_card->setVisible(!text.isEmpty() || !str("label").isEmpty() || str("media").isEmpty());
-    }
-}
-
-// A new message at the bottom: the page names its row in slideId and the card showing it reports each height it is laid out at
-// (slideMeasured); the page slides once the height has held (a text's first layout can come before its lines wrap).
-void MessageCard::onLaidOut(const QRectF &frame)
-{
-    m_laidHeight = frame.height();
-    reportSlide(m_list->property("slideId").toString());
-}
-
-// Also from show() and MessageCards::slideRow: a card reused at the same size and place isn't laid out again, so it reports its
-// last height itself. A text of ours slides in as a local row and the engine's row can take its place before this card is
-// measured: the row carries the local id as `local`.
-void MessageCard::reportSlide(const QString &id)
-{
-    m_sliding = !id.isEmpty() && (id == str("id") || id == str("local"));
-    if (!m_sliding || m_laidHeight <= 0)
-        return;
-    Card::call(m_list, "slideMeasured", m_laidHeight);
-}
-
-// The page's slide starts: it clears slideId, jumps the list to the bottom and moves it back by the row's height less what the
-// cards said they lose (ChatPage's slideIn), in one turn. The card that held its tail drops it now.
-void MessageCard::onSlide()
-{
-    if (!m_list->property("slideId").toString().isEmpty())
-        return;
-    if (m_holdTail) {
-        m_holdTail = false;
-        fillFoot();
-        paintBackground();
-    }
-    if (m_sliding) {
-        m_sliding = false;
-        const float loss = m_list->property("slideLoss").toFloat();
-        if (loss > 0)
-            joinIn(loss, m_list->property("slideTail").toBool());
     }
 }

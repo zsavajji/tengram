@@ -209,6 +209,74 @@
     </message>
 </context>
 <context>
+    <name>BotActions</name>
+    <message>
+        <location filename="../assets/BotActions.qml" line="52"/>
+        <source>Log in to %1 as %2?</source>
+        <translation>Bei %1 als %2 anmelden?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="54"/>
+        <source>Allow %1 to message me</source>
+        <translation>%1 erlauben, mir zu schreiben</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="176"/>
+        <source>The bot didn&apos;t answer. Try again in a moment.</source>
+        <translation>Der Bot hat nicht geantwortet. Versuche es gleich noch einmal.</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="178"/>
+        <source>Couldn&apos;t send this to the bot</source>
+        <translation>Konnte nicht an den Bot gesendet werden</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="198"/>
+        <source>Share your phone number with %1?</source>
+        <translation>Deine Telefonnummer mit %1 teilen?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="198"/>
+        <source>Share your phone number?</source>
+        <translation>Deine Telefonnummer teilen?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="248"/>
+        <source>Open this link?</source>
+        <translation>Diesen Link öffnen?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="249"/>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="260"/>
+        <source>Log in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="270"/>
+        <source>Your account&apos;s password</source>
+        <translation>Das Passwort deines Kontos</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="271"/>
+        <source>The bot asks for your two-step verification password.</source>
+        <translation>Der Bot fragt nach deinem Passwort für die Bestätigung in zwei Schritten.</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="202"/>
+        <source>Share your location with %1?</source>
+        <translation>Deinen Standort mit %1 teilen?</translation>
+    </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="202"/>
+        <source>Share your location?</source>
+        <translation>Deinen Standort teilen?</translation>
+    </message>
+</context>
+<context>
     <name>CallDrawer</name>
     <message>
         <source>Swipe from the left edge to see who is in the call</source>
@@ -679,6 +747,11 @@
         <source>last seen %1 at %2</source>
         <translation>zuletzt online am %1 um %2</translation>
     </message>
+    <message>
+        <location filename="../src/chat/ChatController.cpp" line="97"/>
+        <source>bot</source>
+        <translation>Bot</translation>
+    </message>
 </context>
 <context>
     <name>ChatList</name>
@@ -995,6 +1068,16 @@
         <location filename="../assets/ChatInput.qml" line="864"/>
         <source>Secret chat cancelled</source>
         <translation>Geheimer Chat abgebrochen</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="439"/>
+        <source>Start</source>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <location filename="../assets/ChatInput.qml" line="439"/>
+        <source>Restart</source>
+        <translation>Neu starten</translation>
     </message>
 </context>
 <context>
@@ -1867,6 +1950,11 @@
         <source>No messages here</source>
         <translation>Hier sind keine Nachrichten</translation>
     </message>
+    <message>
+        <location filename="../assets/EmptyNote.qml" line="26"/>
+        <source>What can this bot do?</source>
+        <translation>Was kann dieser Bot?</translation>
+    </message>
 </context>
 <context>
     <name>EngineLink</name>
@@ -2654,6 +2742,11 @@
         <source>Live location…</source>
         <translation>Live-Standort…</translation>
     </message>
+    <message>
+        <location filename="../src/cards/MessageCard.cpp" line="381"/>
+        <source>via %1</source>
+        <translation>via %1</translation>
+    </message>
 </context>
 <context>
     <name>MessageKinds</name>
@@ -3272,6 +3365,14 @@
     </message>
 </context>
 <context>
+    <name>PickPeoplePage</name>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="12"/>
+        <source>Choose people</source>
+        <translation>Personen wählen</translation>
+    </message>
+</context>
+<context>
     <name>PinnedAction</name>
     <message>
         <location filename="../assets/PinnedAction.qml" line="14"/>
@@ -3371,6 +3472,16 @@
         <location filename="../assets/PollPage.qml" line="101"/>
         <source>Option %1</source>
         <translation>Option %1</translation>
+    </message>
+    <message>
+        <location filename="../assets/PollPage.qml" line="81"/>
+        <source>Quiz</source>
+        <translation>Quiz</translation>
+    </message>
+    <message>
+        <location filename="../assets/PollPage.qml" line="102"/>
+        <source>Tick the correct answer</source>
+        <translation>Hake die richtige Antwort an</translation>
     </message>
 </context>
 <context>

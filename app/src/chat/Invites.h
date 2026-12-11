@@ -25,6 +25,10 @@ public:
     // True when it's a Telegram link (t.me, telegram.me, telegram.dog, tg:), now being asked about (person, joined or offered follows,
     // or the browser opens it); false for anything else, which the caller opens as usual.
     Q_INVOKABLE bool openLink(const QString &url);
+    // Whether url is a Telegram link (the host check openLink makes).
+    Q_INVOKABLE bool isTelegramLink(const QString &url) const;
+    // A link from a bot's answer: a Telegram one is asked here (openLink), any other goes to the browser.
+    Q_INVOKABLE void openUrl(const QString &url);
     // Join group on an invite card: asks at once, by the name the card shows.
     Q_INVOKABLE void openCard(const QString &chat, const QString &id, const QString &name);
     Q_INVOKABLE void accept();
@@ -35,6 +39,8 @@ signals:
     // A chat to open: msg is the message a link names, "" for none (and after a join).
     void joined(const QString &jid, const QString &msg);
     void person(const QString &jid, const QString &name);
+    // A bot's start link (t.me/bot?start=x): its chat, its name, the parameter, and now when the link starts it at once.
+    void botStart(const QString &jid, const QString &name, const QString &start, bool now);
 
 private slots:
     void onReplied(const QString &id, const QString &cmd, const QVariant &result);

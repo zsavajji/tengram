@@ -20,18 +20,30 @@ Invites::Invites(EngineLink *engine, QObject *parent)
             SLOT(onReplied(QString, QString, QVariant)));
 }
 
-// A cheap host check, not a substring match; the engine does the real parsing. Not asked while the engine is down.
-bool Invites::openLink(const QString &url)
+// A cheap host check, not a substring match; the engine does the real parsing.
+bool Invites::isTelegramLink(const QString &url) const
 {
     static const QRegExp telegram("^(?:(?:https?://)?(?:www\\.)?(?:t\\.me|telegram\\.me|telegram\\.dog)/|tg:)",
                                   Qt::CaseInsensitive);
-    if (!m_engine || !m_engine->connected() || telegram.indexIn(url) < 0)
+    return telegram.indexIn(url) >= 0;
+}
+
+// Not asked while the engine is down.
+bool Invites::openLink(const QString &url)
+{
+    if (!m_engine || !m_engine->connected() || !isTelegramLink(url))
         return false;
     QVariantMap args;
     args["url"] = url;
     m_url = url;
     m_asking = m_engine->request("link.open", args);
     return true;
+}
+
+void Invites::openUrl(const QString &url)
+{
+    if (!openLink(url))
+        openBrowser(url);
 }
 
 void Invites::openCard(const QString &chat, const QString &id, const QString &name)
@@ -56,6 +68,11 @@ void Invites::onReplied(const QString &id, const QString &, const QVariant &resu
         m_asking.clear();
         if (map.value("open").toString() == "browser") {
             openBrowser(m_url);
+            return;
+        }
+        if (map.contains("bot")) {
+            emit botStart(map.value("bot").toString(), map.value("name").toString(), map.value("start").toString(),
+                          map.value("auto").toBool());
             return;
         }
         const QString who = map.value("person").toString();

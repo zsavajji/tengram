@@ -32,6 +32,7 @@ class UIConfig;
 
 class AlbumBubble;
 class Invites;
+class KeyboardBubble;
 class LinkPreview;
 class MediaBubble;
 class PollBubble;
@@ -97,6 +98,8 @@ private:
     float tileSpace() const;
     // A group's incoming message that is the oldest of its run (MessageModel's showName; in Round mode roundName).
     bool named() const;
+    // The name line shows: named(), or a message sent through an inline bot ("via @name", also ours and in a chat with a person).
+    bool nameLine() const { return named() || (!str("via").isEmpty() && !flag("deleted")); }
     // The newest message of the run (showTile; in Round mode roundTile).
     bool pictured() const;
     // The newest of its run (showTail), or one that just stopped being it and holds the tail until the page's slide starts (show,
@@ -115,6 +118,7 @@ private:
     float chipWidth(int count) const;
     void makeActions();
     void makeBubbles();
+    void fillKeyboard();
     void place(bb::cascades::Control *part, bb::cascades::Control *a = 0, bb::cascades::Control *b = 0,
                bb::cascades::Control *c = 0, bb::cascades::Control *d = 0);
     bb::cascades::ActionItem *action(const char *title, const char *icon, const char *slot, const char *key);
@@ -204,6 +208,7 @@ private:
     bb::cascades::Container *m_nameLine;
     bb::cascades::Container *m_names;
     bb::cascades::Label *m_sender;
+    bb::cascades::Label *m_via; // "via @name", after the sender
     bb::cascades::Label *m_tagRoom;
     bb::cascades::Label *m_tag;
     bb::cascades::Container *m_fwd;
@@ -226,6 +231,9 @@ private:
     AlbumBubble *m_album;
     LinkPreview *m_link;
     PollBubble *m_poll;
+    // A bot's inline keyboard, under the card in m_box (the card and its foot): 0 until a message first has one.
+    bb::cascades::Container *m_box;
+    KeyboardBubble *m_keyboard;
     bb::cascades::Container *m_timeBox;
     bb::cascades::ImageView *m_timer; // a self-destructing message's clock, before the time; 0 until a card first has a timer (makeTimer)
     bb::cascades::Label *m_time;
