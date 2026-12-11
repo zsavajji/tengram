@@ -91,6 +91,10 @@ void live_open(std::uint64_t conn, std::int64_t chat) {
   send_presence(chat);
 }
 
+bool live_is_open(std::int64_t chat) {
+  return open.count(chat) != 0;
+}
+
 void live_close(std::uint64_t conn, std::int64_t chat) {
   auto it = open.find(chat);
   if (it != open.end() && it->second.erase(conn) && it->second.empty()) {

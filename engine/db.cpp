@@ -54,7 +54,8 @@ CREATE TABLE chats(
   mentions_off INTEGER NOT NULL DEFAULT 0,
   reactions INTEGER NOT NULL DEFAULT 0,
   translate TEXT NOT NULL DEFAULT '',
-  draft TEXT);
+  draft TEXT,
+  bot INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE messages(
   chat TEXT NOT NULL, id TEXT NOT NULL,
   ts INTEGER NOT NULL,
@@ -156,7 +157,7 @@ bool Db::try_open(const std::string &raw_key) {
   }
   auto v = db_.user_version();
   if (v.is_error() || (v.ok() != 0 && v.ok() != 2 && v.ok() != 3 && v.ok() != 4 && v.ok() != 5 && v.ok() != 6 &&
-                         v.ok() != 7 && v.ok() != 8 && v.ok() != 9 && v.ok() != 10 && v.ok() != 11)) {
+                         v.ok() != 7 && v.ok() != 8 && v.ok() != 9 && v.ok() != 10 && v.ok() != 11 && v.ok() != 12)) {
     say("chats.db: user_version %d is not ours", v.is_ok() ? v.ok() : -1);
     db_.close();
     return false;
@@ -168,7 +169,7 @@ bool Db::try_open(const std::string &raw_key) {
       ((v.ok() == 2 || v.ok() == 3 || v.ok() == 4 || v.ok() == 5 || v.ok() == 6) && !migrate_6_to_7()) ||
       ((v.ok() >= 2 && v.ok() <= 7) && !migrate_7_to_8()) || ((v.ok() >= 2 && v.ok() <= 8) && !migrate_8_to_9()) ||
       ((v.ok() >= 2 && v.ok() <= 9) && !migrate_9_to_10()) ||
-      ((v.ok() >= 2 && v.ok() <= 10) && !migrate_10_to_11())) {
+      ((v.ok() >= 2 && v.ok() <= 10) && !migrate_10_to_11()) || ((v.ok() >= 2 && v.ok() <= 11) && !migrate_11_to_12())) {
     db_.close();
     return false;
   }
@@ -178,7 +179,7 @@ bool Db::try_open(const std::string &raw_key) {
 bool Db::create_schema() {
   // user_version inside the transaction: a crash leaves nothing or all of it. The migrations do the same.
   return ok(db_.begin_write_transaction(), "begin") && exec(kSchema) && exec(kTopics) && exec(kTopicReactions) && exec(kTopicDraft) && exec(kPeople) &&
-         ok(db_.set_user_version(11), "user_version") && ok(db_.commit_transaction(), "commit");
+         ok(db_.set_user_version(12), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
 // A failed migration closes the file; open() then deletes it and starts again.
@@ -245,6 +246,13 @@ bool Db::migrate_9_to_10() {
 bool Db::migrate_10_to_11() {
   return ok(db_.begin_write_transaction(), "begin") && exec("ALTER TABLE chats ADD COLUMN draft TEXT") && exec(kTopicDraft) &&
          ok(db_.set_user_version(11), "user_version") && ok(db_.commit_transaction(), "commit");
+}
+
+// chats.bot, 1 for a bot's private chat: 0 until the row is next written, which the next start does for every bot's chat
+// (the row read back differs from the chat's).
+bool Db::migrate_11_to_12() {
+  return ok(db_.begin_write_transaction(), "begin") && exec("ALTER TABLE chats ADD COLUMN bot INTEGER NOT NULL DEFAULT 0") &&
+         ok(db_.set_user_version(12), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
 void Db::close() {

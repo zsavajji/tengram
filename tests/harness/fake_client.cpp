@@ -302,6 +302,10 @@ static object_ptr<MessageContent> sent_content(InputMessageContent &in) {
       m->location_ = make_object<liveLocation>(make_object<location>(l.location_->latitude_, l.location_->longitude_, l.location_->horizontal_accuracy_), l.live_period_, l.heading_, l.proximity_alert_radius_);
       m->expires_in_ = l.live_period_; return m;
     }
+    case inputMessageContact::ID: {
+      const auto &k = *static_cast<inputMessageContact &>(in).contact_;
+      auto m = make_object<messageContact>(); m->contact_ = make_object<contact>(k.phone_number_, k.first_name_, k.last_name_, "", k.user_id_); return m;
+    }
     case inputMessagePoll::ID: {
       auto &i = static_cast<inputMessagePoll &>(in);
       auto m = make_object<messagePoll>(); m->poll_ = make_object<poll>(); m->poll_->id_ = 7777; m->poll_->question_ = copy_ft(i.question_.get()); m->poll_->allows_multiple_answers_ = i.allows_multiple_answers_;
@@ -919,7 +923,7 @@ namespace fake {
 namespace {
 std::vector<Group *> &groups() { static std::vector<Group *> g; return g; }
 }
-Group::Group(bool (*rq)(td_api::Function &, Ctx &), bool (*cm)(const std::string &, std::istringstream &, Ctx &)) : request(rq), command(cm) { groups().push_back(this); }
+Group::Group(bool (*rq)(td_api::Function &, Ctx &), bool (*cm)(const std::string &, std::istringstream &, Ctx &), bool first) : request(rq), command(cm) { groups().insert(first ? groups().begin() : groups().end(), this); }
 bool dispatch_request(td_api::Function &f, Ctx &ctx) {
   for (Group *g : groups()) if (g->request && g->request(f, ctx)) return true;
   return false;

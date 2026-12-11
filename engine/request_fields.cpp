@@ -1,10 +1,13 @@
-// The request fields the chat and message requests share: the chat, message ids, quote, topic and thread, files.
+// The request fields the chat and message requests share: the chat, message ids, quote, topic and thread, numbers, files.
 
 #include "engine.h"
+
+#include "td/utils/misc.h"
 
 #include <sys/stat.h>
 
 #include <cerrno>
+#include <cmath>
 #include <cstdlib>
 
 using td_api::make_object;
@@ -85,6 +88,39 @@ bool topic_thread_fields(std::uint64_t conn, const std::string &id, td::JsonObje
     bad_request(conn, id, "topic and thread can't both be given");
     return false;
   }
+  return true;
+}
+
+bool number_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, double lo, double hi,
+                  bool optional, double &out) {
+  td::JsonValue v;
+  const int given = optional_field(req, name, td::JsonValue::Type::Number, v);
+  if (given == 0 && optional) {
+    return true;
+  }
+  const double n = given == 1 ? td::to_double(v.get_number()) : 0;
+  if (given != 1 || !std::isfinite(n) || n < lo || n > hi) {
+    bad_request(conn, id, std::string(name) + " is a number from " + std::to_string(static_cast<long long>(lo)) + " to " +
+                              std::to_string(static_cast<long long>(hi)));
+    return false;
+  }
+  out = n;
+  return true;
+}
+
+bool whole_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, std::int64_t lo,
+                 std::int64_t hi, bool optional, std::int64_t &out) {
+  td::JsonValue v;
+  const int given = optional_field(req, name, td::JsonValue::Type::Number, v);
+  if (given == 0 && optional) {
+    return true;
+  }
+  std::int64_t n = 0;
+  if (given != 1 || !parse_i64(v.get_number().str(), n) || n < lo || n > hi) {
+    bad_request(conn, id, std::string(name) + " is a whole number from " + std::to_string(lo) + " to " + std::to_string(hi));
+    return false;
+  }
+  out = n;
   return true;
 }
 

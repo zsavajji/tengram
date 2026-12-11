@@ -393,6 +393,17 @@ void msg_edit(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
 
 }  // namespace
 
+void reply_sent(std::uint64_t conn, const std::string &id, const Obj &o, const std::string &local) {
+  if (auto e = as_error(o)) {
+    say("td error: %d %s", e->code_, e->message_.c_str());
+    return reply_td_error(conn, id, *e);
+  }
+  const auto &m = static_cast<const td_api::message &>(*o);
+  messages_queue(m, local);  // the row, state 0, under its temporary id, with the UI's name for it
+  mark_dirty(true);          // written now, not with the next 50 ms batch: the user waits for this bubble
+  queue_reply(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) { r("id", std::to_string(m.id_)); })));
+}
+
 // Sends the content as a new message of the chat. TDLib's answer is the message: its row is queued, state 0 under
 // a temporary id, and `{id}` is that id.
 void send_content(std::uint64_t conn, const std::string &id, std::int64_t chat, std::int32_t topic, std::int64_t thread,
@@ -401,18 +412,7 @@ void send_content(std::uint64_t conn, const std::string &id, std::int64_t chat, 
                   const std::string &local) {
   tdlib.send(make_object<td_api::sendMessage>(chat, topic_object(topic, thread), std::move(reply), nullptr, nullptr,
                                               std::move(content)),
-             [conn, id, local](Obj o) {
-               if (auto e = as_error(o)) {
-                 say("td error: %d %s", e->code_, e->message_.c_str());
-                 return reply_td_error(conn, id, *e);
-               }
-               auto &m = static_cast<td_api::message &>(*o);
-               messages_queue(m, local);  // the row, state 0, under its temporary id, with the UI's name for it
-               mark_dirty(true);   // written now, not with the next 50 ms batch: the user waits for this bubble
-               queue_reply(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
-                             r("id", std::to_string(m.id_));
-                           })));
-             });
+             [conn, id, local](Obj o) { reply_sent(conn, id, o, local); });
 }
 
 // text '' removes the draft; quote, a message id, is the message it replies to. Plain text: formatting isn't kept.

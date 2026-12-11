@@ -149,8 +149,9 @@ try:
     def link(url):
         r, _ = e.req("link.open", url=url)
         return r
-    for url in ("https://example.com/page", "https://t.me/botty_bot?start=go", "https://t.me/addstickers/Pack", "https://t.me/c/999/1"):
+    for url in ("https://example.com/page", "https://t.me/addstickers/Pack", "https://t.me/c/999/1"):
         assert link(url)["result"] == {"open": "browser"}, url
+    assert link("https://t.me/botty_bot?start=go")["result"] == {"bot": "6004", "name": "Botty", "start": "go", "auto": False}
     assert link("https://t.me/+member")["result"] == {"member": True, "jid": "-6100"}
     assert link("t.me/joinchat/newgroup")["result"]["kind"] == "group"
     assert link("tg:join?invite=newchan")["result"]["kind"] == "channel"

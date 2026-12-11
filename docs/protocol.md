@@ -10,7 +10,7 @@ When the code changes, this file changes with it.
 | file | what |
 |---|---|
 | `db/`, `files/` | TDLib's own database and files. Only the engine touches them. |
-| `chats.db` | What the UI shows, written by the engine, read by the UI. SQLCipher 4, WAL. A cache: the engine deletes and rebuilds it when it can't be opened, its `user_version` isn't the engine's (versions 2 to 10 are migrated in place to 11; the step to 4 empties `messages`, the step to 5 drops the unused `reactions` and `poll_votes` tables, the step to 6 adds `chats.secret`, the step to 7 `people`, the step to 8 `chats.mentions` and the step to 9 `chats.mentions_off`, `chats.reactions` and `topics.reactions` and the step to 10 `messages.tr`, `messages.tr_lang` and `chats.translate` and the step to 11 `chats.draft` and `topics.draft`, see *chats.db* and *Translation*), or `db.key` is new. |
+| `chats.db` | What the UI shows, written by the engine, read by the UI. SQLCipher 4, WAL. A cache: the engine deletes and rebuilds it when it can't be opened, its `user_version` isn't the engine's (versions 2 to 11 are migrated in place to 12; the step to 4 empties `messages`, the step to 5 drops the unused `reactions` and `poll_votes` tables, the step to 6 adds `chats.secret`, the step to 7 `people`, the step to 8 `chats.mentions` and the step to 9 `chats.mentions_off`, `chats.reactions` and `topics.reactions` and the step to 10 `messages.tr`, `messages.tr_lang` and `chats.translate` and the step to 11 `chats.draft` and `topics.draft` and the step to 12 `chats.bot`, see *chats.db* and *Translation*), or `db.key` is new. |
 | `db.key` | The key of both databases: 64 hex characters (32 bytes read from `/dev/random` at the first launch), mode 0600. The engine hands it to TDLib as its database key; the UI opens `chats.db` with `PRAGMA key = "x'<the 64 characters>'"` (a raw key: no key derivation). There is no setting to turn encryption off and no passcode. |
 | `engine.json` | `{"port": 41234, "token": "<32 hex characters>"}`, mode 0600, written as a temporary file and renamed, new at every start, removed at a clean stop. |
 
@@ -113,10 +113,10 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `contact.block` | `chat` (a person: a private or a secret chat), `block` (bool) | — | `bad_chat` |
 | `group.participants` | `chat` (a basic group, or a supergroup that is not a channel), `jid` (a user id), `action` (`add`, `remove`, `promote` or `demote`) | — | `bad_chat`, `refused` |
 | `group.create` | `name`, `participants` [user ids] | `{jid, refused}`, the new group's chat key and how many of the people could not be added | `name_too_long` |
-| `poll.create` | `chat`, `question`, `options` [2 to 12 strings], `multiple` (bool); optional `topic` or `thread` | `{id}`, the new message's id | `bad_chat` |
+| `poll.create` | `chat`, `question`, `options` [2 to 12 strings], `multiple` (bool); optional `quiz` (the correct option's number, from 0: a quiz, and `multiple` must be false), `quote` (a message id), `topic` or `thread` | `{id}`, the new message's id | `bad_chat`, `bad_request` |
 | `invite.info` | `url` (a `t.me/+…` or `t.me/joinchat/…` link) | `{member: true, jid}`, or `{member: false, kind, code, jid, name, count}` | `invite_invalid` |
 | `invite.accept` | `code` (the link as `invite.info` gave it); `kind`, `jid` and `name` of that answer may come along and are not read | `{jid}`, the chat's key | `invite_invalid`, `invite_not_allowed`, `request_sent` |
-| `link.open` | `url` (a link from a message: `t.me`, `telegram.me`, `telegram.dog` or `tg:`) | `{open: "browser"}`; `{person, name}`; `{member: true, jid, msg}`; `{member: false, join, kind, name, count}`; or `invite.info`'s | `link_invalid` |
+| `link.open` | `url` (a link from a message: `t.me`, `telegram.me`, `telegram.dog` or `tg:`) | `{open: "browser"}`; `{person, name}`; `{bot, name, start, auto}`; `{member: true, jid, msg}`; `{member: false, join, kind, name, count}`; or `invite.info`'s | `link_invalid` |
 | `group.join` | `chat` (a public group or channel that `link.open` found) | `{jid}`, the chat's key | `bad_chat`, `invite_not_allowed`, `request_sent` |
 | `chat.export` | `chat` | `{path}`, the absolute path of the text file | `bad_chat`, `write_failed` |
 | `secret.start` | `user` (a user id), or `chat` (a chat with a person, whose person is used); `user` wins when both are given | `{jid}`, the new secret chat's key | `bad_request`, `bad_chat` |
@@ -153,6 +153,14 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `search.messages` | `query` (a string, not empty); optional `offset` (a string: the previous page's `next`; absent or "" for the first) | `{messages: [{chat, id, name, photo, sender, text, ts, out}], next}`: Telegram's search of the messages of every chat, 30 a page, in the order it found them; `chat` and `id` are keys (strings), `name` the chat's title, `photo` the chat's small picture path when it is here (absent otherwise), `sender` the author's name in a group ("" in any other chat), `text` as the chat list's preview words it, `ts` the date in seconds, `out` true for our own; a message whose chat TDLib does not give is left out; `next` is the offset of the next page, "" when there is none. The rows are not written to chats.db | `unlinked`, `bad_request`, `td` |
 | `search.recentAdd` | `chat` (a chat key) | — | `unlinked`, `bad_request`, `td` |
 | `search.recentClear` | — | — | `unlinked` |
+| `bot.press` | `chat`, `id` (a message with `extra.kb`), `row`, `col` (the button's place in `kb`, whole numbers from 0), `text` (the button's text as `kb` has it); `password` (the account's password) for a `pw` button | by the button's kind (see *Bots*): `{text, alert}` plus `url` and `now` for a callback; `{url}`; `{url, now}` or `{login: {domain, bot, write}}`; `{person}`; `{copy}`; `{inline: {bot, query}}` with `here`, `chat` or `pick` | `changed`, `bad_request`, `td` |
+| `bot.login` | as `bot.press` for a login button (kind `l`), and `write` (bool: the bot may write to us) | `{url}`, the URL to open, logged in | `changed`, `bad_request`, `td` |
+| `bot.start` | `chat` (a bot's private chat); optional `param` (a start link's parameter) | `{id}`, as `msg.send` | `bad_chat` (not a bot's chat), `td` |
+| `bot.keyboard.done` | `chat`, `id` (the `keyboard` event's message) | — | `td` |
+| `bot.phone` | `chat`, `id`, `row`, `col`, `text`, as `bot.press` for a reply-keyboard button of kind `ph` | `{id}`, as `msg.send`: our own contact | `changed`, `bad_request`, `td` |
+| `bot.share` | `chat`, `id`, `row`, `col`, `text`, as `bot.press` for a reply-keyboard button of kind `users` or `chat`; `users` (user ids, strings, at least one) for `users`, `to` (a chat key) for `chat` | — | `changed`, `bad_request`, `td` |
+| `bot.inline` | `chat` (where the user types), `bot` (an inline bot's username, no `@`), `query` (a string, "" too); optional `offset` (the previous reply's `next`), `lat` and `lon` (degrees, both or neither) | `{query, next, placeholder, location, results, button?}`, see *Bots* | `not_inline`, `bad_request`, `td` |
+| `bot.inline.send` | `chat`, `query` (`bot.inline`'s `query`), `result` (a result's `id`); optional `quote` (a message id), `topic` or `thread` | `{id}`, as `msg.send` | `bad_request`, `td` |
 
 **`link.*`:** the login. `link.qr` asks Telegram for a login link to show as a QR code
 (`requestQrCodeAuthentication`); `link.phone`, `link.code` and `link.password` are the phone
@@ -570,10 +578,13 @@ settings), the group having been made without them.
 **`poll.create`:** a poll as a new message of the chat (`sendMessage` with `inputMessagePoll`), sent as `msg.send` sends a text: the
 row is *sending* under a temporary id and `{id}` is that id, and `topic` sends it into that forum topic. `question` is not empty and
 `options` holds 2 to 12 strings that are not empty (Telegram's `poll_answer_count_max`); anything else is `bad_request`. `multiple`
-lets a voter pick several options. The poll is a regular one (not a quiz) that allows changing a vote. It is anonymous in a group or
+lets a voter pick several options. Without `quiz` the poll is a regular one that allows changing a vote. It is anonymous in a group or
 a channel (a channel takes no other kind) and not anonymous in a chat with a person. TDLib takes a poll in a chat with a person only
 for a bot and for Saved Messages: any other is its `td` error ("Polls can't be sent to the private chat"), as are Telegram's other
-limits (a question over 255 characters, an option over 100, a group where members may not send polls).
+limits (a question over 255 characters, an option over 100, a group where members may not send polls). With `quiz`, the number (from 0)
+of the correct option, the poll is a quiz (`inputPollTypeQuiz`): one correct option, no explanation, and no second answer, as
+Telegram's apps make it; `multiple` must be false then, and a `quiz` past the options is `bad_request` too. `quote` makes it a reply to
+that message (a bot's request-poll button in a group, see *Bots*).
 
 **`invite.info`:** looks at an invite link (`checkChatInviteLink`) without using it. When the link is for a chat we can already
 read, the result is `{member: true, jid}`, `jid` its key. Otherwise `{member: false, kind, code, jid, name, count}`: `kind` is
@@ -592,9 +603,14 @@ when the join was declined, or needs a guard bot's approval, or Telegram says `U
 **`link.open`:** what a Telegram link opens (`getInternalLinkType`), so a tap in a message or a link preview can stay in the app. The
 reply says what the UI does with it, one of:
 - `{open: "browser"}`: not for the app, so the UI opens `url` in the browser. A link TDLib can't read or that is not a Telegram one
-  (the 404 `getInternalLinkType` answers), and every kind of link but the three below (a bot's start, a sticker set, a proxy, …).
+  (the 404 `getInternalLinkType` answers), and every kind of link but the ones below (a sticker set, a proxy, a bot's start in a
+  group, …).
 - `{person, name}`: a link to a user or a bot (`t.me/name`, `tg://resolve?domain=name`); `person` is the user's chat key (the
   user's id), `name` the chat's title. The UI shows the person's page. The reply is at once; no row in `chats.db` is needed.
+- `{bot, name, start, auto}`: a bot's start link (`t.me/bot?start=x`, `internalLinkTypeBotStart`): `bot` is the bot's chat key (its
+  user id), `name` the chat's title, `start` the parameter, `auto` true when the link asks to start at once. The UI opens the chat with
+  Start armed for `start` (`bot.start`), or starts at once with `auto`. The reply is at once. A start link to a user who is not a bot
+  answers as a link to that user (`{person, name}`).
 - `{member: true, jid, msg}`: a link to a group or a channel, or to a message in one, that we are in (the chat is in the main or the
   archive list). `jid` is the chat's key, `msg` the id of the message the link names (`t.me/name/123`, `t.me/c/…/123`, as a message
   key travels) or "" for a link to the chat alone, or for a message TDLib could not find. The reply comes after the flush that writes
@@ -890,6 +906,104 @@ follows. The file is the engine's own copy, so TDLib's pruning does not take it.
 **`map.get`** is the picture of any point at any size, for a page that picks one: TDLib's file, shown where it is. Nothing
 is copied or kept.
 
+## Bots
+
+Inline keyboards under a bot's messages, a bot's own keyboard in place of the phone's (the reply keyboard), commands, Start, and
+inline mode (`@bot query` typed in any chat). Web app, Buy and game buttons are hidden everywhere (inline keyboards, reply keyboards,
+inline results and their button), and so is a reply keyboard's request-managed-bot button: the phone can't run a web app.
+
+**The filter.** Each kind of keyboard is filtered by one function in the engine (`inline_rows`, `reply_rows`), used both to write
+what the UI gets and to find the button a request names: the hidden buttons are left out and a row left empty goes. A button is
+named by its place in what the UI got, `row` and `col` (from 0), and by its `text`. The engine fetches the message again
+(`getMessage`) and answers `changed` when that place no longer holds a button of that text, or the message has no such keyboard any
+more: the bot edited the keyboard in between, and the new one is on its way (a `msgs` or `keyboard` event). A message that is gone
+is TDLib's `td` error.
+
+**Inline keyboards: `extra.kb`.** A message with an inline keyboard (`replyMarkupInlineKeyboard`) carries `kb`, its rows as
+filtered: `[[[text, kind(, style)], …], …]`. Kinds: `c` callback, `u` URL, `l` login URL, `s` switch inline, `p` a user, `y` copy a
+text, `pw` callback with the account's password, `x` disabled. Styles, left out for the default one: `p` primary, `d` danger,
+`s` success, `l` link. No payloads: a press fetches them. A bot's edit of the keyboard comes as an edit of the message, and the row
+is written again. `extra.via` is the username of the inline bot the message was sent through (`via_bot_user_id`), left out when
+none or unknown. In a group (`chats.kind` 1), `extra.bot` is the username of the sender when it is a bot, for `/cmd@bot`; left out
+otherwise. TDLib names every user before a message that names it, so the username is known when the row is written. `chats.bot`
+is 1 for a bot's private chat (the pickers filter by it; the title bar says "bot").
+
+**`bot.press`** answers by the button's kind:
+- `c`: the bot's answer (`getCallbackQueryAnswer`), `{text, alert}`: a toast, or a one-button dialog with `alert`; `text` may be
+  "". When the answer has a URL, `url` and `now: true` too (open it). A bot that doesn't answer is TDLib's `td` error (its timeout).
+- `pw`: the same, with the account's 2-step password in `password` (`callbackQueryPayloadDataWithPassword`); missing or "" is
+  `bad_request`, a wrong one `bad_password`.
+- `u`: `{url}`, the URL to open.
+- `l`: `getLoginUrlInfo`: `{url, now}` when the URL opens as it is (`now`: no "Open this link?" needed), or
+  `{login: {domain, bot, write}}` when the user is to be asked "Log in to `domain` as …?": `bot` is the bot's full name, `write`
+  whether to offer "Allow `bot` to message me". Then **`bot.login`**, with `write` as the user chose, answers `{url}`, the URL with
+  our authorization (`getLoginUrl`). `bot.login` on any other kind of button is `bad_request`.
+- `p`: `{person}`, the user's chat key (`createPrivateChat`), for their page.
+- `y`: `{copy}`, the text to copy.
+- `s`: `{inline: {bot, query}}`: `@bot query` goes into a composer. `bot` is the username of the inline bot the message came through,
+  else of its sender. With it: `here: true` for this chat's composer; `chat`, a chat key, with its `name` and `kind` (`person`, `bot`,
+  `group` or `channel`, as `search.chats`), when the button names a public chat by its link (resolved with `searchPublicChat`); else `pick: {users, bots, groups, channels}`, the kinds of chat the user may pick from
+  (all four true for a link to anything else, or to a chat nobody has).
+- `x`: `bad_request`.
+
+**Reply keyboards: the `keyboard` event.** A chat has one keyboard at a time (`chat.reply_markup_message_id`). After every
+`chat.open`, and at each `updateChatReplyMarkup` until `chat.close`, the event says what it is now; at the open `id: ""` when there
+is none, so a keyboard taken away while the chat was closed (TDLib's update is not followed then) goes too:
+- a keyboard: `{chat, id, rows, resize, once, personal, placeholder}`. `id` is its message. `rows` as filtered,
+  `[[[text, kind(, arg)], …], …]`, kinds `t` a text to send, `ph` share our phone number, `loc` share our position, `poll` make a
+  poll (arg `quiz` or `regular` when the bot forces that kind), `users` pick users (arg the most to pick, 1 or more), `chat` pick a
+  chat (arg `channel` or `group`). `resize`: size the panel to its rows; `once`: hide it after a press (then `bot.keyboard.done`);
+  `personal` as Telegram's; `placeholder` the composer's hint ("" none).
+- a forced reply: `{chat, id, force: true, placeholder}`: the message is to be answered.
+- none any more: `{chat, id: ""}`.
+
+A text button sends its text (`msg.send`, with `quote` the keyboard's message outside a private chat); `loc` sends a location
+(`location.send`, the same `quote`); `poll` a poll (`poll.create`, `quiz` when forced, the same `quote`). The rest:
+- **`bot.keyboard.done`** (`chat`, `id`): a one-time keyboard was used; TDLib takes it away (`deleteChatReplyMarkup`), and a
+  `keyboard` event with `id: ""` follows.
+- **`bot.phone`**: our own contact (`getMe`: the phone number, first and last name, user id) as a new message, `{id}` as
+  `msg.send`. Outside a private chat it answers the keyboard's message. Any button but `ph` is `bad_request`.
+- **`bot.share`**: `users` for a `users` button (`shareUsersWithBot`), `to` for a `chat` button (`shareChatWithBot`), both with the
+  message as the button's source. TDLib checks the button's limits (how many users, which chats): its refusal is `td`. A missing
+  field, or any other button, is `bad_request`.
+
+**The `bot` event.** Once after `chat.open`, and again at `updateUserFullInfo`, `updateBasicGroupFullInfo` or
+`updateSupergroupFullInfo` of that chat's bot or group until `chat.close`:
+- a bot's private chat: `{chat, bot: true, desc, commands: [{c, d}], empty, blocked}`: `desc` the bot's description ("What can
+  this bot do?"), the commands without `/`, `empty` true while the chat has no message (the UI offers Start), `blocked` true when we
+  stopped the bot (Restart: unblock, then `bot.start`).
+- every basic group, and every supergroup that is not a channel: `{chat, commands: [{c, d, bot}]}`, `bot` the command's bot's
+  username (`/c@bot` in a group); `commands: []` when its bots have none, or it has no bot (so commands that went are not listed).
+
+Nothing is sent for a person's chat or a channel. A person's chat costs no request at `chat.open`, nor does a channel or a secret
+chat in the chat list; any other chat costs `getChat` and its full info (TDLib answers both from memory when it can).
+
+**`bot.start`:** the bot's start message (`sendBotStartMessage`, "/start" in the chat), with `param` from a start link (`link.open`'s
+`start`, "" none). `{id}` as `msg.send`. A chat that is not a bot's private chat is `bad_chat`.
+
+**Inline mode.** **`bot.inline`** asks the bot named `bot` (`searchPublicChat`, then the user) for its results for `query`
+(`getInlineQueryResults`). A name nobody has, or a user who is not an inline bot, is `not_inline`. The reply:
+- `query`: the inline query's id (a string), for `bot.inline.send`; `next`: the `offset` of the next page, "" for none;
+  `placeholder`: the bot's hint for the composer after `@name `.
+- `location`: true when the bot wants the user's position and the request had no `lat` and `lon`. The bot is asked anyway,
+  without a position, and its results are in the reply (as Telegram's apps: a user who won't share it still gets results); the UI
+  offers to share it once, and on yes sends `bot.inline` again with `lat` and `lon`.
+- `results`: `[{id, kind, title, desc, thumb?, w?, h?}]` in the bot's order, kinds `article`, `photo`, `gif`, `sticker`, `video`,
+  `audio`, `voice`, `doc`, `location`, `venue` and `contact` (a game is left out). `title` and `desc` are "" when the result has
+  none (an audio file's are its title and performer, a venue's its name and address, a contact's the name and phone number). `w`,
+  `h` are a photo's, GIF's, sticker's or video's size. `thumb` is the thumbnail's absolute path when it is here already; one that
+  isn't is downloaded and comes as an `inline.thumb` event `{query, id, path}` after the reply. The next reply cancels
+  (`cancelDownloadFile`) the downloads of the previous one still under way that it doesn't need itself: those send no event, and
+  one both need comes once, for the newer `query`. Only a JPEG, PNG or WebP thumbnail is given; a photo's is, of its sizes in
+  TDLib's order (smallest first), the first with a shorter side of 150 px or more, else the largest that has dimensions, else (a
+  web result's sizes are 0 x 0) the first, never the largest. Any other kind of thumbnail is left out.
+- `button`: `{text, start}` when the bot shows a button above its results that opens its chat with Start armed for `start`.
+
+**`bot.inline.send`** sends the result `result` of the inline query `query` (`sendInlineQueryResultMessage`), as a new message of
+`chat`, via the bot; `{id}` as `msg.send`.
+
+Never logged: the password, our phone number, a button's callback data.
+
 ## Events
 
 | ev | fields | meaning |
@@ -904,6 +1018,9 @@ is copied or kept.
 | `photo` | `jid` (a user id), `photo` (the absolute path of the user's small profile photo) | a photo that `group.info`, `contacts.list` or `senders.get` left out is downloaded: put it on that person's row |
 | `media.progress` | `chat`, `id` (the message), `done`, `size` (bytes, numbers; `size` is the expected size when TDLib has no exact one yet), `up` (true for an upload, absent for a download) | the file a `media.get` (not a preview) is downloading has grown, or the file of a message of ours still sending (`id` is its temporary id) has gone up further; at most every 200 ms per file, so a fast transfer may skip some; an upload's last event has `done` equal to `size`; none after a download is complete or cancelled, or once the message is sent |
 | `live` | `items`: [{`chat`, `id` (a message key and its id), `until` (unix seconds, 0 for one with no end), `alert` (the proximity alert's metres, 0 off)}] | the list of our live locations that run changed (one started, ended, extended, or its alert changed); the whole list each time, `[]` when none. A connection that says `hello` gets it once when the list is not empty |
+| `bot` | `chat`; for a bot's private chat `bot: true`, `desc`, `commands` [{`c`, `d`}], `empty`, `blocked`; for a group `commands` [{`c`, `d`, `bot`}] | a chat's bots, for its Start button and its command list: once after `chat.open` and again when the bot's or the group's full info changes, until `chat.close`; for a bot's private chat and for every group (`commands: []` when none), never for a person's chat or a channel (see *Bots*) |
+| `keyboard` | `chat`, `id` (the message the keyboard came with, "" for none any more); a keyboard: `rows`, `resize`, `once`, `personal`, `placeholder`; a forced reply: `force: true`, `placeholder` | the chat's reply keyboard: after every `chat.open` (`id: ""` when the chat has none), and at each change until `chat.close` (see *Bots*) |
+| `inline.thumb` | `query`, `id` (a `bot.inline` result), `path` (the thumbnail's absolute path) | a result's thumbnail that the reply left out is downloaded |
 | `call` | `id` (the call, a string), `chat` (the person's chat key), `out` (bool: we placed it), `video` (bool: a video call), `videoOurs` (bool: our video is on), `videoTheirs` (bool: the other person's video is on), `state`, `reason` (only with `ended`), `since` (unix ms the call became `active`, 0 before) | the call changed state or either video went on or off; see "Calls" |
 
 `chats`, `msgs` and `topics` come after the engine commits, at most every 50 ms. `photo` does not wait for that: it comes when
@@ -1072,7 +1189,7 @@ read on another device, and the delay while another device is in use are all Tel
 ## chats.db, as the UI reads it
 
 HyperBerry's tables and columns (`../hyperberry/docs/protocol.md`, *chats.db, as the UI reads
-it*), with these meanings for Telegram. `user_version` is 11. A file at version 2 to 10 is migrated in place when the engine starts;
+it*), with these meanings for Telegram. `user_version` is 12. A file at version 2 to 11 is migrated in place when the engine starts;
 the step from 3 to 4 adds `chats.forum`, `messages.topic` and `topics`, and **empties `messages`**:
 the old rows have no topic, and the table is a cache that TDLib refills (the engine writes each chat's newest message again
 when it starts, and a page of history when the UI opens a chat). `chats` and its rows stay. The step from 4 to 5 **drops the
@@ -1084,7 +1201,7 @@ tells it of users, so a group's messages from a user it has not written yet have
 7 to 8 adds `chats.mentions`, 0 in every old row until the engine writes the row again (the next start does, for every chat whose
 count is not 0). The step from 8 to 9 adds `chats.mentions_off`, `chats.reactions` and `topics.reactions`; version 8's `mentions` was 0 while
 the chat's mention notifications were off. The next start writes the chat rows that differ; a topic's row has 0 reactions
-until the UI next lists the forum's topics. The step from 9 to 10 adds `messages.tr` and `tr_lang` (NULL: not asked yet) and `chats.translate` ('' in every row), see *Translation*. The step from 10 to 11 adds `chats.draft` and `topics.draft`, NULL until the engine writes the row again (the next start does for each chat with a draft; a topic's row at its next fetch).
+until the UI next lists the forum's topics. The step from 9 to 10 adds `messages.tr` and `tr_lang` (NULL: not asked yet) and `chats.translate` ('' in every row), see *Translation*. The step from 10 to 11 adds `chats.draft` and `topics.draft`, NULL until the engine writes the row again (the next start does for each chat with a draft; a topic's row at its next fetch). The step from 11 to 12 adds `chats.bot`, 0 until the engine writes the row again (the next start does for each bot's chat: the row it reads back differs).
 
 **`chats`:** one row per chat in Telegram's main or archived chat list, and no others.
 
@@ -1105,6 +1222,7 @@ until the UI next lists the forum's topics. The step from 9 to 10 adds `messages
 | `reactions` | our messages with reactions we have not seen (TDLib's `unread_reaction_count`), read only when that message is viewed (`chat.reaction`) |
 | `translate` | the language the chat's incoming messages are shown in (`chat.set`'s `translate`); '' when off. Never rewritten by the engine's own row writes, only by `chat.set` |
 | `draft` | the chat's draft, the whole text (Telegram's, written by any client; `draft.set` sets it, `draft.get` gives its reply too), NULL when none or not a text |
+| `bot` | 1 for the private chat of a bot, else 0 (see *Bots*). A chat whose user TDLib later reports as a bot (or no longer) is written again, with a `chats` event |
 | `mentions_off` | 1 while the chat's mention notifications are off (its own setting, or its kind's default), else 0. A muted chat's `mentions` notify (the Hub) unless this is 1; the Active Frame counts them for a muted chat in place of `unread` |
 | `secret` | 0 for any chat that is not a secret chat; for a secret chat 1 pending, 2 ready, 3 closed (see *Secret chats*); a `chats` event names the row when it changes. 0 in a database that was at `user_version` 5 until the engine next writes the row (no old row is a secret chat) |
 
@@ -1149,7 +1267,7 @@ and for a photo that is not downloaded yet. The rows are never pruned, and a log
 | `sig` | the engine's own: a hash of the row's other values, so an unchanged message is not written again. Not for the UI. |
 | `topic` | the forum topic the message belongs to: its id (General is 1); in a supergroup that is not a forum, the comment thread the message is in (the thread root's id, the root carrying its own: see *Comments*), 0 otherwise. A thread's page is `WHERE chat = ? AND topic = ?`. Index `messages_by_topic` on `(chat, topic, ts)`: a topic's page is `WHERE chat = ? AND topic = ? ORDER BY ts, CAST(id AS INTEGER)` |
 | `tr`, `tr_lang` | a translation (see *Translation*): `tr` is the text in the language `tr_lang`, '' when there is nothing to show (it is the same as `text`, or has no words); NULL, NULL when not asked. Cleared when the message's text changes |
-| `extra` | JSON, NULL when empty: `gif: true`; a sticker's `animated: true` and `emoji`; a location's `lat`, `lon`, and a live location's `live: true`, `until` (unix seconds the sharing ends, 0 for no end), `at` (unix seconds of its last update), `heading` (degrees, 1 to 360, left out when 0) and `alert` (the proximity alert's metres, left out when off), and the map picture's `preview` (see *Locations*); a contact's `contacts: [{name, tel: [number]}]`; a poll's `options`, `max` (1, or 0 for several), `votes`, `mine`, `voted`, `closed` and `fixed`; a message's `reactions`; a channel post's `comments` (the count, see *Comments*); a text's link preview `title`, `desc`, `url`; a document's `caption`; an audio file's `title`, `performer`, `name` (its file name); a call's `secs`; `ttl` and `expiresAt` of a self-destructing message; `album`, Telegram's album id as a string, shared by the album's messages; a reply to a message of another chat: `qname`, the quoted message's sender (left out when unknown), and `qkind`, its kind as `kind` (7 when unknown); ours sent by `msg.send` with `local`: `local`, and once sent `was`, the temporary id it replaced (see *`msg.send`*) |
+| `extra` | JSON, NULL when empty: `gif: true`; a sticker's `animated: true` and `emoji`; a location's `lat`, `lon`, and a live location's `live: true`, `until` (unix seconds the sharing ends, 0 for no end), `at` (unix seconds of its last update), `heading` (degrees, 1 to 360, left out when 0) and `alert` (the proximity alert's metres, left out when off), and the map picture's `preview` (see *Locations*); a contact's `contacts: [{name, tel: [number]}]`; a poll's `options`, `max` (1, or 0 for several), `votes`, `mine`, `voted`, `closed` and `fixed`; a message's `reactions`; a channel post's `comments` (the count, see *Comments*); a text's link preview `title`, `desc`, `url`; a document's `caption`; an audio file's `title`, `performer`, `name` (its file name); a call's `secs`; `ttl` and `expiresAt` of a self-destructing message; `album`, Telegram's album id as a string, shared by the album's messages; a reply to a message of another chat: `qname`, the quoted message's sender (left out when unknown), and `qkind`, its kind as `kind` (7 when unknown); ours sent by `msg.send` with `local`: `local`, and once sent `was`, the temporary id it replaced (see *`msg.send`*); a bot's inline keyboard under the message, `kb`, `via`, the username of the inline bot the message was sent through (left out when the engine doesn't know it), and in a group `bot`, the username of the bot that sent it (left out for anyone else, or when unknown): see *Bots* |
 
 **Reactions:** any kind's `extra` can carry `reactions: [{e, n, me}, …]`, one object for each emoji reaction on the message in
 TDLib's order: `e` the emoji, `n` how many reacted with it, `me: true` when one of them is ours (absent otherwise). Custom emoji

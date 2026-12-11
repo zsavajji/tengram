@@ -172,7 +172,26 @@ void link_open(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
                                       [conn, id, msg = info.message_ ? info.message_->id_ : std::int64_t{0}](
                                           const td_api::chat &c) { link_chat(conn, id, c, msg); });
                           });
-      default:  // a bot, a sticker set, a proxy: nothing the app opens
+      case td_api::internalLinkTypeBotStart::ID: {  // t.me/bot?start=x: the bot's chat, Start armed with x
+        const auto &start = static_cast<const td_api::internalLinkTypeBotStart &>(*o);
+        return tdlib.send(make_object<td_api::searchPublicChat>(start.bot_username_),
+                          [conn, id, param = start.start_parameter_, now = start.autostart_](Obj found) {
+                            if (auto e = as_error(found)) {
+                              return link_failed(conn, id, *e);
+                            }
+                            const auto &c = static_cast<const td_api::chat &>(*found);
+                            if (!user_is_bot(person_of(c))) {  // not a bot's: what a link to the chat opens
+                              return link_chat(conn, id, c, 0);
+                            }
+                            server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
+                                              r("bot", std::to_string(c.id_));
+                                              r("name", c.title_);
+                                              r("start", param);
+                                              r("auto", td::JsonBool(now));
+                                            })));
+                          });
+      }
+      default:  // a sticker set, a proxy, a bot's start in a group: nothing the app opens
         return link_browser(conn, id);
     }
   });

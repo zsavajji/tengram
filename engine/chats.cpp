@@ -36,6 +36,7 @@ struct Row {
   int mentions_off = 0;  // 1 while the chat's mention notifications are off
   int reactions = 0;     // unread reactions to our messages
   std::string draft;     // the draft's text, "" is NULL (none)
+  int bot = 0;           // 1 for a bot's private chat
 };
 
 // muted_until is when the mute was learned plus what was left of it: the same mute learned again can differ by a
@@ -48,7 +49,7 @@ bool same(const Row &a, const Row &b) {
          a.last_state == b.last_state && a.unread == b.unread && a.pinned == b.pinned && a.archived == b.archived &&
          a.read_inbox == b.read_inbox && a.forum == b.forum && a.secret == b.secret &&
          a.mentions == b.mentions && a.mentions_off == b.mentions_off &&
-         a.reactions == b.reactions && a.draft == b.draft &&
+         a.reactions == b.reactions && a.draft == b.draft && a.bot == b.bot &&
          (timed ? gap <= 2 : a.muted_until == b.muted_until);
 }
 
@@ -95,6 +96,8 @@ struct UserNames {
   int photo_file = 0;  // the small profile photo's file id, 0 for none
   std::string photo_path;  // "" until it is downloaded
   int accent = 0;      // accent_color_id_: 0 to 6 are the built-in colours, a higher one is a server colour (accent_colors)
+  std::string username;  // the first active one, "" for none
+  bool bot = false;
 };
 
 std::unordered_map<std::int64_t, Chat> chats;
@@ -435,6 +438,8 @@ void set_user(const td_api::user &u) {
   n.photo_file = small ? small->id_ : 0;
   n.photo_path = small && small->local_ && small->local_->is_downloading_completed_ ? small->local_->path_ : "";
   n.accent = u.accent_color_id_;
+  n.username = u.usernames_ && !u.usernames_->active_usernames_.empty() ? u.usernames_->active_usernames_[0] : "";
+  n.bot = u.type_ && u.type_->get_id() == td_api::userTypeBot::ID;
 }
 
 // updateAccentColors: TDLib lists only the server colours, the built-in 0 to 6 always exist and are not in it.
@@ -515,6 +520,7 @@ Row row_of(const Chat &c) {
   r.mentions_off = (c.use_default_mentions ? scope_mentions_off[scope_of(c.kind)] : c.mentions_off) ? 1 : 0;
   r.draft = c.draft;  // whole: the composer takes it back
   r.last_ts = std::max(r.last_ts, c.draft_date);  // a newer draft lifts the chat, as Telegram's list
+  r.bot = c.peer != 0 && c.secret_chat == 0 && user_is_bot(c.peer) ? 1 : 0;
   return r;
 }
 
@@ -522,8 +528,8 @@ bool prepare() {
   if (insert_row.empty()) {
     insert_row = db.prepare(
         "INSERT OR REPLACE INTO chats(jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, "
-        "muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, translate) "
-        "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, "
+        "muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, bot, translate) "
+        "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, "
         "COALESCE((SELECT translate FROM chats WHERE jid = ?1), ''))");
   }
   if (delete_row.empty()) {
@@ -532,7 +538,7 @@ bool prepare() {
   if (select_row.empty()) {
     select_row = db.prepare(
         "SELECT kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, "
-        "archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft FROM chats WHERE jid = ?1");
+        "archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, bot FROM chats WHERE jid = ?1");
   }
   return !insert_row.empty() && !delete_row.empty() && !select_row.empty();
 }
@@ -567,6 +573,7 @@ td::Status load_row(Chat &c) {
     r.mentions_off = s.view_int32(15);
     r.reactions = s.view_int32(16);
     r.draft = s.view_datatype(17) == td::SqliteStatement::Datatype::Null ? "" : s.view_string(17).str();
+    r.bot = s.view_int32(18);
     c.stored = Chat::Stored::Present;
   }
   select_row.reset();
@@ -596,6 +603,7 @@ td::Status write_row(const Chat &c, const Row &r) {
   TRY_STATUS(s.bind_int32(17, r.mentions_off));
   TRY_STATUS(s.bind_int32(18, r.reactions));
   TRY_STATUS(r.draft.empty() ? s.bind_null(19) : s.bind_string(19, r.draft));
+  TRY_STATUS(s.bind_int32(20, r.bot));
   auto status = s.step();
   s.reset();
   return status;
@@ -714,6 +722,17 @@ const std::string &user_name(std::int64_t user_id, bool full) {
   static const std::string none;
   auto it = users.find(user_id);
   return it == users.end() ? none : full ? it->second.full : it->second.first;
+}
+
+const std::string &user_username(std::int64_t user_id) {
+  static const std::string none;
+  auto it = users.find(user_id);
+  return it == users.end() ? none : it->second.username;
+}
+
+bool user_is_bot(std::int64_t user_id) {
+  auto it = users.find(user_id);
+  return it != users.end() && it->second.bot;
 }
 
 const std::string &chat_title(std::int64_t chat_id) {
@@ -919,8 +938,16 @@ void chats_update(td_api::Object &update) {
     case td_api::updateUser::ID: {
       auto &u = static_cast<td_api::updateUser &>(update);
       if (u.user_) {
+        const bool was_bot = user_is_bot(u.user_->id_);
         set_user(*u.user_);
         people_note(u.user_->id_);
+        if (was_bot != user_is_bot(u.user_->id_)) {  // chats.bot of the user's private chat
+          for (auto &entry : chats) {
+            if (entry.second.peer == u.user_->id_ && entry.second.secret_chat == 0) {
+              touch(entry.second);
+            }
+          }
+        }
       }
       break;
     }

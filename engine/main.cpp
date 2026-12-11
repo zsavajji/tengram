@@ -158,6 +158,7 @@ void handle_update(Obj update) {
       data_update(*update);
       calls_update(*update);
       location_update(*update);
+      bots_update(*update);
       break;
   }
 }
@@ -170,8 +171,8 @@ void handle_request(std::uint64_t conn, const std::string &id, const std::string
       manage_handle(conn, id, cmd, req) || search_handle(conn, id, cmd, req) || invites_handle(conn, id, cmd, req) ||
       export_handle(conn, id, cmd, req) || account_handle(conn, id, cmd, req) || data_handle(conn, id, cmd, req) ||
       topics_handle(conn, id, cmd, req) || stickers_handle(conn, id, cmd, req) || calls_handle(conn, id, cmd, req) ||
-      translate_handle(conn, id, cmd, req) || location_handle(conn, id, cmd, req) ||
-      mode_request(conn, id, cmd, req)) {
+      translate_handle(conn, id, cmd, req) || location_handle(conn, id, cmd, req) || bots_handle(conn, id, cmd, req) ||
+      bots_inline_handle(conn, id, cmd, req) || mode_request(conn, id, cmd, req)) {
     return;
   }
   server.reply_error(conn, id, "unknown_cmd", "unknown cmd " + cmd);

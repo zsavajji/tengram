@@ -3,7 +3,8 @@ transcript records the answer, the events that follow and what each did to the f
 reorders the dispatch changes it. Left out: location.get (it waits 30 s for a position the fake BPS never gives), call.*, calls.list and link.logout."""
 from harness import *
 
-NAMES = """account.ttl autodelete.set blocked.list blocked.set channel.discuss channel.info channel.unfollow chat.clear chat.close
+NAMES = """account.ttl autodelete.set blocked.list blocked.set bot.inline bot.inline.send bot.keyboard.done bot.login bot.phone
+bot.press bot.share bot.start channel.discuss channel.info channel.unfollow chat.clear chat.close
 chat.delete chat.export chat.find chat.history chat.mention chat.newer chat.open chat.pinOrder chat.pins chat.read chat.readAll
 chat.reaction chat.set chat.ttl chat.typing contact.block contact.info contacts.book contacts.clearImported
 contacts.list draft.get draft.set group.create group.info group.join group.participants invite.accept invite.info link.code

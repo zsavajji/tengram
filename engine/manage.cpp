@@ -224,11 +224,19 @@ void poll_create(std::uint64_t conn, const std::string &id, td::JsonObject &req,
   }
   std::int32_t topic = -1;
   std::int64_t thread = 0;
-  if (!topic_thread_fields(conn, id, req, topic, thread)) {
+  td_api::object_ptr<td_api::InputMessageReplyTo> reply;
+  std::int64_t quiz = -1;  // a quiz's correct option; -1 a regular poll
+  if (!topic_thread_fields(conn, id, req, topic, thread) || !quote_field(conn, id, req, reply) ||
+      !whole_field(conn, id, req, "quiz", 0, kPollOptions - 1, true, quiz)) {
     return;
   }
   const bool multiple = several.type() == td::JsonValue::Type::Boolean && several.get_boolean();
-  with_chat(conn, id, chat, [conn, id, chat, topic, thread, multiple, ask = question.ok(), options](const td_api::chat &c) {
+  if (quiz >= static_cast<std::int64_t>(options.size()) || (quiz >= 0 && multiple)) {
+    return bad_request(conn, id, "quiz is the number of an option (from 0), and a quiz is not multiple");
+  }
+  // with_chat keeps its callback in a std::function, which can't hold the reply object: the id goes in.
+  const std::int64_t quote = reply ? static_cast<const td_api::inputMessageReplyToMessage &>(*reply).message_id_ : 0;
+  with_chat(conn, id, chat, [conn, id, chat, topic, thread, multiple, quiz, quote, ask = question.ok(), options](const td_api::chat &c) {
     auto text = [](const std::string &s) {
       return make_object<td_api::formattedText>(s, std::vector<td_api::object_ptr<td_api::textEntity>>());
     };
@@ -236,13 +244,24 @@ void poll_create(std::uint64_t conn, const std::string &id, td::JsonObject &req,
     for (const std::string &option : options) {
       choices.push_back(make_object<td_api::inputPollOption>(text(option), nullptr));
     }
+    // A quiz has one correct option, no explanation, and takes no second answer, as Telegram's apps make it.
+    td_api::object_ptr<td_api::InputPollType> type;
+    if (quiz >= 0) {
+      type = make_object<td_api::inputPollTypeQuiz>(std::vector<std::int32_t>{static_cast<std::int32_t>(quiz)}, text(""), nullptr);
+    } else {
+      type = make_object<td_api::inputPollTypeRegular>(false);
+    }
     // Anonymous as Telegram's apps make it in a group, and a channel takes no other. In a chat with a person it is not:
     // nothing is hidden between two people. TDLib takes a poll there only in a chat with a bot or Saved Messages, and
     // answers "Polls can't be sent to the private chat" (a td error) in any other.
     auto content = make_object<td_api::inputMessagePoll>(
-        text(ask), std::move(choices), nullptr, nullptr, !person_of(c), multiple, true, false,
-        std::vector<std::string>(), false, false, make_object<td_api::inputPollTypeRegular>(false), 0, 0, false);
-    send_content(conn, id, chat, topic, thread, nullptr, std::move(content));
+        text(ask), std::move(choices), nullptr, nullptr, !person_of(c), multiple, quiz < 0, false,
+        std::vector<std::string>(), false, false, std::move(type), 0, 0, false);
+    td_api::object_ptr<td_api::InputMessageReplyTo> reply_to;
+    if (quote != 0) {
+      reply_to = make_object<td_api::inputMessageReplyToMessage>(quote, nullptr, 0, "");
+    }
+    send_content(conn, id, chat, topic, thread, std::move(reply_to), std::move(content));
   });
 }
 

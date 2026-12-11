@@ -85,6 +85,10 @@ std::int64_t topic_muted_until(const td_api::chatNotificationSettings &n);
 // mirrored. done gets nullptr at once when nothing is unread, else TDLib's error or nullptr.
 bool chats_read(std::int64_t chat, std::function<void(const td_api::error *)> done, std::int64_t upto = 0);
 const std::string &user_name(std::int64_t user_id, bool full);  // first name, or full; "" when unknown
+// The first active username, "" for none or unknown; and whether the user is a bot. TDLib sends updateUser before any
+// object that names the user, so both are right when a message or chat that names it comes.
+const std::string &user_username(std::int64_t user_id);
+bool user_is_bot(std::int64_t user_id);
 const std::string &chat_title(std::int64_t chat_id);            // "" when the chat is not mirrored
 // The small profile photo's path; "" when none or not downloaded yet.
 const std::string &user_photo(std::int64_t user_id);
@@ -161,6 +165,12 @@ bool thread_field(std::uint64_t conn, const std::string &id, td::JsonObject &req
 // Both; a request may not carry both (bad_request, false).
 bool topic_thread_fields(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int32_t &topic,
                          std::int64_t &thread);
+// A number field in lo..hi; `optional`: missing leaves `out` as it is. False after the bad_request reply.
+bool number_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, double lo, double hi,
+                  bool optional, double &out);
+// The same for a whole number.
+bool whole_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, std::int64_t lo,
+                 std::int64_t hi, bool optional, std::int64_t &out);
 // nullptr for no topic (-1); the comment thread when `thread` is given.
 td_api::object_ptr<td_api::MessageTopic> topic_object(std::int32_t topic, std::int64_t thread = 0);
 // topic -1 and thread 0 mean none. The row is queued (state 0, temporary id); the reply is `{id}`.
@@ -168,6 +178,9 @@ void send_content(std::uint64_t conn, const std::string &id, std::int64_t chat, 
                   td_api::object_ptr<td_api::InputMessageReplyTo> reply,
                   td_api::object_ptr<td_api::InputMessageContent> content,
                   const std::string &local = std::string());
+// TDLib's answer to a send: the message's row is queued and `{id}` (its temporary id) answered after the flush, or the
+// td error. local as messages_queue's.
+void reply_sent(std::uint64_t conn, const std::string &id, const Obj &o, const std::string &local = std::string());
 std::string path_json(const std::string &path);  // {"path": ...}
 
 bool voice_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
@@ -327,3 +340,17 @@ void live_close(std::uint64_t conn, std::int64_t chat);  // chat.close
 void live_conn_closed(std::uint64_t conn);               // a connection went away: what it opened is closed
 void live_reset();                                       // a new client after a logout
 void live_update(td_api::Object &update);                // updateChatAction, updateUser, updateUserStatus
+bool live_is_open(std::int64_t chat);                    // between a chat.open and its chat.close, on any connection
+
+// bot.press, bot.login, bot.start, bot.keyboard.done, bot.phone, bot.share (bots.cpp).
+bool bots_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// The `bot` and `keyboard` events (bots_events.cpp): updateChatReplyMarkup and the full infos of users, basic groups and
+// supergroups; anything else is ignored.
+void bots_update(td_api::Object &update);
+void bots_open(std::int64_t chat);  // chat.open succeeded: the `bot` and `keyboard` events, for a chat that has them
+// The keyboards as the UI has them: web app, buy and game buttons (a reply keyboard's web app and request-managed-bot
+// ones) are left out, and a row left empty goes. A press's (row, col) are positions in these.
+std::vector<std::vector<const td_api::inlineKeyboardButton *>> inline_rows(const td_api::replyMarkupInlineKeyboard &kb);
+std::vector<std::vector<const td_api::keyboardButton *>> reply_rows(const td_api::replyMarkupShowKeyboard &kb);
+// bot.inline, bot.inline.send and the `inline.thumb` event (bots_inline.cpp).
+bool bots_inline_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);

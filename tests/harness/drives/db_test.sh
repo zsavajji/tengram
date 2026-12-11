@@ -20,14 +20,20 @@ run() {  # start the engine, wait for engine.json, stop it with TERM, show its d
   check "exit code" "$rc" 0
 }
 q() { "$BIN/dbq_host" "$D/chats.db" "$D/db.key" "$1"; }
-# A user_version the engine migrates (2 to 11) that does not fit the tables is rebuilt through a failed migration; 1 is "not ours".
-echo "--- fresh"; run; check "version" "$(q 'pragma user_version')" 11; q "pragma user_version"
+# A user_version the engine migrates (2 to 12) that does not fit the tables is rebuilt through a failed migration; 1 is "not ours".
+echo "--- fresh"; run; check "version" "$(q 'pragma user_version')" 12; q "pragma user_version"
 q "insert into chats(jid,kind,name) values('9',1,'keep')"
 echo "--- reopen keeps rows"; run; q "select jid,name from chats"; check "row kept" "$(q 'select jid,name from chats')" "$(printf '9\tkeep')"
+echo "--- version 11 migrates in place"
+for sql in "create table chats_v11 as select jid,kind,name,photo,last_ts,last_preview,last_out,last_state,unread,muted_until,pinned,archived,read_inbox,forum,secret,mentions,mentions_off,reactions,translate,draft from chats" \
+           "drop table chats" "alter table chats_v11 rename to chats" "pragma user_version=11"; do q "$sql"; done
+q "select count(*) from pragma_table_info('chats') where name='bot'"; check "no bot column" "$(q "select count(*) from pragma_table_info('chats') where name='bot'")" 0
+run; q "pragma user_version"; check "migrated 11" "$(q 'pragma user_version')" 12
+q "select jid,name,bot from chats"; check "row kept, bot 0" "$(q 'select jid,name,bot from chats')" "$(printf '9\tkeep\t0')"
 echo "--- key file gone"; rm "$D/db.key"; run; q "select count(*) from chats"; ls -l "$D/db.key" | cut -c1-10
-echo "--- other user_version, not ours"; q "pragma user_version=1"; run; q "pragma user_version"; check "rebuilt" "$(q 'pragma user_version')" 11
-echo "--- other user_version, migrated but not fitting"; q "pragma user_version=7"; run; q "pragma user_version"; check "rebuilt 7" "$(q 'pragma user_version')" 11
-echo "--- garbage db"; head -c 5000 /dev/urandom > "$D/chats.db"; run; q "pragma user_version"; check "rebuilt garbage" "$(q 'pragma user_version')" 11
+echo "--- other user_version, not ours"; q "pragma user_version=1"; run; q "pragma user_version"; check "rebuilt" "$(q 'pragma user_version')" 12
+echo "--- other user_version, migrated but not fitting"; q "pragma user_version=7"; run; q "pragma user_version"; check "rebuilt 7" "$(q 'pragma user_version')" 12
+echo "--- garbage db"; head -c 5000 /dev/urandom > "$D/chats.db"; run; q "pragma user_version"; check "rebuilt garbage" "$(q 'pragma user_version')" 12
 echo "--- bad key file"; echo "nothex" > "$D/db.key"; run; wc -c < "$D/db.key" | tr -d ' '
 echo "--- key file perms"; ls -l "$D/db.key" | cut -c1-10
 echo "--- dbq usage"; "$BIN/dbq_host" -h; "$BIN/dbq_host" x; echo "rc=$?"; "$BIN/dbq_host" "$D/chats.db" /nonexistent "select 1"; echo "rc=$?"

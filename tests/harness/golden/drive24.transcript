@@ -1,0 +1,381 @@
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# me 5
+# bboot
+< {"ev": "chats", "jids": ["7701", "-7710", "-1000000007720"]}
+# bmsg 7701 12 7701 rk 0 Use the keyboard
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["12"]}
+# bmsg 7701 13 7701 force 0 What is your name?
+< {"ev": "chats", "jids": ["7701"]}
+< {"ev": "msgs", "chat": "7701", "ids": ["13"]}
+# bmsg -7710 20 7701 rk 0 Group keyboard
+< {"ev": "chats", "jids": ["-7710"]}
+< {"ev": "msgs", "chat": "-7710", "ids": ["20"]}
+# bkb 7701 12
+> {"chat": "7701", "@": "r1", "cmd": "chat.open"}
+< {"ev": "keyboard", "chat": "7701", "id": "12", "rows": [[["Hello", "t"], ["Send phone", "ph"], ["Where", "loc"]], [["Quiz", "poll", "quiz"], ["Poll", "poll"], ["Regular", "poll", "regular"]], [["Friends", "users", 3], ["A group", "chat", "group"], ["A channel", "chat", "channel"], ["Anyone", "users", 1]]], "resize": true, "once": true, "personal": false, "placeholder": "Pick one"}
+< {"ev": "bot", "chat": "7701", "bot": true, "desc": "I press buttons", "commands": [{"c": "start", "d": "Start it"}, {"c": "help", "d": "Help me"}], "empty": false, "blocked": false}
+< {"@": "r1", "ok": true, "result": {"oldest": "12", "newest": "13", "count": 2, "more": false}}
+# bkb 7701 13
+< {"ev": "keyboard", "chat": "7701", "id": "13", "force": true, "placeholder": "Your name?"}
+# bkb 7701 0
+< {"ev": "keyboard", "chat": "7701", "id": ""}
+# bkb 7701 12
+< {"ev": "keyboard", "chat": "7701", "id": "12", "rows": [[["Hello", "t"], ["Send phone", "ph"], ["Where", "loc"]], [["Quiz", "poll", "quiz"], ["Poll", "poll"], ["Regular", "poll", "regular"]], [["Friends", "users", 3], ["A group", "chat", "group"], ["A channel", "chat", "channel"], ["Anyone", "users", 1]]], "resize": true, "once": true, "personal": false, "placeholder": "Pick one"}
+> {"chat": "7701", "@": "r2", "cmd": "bot.keyboard.done"}
+< {"@": "r2", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "7701", "id": "12", "@": "r3", "cmd": "bot.keyboard.done"}
+< {"@": "r3", "ok": true}
+< {"ev": "keyboard", "chat": "7701", "id": ""}
+# bkb 7701 12
+< {"ev": "keyboard", "chat": "7701", "id": "12", "rows": [[["Hello", "t"], ["Send phone", "ph"], ["Where", "loc"]], [["Quiz", "poll", "quiz"], ["Poll", "poll"], ["Regular", "poll", "regular"]], [["Friends", "users", 3], ["A group", "chat", "group"], ["A channel", "chat", "channel"], ["Anyone", "users", 1]]], "resize": true, "once": true, "personal": false, "placeholder": "Pick one"}
+> {"chat": "7701", "id": "12", "row": 0, "col": 1, "text": "Send phone", "@": "r4", "cmd": "bot.phone"}
+< {"ev": "msgs", "chat": "7701", "ids": ["7000"]}
+< {"@": "r4", "ok": true, "result": {"id": "7000"}}
+> {"chat": "-7710", "id": "20", "row": 0, "col": 1, "text": "Send phone", "@": "r5", "cmd": "bot.phone"}
+< {"ev": "msgs", "chat": "-7710", "ids": ["7000"]}
+< {"@": "r5", "ok": true, "result": {"id": "7000"}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 0, "text": "Hello", "@": "r6", "cmd": "bot.phone"}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "not a share-phone button"}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 1, "text": "Phone", "@": "r7", "cmd": "bot.phone"}
+< {"@": "r7", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "id": "13", "row": 0, "col": 0, "text": "Your name?", "@": "r8", "cmd": "bot.phone"}
+< {"@": "r8", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "id": "12", "@": "r9", "cmd": "bot.phone"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "row is a whole number from 0 to 1000"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": ["6001", "6002"], "@": "r10", "cmd": "bot.share"}
+< {"@": "r10", "ok": true}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": ["6001", "6002", "6003", "6004"], "@": "r11", "cmd": "bot.share"}
+< {"@": "r11", "ok": false, "error": {"code": "td", "message": "400 Too many users specified"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "@": "r12", "cmd": "bot.share"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "need the field users, the user ids to share"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": [], "@": "r13", "cmd": "bot.share"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "users is a list of user ids (strings), to a chat id (a string)"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": [6001], "@": "r14", "cmd": "bot.share"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "users is a list of user ids (strings), to a chat id (a string)"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": ["x"], "@": "r15", "cmd": "bot.share"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "users is a list of user ids (strings), to a chat id (a string)"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": ["-5"], "@": "r16", "cmd": "bot.share"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "users is a list of user ids (strings), to a chat id (a string)"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "users": "6001", "@": "r17", "cmd": "bot.share"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "users is a list of user ids (strings), to a chat id (a string)"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "to": "-6100", "@": "r18", "cmd": "bot.share"}
+< {"@": "r18", "ok": true}
+> {"chat": "7701", "id": "12", "row": 2, "col": 2, "text": "A channel", "to": "999", "@": "r19", "cmd": "bot.share"}
+< {"@": "r19", "ok": false, "error": {"code": "td", "message": "400 Chat not found"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "@": "r20", "cmd": "bot.share"}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "need the field to, the chat to share"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "to": 5, "@": "r21", "cmd": "bot.share"}
+< {"@": "r21", "ok": false, "error": {"code": "bad_request", "message": "users is a list of user ids (strings), to a chat id (a string)"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "users": ["6001"], "@": "r22", "cmd": "bot.share"}
+< {"@": "r22", "ok": false, "error": {"code": "bad_request", "message": "need the field to, the chat to share"}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 0, "text": "Hello", "to": "1", "@": "r23", "cmd": "bot.share"}
+< {"@": "r23", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "Group", "to": "1", "@": "r24", "cmd": "bot.share"}
+< {"@": "r24", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "multiple": false, "quiz": 1, "quote": "12", "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "@": "r25", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "7701", "ids": ["7000"]}
+< {"@": "r25", "ok": true, "result": {"id": "7000"}}
+> {"chat": "7701", "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "multiple": true, "quiz": 1, "@": "r26", "cmd": "poll.create"}
+< {"@": "r26", "ok": false, "error": {"code": "bad_request", "message": "quiz is the number of an option (from 0), and a quiz is not multiple"}}
+> {"chat": "7701", "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "multiple": false, "quiz": 3, "@": "r27", "cmd": "poll.create"}
+< {"@": "r27", "ok": false, "error": {"code": "bad_request", "message": "quiz is the number of an option (from 0), and a quiz is not multiple"}}
+> {"chat": "7701", "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "multiple": false, "quiz": 12, "@": "r28", "cmd": "poll.create"}
+< {"@": "r28", "ok": false, "error": {"code": "bad_request", "message": "quiz is a whole number from 0 to 11"}}
+> {"chat": "7701", "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "multiple": false, "quiz": "1", "@": "r29", "cmd": "poll.create"}
+< {"@": "r29", "ok": false, "error": {"code": "bad_request", "message": "quiz is a whole number from 0 to 11"}}
+> {"chat": "7701", "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "multiple": false, "quiz": -1, "@": "r30", "cmd": "poll.create"}
+< {"@": "r30", "ok": false, "error": {"code": "bad_request", "message": "quiz is a whole number from 0 to 11"}}
+> {"chat": "7701", "multiple": false, "quote": 12, "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "@": "r31", "cmd": "poll.create"}
+< {"@": "r31", "ok": false, "error": {"code": "bad_request", "message": "quote is a string with a message id"}}
+> {"chat": "7701", "multiple": true, "question": "Capital?", "options": ["Rome", "Paris", "Oslo"], "@": "r32", "cmd": "poll.create"}
+< {"ev": "msgs", "chat": "7701", "ids": ["7000"]}
+< {"@": "r32", "ok": true, "result": {"id": "7000"}}
+> {"chat": "7701", "bot": "gif", "query": "cats", "@": "r33", "cmd": "bot.inline"}
+< {"@": "r33", "ok": true, "result": {"query": "1234567890123456789", "next": "p2", "placeholder": "Search GIFs", "location": false, "results": [{"id": "a1", "kind": "article", "title": "Cats", "desc": "All about cats", "thumb": "/files/t7751.jpg"}, {"id": "p1", "kind": "photo", "title": "", "desc": "", "w": 800, "h": 600}, {"id": "g1", "kind": "gif", "title": "Funny", "desc": "", "w": 320, "h": 240}, {"id": "s1", "kind": "sticker", "title": "", "desc": "", "thumb": "/files/t7756.jpg", "w": 512, "h": 512}, {"id": "v1", "kind": "video", "title": "Clip", "desc": "A clip", "w": 640, "h": 480}, {"id": "au1", "kind": "audio", "title": "Song", "desc": "Singer"}, {"id": "vo1", "kind": "voice", "title": "Hello voice", "desc": ""}, {"id": "d1", "kind": "doc", "title": "Paper", "desc": "PDF"}, {"id": "l1", "kind": "location", "title": "Somewhere", "desc": ""}, {"id": "ve1", "kind": "venue", "title": "Bar", "desc": "Main St 1"}, {"id": "c1", "kind": "contact", "title": "Dan Ed", "desc": "+391234"}], "button": {"text": "Open Gif", "start": "inline"}}}
+< {"ev": "inline.thumb", "query": "1234567890123456789", "id": "p1", "path": "/files/t7753.jpg"}
+< {"ev": "inline.thumb", "query": "1234567890123456789", "id": "v1", "path": "/files/t7757.jpg"}
+< {"ev": "inline.thumb", "query": "1234567890123456789", "id": "au1", "path": "/files/t7758.jpg"}
+> {"chat": "7701", "bot": "gif", "query": "cats", "offset": "p2", "@": "r34", "cmd": "bot.inline"}
+< {"@": "r34", "ok": true, "result": {"query": "1234567890123456790", "next": "", "placeholder": "Search GIFs", "location": false, "results": [{"id": "a2", "kind": "article", "title": "Last", "desc": ""}]}}
+> {"chat": "7701", "bot": "gif", "query": "cats", "@": "r35", "cmd": "bot.inline"}
+< {"@": "r35", "ok": true, "result": {"query": "1234567890123456789", "next": "p2", "placeholder": "Search GIFs", "location": false, "results": [{"id": "a1", "kind": "article", "title": "Cats", "desc": "All about cats", "thumb": "/files/t7751.jpg"}, {"id": "p1", "kind": "photo", "title": "", "desc": "", "thumb": "/files/t7753.jpg", "w": 800, "h": 600}, {"id": "g1", "kind": "gif", "title": "Funny", "desc": "", "w": 320, "h": 240}, {"id": "s1", "kind": "sticker", "title": "", "desc": "", "thumb": "/files/t7756.jpg", "w": 512, "h": 512}, {"id": "v1", "kind": "video", "title": "Clip", "desc": "A clip", "thumb": "/files/t7757.jpg", "w": 640, "h": 480}, {"id": "au1", "kind": "audio", "title": "Song", "desc": "Singer", "thumb": "/files/t7758.jpg"}, {"id": "vo1", "kind": "voice", "title": "Hello voice", "desc": ""}, {"id": "d1", "kind": "doc", "title": "Paper", "desc": "PDF"}, {"id": "l1", "kind": "location", "title": "Somewhere", "desc": ""}, {"id": "ve1", "kind": "venue", "title": "Bar", "desc": "Main St 1"}, {"id": "c1", "kind": "contact", "title": "Dan Ed", "desc": "+391234"}], "button": {"text": "Open Gif", "start": "inline"}}}
+> {"chat": "7701", "bot": "gif", "query": "boom", "@": "r36", "cmd": "bot.inline"}
+< {"@": "r36", "ok": false, "error": {"code": "td", "message": "400 BOT_RESPONSE_TIMEOUT"}}
+> {"chat": "7701", "bot": "gif", "query": "slow", "@": "r37", "cmd": "bot.inline"}
+< {"@": "r37", "ok": true, "result": {"query": "1234567890123456792", "next": "", "placeholder": "Search GIFs", "location": false, "results": [{"id": "sa", "kind": "article", "title": "Slow A", "desc": ""}, {"id": "sb", "kind": "article", "title": "Slow B", "desc": ""}]}}
+> {"chat": "7701", "bot": "gif", "query": "slow2", "@": "r38", "cmd": "bot.inline"}
+< {"@": "r38", "ok": true, "result": {"query": "1234567890123456793", "next": "", "placeholder": "Search GIFs", "location": false, "results": [{"id": "sb", "kind": "article", "title": "Slow B", "desc": ""}]}}
+# bdone 7761
+< {"ev": "inline.thumb", "query": "1234567890123456793", "id": "sb", "path": "/files/t7761.jpg"}
+> {"chat": "7701", "bot": "gif", "query": "web", "@": "r39", "cmd": "bot.inline"}
+< {"@": "r39", "ok": true, "result": {"query": "1234567890123456794", "next": "", "placeholder": "Search GIFs", "location": false, "results": [{"id": "w1", "kind": "photo", "title": "Web", "desc": "", "thumb": "/files/t7762.jpg"}, {"id": "w2", "kind": "photo", "title": "Small", "desc": "", "thumb": "/files/t7765.jpg", "w": 120, "h": 90}]}}
+> {"chat": "7701", "bot": "near_bot", "query": "bar", "@": "r40", "cmd": "bot.inline"}
+< {"@": "r40", "ok": true, "result": {"query": "1234567890123456791", "next": "", "placeholder": "Places", "location": true, "results": [{"id": "far1", "kind": "venue", "title": "Bar far", "desc": "Somewhere"}]}}
+> {"chat": "7701", "bot": "near_bot", "query": "bar", "lat": 45.5, "lon": 9.25, "@": "r41", "cmd": "bot.inline"}
+< {"@": "r41", "ok": true, "result": {"query": "1234567890123456791", "next": "", "placeholder": "Places", "location": false, "results": [{"id": "near1", "kind": "venue", "title": "Bar near", "desc": "Close by"}]}}
+> {"chat": "7701", "bot": "kb_bot", "query": "x", "@": "r42", "cmd": "bot.inline"}
+< {"@": "r42", "ok": false, "error": {"code": "not_inline", "message": "@kb_bot is no inline bot"}}
+> {"chat": "7701", "bot": "dora_d", "query": "x", "@": "r43", "cmd": "bot.inline"}
+< {"@": "r43", "ok": false, "error": {"code": "not_inline", "message": "@dora_d is no inline bot"}}
+> {"chat": "7701", "bot": "supergrp", "query": "x", "@": "r44", "cmd": "bot.inline"}
+< {"@": "r44", "ok": false, "error": {"code": "not_inline", "message": "@supergrp is no inline bot"}}
+> {"chat": "7701", "bot": "nobody_here", "query": "x", "@": "r45", "cmd": "bot.inline"}
+< {"@": "r45", "ok": false, "error": {"code": "not_inline", "message": "404 USERNAME_NOT_OCCUPIED"}}
+> {"chat": "7701", "bot": "bad_name", "query": "x", "@": "r46", "cmd": "bot.inline"}
+< {"@": "r46", "ok": false, "error": {"code": "not_inline", "message": "406 USERNAME_INVALID"}}
+> {"chat": "7701", "bot": "flood", "query": "x", "@": "r47", "cmd": "bot.inline"}
+< {"@": "r47", "ok": false, "error": {"code": "td", "message": "429 Too Many Requests: retry after 5"}}
+> {"chat": "7701", "@": "r48", "cmd": "bot.inline"}
+< {"@": "r48", "ok": false, "error": {"code": "bad_request", "message": "need the fields bot, the inline bot's username, and query, a string"}}
+> {"chat": "7701", "bot": "gif", "@": "r49", "cmd": "bot.inline"}
+< {"@": "r49", "ok": false, "error": {"code": "bad_request", "message": "need the fields bot, the inline bot's username, and query, a string"}}
+> {"chat": "7701", "bot": "", "query": "x", "@": "r50", "cmd": "bot.inline"}
+< {"@": "r50", "ok": false, "error": {"code": "bad_request", "message": "need the fields bot, the inline bot's username, and query, a string"}}
+> {"chat": "7701", "bot": "gif", "query": 5, "@": "r51", "cmd": "bot.inline"}
+< {"@": "r51", "ok": false, "error": {"code": "bad_request", "message": "need the fields bot, the inline bot's username, and query, a string"}}
+> {"chat": "7701", "bot": "gif", "query": "x", "offset": 2, "@": "r52", "cmd": "bot.inline"}
+< {"@": "r52", "ok": false, "error": {"code": "bad_request", "message": "offset is a string, the previous page's next"}}
+> {"chat": "7701", "bot": "gif", "query": "x", "lat": 45, "@": "r53", "cmd": "bot.inline"}
+< {"@": "r53", "ok": false, "error": {"code": "bad_request", "message": "lat and lon come together"}}
+> {"chat": "7701", "bot": "gif", "query": "x", "lon": 9, "@": "r54", "cmd": "bot.inline"}
+< {"@": "r54", "ok": false, "error": {"code": "bad_request", "message": "lat and lon come together"}}
+> {"chat": "7701", "bot": "gif", "query": "x", "lat": 91, "lon": 9, "@": "r55", "cmd": "bot.inline"}
+< {"@": "r55", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
+> {"chat": "7701", "bot": "gif", "query": "x", "lat": "45", "lon": 9, "@": "r56", "cmd": "bot.inline"}
+< {"@": "r56", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
+> {"chat": "7701", "query": "1234567890123456789", "result": "a1", "@": "r57", "cmd": "bot.inline.send"}
+< {"ev": "msgs", "chat": "7701", "ids": ["7000"]}
+< {"@": "r57", "ok": true, "result": {"id": "7000"}}
+> {"chat": "7701", "query": "1234567890123456791", "result": "near1", "quote": "13", "@": "r58", "cmd": "bot.inline.send"}
+< {"ev": "msgs", "chat": "7701", "ids": ["7000"]}
+< {"@": "r58", "ok": true, "result": {"id": "7000"}}
+> {"chat": "7701", "query": "99", "result": "a1", "@": "r59", "cmd": "bot.inline.send"}
+< {"@": "r59", "ok": false, "error": {"code": "td", "message": "400 QUERY_ID_INVALID"}}
+> {"chat": "7701", "@": "r60", "cmd": "bot.inline.send"}
+< {"@": "r60", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, bot.inline's query, and result, a result's id"}}
+> {"chat": "7701", "query": "1234567890123456789", "@": "r61", "cmd": "bot.inline.send"}
+< {"@": "r61", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, bot.inline's query, and result, a result's id"}}
+> {"chat": "7701", "query": "x", "result": "a1", "@": "r62", "cmd": "bot.inline.send"}
+< {"@": "r62", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, bot.inline's query, and result, a result's id"}}
+> {"chat": "7701", "query": "1234567890123456789", "result": "", "@": "r63", "cmd": "bot.inline.send"}
+< {"@": "r63", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, bot.inline's query, and result, a result's id"}}
+> {"chat": "7701", "query": 5, "result": "a1", "@": "r64", "cmd": "bot.inline.send"}
+< {"@": "r64", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, bot.inline's query, and result, a result's id"}}
+> {"chat": "7701", "query": "1234567890123456789", "result": "a1", "quote": 13, "@": "r65", "cmd": "bot.inline.send"}
+< {"@": "r65", "ok": false, "error": {"code": "bad_request", "message": "quote is a string with a message id"}}
+> {"chat": "7701", "query": "1234567890123456789", "result": "a1", "topic": 2, "thread": "3", "@": "r66", "cmd": "bot.inline.send"}
+< {"@": "r66", "ok": false, "error": {"code": "bad_request", "message": "topic and thread can't both be given"}}
+> {"chat": "7701", "@": "r67", "cmd": "chat.close"}
+< {"@": "r67", "ok": true}
+# bkb 7701 0
+> {"chat": "7701", "@": "r68", "cmd": "chat.open"}
+< {"ev": "keyboard", "chat": "7701", "id": ""}
+< {"ev": "bot", "chat": "7701", "bot": true, "desc": "I press buttons", "commands": [{"c": "start", "d": "Start it"}, {"c": "help", "d": "Help me"}], "empty": false, "blocked": false}
+< {"@": "r68", "ok": true, "result": {"oldest": "12", "newest": "13", "count": 2, "more": false}}
+> {"chat": "7701", "@": "r69", "cmd": "chat.close"}
+< {"@": "r69", "ok": true}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 7701 force = true }
+openChat { chat_id = 7701 }
+createPrivateChat { user_id = 7701 force = true }
+getChatHistory { chat_id = 7701 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getMessage { chat_id = 7701 message_id = 12 }
+getUserFullInfo { user_id = 7701 }
+getChatHistory { chat_id = 7701 from_message_id = 12 offset = 0 limit = 48 only_local = false }
+deleteChatReplyMarkup { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+getMe { }
+sendMessage { chat_id = 7701 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageContact { contact = contact { phone_number = "390000000" first_name = "Ann" last_name = "" vcard = "" user_id = 123456789012345 } } }
+getMessage { chat_id = -7710 message_id = 20 }
+getMe { }
+sendMessage { chat_id = -7710 topic_id = null reply_to = inputMessageReplyToMessage { message_id = 20 quote = null checklist_task_id = 0 poll_option_id = "" } options = null reply_markup = null input_message_content = inputMessageContact { contact = contact { phone_number = "390000000" first_name = "Ann" last_name = "" vcard = "" user_id = 123456789012345 } } }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 13 }
+getMessage { chat_id = 7701 message_id = 12 }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[2] { 6001 6002 } only_check = false }
+getMessage { chat_id = 7701 message_id = 12 }
+shareUsersWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 21 shared_user_ids = vector[4] { 6001 6002 6003 6004 } only_check = false }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = -6100 only_check = false }
+getMessage { chat_id = 7701 message_id = 12 }
+shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 23 shared_chat_id = 999 only_check = false }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+getMessage { chat_id = 7701 message_id = 12 }
+createPrivateChat { user_id = 7701 force = true }
+sendMessage { chat_id = 7701 topic_id = null reply_to = inputMessageReplyToMessage { message_id = 12 quote = null checklist_task_id = 0 poll_option_id = "" } options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Capital?" entities = vector[0] { } } options = vector[3] { inputPollOption { text = formattedText { text = "Rome" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Paris" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Oslo" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = false allows_multiple_answers = false allows_revoting = false members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeQuiz { correct_option_ids = vector[1] { 1 } explanation = formattedText { text = "" entities = vector[0] { } } explanation_media = null } open_period = 0 close_date = 0 is_closed = false } }
+createPrivateChat { user_id = 7701 force = true }
+sendMessage { chat_id = 7701 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessagePoll { question = formattedText { text = "Capital?" entities = vector[0] { } } options = vector[3] { inputPollOption { text = formattedText { text = "Rome" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Paris" entities = vector[0] { } } media = null } inputPollOption { text = formattedText { text = "Oslo" entities = vector[0] { } } media = null } } description = null media = null is_anonymous = false allows_multiple_answers = true allows_revoting = true members_only = false country_codes = vector[0] { } shuffle_options = false hide_results_until_closes = false type = inputPollTypeRegular { allow_adding_options = false } open_period = 0 close_date = 0 is_closed = false } }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "cats" offset = "" }
+downloadFile { file_id = 7753 priority = 16 offset = 0 limit = 0 synchronous = true }
+downloadFile { file_id = 7757 priority = 16 offset = 0 limit = 0 synchronous = true }
+downloadFile { file_id = 7758 priority = 16 offset = 0 limit = 0 synchronous = true }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "cats" offset = "p2" }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "cats" offset = "" }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "boom" offset = "" }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "slow" offset = "" }
+downloadFile { file_id = 7760 priority = 16 offset = 0 limit = 0 synchronous = true }
+downloadFile { file_id = 7761 priority = 16 offset = 0 limit = 0 synchronous = true }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "slow2" offset = "" }
+cancelDownloadFile { file_id = 7760 only_if_pending = false }
+downloadFile { file_id = 7761 priority = 16 offset = 0 limit = 0 synchronous = true }
+searchPublicChat { username = "gif" }
+getUser { user_id = 7702 }
+getInlineQueryResults { bot_user_id = 7702 chat_id = 7701 user_location = null query = "web" offset = "" }
+searchPublicChat { username = "near_bot" }
+getUser { user_id = 7703 }
+getInlineQueryResults { bot_user_id = 7703 chat_id = 7701 user_location = null query = "bar" offset = "" }
+searchPublicChat { username = "near_bot" }
+getUser { user_id = 7703 }
+getInlineQueryResults { bot_user_id = 7703 chat_id = 7701 user_location = location { latitude = 45.500000 longitude = 9.250000 horizontal_accuracy = 0.000000 } query = "bar" offset = "" }
+searchPublicChat { username = "kb_bot" }
+getUser { user_id = 7701 }
+searchPublicChat { username = "dora_d" }
+getUser { user_id = 6001 }
+searchPublicChat { username = "supergrp" }
+searchPublicChat { username = "nobody_here" }
+searchPublicChat { username = "bad_name" }
+searchPublicChat { username = "flood" }
+sendInlineQueryResultMessage { chat_id = 7701 topic_id = null reply_to = null options = null query_id = 1234567890123456789 result_id = "a1" hide_via_bot = false }
+sendInlineQueryResultMessage { chat_id = 7701 topic_id = null reply_to = inputMessageReplyToMessage { message_id = 13 quote = null checklist_task_id = 0 poll_option_id = "" } options = null query_id = 1234567890123456791 result_id = "near1" hide_via_bot = false }
+sendInlineQueryResultMessage { chat_id = 7701 topic_id = null reply_to = null options = null query_id = 99 result_id = "a1" hide_via_bot = false }
+closeChat { chat_id = 7701 }
+createPrivateChat { user_id = 7701 force = true }
+openChat { chat_id = 7701 }
+createPrivateChat { user_id = 7701 force = true }
+getChatHistory { chat_id = 7701 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getUserFullInfo { user_id = 7701 }
+getChatHistory { chat_id = 7701 from_message_id = 12 offset = 0 limit = 48 only_local = false }
+closeChat { chat_id = 7701 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 7 rows
+'-1000000007720' | 1 | 'Bot super' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'-7710' | 1 | 'Bot club' | NULL | 6000 | 'Kbot: Group keyboard' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'7701' | 0 | 'Kbot' | NULL | 6000 | 'What is your name?' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 1
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'-7710' | '20' | 6000 | 0 | 0 | '7701' | 'Kbot' | 0 | 'Group keyboard' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"bot":"kb_bot"}' | 0 | <sig> | 0 | NULL | NULL
+'-7710' | '7000' | 8000 | 1 | 0 | '99' | NULL | 10 | 'Ann' | '20' | 'Group keyboard' | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"contacts":[{"name":"Ann","tel":["390000000"]}]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '12' | 6000 | 0 | 0 | NULL | NULL | 0 | 'Use the keyboard' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '13' | 6000 | 0 | 0 | NULL | NULL | 0 | 'What is your name?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '7000' | 6000 | 1 | 0 | NULL | NULL | 0 | 'inline near1' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"via":"near_bot"}' | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 6 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+'7701' | 0 | NULL
+'7702' | 0 | NULL
+'7703' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+=== engine 2: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "chats", "jids": ["1"]}
+< {"ev": "chats", "jids": ["1"]}
+# bboot
+< {"ev": "chats", "jids": ["7701"]}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 20 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 7 rows
+'-1000000007720' | 1 | 'Bot super' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'-7710' | 1 | 'Bot club' | NULL | 6000 | 'Kbot: Group keyboard' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+'7701' | 0 | 'Kbot' | NULL | 6000 | 'What is your name?' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 1
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 9 rows
+'-7710' | '20' | 6000 | 0 | 0 | '7701' | 'Kbot' | 0 | 'Group keyboard' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"bot":"kb_bot"}' | 0 | <sig> | 0 | NULL | NULL
+'-7710' | '7000' | 8000 | 1 | 0 | '99' | NULL | 10 | 'Ann' | '20' | 'Group keyboard' | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"contacts":[{"name":"Ann","tel":["390000000"]}]}' | 0 | <sig> | 0 | NULL | NULL
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '12' | 6000 | 0 | 0 | NULL | NULL | 0 | 'Use the keyboard' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '13' | 6000 | 0 | 0 | NULL | NULL | 0 | 'What is your name?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'7701' | '7000' | 6000 | 1 | 0 | NULL | NULL | 0 | 'inline near1' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"via":"near_bot"}' | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo) 6 rows
+'11' | 0 | NULL
+'12' | 0 | NULL
+'13' | 0 | NULL
+'7701' | 0 | NULL
+'7702' | 0 | NULL
+'7703' | 0 | NULL
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows

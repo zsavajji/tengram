@@ -223,6 +223,71 @@ void add_comments(Row &r, const td_api::message &m) {
   }
 }
 
+// An inline button's kind in `extra.kb`. inline_rows has left out the hidden kinds (web app, buy, game).
+const char *button_kind(const td_api::InlineKeyboardButtonType &t) {
+  switch (t.get_id()) {
+    case td_api::inlineKeyboardButtonTypeCallback::ID:
+      return "c";
+    case td_api::inlineKeyboardButtonTypeUrl::ID:
+      return "u";
+    case td_api::inlineKeyboardButtonTypeLoginUrl::ID:
+      return "l";
+    case td_api::inlineKeyboardButtonTypeSwitchInline::ID:
+      return "s";
+    case td_api::inlineKeyboardButtonTypeUser::ID:
+      return "p";
+    case td_api::inlineKeyboardButtonTypeCopyText::ID:
+      return "y";
+    case td_api::inlineKeyboardButtonTypeCallbackWithPassword::ID:
+      return "pw";
+    default:  // inlineKeyboardButtonTypeDisabled
+      return "x";
+  }
+}
+
+// A button's style in `extra.kb`; nullptr for the default one, which is left out.
+const char *style_code(const td_api::ButtonStyle *s) {
+  switch (s ? s->get_id() : 0) {
+    case td_api::buttonStylePrimary::ID:
+      return "p";
+    case td_api::buttonStyleDanger::ID:
+      return "d";
+    case td_api::buttonStyleSuccess::ID:
+      return "s";
+    case td_api::buttonStyleLink::ID:
+      return "l";
+    default:
+      return nullptr;
+  }
+}
+
+// A bot's inline keyboard goes into extra as `kb`: rows of [text, kind(, style)] as inline_rows filters them, so the UI's
+// (row, col) are what a press finds. No payloads: a press fetches the message again.
+void add_keyboard(Row &r, const td_api::message &m) {
+  if (!m.reply_markup_ || m.reply_markup_->get_id() != td_api::replyMarkupInlineKeyboard::ID) {
+    return;
+  }
+  const auto rows = inline_rows(static_cast<const td_api::replyMarkupInlineKeyboard &>(*m.reply_markup_));
+  if (rows.empty()) {
+    return;
+  }
+  append_extra(r, "\"kb\":" + td::json_encode<std::string>(td::json_array([&](auto &all) {
+                    for (const auto &row : rows) {
+                      all(td::json_array([&](auto &cells) {
+                        for (const td_api::inlineKeyboardButton *b : row) {
+                          cells(td::json_array([&](auto &one) {
+                            one(b->text_);
+                            one(button_kind(*b->type_));
+                            if (const char *style = style_code(b->style_.get())) {
+                              one(style);
+                            }
+                          }));
+                        }
+                      }));
+                    }
+                  })));
+}
+
 }  // namespace
 
 // The text, of those kinds of content that show a formatted one (a document's is its caption), or nullptr.
@@ -796,6 +861,18 @@ Row row_of(const td_api::message &m) {
   }
 
   content(r, m);
+  add_keyboard(r, m);
+  // extra.via: the inline bot the message was sent through, by its username; left out when unknown.
+  if (m.via_bot_user_id_ != 0 && !user_username(m.via_bot_user_id_).empty()) {
+    append_extra(r, "\"via\":" + td::json_encode<std::string>(td::JsonString(user_username(m.via_bot_user_id_))));
+  }
+  // extra.bot: in a group, the username of a bot that sent the message, for its `/cmd@bot`; left out when unknown.
+  if (chat.kind == 1 && m.sender_id_ && m.sender_id_->get_id() == td_api::messageSenderUser::ID) {
+    const std::int64_t user = static_cast<const td_api::messageSenderUser &>(*m.sender_id_).user_id_;
+    if (user_is_bot(user) && !user_username(user).empty()) {
+      append_extra(r, "\"bot\":" + td::json_encode<std::string>(td::JsonString(user_username(user))));
+    }
+  }
   return r;
 }
 

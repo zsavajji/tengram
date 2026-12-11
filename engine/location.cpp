@@ -392,41 +392,6 @@ void set_lives(const std::vector<td_api::object_ptr<td_api::message>> &messages)
   }
 }
 
-// A number field in lo..hi, as a double. Optional: missing leaves `out` as it is. False after the bad_request reply.
-bool number_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, double lo, double hi,
-                  bool optional, double &out) {
-  td::JsonValue v;
-  const int given = optional_field(req, name, td::JsonValue::Type::Number, v);
-  if (given == 0 && optional) {
-    return true;
-  }
-  const double n = given == 1 ? td::to_double(v.get_number()) : 0;
-  if (given != 1 || !std::isfinite(n) || n < lo || n > hi) {
-    bad_request(conn, id, std::string(name) + " is a number from " + std::to_string(static_cast<long long>(lo)) + " to " +
-                              std::to_string(static_cast<long long>(hi)));
-    return false;
-  }
-  out = n;
-  return true;
-}
-
-// A whole number field in lo..hi. Optional as number_field.
-bool whole_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, std::int64_t lo,
-                 std::int64_t hi, bool optional, std::int64_t &out) {
-  td::JsonValue v;
-  const int given = optional_field(req, name, td::JsonValue::Type::Number, v);
-  if (given == 0 && optional) {
-    return true;
-  }
-  std::int64_t n = 0;
-  if (given != 1 || !parse_i64(v.get_number().str(), n) || n < lo || n > hi) {
-    bad_request(conn, id, std::string(name) + " is a whole number from " + std::to_string(lo) + " to " + std::to_string(hi));
-    return false;
-  }
-  out = n;
-  return true;
-}
-
 // The point of a location request: lat and lon, in degrees.
 bool point_fields(std::uint64_t conn, const std::string &id, td::JsonObject &req, double &lat, double &lon) {
   return number_field(conn, id, req, "lat", -90, 90, false, lat) && number_field(conn, id, req, "lon", -180, 180, false, lon);

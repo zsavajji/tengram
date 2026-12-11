@@ -25,7 +25,9 @@ struct Ctx {
 struct Group {
   bool (*request)(td_api::Function &, Ctx &);                            // may be null
   bool (*command)(const std::string &cmd, std::istringstream &in, Ctx &);  // may be null; ctx.update only
-  Group(bool (*request)(td_api::Function &, Ctx &), bool (*command)(const std::string &, std::istringstream &, Ctx &));
+  // first: asked before every other group, for ids of its own that another group answers with an error.
+  Group(bool (*request)(td_api::Function &, Ctx &), bool (*command)(const std::string &, std::istringstream &, Ctx &),
+        bool first = false);
 };
 bool dispatch_request(td_api::Function &f, Ctx &ctx);
 bool dispatch_command(const std::string &cmd, std::istringstream &in, Ctx &ctx);

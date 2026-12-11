@@ -306,7 +306,7 @@ class Eng(Conn):
         s.db = dump_db(self.data)
 
 
-SCHEMA = 11  # chats.db's user_version as a fresh engine makes it
+SCHEMA = 12  # chats.db's user_version as a fresh engine makes it
 
 
 def idle_timeout(ms):

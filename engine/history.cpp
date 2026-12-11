@@ -198,6 +198,7 @@ void chat_open(std::uint64_t conn, const std::string &id, std::int64_t chat, std
         return reply_td_error(conn, id, *e);
       }
       live_open(conn, chat);  // typing and presence now flow for it
+      bots_open(chat);        // and a bot's keyboard and commands
       auto page = std::make_shared<Page>(Page{conn, id, chat, want, INT64_MAX, {}});
       page->topic = topic;
       page->thread = thread;
