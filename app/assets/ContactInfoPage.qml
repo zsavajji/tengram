@@ -19,6 +19,17 @@ Page {
     property string failedCmd: engine.freshFailure.cmd || ""
     // One ask at a time: a second would make a second chat.
     property bool starting: false
+    // A bot: the chat row says so, or contact.info does. Its page has no calls and no secret chat, and "Stop bot" for Block.
+    property bool isBot: !!(chat && chat.bot) || !!info.bot
+    property bool callsAdded: false
+    onIsBotChanged: {
+        if (isBot && callsAdded) {
+            callsAdded = false
+            removeAction(voiceAction)
+            removeAction(videoAction)
+            removeAction(secretAction)
+        }
+    }
     onFailedCmdChanged: {
         if (failedCmd == "contact.block" || failedCmd == "chat.export") {
             failedToast.show()
@@ -33,8 +44,8 @@ Page {
         hasChat = !!chats.chat(chat.jid).jid
         contact.ask(chat.jid)
         // Not for Saved Messages.
-        // ponytail: a bot is offered it too (the page doesn't know it is one); Telegram's answer is the toast.
-        if (String(engine.link.me) != String(chat.jid)) {
+        if (String(engine.link.me) != String(chat.jid) && !chat.bot) {
+            callsAdded = true
             addAction(voiceAction, ActionBarPlacement.OnBar)
             addAction(videoAction, ActionBarPlacement.OnBar)
             addAction(secretAction, ActionBarPlacement.InOverflow)
@@ -75,7 +86,7 @@ Page {
             }
         },
         ActionItem {
-            title: page.info.blocked ? qsTr("Unblock") : qsTr("Block")
+            title: page.info.blocked ? qsTr("Unblock") : page.isBot ? qsTr("Stop bot") : qsTr("Block")
             imageSource: "asset:///images/block_action.png"
             enabled: page.loaded
             ActionBar.placement: ActionBarPlacement.InOverflow
@@ -201,9 +212,9 @@ Page {
         },
         SystemDialog {
             id: blockDialog
-            title: qsTr("Block %1?").arg(page.chat ? page.chat.name : "")
-            body: qsTr("Blocked contacts can't call you or send you messages.")
-            confirmButton.label: qsTr("Block")
+            title: page.isBot ? qsTr("Stop %1?").arg(page.chat ? page.chat.name : "") : qsTr("Block %1?").arg(page.chat ? page.chat.name : "")
+            body: page.isBot ? qsTr("It won't be able to send you messages.") : qsTr("Blocked contacts can't call you or send you messages.")
+            confirmButton.label: page.isBot ? qsTr("Stop") : qsTr("Block")
             cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {

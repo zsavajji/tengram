@@ -275,6 +275,11 @@
         <source>Share your location?</source>
         <translation>¿Compartir tu ubicación?</translation>
     </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="235"/>
+        <source>None of your chats fits what this bot asks for.</source>
+        <translation>Ninguno de tus chats cumple lo que pide este bot.</translation>
+    </message>
 </context>
 <context>
     <name>CallDrawer</name>
@@ -1583,6 +1588,26 @@
         <location filename="../assets/ContactInfoPage.qml" line="228"/>
         <source>Its messages will be deleted for you on all your devices, and the chat leaves your list.</source>
         <translation>Sus mensajes se eliminarán para ti en todos tus dispositivos y el chat saldrá de tu lista.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="89"/>
+        <source>Stop bot</source>
+        <translation>Detener bot</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="215"/>
+        <source>Stop %1?</source>
+        <translation>¿Detener %1?</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="216"/>
+        <source>It won&apos;t be able to send you messages.</source>
+        <translation>No podrá enviarte mensajes.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="217"/>
+        <source>Stop</source>
+        <translation>Detener</translation>
     </message>
 </context>
 <context>
@@ -3370,6 +3395,11 @@
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
         <source>Choose people</source>
         <translation>Elegir personas</translation>
+    </message>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="87"/>
+        <source>No one fits what this bot asks for.</source>
+        <translation>Nadie cumple lo que pide este bot.</translation>
     </message>
 </context>
 <context>

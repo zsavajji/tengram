@@ -3,10 +3,12 @@ import bb.system 1.2
 import tengram 1.0
 
 // A bot's "choose users" button (a reply keyboard's `users`): tick up to `limit` contacts, then Share hands their ids to picked()
-// and the page goes. The words are New group's.
+// and the page goes. The words are New group's. load() starts the list: the people the bot accepts.
 Page {
     id: page
     property int limit: 1
+    // {chat, id, row, col, text} of the button: the list is the people the bot accepts (bot.share.options), not the contacts.
+    property variant share
     signal picked(variant users)
     titleBar: PageBar {
         title: qsTr("Choose people")
@@ -26,7 +28,10 @@ Page {
         link: engine
         limit: page.limit
     }
-    onCreationCompleted: picker.load()
+    // Called by whoever made the page, once share is set (onCreationCompleted runs before it can be).
+    function load() {
+        picker.loadShare(share)
+    }
     Container {
         background: Color.create(nav.pageColor)
         layout: DockLayout {}
@@ -79,7 +84,7 @@ Page {
             multiline: true
             textStyle.textAlign: TextAlign.Center
             textStyle.color: ui.palette.secondaryTextOnPlain
-            text: picker.total == 0 ? qsTranslate("NewGroupPage", "No contacts yet. Your phone sends them shortly after linking.") : qsTranslate("NewGroupPage", "No contact matches.")
+            text: picker.total == 0 ? qsTr("No one fits what this bot asks for.") : qsTranslate("NewGroupPage", "No contact matches.")
         }
     }
 }

@@ -49,6 +49,7 @@ struct ChatListRequest
     bool archived;
     QString filter;
     QString kinds; // setKinds'
+    QStringList only; // setOnly's
     RowClock clock;
 };
 
@@ -132,6 +133,8 @@ public:
     Q_INVOKABLE void setFilter(const QString &text);
     // Only chats of these kinds, comma-separated: user, bot, group, channel ("" all). The bot pickers' (SharePage.kinds).
     Q_INVOKABLE void setKinds(const QString &kinds);
+    // Only the chats with these jids, with the kinds ([] all): what a bot's chat button accepts (SharePage.only).
+    Q_INVOKABLE void setOnly(const QVariantList &jids);
 
 signals:
     void emptyChanged();
@@ -170,6 +173,7 @@ private:
     QSet<QString> m_changed; // jids of chats events since the last update
     QString m_filter;
     QString m_kinds;
+    QStringList m_only;
     QTimer m_soon;
     bb::system::LocaleHandler m_region;
     QThread *m_thread;       // no parent, see ~ChatListModel

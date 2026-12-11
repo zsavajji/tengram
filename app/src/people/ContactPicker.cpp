@@ -91,10 +91,21 @@ void ContactPicker::loadGroup(const QString &chat)
     ask();
 }
 
+void ContactPicker::loadShare(const QVariantMap &args)
+{
+    m_share = args;
+    m_wanted = true;
+    ask();
+}
+
 void ContactPicker::ask()
 {
     if (m_loaded || !m_engine || !m_engine->connected())
         return;
+    if (!m_share.isEmpty()) {
+        m_askId = m_engine->request("bot.share.options", m_share);
+        return;
+    }
     if (m_chat.isEmpty()) {
         m_askId = m_engine->request("contacts.list", QVariantMap());
         return;
@@ -119,11 +130,13 @@ void ContactPicker::onReplied(const QString &id, const QString &cmd, const QVari
         emit groupCreated(r["jid"].toString(), r["refused"].toInt());
         return;
     }
-    if ((cmd != "contacts.list" && cmd != "group.info") || id != m_askId)
+    if ((cmd != "contacts.list" && cmd != "group.info" && cmd != "bot.share.options") || id != m_askId)
         return;
     QVariantList people = result.toList();
     if (cmd == "group.info")
         people = result.toMap()["participants"].toList();
+    else if (cmd == "bot.share.options")
+        people = result.toMap()["people"].toList();
     m_all.clear();
     foreach (const QVariant &v, people) {
         QVariantMap c = v.toMap();

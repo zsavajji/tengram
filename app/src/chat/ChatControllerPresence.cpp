@@ -86,6 +86,8 @@ void ChatController::onConnected()
         sendOpen();
         askGroupInfo();
         markRead();
+        if (m_recentBots.isEmpty())
+            askRecentBots(); // the page opened offline
     }
 }
 

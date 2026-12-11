@@ -56,6 +56,8 @@ class ChatController : public QObject
     // query} (bot "" when the composer holds no inline query).
     Q_PROPERTY(bb::cascades::DataModel *inlineResults READ inlineResults CONSTANT)
     Q_PROPERTY(QVariantMap inlineInfo READ inlineInfo NOTIFY inlineChanged)
+    // The recent inline bots, [{name, title}] (bot.recent): MentionBar lists them for a bare "@prefix".
+    Q_PROPERTY(QVariantList recentBots READ recentBots NOTIFY recentBotsChanged)
 public:
     explicit ChatController(QObject *parent = 0);
     ~ChatController();
@@ -130,6 +132,7 @@ public:
     QString pressing() const { return m_pressing; }
     bb::cascades::DataModel *inlineResults() const;
     QVariantMap inlineInfo() const { return m_inlineInfo; }
+    QVariantList recentBots() const { return m_recentBots; }
     // An inline button of message id (KeyboardBubble): bot.press; password for kind pw, else "". botAnswered or botFailed follows.
     Q_INVOKABLE void pressButton(const QString &id, int row, int col, const QString &text, const QString &password);
     // A login button whose bot.press answered {login}, once the user agreed: bot.login with the press's own fields (the answer's
@@ -151,6 +154,11 @@ public:
     // one-time keyboard goes once the engine answers.
     Q_INVOKABLE void sharePhone(int row, int col, const QString &text);
     Q_INVOKABLE void shareWithBot(int row, int col, const QString &text, const QVariantMap &extra);
+    // What a reply keyboard's chat or users button accepts (bot.share.options): shareOptionsReady follows with {chats} or {people},
+    // or botFailed.
+    Q_INVOKABLE void shareOptions(int row, int col, const QString &text);
+    // {chat, row, col, text}: the arguments of the bot requests of one keyboard button (BotActions adds the id for bot.share.options).
+    Q_INVOKABLE QVariantMap keyArgs(int row, int col, const QString &text) const;
     // A location button: the phone's position (location.get), then location.send with quote ("" none).
     Q_INVOKABLE void sendLocation(const QString &quote);
     // Who a reply keyboard's request goes to, for its question: the bot's name in its own chat, "@" and its username in a group
@@ -199,6 +207,9 @@ signals:
     void botAnswered(const QVariantMap &answer);
     // A bot request failed: cmd and the engine's code (changed: the bot redrew the keyboard). location.get's own codes too.
     void botFailed(const QString &cmd, const QString &code);
+    // bot.share.options' reply: {chats: [jid, ...]} for a chat button.
+    void shareOptionsReady(const QVariantMap &options);
+    void recentBotsChanged();
     // The inline bot asks for our position (once per bot while the page is open).
     void inlineLocationWanted(const QString &bot);
 
@@ -246,7 +257,7 @@ private:
     void setComposing(bool on);
     void initBots();
     void connectBots();
-    QVariantMap keyArgs(int row, int col, const QString &text) const;
+    void askRecentBots();
     QString botRequest(const QString &cmd, const QVariantMap &args);
     void keyboardDone();
     void sendStart();
@@ -322,6 +333,8 @@ private:
     QVariantMap m_inlineInfo;
     QString m_inlineBot; // the bot of the composer's `@bot query`, "" for none
     QString m_inlineQuery;
+    QVariantList m_recentBots;
+    QString m_recentAsk; // the bot.recent request awaited
     QString m_inlineAsk; // the bot.inline request awaited (an older reply is stale)
     bool m_inlinePage = false; // it asks the next page
     QString m_inlineNext; // their next offset, "" for none

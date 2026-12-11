@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QVariant>
 #include <QVariantList>
+#include <QVariantMap>
 
 class EngineLink;
 
@@ -46,6 +47,9 @@ public:
     Q_INVOKABLE void load();
     // Asks group.info and lists the members but us, with a limit of 31 ticks (a group call's most).
     Q_INVOKABLE void loadGroup(const QString &chat);
+    // The people a bot's users button accepts: bot.share.options with args ({chat, id, row, col, text}), its `people` listed as
+    // contacts.list's reply is.
+    Q_INVOKABLE void loadShare(const QVariantMap &args);
     // A word of the name starts with text, ignoring case; "" shows all.
     Q_INVOKABLE void filter(const QString &text);
     // Redraws just that row. False and unchanged when ticking would pass the limit (none outside group mode).
@@ -77,6 +81,7 @@ private:
     QString m_text;
     QString m_askId;
     QString m_chat;
+    QVariantMap m_share; // loadShare's args
     int m_limit;
     QString m_createId;
     QSet<QString> m_chosen;

@@ -275,6 +275,11 @@
         <source>Share your location?</source>
         <translation>Поделиться геопозицией?</translation>
     </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="235"/>
+        <source>None of your chats fits what this bot asks for.</source>
+        <translation>Ни один из ваших чатов не подходит под запрос этого бота.</translation>
+    </message>
 </context>
 <context>
     <name>CallDrawer</name>
@@ -1585,6 +1590,26 @@
         <location filename="../assets/ContactInfoPage.qml" line="228"/>
         <source>Its messages will be deleted for you on all your devices, and the chat leaves your list.</source>
         <translation>Его сообщения будут удалены у вас на всех ваших устройствах, и чат исчезнет из списка.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="89"/>
+        <source>Stop bot</source>
+        <translation>Остановить бота</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="215"/>
+        <source>Stop %1?</source>
+        <translation>Остановить %1?</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="216"/>
+        <source>It won&apos;t be able to send you messages.</source>
+        <translation>Он не сможет отправлять вам сообщения.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="217"/>
+        <source>Stop</source>
+        <translation>Остановить</translation>
     </message>
 </context>
 <context>
@@ -3375,6 +3400,11 @@
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
         <source>Choose people</source>
         <translation>Выберите людей</translation>
+    </message>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="87"/>
+        <source>No one fits what this bot asks for.</source>
+        <translation>Никто не подходит под запрос этого бота.</translation>
     </message>
 </context>
 <context>

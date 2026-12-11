@@ -393,6 +393,7 @@ Container {
     MentionBar {
         id: mentionBar
         people: input.chat && input.chat.kind == 1 && input.chatCtl.groupInfo.participants ? input.chatCtl.groupInfo.participants : []
+        bots: input.chatCtl ? input.chatCtl.recentBots : []
         field: input.composer
     }
     ReplyBar {

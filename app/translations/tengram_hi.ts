@@ -275,6 +275,11 @@
         <source>Share your location?</source>
         <translation>अपनी लोकेशन शेयर करें?</translation>
     </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="235"/>
+        <source>None of your chats fits what this bot asks for.</source>
+        <translation>आपकी कोई चैट इस बॉट की माँग से मेल नहीं खाती।</translation>
+    </message>
 </context>
 <context>
     <name>CallDrawer</name>
@@ -1583,6 +1588,26 @@
         <location filename="../assets/ContactInfoPage.qml" line="228"/>
         <source>Its messages will be deleted for you on all your devices, and the chat leaves your list.</source>
         <translation>इसके संदेश आपके सभी डिवाइस पर आपके लिए मिटा दिए जाएँगे, और चैट आपकी सूची से हट जाएगी।</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="89"/>
+        <source>Stop bot</source>
+        <translation>बॉट रोकें</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="215"/>
+        <source>Stop %1?</source>
+        <translation>%1 को रोकें?</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="216"/>
+        <source>It won&apos;t be able to send you messages.</source>
+        <translation>यह आपको संदेश नहीं भेज पाएगा।</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="217"/>
+        <source>Stop</source>
+        <translation>रोकें</translation>
     </message>
 </context>
 <context>
@@ -3370,6 +3395,11 @@
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
         <source>Choose people</source>
         <translation>लोग चुनें</translation>
+    </message>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="87"/>
+        <source>No one fits what this bot asks for.</source>
+        <translation>कोई भी इस बॉट की माँग से मेल नहीं खाता।</translation>
     </message>
 </context>
 <context>

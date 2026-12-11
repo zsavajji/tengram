@@ -1,12 +1,14 @@
 import bb.cascades 1.4
 
-// The "@" picker of a group chat, above the reply bar: typing "@" at the end of the composer's text lists the members whose name starts with what follows;
-// a tap writes "@name " and remembers who, and ChatPage's send hands the engine the people the text still names (take). people: the group's participants (jid, name, me, ...),
+// The "@" picker above the reply bar: typing "@" at the end of the composer's text lists the members whose name or username starts with what follows;
+// a tap writes "@username " ("@name " with no username) and remembers who, and ChatPage's send hands the engine the people the text still names (take). people: the group's participants (jid, name, me, ...),
 // field: the composer's TextArea (not named composer: `composer: composer` could read as its own).
 // ponytail: only an "@" at the end of the text is matched, and a staged file's caption gets no mentions; a cursor-aware match if either is missed.
 Container {
     id: bar
     property variant people: []
+    // The recent inline bots, [{name, title}] (ChatController.recentBots): listed for a bare "@prefix" in any chat.
+    property variant bots: []
     property variant field
     // The {jid, name} picked so far; a variant array doesn't notify on a push, so it is replaced.
     property variant mentioned: []
@@ -19,18 +21,34 @@ Container {
             id: matches
         }
     ]
-    // Members not us with a word of the name starting with what follows the "@", any case; all for a bare "@".
+    // Rows {jid, name, user, bot}: user "" when the member has no username. When the whole text is "@prefix", the recent inline
+    // bots whose username starts with it come first (a member with the same username is left out); then the members not us with
+    // a word of the name, or the username, starting with what follows the "@", any case; all for a bare "@".
     function find(text) {
         var m = /(^|\s)@([^\s@]*)$/.exec(text)
         matches.clear()
-        if (m && people) {
+        if (m) {
             var start = m[2].toLowerCase()
-            for (var i = 0; i < people.length; i++) {
+            var listed = {}
+            if (bots && /^@[^\s@]*$/.test(text)) {
+                for (var j = 0; j < bots.length; j++) {
+                    var u = String(bots[j].name || "")
+                    if (u != "" && u.toLowerCase().indexOf(start) == 0) {
+                        listed[u.toLowerCase()] = true
+                        matches.append({"jid": "", "name": bots[j].title || "", "user": u, "bot": true})
+                    }
+                }
+            }
+            for (var i = 0; people && i < people.length; i++) {
                 var p = people[i]
-                var words = !p.me && p.name ? p.name.split(" ") : []
+                if (p.me || !p.name || (p.user && listed[String(p.user).toLowerCase()])) {
+                    continue
+                }
+                var words = p.name.split(" ")
+                words.push(p.user || "")
                 for (var k = 0; k < words.length; k++) {
-                    if (words[k].toLowerCase().indexOf(start) == 0) {
-                        matches.append(p)
+                    if (words[k] != "" && words[k].toLowerCase().indexOf(start) == 0 || start == "") {
+                        matches.append({"jid": p.jid, "name": p.name, "user": p.user || "", "bot": false})
                         break
                     }
                 }
@@ -42,14 +60,19 @@ Container {
             mentioned = []
         }
     }
+    // A member is written by username when there is one (the engine finds "@" + name in the text); a bot is not remembered, so
+    // inlineText sees "@bot " and inline mode starts.
     function pick(p) {
-        // Remembered before the text changes: the change asks leads() at once.
-        var list = mentioned.slice(0)
-        list.push({"jid": p.jid, "name": p.name})
-        mentioned = list
+        var written = p.user || p.name
+        if (!p.bot) {
+            // Remembered before the text changes: the change asks leads() at once.
+            var list = mentioned.slice(0)
+            list.push({"jid": p.jid, "name": written})
+            mentioned = list
+        }
         // The function form: a name may hold a "$", which a string would read as a pattern.
         field.text = field.text.replace(/@[^\s@]*$/, function () {
-            return "@" + p.name + " "
+            return "@" + written + " "
         })
         matches.clear()
         count = 0
@@ -92,14 +115,34 @@ Container {
                     minHeight: ui.du(9.4)
                     leftPadding: ui.du(1.5)
                     rightPadding: ui.du(1.5)
-                    layout: DockLayout {}
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    // "@username", then " - Name" a bit smaller; a member with no username shows the name alone.
                     Label {
                         verticalAlignment: VerticalAlignment.Center
-                        text: ListItemData.name
+                        rightMargin: 0
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: ListItemData.user != "" ? -1 : 1
+                        }
+                        text: ListItemData.user != "" ? "@" + ListItemData.user : ListItemData.name
                         textFormat: TextFormat.Plain
                         textStyle.base: row.ListItem.view.emojiStyle
                         textStyle.fontSize: FontSize.PercentageValue
                         textStyle.fontSizeValue: row.ListItem.view.bodySize
+                    }
+                    Label {
+                        visible: ListItemData.user != "" && ListItemData.name != ""
+                        verticalAlignment: VerticalAlignment.Center
+                        leftMargin: 0
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                        text: "\u00a0- " + ListItemData.name
+                        textFormat: TextFormat.Plain
+                        textStyle.base: row.ListItem.view.emojiStyle
+                        textStyle.fontSize: FontSize.PercentageValue
+                        textStyle.fontSizeValue: row.ListItem.view.bodySize * 0.85
                     }
                 }
                 Container {

@@ -275,6 +275,11 @@
         <source>Share your location?</source>
         <translation>Deinen Standort teilen?</translation>
     </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="235"/>
+        <source>None of your chats fits what this bot asks for.</source>
+        <translation>Keiner deiner Chats passt zu dem, was dieser Bot verlangt.</translation>
+    </message>
 </context>
 <context>
     <name>CallDrawer</name>
@@ -1583,6 +1588,26 @@
         <location filename="../assets/ContactInfoPage.qml" line="228"/>
         <source>Its messages will be deleted for you on all your devices, and the chat leaves your list.</source>
         <translation>Die Nachrichten werden für dich auf all deinen Geräten gelöscht, und der Chat verschwindet aus deiner Liste.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="89"/>
+        <source>Stop bot</source>
+        <translation>Bot stoppen</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="215"/>
+        <source>Stop %1?</source>
+        <translation>%1 stoppen?</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="216"/>
+        <source>It won&apos;t be able to send you messages.</source>
+        <translation>Er kann dir keine Nachrichten mehr senden.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="217"/>
+        <source>Stop</source>
+        <translation>Stoppen</translation>
     </message>
 </context>
 <context>
@@ -3370,6 +3395,11 @@
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
         <source>Choose people</source>
         <translation>Personen wählen</translation>
+    </message>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="87"/>
+        <source>No one fits what this bot asks for.</source>
+        <translation>Niemand passt zu dem, was dieser Bot verlangt.</translation>
     </message>
 </context>
 <context>

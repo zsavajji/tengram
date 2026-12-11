@@ -275,6 +275,11 @@
         <source>Share your location?</source>
         <translation>Chia sẻ vị trí của bạn?</translation>
     </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="235"/>
+        <source>None of your chats fits what this bot asks for.</source>
+        <translation>Không cuộc trò chuyện nào của bạn phù hợp với yêu cầu của bot này.</translation>
+    </message>
 </context>
 <context>
     <name>CallDrawer</name>
@@ -1581,6 +1586,26 @@
         <location filename="../assets/ContactInfoPage.qml" line="228"/>
         <source>Its messages will be deleted for you on all your devices, and the chat leaves your list.</source>
         <translation>Tin nhắn của nó sẽ bị xóa với bạn trên mọi thiết bị, và cuộc trò chuyện sẽ rời khỏi danh sách.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="89"/>
+        <source>Stop bot</source>
+        <translation>Dừng bot</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="215"/>
+        <source>Stop %1?</source>
+        <translation>Dừng %1?</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="216"/>
+        <source>It won&apos;t be able to send you messages.</source>
+        <translation>Bot sẽ không thể gửi tin nhắn cho bạn.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="217"/>
+        <source>Stop</source>
+        <translation>Dừng</translation>
     </message>
 </context>
 <context>
@@ -3365,6 +3390,11 @@
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
         <source>Choose people</source>
         <translation>Chọn người</translation>
+    </message>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="87"/>
+        <source>No one fits what this bot asks for.</source>
+        <translation>Không ai phù hợp với yêu cầu của bot này.</translation>
     </message>
 </context>
 <context>

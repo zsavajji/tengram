@@ -156,8 +156,11 @@ static bool nameMatches(const QString &filter, const QString &name)
 }
 
 // The bot pickers' kinds, comma-separated ("" all): user, bot (kind 0 by chats.bot), group (1), channel (3).
-static bool kindMatches(const QString &kinds, const QVariantMap &row)
+// only: the jids allowed, [] all.
+static bool kindMatches(const QString &kinds, const QStringList &only, const QVariantMap &row)
 {
+    if (!only.isEmpty() && !only.contains(row.value("jid").toString()))
+        return false;
     if (kinds.isEmpty())
         return true;
     const int kind = row.value("kind").toInt();
@@ -415,7 +418,7 @@ bool ChatListModel::patch()
 
 bool ChatListModel::matches(const QVariantMap &row) const
 {
-    return nameMatches(m_filter, row.value("name").toString()) && kindMatches(m_kinds, row);
+    return nameMatches(m_filter, row.value("name").toString()) && kindMatches(m_kinds, m_only, row);
 }
 
 void ChatListModel::setKinds(const QString &kinds)
@@ -423,6 +426,18 @@ void ChatListModel::setKinds(const QString &kinds)
     if (kinds == m_kinds)
         return;
     m_kinds = kinds;
+    reload();
+}
+
+// A QVariantList: what QML's array arrives as.
+void ChatListModel::setOnly(const QVariantList &list)
+{
+    QStringList jids;
+    foreach (const QVariant &v, list)
+        jids << v.toString();
+    if (jids == m_only)
+        return;
+    m_only = jids;
     reload();
 }
 
@@ -463,6 +478,7 @@ void ChatListModel::reload()
     request.archived = m_mode == Archived;
     request.filter = m_filter;
     request.kinds = m_kinds;
+    request.only = m_only;
     request.clock = RowClock(m_region.locale());
     emit readWanted(request);
 }
@@ -521,7 +537,7 @@ void ChatListReader::read(const ChatListRequest &request)
             break;
         const QString jid = q.value(0).toString();
         QVariantMap row = baseRow(q, clock.now);
-        if (!nameMatches(request.filter, row["name"].toString()) || !kindMatches(request.kinds, row))
+        if (!nameMatches(request.filter, row["name"].toString()) || !kindMatches(request.kinds, request.only, row))
             continue;
         const QString title = clock.place(&row, q.value(3), row["pinned"].toBool());
         if (out.groups.isEmpty() || out.groups.last().title != title) {

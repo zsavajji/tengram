@@ -192,6 +192,7 @@ Page {
     function closeSearch() {
         chats.setFilter("")
         chats.setKinds("")
+        chats.setOnly([])
     }
     function newChat() {
         picker = newChatDef.createObject()

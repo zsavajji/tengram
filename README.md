@@ -37,6 +37,8 @@ stickers are all there, and a background engine keeps them current after you clo
 - Reply (from the menu or with a swipe), edit, delete for you or for everyone, copy and forward to any chat or topic
 - Reactions, mentions, pinned messages and polls. A tap on a quote goes to the quoted message
 - Telegram links open in the app: join a group or follow a channel from a link
+- Bots: buttons under messages, the bot's own keyboard, the `/` command list, Start, and inline bots (`@gif cats`)
+  in any chat. Web apps, payments and games are not shown
 - Search inside a chat, and export a chat's history
 - Every emoji in colour (Google's Noto Color Emoji) with its own picker
 - Stickers, animated ones too, with recent, favourite and installed sets

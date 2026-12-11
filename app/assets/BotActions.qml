@@ -21,6 +21,7 @@ Container {
         chatCtl.botAnswered.connect(bots.answer)
         chatCtl.botFailed.connect(bots.failed)
         chatCtl.inlineLocationWanted.connect(bots.askLocation)
+        chatCtl.shareOptionsReady.connect(bots.chatsOffered)
     }
     function press(msg, row, col) {
         var b = msg.kb[row][col]
@@ -136,10 +137,11 @@ Container {
             opened.putText(text)
         }
     }
-    function pickChat(kinds) {
+    function pickChat(kinds, only) {
         var picker = pickerDef.createObject()
         picker.picking = true
         picker.kinds = kinds
+        picker.only = only || []
         picker.picked.connect(bots.chatPicked)
         nav.push(picker)
         picker.focusSearch()
@@ -211,11 +213,30 @@ Container {
         } else if (kind == "users") {
             var u = peopleDef.createObject()
             u.limit = Math.max(1, parseInt(arg) || 1)
+            var a = chatCtl.keyArgs(row, col, text)
+            a.id = chatCtl.keyboard.id
+            u.share = a
+            u.load()
             u.picked.connect(bots.usersPicked)
             nav.push(u)
         } else if (kind == "chat") {
-            pickChat(arg == "channel" ? "channel" : "group")
+            // Only the chats the bot accepts: asked first, chatsOffered opens the picker.
+            held = {"row": row, "col": col, "text": text, "quote": quote, "kinds": arg == "channel" ? "channel" : "group"}
+            chatCtl.shareOptions(row, col, text)
         }
+    }
+    function chatsOffered(options) {
+        if (!held.kinds) {
+            return
+        }
+        var kinds = held.kinds
+        var jids = options.chats || []
+        if (jids.length == 0) {
+            toast.body = qsTr("None of your chats fits what this bot asks for.")
+            toast.show()
+            return
+        }
+        pickChat(kinds, jids)
     }
     // poll.create went out: its reply ends a one-time keyboard.
     function pollSent(request) {

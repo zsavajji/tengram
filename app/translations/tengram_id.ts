@@ -275,6 +275,11 @@
         <source>Share your location?</source>
         <translation>Bagikan lokasi Anda?</translation>
     </message>
+    <message>
+        <location filename="../assets/BotActions.qml" line="235"/>
+        <source>None of your chats fits what this bot asks for.</source>
+        <translation>Tidak ada obrolan Anda yang cocok dengan permintaan bot ini.</translation>
+    </message>
 </context>
 <context>
     <name>CallDrawer</name>
@@ -1581,6 +1586,26 @@
         <location filename="../assets/ContactInfoPage.qml" line="228"/>
         <source>Its messages will be deleted for you on all your devices, and the chat leaves your list.</source>
         <translation>Pesannya akan dihapus untuk Anda di semua perangkat Anda, dan obrolan ini keluar dari daftar Anda.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="89"/>
+        <source>Stop bot</source>
+        <translation>Hentikan bot</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="215"/>
+        <source>Stop %1?</source>
+        <translation>Hentikan %1?</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="216"/>
+        <source>It won&apos;t be able to send you messages.</source>
+        <translation>Bot ini tidak akan bisa mengirim pesan kepada Anda.</translation>
+    </message>
+    <message>
+        <location filename="../assets/ContactInfoPage.qml" line="217"/>
+        <source>Stop</source>
+        <translation>Hentikan</translation>
     </message>
 </context>
 <context>
@@ -3365,6 +3390,11 @@
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
         <source>Choose people</source>
         <translation>Pilih orang</translation>
+    </message>
+    <message>
+        <location filename="../assets/PickPeoplePage.qml" line="87"/>
+        <source>No one fits what this bot asks for.</source>
+        <translation>Tidak ada yang cocok dengan permintaan bot ini.</translation>
     </message>
 </context>
 <context>

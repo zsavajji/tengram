@@ -30,6 +30,14 @@ void ChatController::connectBots()
     connect(m_engine, SIGNAL(failed(QString, QString, QString)), this, SLOT(onBotFailed(QString, QString, QString)));
     connect(m_messages, SIGNAL(emptyChanged()), this, SIGNAL(botChanged()));
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onInlinePictures(QStringList)));
+    askRecentBots();
+}
+
+// Quiet and not in m_botAsks: a failure leaves the list as it was, no toast.
+void ChatController::askRecentBots()
+{
+    if (m_engine && m_engine->connected())
+        m_recentAsk = m_engine->requestQuiet("bot.recent", QVariantMap());
 }
 
 // Its id, kept so the reply or failure comes back here; "" when not connected, said at once as botFailed(cmd, "no_engine").
@@ -287,8 +295,21 @@ void ChatController::sendLocation(const QString &quote)
         m_locationAsks.insert(request, ask);
 }
 
+void ChatController::shareOptions(int row, int col, const QString &text)
+{
+    QVariantMap args = keyArgs(row, col, text);
+    args["id"] = m_keyboard.value("id");
+    botRequest("bot.share.options", args);
+}
+
 void ChatController::onBotReplied(const QString &id, const QString &cmd, const QVariant &result)
 {
+    if (cmd == "bot.recent" && id == m_recentAsk) {
+        m_recentAsk.clear();
+        m_recentBots = result.toList();
+        emit recentBotsChanged();
+        return;
+    }
     if (cmd == "bot.inline" && id == m_inlineAsk) {
         takeInline(id, result.toMap());
         return;
@@ -335,6 +356,10 @@ void ChatController::onBotReplied(const QString &id, const QString &cmd, const Q
         const QString sent = botRequest("location.send", args);
         if (!sent.isEmpty() && !ask.value("kb").toString().isEmpty())
             m_keyUses.insert(sent, ask.value("kb").toString());
+    } else if (cmd == "bot.share.options") {
+        emit shareOptionsReady(result.toMap());
+    } else if (cmd == "bot.inline.send") {
+        askRecentBots(); // the bot just used is the newest
     } else if (cmd == "bot.press") {
         QVariantMap answer = result.toMap();
         answer["press"] = press; // a {login} answer is confirmed for this press (login())

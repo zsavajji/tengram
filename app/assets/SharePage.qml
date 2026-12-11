@@ -13,6 +13,9 @@ Page {
     // Only chats of these kinds while picking (ChatListModel.setKinds: user, bot, group, channel; "" all), cleared with the text filter.
     property string kinds: ""
     onKindsChanged: chats.setKinds(kinds)
+    // And only these chats' jids ([] all), with the kinds: what a bot's chat button accepts. Cleared with them.
+    property variant only: []
+    onOnlyChanged: chats.setOnly(only)
     titleBar: PageBar {
         title: page.forward ? qsTr("Forward to") : qsTr("Send to")
         scrollBehavior: TitleBarScrollBehavior.Sticky
