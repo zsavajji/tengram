@@ -192,7 +192,11 @@ void EngineLink::sendUiState()
 
 void EngineLink::tryConnect()
 {
+    // Without its signals: abort() of a connected socket says disconnected(), lost() would start the retry again, and the
+    // retry would abort the link this very call makes, every half second (the Classic, 1.1.0.243).
+    m_socket.blockSignals(true);
     m_socket.abort();
+    m_socket.blockSignals(false);
     int port = 0;
     QFile file(QDir::homePath() + "/engine.json");
     if (file.open(QIODevice::ReadOnly)) {
@@ -290,6 +294,7 @@ void EngineLink::readLines()
                     m_connected = true;
                     m_invokedAt.invalidate();
                     m_retryDelay = RetryMinMs;
+                    m_retry.stop();
                     if (!m_sharing.isEmpty())
                         setSharing(QVariantList());
                     setLink(map["result"].toMap());
@@ -407,6 +412,9 @@ void EngineLink::setConn(const QString &conn)
 void EngineLink::lost()
 {
     if (m_retry.isActive())
+        return;
+    // awaitLink's wait ran out on a busy engine: the socket says error(timeout) and is still connected, the hello comes.
+    if (m_socket.error() == QAbstractSocket::SocketTimeoutError && m_socket.state() == QAbstractSocket::ConnectedState)
         return;
     if (m_connected) {
         m_connected = false;
