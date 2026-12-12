@@ -1,7 +1,8 @@
 """Draws the menu icons the system has none for, into app/assets/images/: folder_action.png (Chat folders, a chat's Folders…,
 Edit folders: an outlined folder with its tab at the top left), up_action.png and down_action.png (Move up, Move down: an arrow)
 and reorder_action.png (Reorder folders, Reorder pinned chats: three bars, the grip a row is dragged by). Each 81 x 81 white on
-transparent, as the other action icons. Drawn at 4x and scaled down.
+transparent, as the other action icons. Also bot.png, the chat list's mark before the name of a bot's chat (a robot's head), 27 px
+as the list's other marks. Drawn at 4x (the mark at 8x) and scaled down.
 
     python3 -I scripts/gen-menu-icons.py app/assets/images
 """
@@ -45,6 +46,16 @@ def bars(d):
         line(d, [(22, y), (78, y)])
 
 
+def bot(d, u):
+    """A robot's head in a 100-unit box of u px a unit: an antenna, a rounded head, two eyes."""
+    w = round(9 * u)
+    d.line([(50 * u, 12 * u), (50 * u, 28 * u)], fill=255, width=w)
+    d.ellipse([43 * u, 5 * u, 57 * u, 19 * u], fill=255)
+    d.rounded_rectangle([14 * u, 28 * u, 86 * u, 86 * u], radius=16 * u, outline=255, width=w)
+    for x in (36, 64):
+        d.ellipse([(x - 8) * u, 48 * u, (x + 8) * u, 64 * u], fill=255)
+
+
 def save(out, name, draw):
     mask = Image.new("L", (SIDE * S, SIDE * S), 0)
     draw(ImageDraw.Draw(mask))
@@ -53,11 +64,20 @@ def save(out, name, draw):
     img.save(f"{out}/{name}.png")
 
 
+def save_mark(out, name, draw, side=27, s=8):
+    mask = Image.new("L", (side * s, side * s), 0)
+    draw(ImageDraw.Draw(mask), side * s / 100)
+    img = Image.new("RGBA", (side, side), (255, 255, 255, 0))
+    img.putalpha(mask.resize((side, side), Image.LANCZOS))
+    img.save(f"{out}/{name}.png")
+
+
 def main(out):
     save(out, "folder_action", folder)
     save(out, "up_action", lambda d: arrow(d, True))
     save(out, "down_action", lambda d: arrow(d, False))
     save(out, "reorder_action", bars)
+    save_mark(out, "bot", bot)
 
 
 if __name__ == "__main__":

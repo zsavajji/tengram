@@ -44,6 +44,7 @@ ChatRow::ChatRow(ListView *list)
     , m_scale(0)
     , m_compact(false)
     , m_reordering(false)
+    , m_botMark(false)
     , m_grip(0)
     , m_topics(list->property("topicList").toBool())
     , m_search(list->property("searchList").toBool())
@@ -302,7 +303,15 @@ void ChatRow::show(const QVariantMap &chat)
 
     m_name->setText(str("name"));
     const bool secret = m_chat.value("secret").toInt() > 0;
-    m_secret->setVisible(secret);
+    // The mark before the name: a secret chat's lock, or a robot's head for a bot's chat (never both: a secret chat is a person's).
+    const bool bot = !secret && flag("bot");
+    if (bot != m_botMark) {
+        m_botMark = bot;
+        m_secret->setImageSource(Card::url(bot ? "asset:///images/bot.png" : "asset:///images/lock.png"));
+    }
+    m_secret->setVisible(secret || bot);
+    if (bot)
+        m_secret->setFilterColor(quiet);
     if (secret) {
         const Color green = Card::color(Card::secretColor(m_list));
         m_secret->setFilterColor(green);

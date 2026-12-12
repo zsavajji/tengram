@@ -69,6 +69,7 @@ private:
     float m_scale; // the text scale the sizes below were last set for
     bool m_compact; // and the interface
     bool m_reordering; // the list is in its rearrange mode: the right end is left to the system's grip
+    bool m_botMark; // the mark before the name shows the robot's head, not the lock
     bb::cascades::Container *m_grip; // the separator at the grip's edge, made at the first row of the mode
     bool m_topics; // the list is a forum's topics (TopicModel): no long-press menu, the name bold while unread
     bool m_search; // the list is the search page's: no long-press menu
