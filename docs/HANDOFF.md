@@ -226,15 +226,16 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.2.0.248** (the user: "install", then "also bump to 1.2.0") was built from `2f91cbd` and installed on the Classic
-on 2026-12-12 (read back from its manifest). 1.1.0.247 ("install") was `3da1744`; 1.1.0.246 was `cd58500`.
+**1.2.0.249** (the user: "when done build and install") was built from `de7d9d7` and installed on the Classic on
+2026-12-12 (read back from its manifest). 1.2.0.248 ("install", "also bump to 1.2.0") was `2f91cbd`; 1.1.0.247 was
+`3da1744`.
 **Releases** (the user: "adopt for this app the same release on barinstaller pattern adopted for ../hyperberry"):
 `scripts/release.sh` and `scripts/barinstaller-publish.sh`, as HyperBerry's; run them only when the user asks for a
 version's tag (`--dry-run` also sends the package to the catalog). Notes in `docs/changelog/<version>.md`, kept out of
 git by `.git/info/exclude`; 1.2.0's is written. Not run yet: master is not pushed, and whether the catalog has
 com.zsavajji.tengram under the user's token is not known. 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
 `f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
-`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.2.0.248 have: it has everything else in the blocks
+`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.2.0.249 have: it has everything else in the blocks
 below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
@@ -511,6 +512,17 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   again when it is `ready` (`ui.log`: `<cmd> waits for the login`); `8b6e5f7`, a finished tile's picture is swapped
   in (`setTile`) without reading its row again. Not seen on a phone yet. If the grid still stutters on a chat's first
   page, the query is next (one statement for a turn's rows).
+- **Seen in 1.2.0.248 on the Classic (the user):** "i still get the 'unable to load arguments' error when entering a
+  topic"; "images don't ever sharpen in grid but that is fine" (as asked on 2026-12-12: only a picture that is on the
+  phone gets a sharp tile; the rest keep Telegram's inline thumbnail). The log: the held topics.list went again after
+  the sign-in and the engine answered `bad_chat` "no such forum", its chat table not filled yet. **In 1.2.0.249:**
+  `f840440`, topics.list asks TDLib for the chat (chat_lookup) and checks the table in the answer (goldens of drive14,
+  15 and 27 recorded: the lookup is the only new line; full harness 29 PASS + those 3 before recording);
+  `de7d9d7`, the translations (the user: "please also check all translations for the new parts before building"):
+  Qt 4.8's lupdate over the sources against each .ts found the search page untranslated in all ten languages since
+  2026-12-08 (SearchPage, ChatSearch) and CallVideoView's Unknown; all added. Every string new since 1.1.0 is
+  translated with the English's placeholders. To check the files again: lupdate app/src app/assets into a scratch
+  .ts in the NDK image and compare (context, source) pairs; `Card | SearchPage` is lupdate misreading Card::tr.
 - **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
   voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
