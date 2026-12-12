@@ -226,10 +226,10 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.244** (the user: "install") was built from `241997a` and installed on the Classic on 2026-12-12 (read back
-from its manifest). 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
+**1.1.0.245** (the user: "install") was built from `1e5d0f5` and installed on the Classic on 2026-12-12 (read back
+from its manifest). 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
 `f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
-`3373c5b`, without the ear fix of `f46ce4a` and without 1.1.0.244's three fixes: it has everything else in the blocks
+`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 and 1.1.0.245 have: it has everything else in the blocks
 below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
@@ -326,7 +326,7 @@ against the fake):
 - Engine: `shared.cpp` (the fake's side is `tests/harness/fake_shared.cpp`, the drive is drive28); `save_copy` in `data.cpp` (`media.get` with `save` saves every kind now: Downloads, Pictures >
   Tengram, Videos > Tengram). No test covers the copy: the folders are the phone's.
 - UI: `app/src/chat/SharedMedia` (the model, made in a page's `attachedObjects`), `SharedRows` (a message's links, pure,
-  tested); `SharedSection.qml` (what the three info pages embed; `compact` on the group's page is one line of tabs, since
+  tested); `SharedSection.qml` (what the three info pages embed; since 1.1.0.245 the group's page makes the rows in its own list; `compact` on the group's page was one line of tabs, since
   that page doesn't scroll), `SharedTabs.qml` (uses `FolderTab`), `SharedMediaPage.qml`, `SharedRow.qml`; the grid's cell
   is `AlbumTile`.
 - Changed for it in shared code: `MediaOpener` emits `failed(saving)` for its own request only and `ChatPage.qml` listens
@@ -467,6 +467,20 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   on it); `241997a`, the tab strips have the Passport's room on every phone (strip 8 du, 1 du around the row, pills
   at least 6 du high, 3.2 du at their sides, 1 du between), only the smaller words stay the Passport's. None seen on
   a phone yet.
+- **Seen in 1.1.0.244 on the Classic (the user):** the Folders page's recommended row "still not fitting the whole
+  row, please take a look at all items which do not fill the row"; the group's info, "why does the group show the
+  media like in the last screenshot? it should do the same as the profile screen, otherwise i have no space left for
+  group members"; "rows in the profile page for media, text is too small, it should follow the settings one"; "media
+  scrolling is superslow and images still continue to be refreshed". **In 1.1.0.245:** `4635d1c`, the three list
+  rows of 27 that had nothing taking the row's width (Folders' recommended row, Websites' row, a mention with a
+  username and no name); `89fabbf`, `MessageModel::reread()` leaves out rows older than the loaded oldest (the chat
+  under the shared media page read each row the page listed and asked a display-size picture for it: 176 `media.get`
+  in 40 s, a 9.5 s stall, each answer an event that redrew a tile); `1e5d0f5`, the group's info page is one list
+  (`part`: head, desc, label, media, then the members) with a StandardListItem for each media tab, `SharedSection`
+  has no compact strip (the group's page keeps one hidden for counts and `open`), and its rows on the contact's and
+  the channel's page are `SettingRow`s with `large` (TitleText, BodyText, 2 du). My reading of "the same as the
+  profile screen": rows and a page that scrolls as a whole; told to the user. Privacy's and the folder pages'
+  SettingRows are as they were; asked whether they should follow. None seen on a phone yet.
 - **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
   voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
