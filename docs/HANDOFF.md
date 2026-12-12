@@ -77,7 +77,7 @@ Host `bb10rootx` in `~/.ssh/config`, **USB only** (169.254.0.1), a root shell.
 - **The `headless-mem` addon** (`../rlimit-patch`) is installed in `/var/addons`; authman's
   `_sys_headless_xlarge` is patched to 128 MiB in memory since the 11:22 boot. Authman also still holds a
   harmless `hmem` prefix from a failed experiment, until the next reboot.
-- **Installed: Tengram 1.1.0.233** (read 2026-12-12; it was 0.1.0.14 when this section was written). The `headless-mem` addon is installed (by
+- **Installed: Tengram 1.1.0.237** on the Passport that was on USB (2026-12-12; it was 0.1.0.14 when this section was written). The `headless-mem` addon is installed (by
   the app, 0.1.0.7) and authman is patched since 13:40 (boot 13:34).
 
 ## 4. Build and install
@@ -222,10 +222,12 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-12): bots, chat folders, topic icons and shared media are written and wait for one package
+### Now (2026-12-12): bots, chat folders, topic icons and shared media are installed (1.1.0.237) and wait for the user's test round
 
-**State.** `master` is clean at `af611da` (plus this file's commit), nothing pushed. The phone has **1.1.0.233** (read from
-`/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF` on 2026-12-12). Not on any phone yet:
+**State.** `master` is clean, nothing pushed. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
+user: "install when done. so we can test all the open features"); the phone on USB was a **Passport** (SQW100-1, OS
+10.3.3.3216), which had 1.1.0.233. Read back from `/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF`. In it, and not yet
+seen by the user on a phone:
 
 | What | Commits | Where it is described |
 |---|---|---|
@@ -234,11 +236,12 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 | Forum topic icons (the user: the emoji in the tile's place, no disc; without one a round disc with the letter, square in Square mode) | the same two | `docs/protocol.md`, forum topics, "The icon" |
 | Shared media on the info pages (the user's answers: Media, Files, Links, Music, Voice; rows on the info page that open a page with tabs; a forum's page lists the whole group's) | `54dd218` engine, `af611da` UI | `docs/protocol.md` "`shared.list`, `shared.counts`" and `media.get`'s `save`, the block "Shared media" below |
 
-`build/tengram.bar` on disk is **1.1.0.236**, built before the folder commits and never installed. Don't install it.
+`build/tengram.bar` on disk is that **1.1.0.237**.
 
-**Next step: wait for the user's word.** "build" means `scripts/build-app.sh` (not through a pipe; check `$?` and that
-the new `Package-Version` is above 233). A build is not an install: ask before installing, with the numbered list below
-and the bots' list from `docs/next/bots-plan.md`. One package for the whole round.
+**Next step: the user's test round** (the numbered list below, 1 to 17, and the bots' list in `docs/next/bots-plan.md`,
+"Tests"). Each finding is a fix and a commit; the fixes wait for one package. "build" means `scripts/build-app.sh` (not
+through a pipe; check `$?` and that the new `Package-Version` is above 237). A build is not an install: ask before
+installing, unless the user has said to.
 
 **Checks that passed on the Mac at `af611da`, to run again after any change:** `tests/harness/run.sh` (32 drives; drive26 is
 folders, drive27 topic icons, drive28 shared media), `tests/ui/run.sh` (19; `foldertabs_test` and `sharedrows_test` are the
@@ -302,7 +305,7 @@ against the fake):
   rows into `messages` (as `chat.pins` does; the chat page shows only rows from its verified floor up, so old rows don't
   appear in the chat) and names their ids, and the UI reads those rows. The list is as fetched: a message that arrives while
   the page is open is not added.
-- Engine: `shared.cpp`; `save_copy` in `data.cpp` (`media.get` with `save` saves every kind now: Downloads, Pictures >
+- Engine: `shared.cpp` (the fake's side is `tests/harness/fake_shared.cpp`, the drive is drive28); `save_copy` in `data.cpp` (`media.get` with `save` saves every kind now: Downloads, Pictures >
   Tengram, Videos > Tengram). No test covers the copy: the folders are the phone's.
 - UI: `app/src/chat/SharedMedia` (the model, made in a page's `attachedObjects`), `SharedRows` (a message's links, pure,
   tested); `SharedSection.qml` (what the three info pages embed; `compact` on the group's page is one line of tabs, since
