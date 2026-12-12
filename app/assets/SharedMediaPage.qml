@@ -14,7 +14,14 @@ Page {
     property real videoRatio: 0.75
     property bool videoGif: false
     property bool busy: shared.loading
-    onChatChanged: load()
+    // The SharedSection that opened the page, to recount when it goes.
+    property variant origin
+    onChatChanged: {
+        load()
+        if (chat && chat.jid) {
+            shared.count(chat.jid)
+        }
+    }
     onTabChanged: load()
     // A page that did not fill the screen never scrolls to its end: the next one is asked for once the list has settled.
     onBusyChanged: {
@@ -39,6 +46,12 @@ Page {
     titleBar: PageBar {
         visibility: player.covered ? ChromeVisibility.Hidden : ChromeVisibility.Visible
         title: qsTranslate("SharedSection", "Shared media")
+    }
+    // main.qml calls it as the page is popped.
+    function leaving() {
+        if (origin) {
+            origin.recount()
+        }
     }
     // chat, not jid: a change handler can run before the bindings on the same property.
     function load() {
@@ -165,7 +178,7 @@ Page {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
             SharedTabs {
-                counts: page.counts
+                counts: shared.counts.media !== undefined ? shared.counts : page.counts
                 selected: page.tab
                 onPicked: page.tab = tab
             }

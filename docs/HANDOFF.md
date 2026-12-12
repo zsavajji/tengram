@@ -224,7 +224,8 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ### Now (2026-12-12): bots, chat folders, topic icons and shared media are installed (1.1.0.237) and wait for the user's test round
 
-**State.** `master` is clean, nothing pushed. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
+**State.** `master` is clean, nothing pushed; the live shared media list is committed after the package and waits for the
+next one. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
 user: "install when done. so we can test all the open features"); the phone on USB was a **Passport** (SQW100-1, OS
 10.3.3.3216), which had 1.1.0.233. Read back from `/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF`. In it, and not yet
 seen by the user on a phone:
@@ -303,8 +304,13 @@ against the fake):
 **Shared media** (2026-12-12, after the folders; nothing of it has run on a phone or against real TDLib).
 - How it works: the info page asks `shared.counts`; a tab's page asks `shared.list`, the engine writes the found messages'
   rows into `messages` (as `chat.pins` does; the chat page shows only rows from its verified floor up, so old rows don't
-  appear in the chat) and names their ids, and the UI reads those rows. The list is as fetched: a message that arrives while
-  the page is open is not added.
+  appear in the chat) and names their ids, and the UI reads those rows.
+- It is live (the user, 2026-12-12: "implement this"; **written after 1.1.0.237, so not in it**): a `msgs` event that names
+  a message newer than the list's newest makes `SharedMedia` ask the tab's first page again 400 ms later and merge it
+  (`SharedRows::withHead`); which tab a message belongs to stays Telegram's to say. A whole page of new ids with more
+  behind it reloads the tab. The counts are asked again after an insert, a delete, and by the info page when the shared
+  page is popped (`leaving()`); `SharedTabs` updates in place. Not live: a message that enters or leaves a tab by an edit
+  (a link added to an old text) shows only when the tab is opened again.
 - Engine: `shared.cpp` (the fake's side is `tests/harness/fake_shared.cpp`, the drive is drive28); `save_copy` in `data.cpp` (`media.get` with `save` saves every kind now: Downloads, Pictures >
   Tengram, Videos > Tengram). No test covers the copy: the folders are the phone's.
 - UI: `app/src/chat/SharedMedia` (the model, made in a page's `attachedObjects`), `SharedRows` (a message's links, pure,
@@ -324,6 +330,9 @@ against the fake):
   15. A long press: Save puts a photo in Pictures > Tengram, a video in Videos > Tengram, a file, a song and a voice note
       (`voice-YYYYMMDD-HHMMSS`) in Downloads, and the toast names the place; "Couldn't save this file" in a secret or
       protected chat; Copy link; Go to message opens the chat at the message, a forum at the message's topic.
+  15b. Live (needs the package after 1.1.0.237): with a tab open, send a photo to that chat from another device: it comes
+      at the top within a second and the tab's number goes up; delete it there: it goes and the number goes down; a text
+      sent to the chat changes nothing in the Media tab; back on the info page the numbers are the new ones.
   16. The trackpad: the tabs, a grid cell, a row, the long-press menu.
   17. The chat page still toasts once for its own failed download and once for a voice note that won't play.
 

@@ -16,14 +16,28 @@ Container {
     function fill() {
         var keys = ["media", "files", "links", "music", "voice"]
         var names = [qsTr("Media"), qsTr("Files"), qsTr("Links"), qsTr("Music"), qsTr("Voice")]
-        row.removeAll()
+        var wanted = []
         for (var i = 0; i < keys.length; i++) {
             var n = counts[keys[i]]
-            if (n === undefined || n == 0) {
-                continue
+            if (n !== undefined && n != 0) {
+                wanted.push({"id": i + 1, "key": keys[i], "name": names[i], "unread": n > 0 ? n : 0, "loud": false})
             }
+        }
+        // The same tabs in the same order only get their new counts: a rebuild would take the trackpad's focus at every change.
+        var same = row.count() == wanted.length
+        for (var k = 0; same && k < wanted.length; k++) {
+            same = row.at(k).info.key == wanted[k].key
+        }
+        if (same) {
+            for (var j = 0; j < wanted.length; j++) {
+                row.at(j).info = wanted[j]
+            }
+            return
+        }
+        row.removeAll()
+        for (var m = 0; m < wanted.length; m++) {
             var item = tabDef.createObject()
-            item.info = {"id": i + 1, "key": keys[i], "name": names[i], "unread": n > 0 ? n : 0, "loud": false}
+            item.info = wanted[m]
             row.add(item)
         }
     }

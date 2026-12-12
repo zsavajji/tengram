@@ -27,6 +27,11 @@ static QVariantMap withEnt(const QVariantList &a, const QVariantList &b = QVaria
     return extra;
 }
 
+static QStringList L(const char *spaced)
+{
+    return QString(spaced).split(' ', QString::SkipEmptyParts);
+}
+
 int main()
 {
     // An entity with an argument: the argument is the link, whatever the text says.
@@ -70,6 +75,13 @@ int main()
     assert(SharedRows::host("tg://resolve?domain=x") == "tg://resolve?domain=x");
     assert(SharedRows::host("mailto:me@x.org") == "mailto:me@x.org");
     assert(SharedRows::host("abc") == "abc");
+    // withHead: where a first page's new ids go.
+    assert(SharedRows::withHead(L(""), L("3 2 1")) == L("3 2 1"));
+    assert(SharedRows::withHead(L("5 4"), L("7 6 5 4")) == L("7 6 5 4"));
+    assert(SharedRows::withHead(L("9 7 5"), L("9 8 7")) == L("9 8 7 5"));
+    assert(SharedRows::withHead(L("9 7 5"), L("9 7 6")) == L("9 7 6 5"));
+    assert(SharedRows::withHead(L("9 7 5"), L("9 7")) == L("9 7 5"));
+    assert(SharedRows::withHead(L("9 7 5"), L("12 11")) == L("12 11 9 7 5"));
     puts("sharedrows_test: ok");
     return 0;
 }

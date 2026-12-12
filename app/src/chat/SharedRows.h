@@ -15,6 +15,10 @@ QStringList links(const QString &text, const QVariantMap &extra);
 // A web link's host without "www.", for a row with no title of its own: "github.com" for "https://www.github.com/x"; the link
 // itself for any other (tg:, mailto:) and when it has none.
 QString host(const QString &url);
+
+// The list's ids (in its order, newest first) with a first page's merged in: an id of the page that the list does not hold goes
+// right after the page's id before it, and to the top when it is the page's first; the ids the list holds keep their order.
+QStringList withHead(const QStringList &order, const QStringList &page);
 }
 
 #endif

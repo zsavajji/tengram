@@ -14,6 +14,7 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
+#include <QHash>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 
@@ -23,12 +24,16 @@ static const char *const kDb = "chats";
 SharedMedia::SharedMedia(QObject *parent)
     : QObject(parent)
     , m_model(new bb::cascades::ArrayDataModel(this))
+    , m_newest(0)
     , m_done(true)
     , m_failed(false)
     , m_wasEmpty(true)
     , m_region(bb::system::LocaleType::Region)
 {
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPreviews(QStringList)));
+    m_headTimer.setSingleShot(true);
+    m_headTimer.setInterval(400);
+    connect(&m_headTimer, SIGNAL(timeout()), this, SLOT(askHead()));
 }
 
 QObject *SharedMedia::link() const
@@ -49,10 +54,12 @@ void SharedMedia::setLink(QObject *link)
 
 void SharedMedia::count(const QString &chat)
 {
-    if (!m_counts.isEmpty()) {
+    // The same chat asked again keeps its counts until the new ones come: the tabs must not vanish for a moment.
+    if (chat != m_countChat && !m_counts.isEmpty()) {
         m_counts.clear();
         emit countsChanged();
     }
+    m_countChat = chat;
     if (!m_engine || chat.isEmpty())
         return;
     QVariantMap args;
@@ -80,6 +87,10 @@ void SharedMedia::open(const QString &chat, const QString &tab)
     m_next.clear();
     m_held.clear();
     m_asked.clear();
+    m_headId.clear();
+    m_fresh.clear();
+    m_headTimer.stop();
+    m_newest = 0;
     m_done = false;
     m_model->clear();
     checkEmpty();
@@ -112,10 +123,18 @@ void SharedMedia::onReplied(const QString &id, const QString &cmd, const QVarian
     if (id == m_countId) {
         m_countId.clear();
         const QVariantMap answer = result.toMap();
-        m_counts.clear();
+        QVariantMap counts;
         foreach (const QString &key, answer.keys())
-            m_counts[key] = answer.value(key).toInt();
-        emit countsChanged();
+            counts[key] = answer.value(key).toInt();
+        if (counts != m_counts) {
+            m_counts = counts;
+            emit countsChanged();
+        }
+        return;
+    }
+    if (id == m_headId) {
+        m_headId.clear();
+        mergeHead(result.toMap().value("ids").toStringList(), result.toMap().value("next").toString());
         return;
     }
     if (id != m_listId)
@@ -129,11 +148,14 @@ void SharedMedia::onReplied(const QString &id, const QString &cmd, const QVarian
         const QVariantList rows = items(rowId);
         if (rows.isEmpty())
             continue;
-        m_held.insert(rowId);
+        hold(rowId);
         page += rows;
     }
     if (!page.isEmpty())
         m_model->append(page);
+    m_fresh.subtract(m_held);
+    if (m_fresh.isEmpty())
+        m_headTimer.stop();
     m_next = answer.value("next").toString();
     m_done = m_next.isEmpty();
     emit loadingChanged();
@@ -157,8 +179,87 @@ void SharedMedia::onMsgs(const QString &chat, const QStringList &ids)
 {
     if (chat != m_chat)
         return;
+    foreach (const QString &id, ids) {
+        if (m_held.contains(id))
+            refresh(id);
+        else if (id.toLongLong() > m_newest)
+            m_fresh.insert(id);
+    }
+    if (!m_fresh.isEmpty())
+        m_headTimer.start();
+}
+
+void SharedMedia::hold(const QString &id)
+{
+    m_held.insert(id);
+    m_newest = qMax(m_newest, id.toLongLong());
+}
+
+void SharedMedia::recount()
+{
+    if (!m_countChat.isEmpty())
+        count(m_countChat);
+}
+
+// The first page again, quietly: no spinner, and a failure is dropped (the next new message asks again). Not while a page is on its
+// way: a first page's own reply judges the ids, and a later page's is waited for.
+void SharedMedia::askHead()
+{
+    if (m_fresh.isEmpty() || m_chat.isEmpty() || !m_engine)
+        return;
+    if (loading()) {
+        m_headTimer.start();
+        return;
+    }
+    QVariantMap args;
+    args["chat"] = m_chat;
+    args["tab"] = m_tab;
+    m_sent = m_fresh;
+    m_headId = m_engine->requestQuiet("shared.list", args);
+}
+
+// The page's new ids go among the held ones where withHead says; a whole page of new ones with more behind it means a gap, and the
+// list starts again from its first page.
+void SharedMedia::mergeHead(const QStringList &ids, const QString &next)
+{
+    m_fresh.subtract(m_sent); // every one of them was judged by this page: in the tab or not
+    m_fresh.subtract(m_held);
+    if (m_fresh.isEmpty())
+        m_headTimer.stop();
+    bool any = false;
     foreach (const QString &id, ids)
-        refresh(id);
+        any = any || m_held.contains(id);
+    if (!empty() && !any && !next.isEmpty()) {
+        open(m_chat, m_tab);
+        return;
+    }
+    // One pass over the model: its ids in order and how many items each has (a message of several links has several).
+    QStringList order;
+    QHash<QString, int> length;
+    for (int i = 0; i < m_model->size(); i++) {
+        const QString id = m_model->value(i).toMap().value("id").toString();
+        if (++length[id] == 1)
+            order << id;
+    }
+    int at = 0;
+    bool added = false;
+    foreach (const QString &id, SharedRows::withHead(order, ids)) {
+        if (length.contains(id)) {
+            at += length.value(id);
+            continue;
+        }
+        const QVariantList rows = items(id);
+        for (int k = 0; k < rows.size(); k++)
+            m_model->insert(at + k, rows.at(k));
+        if (!rows.isEmpty()) {
+            at += rows.size();
+            hold(id);
+            added = true;
+        }
+    }
+    checkEmpty();
+    if (added)
+        recount();
 }
 
 // ponytail: the batch carries no chat, so another chat's row with a held id is read again too (harmless: it reads our chat's row).
@@ -168,22 +269,12 @@ void SharedMedia::onPreviews(const QStringList &ids)
         refresh(id);
 }
 
-// ponytail: a linear scan for the id's run; fine for a few thousand items, index the ids if a chat's list ever grows past that.
 void SharedMedia::refresh(const QString &id)
 {
     if (!m_held.contains(id))
         return;
-    int first = -1, n = 0;
-    for (int i = 0; i < m_model->size(); i++) {
-        if (m_model->value(i).toMap().value("id").toString() == id) {
-            if (first < 0)
-                first = i;
-            n++;
-        } else if (first >= 0) {
-            break;
-        }
-    }
-    if (first < 0) {
+    int first, n;
+    if (!run(id, first, n)) {
         m_held.remove(id);
         return;
     }
@@ -198,9 +289,28 @@ void SharedMedia::refresh(const QString &id)
         m_model->removeAt(first);
     for (k = 0; k < now.size(); k++)
         m_model->insert(first + k, now.at(k));
-    if (now.isEmpty())
-        m_held.remove(id);
     checkEmpty();
+    if (now.isEmpty()) {
+        m_held.remove(id);
+        recount(); // a deleted message
+    }
+}
+
+// ponytail: a linear scan for the id's run; fine for a few thousand items, index the ids if a chat's list ever grows past that.
+bool SharedMedia::run(const QString &id, int &first, int &n) const
+{
+    first = -1;
+    n = 0;
+    for (int i = 0; i < m_model->size(); i++) {
+        if (m_model->value(i).toMap().value("id").toString() == id) {
+            if (first < 0)
+                first = i;
+            n++;
+        } else if (first >= 0) {
+            break;
+        }
+    }
+    return first >= 0;
 }
 
 static QString join(const QStringList &parts)

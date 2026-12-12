@@ -49,3 +49,17 @@ QString SharedRows::host(const QString &url)
         host = host.mid(4);
     return host.isEmpty() ? url : host;
 }
+
+QStringList SharedRows::withHead(const QStringList &order, const QStringList &page)
+{
+    QStringList out = order;
+    int at = 0;
+    foreach (const QString &id, page) {
+        const int i = out.indexOf(id);
+        if (i >= 0)
+            at = i + 1;
+        else
+            out.insert(at++, id);
+    }
+    return out;
+}

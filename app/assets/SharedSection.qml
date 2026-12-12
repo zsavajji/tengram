@@ -20,11 +20,18 @@ Container {
     function number(n) {
         return n > 0 ? String(n) : ""
     }
+    // The page above went: its tab may have gained or lost messages.
+    function recount() {
+        if (chat && chat.jid) {
+            shared.count(chat.jid)
+        }
+    }
     // chat last: its change loads the page.
     function open(tab) {
         var p = pageDef.createObject()
         p.counts = section.counts
         p.tab = tab
+        p.origin = section
         p.chat = section.chat
         nav.push(p)
     }

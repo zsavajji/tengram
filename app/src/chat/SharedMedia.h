@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QSet>
+#include <QTimer>
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
@@ -16,7 +17,7 @@ class EngineLink;
 
 // A chat's shared media (SharedMediaPage): the tabs' counts and one tab's messages, a page at a time, newest first. Made by QML
 // in the page's attachedObjects so no engine connection outlives the page.
-// ponytail: the list is as fetched; the engine sends no list of new messages, so reopen the tab to see newer ones.
+// It stays current: a msgs event naming a message newer than the list's newest asks the first page again, 400 ms later, and merges it.
 class SharedMedia : public QObject
 {
     Q_OBJECT
@@ -65,11 +66,17 @@ private slots:
     void onFailed(const QString &id, const QString &cmd, const QString &code);
     void onMsgs(const QString &chat, const QStringList &ids);
     void onPreviews(const QStringList &ids);
+    void askHead();
 
 private:
     void ask();
     void refresh(const QString &id);
     void checkEmpty();
+    void hold(const QString &id);
+    void recount();
+    void mergeHead(const QStringList &ids, const QString &next);
+    // The id's run of items in the model: where it starts and how many; false when it has none.
+    bool run(const QString &id, int &first, int &n) const;
     // The row's items: one for a message, one for each link of a message in the Links tab; none when chats.db has no row.
     QVariantList items(const QString &id);
 
@@ -81,6 +88,14 @@ private:
     QString m_next;
     QString m_listId;
     QString m_countId;
+    QString m_countChat;
+    // The first page asked again for new messages, and the ids it was asked for.
+    QString m_headId;
+    QSet<QString> m_sent;
+    // Ids a msgs event named that the list does not hold and that are newer than its newest.
+    QSet<QString> m_fresh;
+    qlonglong m_newest;
+    QTimer m_headTimer;
     QSet<QString> m_held;
     QSet<QString> m_asked;
     bool m_done;
