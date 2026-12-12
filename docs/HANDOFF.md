@@ -226,10 +226,10 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.246** (the user: "install") was built from `cd58500` and installed on the Classic on 2026-12-12 (read back
-from its manifest). 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
+**1.1.0.247** (the user: "install") was built from `3da1744` and installed on the Classic on 2026-12-12 (read back
+from its manifest). 1.1.0.246 ("install") was `cd58500`. 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
 `f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
-`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.1.0.246 have: it has everything else in the blocks
+`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.1.0.247 have: it has everything else in the blocks
 below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
@@ -488,6 +488,16 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   `cache/previews/ph-…-t240.jpg`) where it showed and made the 640 px preview, and a page's rows are read six a turn
   of the event loop (`SharedMedia::readSome`). `ui.log` says `shared: N rows of <tab> read in X ms`: read it if the
   grid still stutters. Not seen on a phone yet.
+- **Seen in 1.1.0.246 on the Classic (the user):** the group's info shows only after the media counts; the grid
+  "stutters still a bit on new page load, but is faster than before" (the log: 50 rows in 730 to 910 ms, about 90 ms
+  a turn of six, and a 6 s stall 7 s after the first page with nothing logged around it); "the Hub card needs 2 back
+  actions to go out, on first back you go back to a black screen". **In 1.1.0.247:** `7a8b5ec`, the group page's
+  hidden SharedSection gets the chat once the info is here; `e3620bb`, ChatPage's pane back button (the Classic's
+  Back key) calls `nav.backFrom(page)`, not `nav.pop()`, which emptied the card's pane (HyperBerry has the same
+  gap; a forum's TopicsPage as the card's first page has no pane back button either, not seen); `3da1744`, a page's
+  read yields after 12 ms, and `ui.log` has `shared: N rows of <tab> in T turns: rows X ms (query, json, files,
+  fill, tile), into the list Y ms` and `shared: N of M tiles redrawn in X ms` (over 30 ms): read those to find where
+  a row's 16 ms go and whether the 6 s stall is the tiles' redraw. `SharedMediaItems.cpp` holds the rows' reader.
 - **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
   voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
