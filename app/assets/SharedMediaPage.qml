@@ -115,8 +115,7 @@ Page {
         var row = page.chat
         var id = item.id
         var topic = row.forum ? {"topic": item.topic, "name": shared.topicName(row.jid, item.topic)} : null
-        pane.backToList() // this page goes too: nothing of it is used below
-        var opened = pane.at(0).openChat(row)
+        var opened = pane.openRow(row) // over the list: this page goes too, nothing of it is used below
         if (topic) {
             opened.openTopic(topic)
             opened = pane.at(pane.count() - 1)
