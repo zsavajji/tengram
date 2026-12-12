@@ -542,6 +542,11 @@
         <source>Wants to turn on video</source>
         <translation type="obsolete">Quiere activar el video</translation>
     </message>
+    <message>
+        <location filename="../assets/CallVideoView.qml" line="62"/>
+        <source>Unknown</source>
+        <translation>Desconocido</translation>
+    </message>
 </context>
 <context>
     <name>CallsModel</name>
@@ -1182,6 +1187,60 @@
     <message>
         <source>Folders…</source>
         <translation>Carpetas…</translation>
+    </message>
+</context>
+<context>
+    <name>ChatSearch</name>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="177"/>
+        <source>bot</source>
+        <translation>bot</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/chatlist/ChatSearch.cpp" line="178"/>
+        <source>%n subscribers</source>
+        <translation>
+            <numerusform>%n seguidor</numerusform>
+            <numerusform>%n seguidores</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/chatlist/ChatSearch.cpp" line="178"/>
+        <source>%n members</source>
+        <translation>
+            <numerusform>%n miembro</numerusform>
+            <numerusform>%n miembros</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="241"/>
+        <source>Messages</source>
+        <translation>Mensajes</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="292"/>
+        <source>Recent</source>
+        <translation>Recientes</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Channels</source>
+        <translation>Canales</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Apps</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Chats</source>
+        <translation>Chats</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="296"/>
+        <source>Global search</source>
+        <translation>Búsqueda global</translation>
     </message>
 </context>
 <context>
@@ -4460,6 +4519,49 @@
         <location filename="../assets/SearchBar.qml" line="75"/>
         <source>Search in chat</source>
         <translation>Buscar en el chat</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="19"/>
+        <source>This chat can&apos;t be opened from here</source>
+        <translation>Este chat no se puede abrir desde aquí</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="38"/>
+        <source>Chats</source>
+        <translation>Chats</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="39"/>
+        <source>Channels</source>
+        <translation>Canales</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="40"/>
+        <source>Apps</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="92"/>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="223"/>
+        <source>Searching…</source>
+        <translation>Buscando…</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="232"/>
+        <source>No results</source>
+        <translation>Sin resultados</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/SearchHeader.cpp" line="46"/>
+        <source>Clear all</source>
+        <translation>Borrar todo</translation>
     </message>
 </context>
 <context>

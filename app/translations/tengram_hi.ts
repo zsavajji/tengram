@@ -542,6 +542,11 @@
         <source>Wants to turn on video</source>
         <translation type="obsolete">वीडियो चालू करना चाहते हैं</translation>
     </message>
+    <message>
+        <location filename="../assets/CallVideoView.qml" line="62"/>
+        <source>Unknown</source>
+        <translation>अज्ञात</translation>
+    </message>
 </context>
 <context>
     <name>CallsModel</name>
@@ -1182,6 +1187,60 @@
     <message>
         <source>Folders…</source>
         <translation>फ़ोल्डर…</translation>
+    </message>
+</context>
+<context>
+    <name>ChatSearch</name>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="177"/>
+        <source>bot</source>
+        <translation>बॉट</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/chatlist/ChatSearch.cpp" line="178"/>
+        <source>%n subscribers</source>
+        <translation>
+            <numerusform>%n फ़ॉलोअर</numerusform>
+            <numerusform>%n फ़ॉलोअर</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/chatlist/ChatSearch.cpp" line="178"/>
+        <source>%n members</source>
+        <translation>
+            <numerusform>%n सदस्य</numerusform>
+            <numerusform>%n सदस्य</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="241"/>
+        <source>Messages</source>
+        <translation>संदेश</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="292"/>
+        <source>Recent</source>
+        <translation>हाल के</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Channels</source>
+        <translation>चैनल</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Apps</source>
+        <translation>ऐप्स</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Chats</source>
+        <translation>चैट</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="296"/>
+        <source>Global search</source>
+        <translation>वैश्विक खोज</translation>
     </message>
 </context>
 <context>
@@ -4460,6 +4519,49 @@
         <location filename="../assets/SearchBar.qml" line="75"/>
         <source>Search in chat</source>
         <translation>चैट में खोजें</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="19"/>
+        <source>This chat can&apos;t be opened from here</source>
+        <translation>यह चैट यहाँ से नहीं खोली जा सकती</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="38"/>
+        <source>Chats</source>
+        <translation>चैट</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="39"/>
+        <source>Channels</source>
+        <translation>चैनल</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="40"/>
+        <source>Apps</source>
+        <translation>ऐप्स</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="92"/>
+        <source>Search</source>
+        <translation>खोजें</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="223"/>
+        <source>Searching…</source>
+        <translation>खोज रहे हैं…</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="232"/>
+        <source>No results</source>
+        <translation>कोई परिणाम नहीं</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/SearchHeader.cpp" line="46"/>
+        <source>Clear all</source>
+        <translation>सभी हटाएँ</translation>
     </message>
 </context>
 <context>

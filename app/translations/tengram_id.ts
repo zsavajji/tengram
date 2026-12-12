@@ -542,6 +542,11 @@
         <source>Wants to turn on video</source>
         <translation type="obsolete">Ingin mengaktifkan video</translation>
     </message>
+    <message>
+        <location filename="../assets/CallVideoView.qml" line="62"/>
+        <source>Unknown</source>
+        <translation>Tidak dikenal</translation>
+    </message>
 </context>
 <context>
     <name>CallsModel</name>
@@ -1181,6 +1186,58 @@
     <message>
         <source>Folders…</source>
         <translation>Folder…</translation>
+    </message>
+</context>
+<context>
+    <name>ChatSearch</name>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="177"/>
+        <source>bot</source>
+        <translation>bot</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/chatlist/ChatSearch.cpp" line="178"/>
+        <source>%n subscribers</source>
+        <translation>
+            <numerusform>%n pengikut</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/chatlist/ChatSearch.cpp" line="178"/>
+        <source>%n members</source>
+        <translation>
+            <numerusform>%n anggota</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="241"/>
+        <source>Messages</source>
+        <translation>Pesan</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="292"/>
+        <source>Recent</source>
+        <translation>Terbaru</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Channels</source>
+        <translation>Saluran</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Apps</source>
+        <translation>Aplikasi</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="294"/>
+        <source>Chats</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/ChatSearch.cpp" line="296"/>
+        <source>Global search</source>
+        <translation>Pencarian global</translation>
     </message>
 </context>
 <context>
@@ -4451,6 +4508,49 @@
         <location filename="../assets/SearchBar.qml" line="75"/>
         <source>Search in chat</source>
         <translation>Cari di chat</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="19"/>
+        <source>This chat can&apos;t be opened from here</source>
+        <translation>Chat ini tidak dapat dibuka dari sini</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="38"/>
+        <source>Chats</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="39"/>
+        <source>Channels</source>
+        <translation>Saluran</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="40"/>
+        <source>Apps</source>
+        <translation>Aplikasi</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="92"/>
+        <source>Search</source>
+        <translation>Cari</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="223"/>
+        <source>Searching…</source>
+        <translation>Mencari…</translation>
+    </message>
+    <message>
+        <location filename="../assets/SearchPage.qml" line="232"/>
+        <source>No results</source>
+        <translation>Tidak ada hasil</translation>
+    </message>
+    <message>
+        <location filename="../src/chatlist/SearchHeader.cpp" line="46"/>
+        <source>Clear all</source>
+        <translation>Hapus semua</translation>
     </message>
 </context>
 <context>
