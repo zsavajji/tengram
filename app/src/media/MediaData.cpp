@@ -1,6 +1,7 @@
 #include "media/MediaData.h"
 #include "media/PreviewMaker.h"
 #include "media/Sticker.h"
+#include "core/CardStyle.h"
 #include "core/sizes.h"
 
 #include <bb/cascades/Image>
@@ -23,11 +24,15 @@ QString MediaData::clock(int seconds)
 // worker.
 // ponytail: two photos at a time, newest row first; no priority for rows on screen.
 static const int PreviewSide = 640;
+static QString previewFile(const QString &path, const QString &suffix)
+{
+    return QDir::homePath() + "/cache/previews/ph-"
+           + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Md5).toHex().left(16)) + suffix;
+}
+
 static QString preview(const QString &id, const QString &path, const char *suffix, int &width, int &height)
 {
-    const QString file = QDir::homePath() + "/cache/previews/ph-"
-                         + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Md5).toHex().left(16))
-                         + suffix;
+    const QString file = previewFile(path, suffix);
     const bool have = QFile::exists(file);
     if (width <= 0 || height <= 0) {
         const QSize size = QImageReader(path).size();
@@ -41,19 +46,44 @@ static QString preview(const QString &id, const QString &path, const char *suffi
 }
 
 // Null when unreadable. Only QImageReader is touched: PreviewMaker's worker calls it.
-QImage MediaData::previewImage(const QString &path)
+static QImage scaled(const QString &path, int side)
 {
     QImageReader reader(path);
     QSize to = reader.size();
     if (!to.isValid())
         return QImage();
     // The short side sets the sharpness; a panorama's long side is capped to bound the decoded size.
-    if (qMin(to.width(), to.height()) > PreviewSide)
-        to.scale(PreviewSide, PreviewSide, Qt::KeepAspectRatioByExpanding);
-    if (qMax(to.width(), to.height()) > 2 * PreviewSide)
-        to.scale(2 * PreviewSide, 2 * PreviewSide, Qt::KeepAspectRatio);
+    if (qMin(to.width(), to.height()) > side)
+        to.scale(side, side, Qt::KeepAspectRatioByExpanding);
+    if (qMax(to.width(), to.height()) > 2 * side)
+        to.scale(2 * side, 2 * side, Qt::KeepAspectRatio);
     reader.setScaledSize(to);
     return reader.read();
+}
+
+QImage MediaData::previewImage(const QString &path)
+{
+    return scaled(path, PreviewSide);
+}
+
+// A 640 px preview in each tile was a decode and 2 MB of texture a tile, fifty a page: the grid stuttered on the Classic.
+static int tileSide()
+{
+    return Card::screen() >= 1440 ? 360 : 240;
+}
+
+QImage MediaData::tileImage(const QString &path)
+{
+    return scaled(path, tileSide());
+}
+
+QString MediaData::tile(const QString &id, const QString &source)
+{
+    const QString file = previewFile(source, QString("-t%1.jpg").arg(tileSide()));
+    if (QFile::exists(file))
+        return file;
+    PreviewMaker::instance()->want(id, PreviewMaker::TilePicture, source, file);
+    return QString();
 }
 
 // Down to 12 px and up again; empty when unreadable.

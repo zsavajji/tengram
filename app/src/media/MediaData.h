@@ -16,6 +16,12 @@ QString kindName(int kind);
 // Short side at most 640 px, long at most 1280; null when unreadable. Worker-thread safe.
 QImage previewImage(const QString &path);
 
+// A grid's small copy of a picture file (the shared media page's tiles): short side a tile's, a third of 720 px or a quarter of
+// the Passport's 1440. tile() is the cached file in cache/previews/, "" until PreviewMaker has made it for row `id` (it says
+// ready then); tileImage() makes it on the worker.
+QString tile(const QString &id, const QString &source);
+QImage tileImage(const QString &path);
+
 // Sets the media keys from the row's columns (kind is messages.kind, 0 deleted); returns whether it is media.
 // media: "photo", "video", "doc", "sticker", "audio", "location", "contact" or "" (always set); thumb, hasThumb, ratio,
 // mediaState, path, tgs, sizeText, durationText, fileName only for media; blur for a spoiler.

@@ -272,6 +272,8 @@ void MessageModel::reread(const QStringList &ids)
         }
         want = ours;
     }
+    if (want.isEmpty())
+        return;
     QList<Msg> fresh;
     for (int from = 0; from < want.size(); from += 500) {
         const QStringList part = want.mid(from, 500);

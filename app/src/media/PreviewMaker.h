@@ -9,13 +9,13 @@
 #include <QStringList>
 #include <QTimer>
 
-// Makes the picture files the rows show, off the UI thread: photo previews, sticker PNGs and the round copy of a sender's
-// picture (ready() names it "round:<path>"). One per app, UI thread only.
+// Makes the picture files the rows show, off the UI thread: photo previews, a grid's tiles, sticker PNGs and the round copy of a
+// sender's picture (ready() names it "round:<path>"). One per app, UI thread only.
 class PreviewMaker : public QObject
 {
     Q_OBJECT
 public:
-    enum Job { PhotoPreview, StickerPicture, RoundPicture };
+    enum Job { PhotoPreview, StickerPicture, RoundPicture, TilePicture };
 
     static PreviewMaker *instance();
 

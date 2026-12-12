@@ -33,13 +33,15 @@ static QString make(int job, const QString &source, const QString &target)
     // A sticker's still made before (an inline result's, asked without a look at the disk): nothing to do.
     if (job == PreviewMaker::StickerPicture && QFile::exists(to))
         return to;
+    const bool jpeg = job == PreviewMaker::PhotoPreview || job == PreviewMaker::TilePicture;
     const QImage image = job == PreviewMaker::PhotoPreview   ? MediaData::previewImage(source)
+                         : job == PreviewMaker::TilePicture  ? MediaData::tileImage(source)
                          : job == PreviewMaker::RoundPicture ? roundImage(source, 160)
                                                              : Sticker::still(source, Sticker::kStickerPx);
     if (image.isNull() || !QDir().mkpath(QFileInfo(to).path()))
         return QString::fromLatin1("!");
     const QString part = to + ".part";
-    const bool saved = job == PreviewMaker::PhotoPreview ? image.save(part, "JPEG", 80) : image.save(part, "PNG");
+    const bool saved = jpeg ? image.save(part, "JPEG", 80) : image.save(part, "PNG");
     if (!saved || !QFile::rename(part, to)) {
         QFile::remove(part);
         return QString::fromLatin1("!");

@@ -12,10 +12,13 @@
 #include <bb/system/Clipboard>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QHash>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QTimer>
+#include <QUrl>
 
 // MessageModel's read-only connection.
 static const char *const kDb = "chats";
@@ -23,6 +26,9 @@ static const char *const kDb = "chats";
 SharedMedia::SharedMedia(QObject *parent)
     : QObject(parent)
     , m_model(new bb::cascades::ArrayDataModel(this))
+    , m_reading(false)
+    , m_readMs(0)
+    , m_readRows(0)
     , m_newest(0)
     , m_done(true)
     , m_failed(false)
@@ -84,6 +90,8 @@ void SharedMedia::open(const QString &chat, const QString &tab)
     m_chat = chat;
     m_tab = tab;
     m_next.clear();
+    m_toRead.clear();
+    m_reading = false;
     m_held.clear();
     m_headId.clear();
     m_fresh.clear();
@@ -139,8 +147,25 @@ void SharedMedia::onReplied(const QString &id, const QString &cmd, const QVarian
         return;
     m_listId.clear();
     const QVariantMap answer = result.toMap();
+    m_toRead = answer.value("ids").toStringList();
+    m_readNext = answer.value("next").toString();
+    m_reading = true;
+    m_readMs = 0;
+    m_readRows = 0;
+    readSome();
+}
+
+// A page's rows a few at a time, the event loop in between: fifty read at once held the UI thread (a 1.4 s stall in the Classic's
+// log when the first page came), and the list could not scroll meanwhile. loading() stays true until the last.
+void SharedMedia::readSome()
+{
+    if (!m_reading)
+        return; // a turn queued before open() changed the tab
+    QElapsedTimer took;
+    took.start();
     QVariantList page;
-    foreach (const QString &rowId, answer.value("ids").toStringList()) {
+    for (int n = 0; n < 6 && !m_toRead.isEmpty(); n++) {
+        const QString rowId = m_toRead.takeFirst();
         if (m_held.contains(rowId))
             continue;
         const QVariantList rows = items(rowId);
@@ -151,10 +176,18 @@ void SharedMedia::onReplied(const QString &id, const QString &cmd, const QVarian
     }
     if (!page.isEmpty())
         m_model->append(page);
+    m_readMs += took.elapsed();
+    m_readRows += page.size();
+    if (!m_toRead.isEmpty()) {
+        QTimer::singleShot(0, this, SLOT(readSome()));
+        return;
+    }
+    m_reading = false;
+    qDebug("shared: %d rows of %s read in %lld ms", m_readRows, qPrintable(m_tab), m_readMs);
     m_fresh.subtract(m_held);
     if (m_fresh.isEmpty())
         m_headTimer.stop();
-    m_next = answer.value("next").toString();
+    m_next = m_readNext;
     m_done = m_next.isEmpty();
     emit loadingChanged();
     checkEmpty();
@@ -349,13 +382,25 @@ QVariantList SharedMedia::items(const QString &id)
     if (!previewPath.isEmpty() && !QFile::exists(previewPath))
         previewPath.clear();
     // Nothing is fetched for the grid (the user, 2026-12-12: asking a display-size picture for every tile made it slow to scroll): a
-    // tile shows the picture that is already here, else Telegram's tiny inline thumbnail until a tap fetches the file.
+    // tile shows a small copy of the picture that is already here (MediaData::tile, made once on a worker), else Telegram's tiny
+    // inline thumbnail until a tap fetches the file. fill() gets no file for the grid: it would show and make the 640 px preview.
+    const bool grid = m_tab == "media";
+    const bool spoiler = extra.value("spoiler").toBool();
 
     QVariantMap item;
     const QLocale locale = m_region.locale();
     const bool filled = MediaData::fill(item, id, kind, text, q.value(8).toByteArray(), q.value(9).toInt(), q.value(10).toInt(),
-                                        q.value(11).toLongLong(), duration, mediaState, path, previewPath, locale,
-                                        extra.value("spoiler").toBool());
+                                        q.value(11).toLongLong(), duration, mediaState, grid ? QString() : path,
+                                        grid ? QString() : previewPath, locale, spoiler);
+    if (filled && grid) {
+        item["path"] = path;
+        const QString source = kind == 1 && mediaState == 2 && !path.isEmpty() ? path : previewPath;
+        const QString small = source.isEmpty() || spoiler ? QString() : MediaData::tile(id, source);
+        if (!small.isEmpty()) {
+            item["thumb"] = QVariant::fromValue(bb::cascades::Image(QUrl::fromLocalFile(small)));
+            item["hasThumb"] = true;
+        }
+    }
     if (!filled) {
         item["thumb"] = QVariant::fromValue(bb::cascades::Image());
         item["hasThumb"] = false;

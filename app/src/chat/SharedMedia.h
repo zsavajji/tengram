@@ -39,7 +39,7 @@ public:
     void setLink(QObject *link);
     bb::cascades::DataModel *model() const { return m_model; }
     QVariantMap counts() const { return m_counts; }
-    bool loading() const { return !m_listId.isEmpty(); }
+    bool loading() const { return !m_listId.isEmpty() || m_reading; }
     bool failed() const { return m_failed; }
     bool empty() const { return m_model->size() == 0; }
 
@@ -67,6 +67,7 @@ private slots:
     void onMsgs(const QString &chat, const QStringList &ids);
     void onPreviews(const QStringList &ids);
     void askHead();
+    void readSome();
 
 private:
     void ask();
@@ -87,6 +88,12 @@ private:
     QString m_tab;
     QString m_next;
     QString m_listId;
+    // A page that came: its ids still to read, a few a turn of the event loop, and where the page after it starts.
+    QStringList m_toRead;
+    QString m_readNext;
+    bool m_reading;
+    qint64 m_readMs;
+    int m_readRows;
     QString m_countId;
     QString m_countChat;
     // The first page asked again for new messages, and the ids it was asked for.
