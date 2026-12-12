@@ -15,6 +15,8 @@ Proximity::Proximity(QObject *parent)
     : QObject(parent)
     , m_users(0)
     , m_near(false)
+    , m_sensorNear(false)
+    , m_guardNear(false)
     , m_ear(0)
 {
 }
@@ -49,6 +51,10 @@ void Proximity::acquire(QObject *holder)
     subscribe(sensor_get_domain());
     if (sensor_request_events(SENSOR_TYPE_PROXIMITY) != BPS_SUCCESS)
         qWarning("proximity: sensor refused, errno %d", errno);
+    // The Screen Input Guard switches the screen off at the ear, and a sensor stops for an app that is not active: on the
+    // Passport the reading never came while the guard was on (1.1.0.241: the system saw "close", the note stayed on the speaker).
+    if (sensor_set_background(SENSOR_TYPE_PROXIMITY, true) != BPS_SUCCESS)
+        qWarning("proximity: no readings in the background, errno %d", errno);
 }
 
 void Proximity::release(QObject *holder)
@@ -72,10 +78,11 @@ void Proximity::drop()
     sensor_stop_events(SENSOR_TYPE_PROXIMITY);
     unsubscribe(sensor_get_domain());
     keepAwake(false);
-    setNear(false);
+    m_sensorNear = false;
+    setNear(m_guardNear);
 }
 
-// The first holder turns the guard on, the last off. Its status events are only logged: `near` stays the sensor's.
+// The first holder turns the guard on, the last off. Its status counts as near too (event()).
 void Proximity::guard(QObject *holder, bool on)
 {
     if (!holder || on == m_guards.contains(holder))
@@ -104,6 +111,8 @@ void Proximity::guardGone(QObject *holder)
     screen_input_guard_disable();
     screen_input_guard_stop_events(0);
     unsubscribe(screen_input_guard_get_domain());
+    m_guardNear = false;
+    setNear(m_sensorNear);
 }
 
 unsigned int Proximity::earHandle()
@@ -120,22 +129,31 @@ unsigned int Proximity::earHandle()
             audio_manager_free_handle(h);
         return 0;
     }
+    qDebug("proximity: ear handle %u", h);
     return m_ear = h;
 }
 
 void Proximity::event(bps_event_t *event)
 {
+    // Near is the sensor's reading or the guard's own word, whichever says so: the guard is the system's judgment of a face at
+    // the screen, and it came on the Passport when the reading did not.
     if (bps_event_get_domain(event) == screen_input_guard_get_domain()) {
-        if (bps_event_get_code(event) == SCREEN_INPUT_GUARD_EVENT_STATUS)
-            qDebug("proximity: screen guard %s",
-                   screen_input_guard_event_get_status(event) == SCREEN_INPUT_GUARD_STATUS_ACTIVATED ? "on: the screen is off"
-                                                                                                   : "off");
+        if (bps_event_get_code(event) == SCREEN_INPUT_GUARD_EVENT_STATUS) {
+            m_guardNear = screen_input_guard_event_get_status(event) == SCREEN_INPUT_GUARD_STATUS_ACTIVATED;
+            qDebug("proximity: screen guard %s", m_guardNear ? "on: the screen is off" : "off");
+            setNear(m_sensorNear || m_guardNear);
+        }
         return;
     }
     if (bps_event_get_domain(event) != sensor_get_domain()
         || bps_event_get_code(event) != SENSOR_PROXIMITY_READING)
         return;
-    setNear(sensor_event_get_proximity(event) < 0.5f);
+    const float reading = sensor_event_get_proximity(event);
+    const bool close = reading < 0.5f;
+    if (close != m_sensorNear)
+        qDebug("proximity: the sensor reads %.2f, %s", reading, close ? "close" : "far");
+    m_sensorNear = close;
+    setNear(m_sensorNear || m_guardNear);
 }
 
 void Proximity::setNear(bool on)

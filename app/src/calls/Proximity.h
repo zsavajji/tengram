@@ -46,7 +46,9 @@ private:
     int m_users;
     QSet<QObject *> m_holders;
     QSet<QObject *> m_guards;
-    bool m_near;
+    bool m_near; // the sensor reads close, or the Screen Input Guard says a face is at the screen
+    bool m_sensorNear;
+    bool m_guardNear;
     unsigned int m_ear;
 };
 

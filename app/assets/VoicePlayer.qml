@@ -34,7 +34,10 @@ MediaPlayer {
     // Screen Input Guard switches the display and touchscreen off at the ear; the page's black cover stops only touches inside the page.
     property bool guarded: watching && settings.earSensor
     onGuardedChanged: proximity.guard(player, guarded)
-    onAtEarChanged: audioManagerHandle = atEar ? proximity.earHandle() : 0
+    onAtEarChanged: {
+        audioManagerHandle = atEar ? proximity.earHandle() : 0
+        console.log("voice: at the ear " + atEar + ", audio handle " + audioManagerHandle)
+    }
     // Anything but a failed download, which the bubble shows as retry.
     signal failed
     signal offline
