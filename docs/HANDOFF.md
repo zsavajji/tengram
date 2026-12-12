@@ -226,10 +226,15 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.247** (the user: "install") was built from `3da1744` and installed on the Classic on 2026-12-12 (read back
-from its manifest). 1.1.0.246 ("install") was `cd58500`. 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
+**1.2.0.248** (the user: "install", then "also bump to 1.2.0") was built from `2f91cbd` and installed on the Classic
+on 2026-12-12 (read back from its manifest). 1.1.0.247 ("install") was `3da1744`; 1.1.0.246 was `cd58500`.
+**Releases** (the user: "adopt for this app the same release on barinstaller pattern adopted for ../hyperberry"):
+`scripts/release.sh` and `scripts/barinstaller-publish.sh`, as HyperBerry's; run them only when the user asks for a
+version's tag (`--dry-run` also sends the package to the catalog). Notes in `docs/changelog/<version>.md`, kept out of
+git by `.git/info/exclude`; 1.2.0's is written. Not run yet: master is not pushed, and whether the catalog has
+com.zsavajji.tengram under the user's token is not known. 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
 `f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
-`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.1.0.247 have: it has everything else in the blocks
+`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.2.0.248 have: it has everything else in the blocks
 below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
@@ -498,6 +503,14 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   read yields after 12 ms, and `ui.log` has `shared: N rows of <tab> in T turns: rows X ms (query, json, files,
   fill, tile), into the list Y ms` and `shared: N of M tiles redrawn in X ms` (over 30 ms): read those to find where
   a row's 16 ms go and whether the 6 s stall is the tiles' redraw. `SharedMediaItems.cpp` holds the rows' reader.
+- **Seen in 1.1.0.247 on the Classic (the user):** "unable to load arguments" opening a forum (Italian
+  "Impossibile caricare gli argomenti", Couldn't load the topics): opened 2 s after a start, topics.list answered
+  `unlinked` while TDLib was still signing in, and never asked again; "stuttering is mostly gone" (the new lines:
+  the list's part 2 to 5 ms, a first page 885 ms of rows, 451 of them the query; tiles redrawn at 40 ms a batch).
+  **In 1.2.0.248:** `0f880af`, EngineLink holds a request answered `unlinked` while the link is `linking` and sends it
+  again when it is `ready` (`ui.log`: `<cmd> waits for the login`); `8b6e5f7`, a finished tile's picture is swapped
+  in (`setTile`) without reading its row again. Not seen on a phone yet. If the grid still stutters on a chat's first
+  page, the query is next (one statement for a turn's rows).
 - **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
   voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
