@@ -9,11 +9,10 @@ TapArea {
     property bool pressed: false
     property int bodySize: nav.bodySize
     property int smallSize: nav.smallSize
-    // The Passport (1440 px): a larger button around the words, to tap (the pill was only as tall as its line of text), and room
-    // between the tabs. The strips are 8 du there with 1 du above and under the row.
-    property bool big: screenWidth >= 1440
-    leftMargin: ui.du(big ? 1 : 0)
-    minHeight: ui.du(big ? 6 * settings.textScale : 0)
+    // A button around the words, to tap (the pill was only as tall as its line of text), and room between the tabs. The strips are
+    // 8 du with 1 du above and under the row.
+    leftMargin: ui.du(1)
+    minHeight: ui.du(6 * settings.textScale)
     verticalAlignment: VerticalAlignment.Fill
     layout: DockLayout {}
     focusPolicy: FocusPolicy.KeyAndTouch
@@ -29,8 +28,8 @@ TapArea {
     }
     Container {
         verticalAlignment: VerticalAlignment.Center
-        leftPadding: ui.du(tab.big ? 3.2 : 1.6)
-        rightPadding: ui.du(tab.big ? 3.2 : 1.6)
+        leftPadding: ui.du(3.2)
+        rightPadding: ui.du(3.2)
         layout: StackLayout {
             orientation: LayoutOrientation.LeftToRight
         }

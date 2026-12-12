@@ -8,10 +8,11 @@ Container {
     property variant counts: ({})
     property string selected: ""
     signal picked(string tab)
-    // On the Passport (1440 px) more room around the tabs and inside them, to tap, with the words a little smaller (the user: larger words were "way too big").
+    // Room around the tabs and inside them, to tap: the strip is 8 du with 1 du above and under the row (the user, on the Passport and
+    // then on the Classic: "the pills are too small here, add more padding"). On the Passport (1440 px) the words are a little smaller.
     property bool big: screenWidth >= 1440
     horizontalAlignment: HorizontalAlignment.Fill
-    preferredHeight: ui.du((big ? 8 : 6.5) * settings.textScale)
+    preferredHeight: ui.du(8 * settings.textScale)
     background: Color.create(nav.headerColor)
     onCountsChanged: fill()
     onCreationCompleted: fill()
@@ -50,10 +51,10 @@ Container {
         Container {
             id: row
             verticalAlignment: VerticalAlignment.Fill
-            leftPadding: ui.du(strip.big ? 1 : 0.5)
-            rightPadding: ui.du(strip.big ? 1 : 0.5)
-            topPadding: ui.du(strip.big ? 1 : 0.4)
-            bottomPadding: ui.du(strip.big ? 1 : 0.4)
+            leftPadding: ui.du(1)
+            rightPadding: ui.du(1)
+            topPadding: ui.du(1)
+            bottomPadding: ui.du(1)
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
