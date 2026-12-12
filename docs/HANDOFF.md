@@ -226,10 +226,11 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.243** (the user: "install on classic, so i can also test the new layout on the smaller display") was built
-from `f46ce4a` and installed on the Classic on 2026-12-12 (read back from its manifest; it had 1.1.0.234): the first
-package on the Classic with this session's work. The Passport has **1.1.0.242** (the user: "install"), built from
-`3373c5b`, without the ear fix of `f46ce4a`: it has everything else in the blocks below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
+**1.1.0.244** (the user: "install") was built from `241997a` and installed on the Classic on 2026-12-12 (read back
+from its manifest). 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
+`f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
+`3373c5b`, without the ear fix of `f46ce4a` and without 1.1.0.244's three fixes: it has everything else in the blocks
+below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
 `07f90e5`. Build and install only on the user's word, each time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
@@ -455,6 +456,17 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   the player leaves the ear; made again at the next ear (about 0.5 s in the log). Not seen on a phone yet. The sensor's
   own reading still never came on the Passport (no `the sensor reads` line): near there is the guard's status only.
   HyperBerry has the same bug and not this fix.
+- **Seen in 1.1.0.243 on the Classic (the user):** "the engine is crashing repeatedly", "i added a new folder and it
+  crashed the engine"; a screenshot of the Folders page, "the row is not full?"; "the pills in the folder row are too
+  small here, add more padding". The engine never stopped (one run, no core): the app dropped and remade its link
+  every half second, 216 times, and requests in between failed with no_engine (the folder was saved all the same).
+  **In 1.1.0.244:** `19d8bad`, the link's loop (a hello answered late by a busy engine made `awaitLink`'s wait run
+  out, `lost()` took the socket's timeout error for a lost link, and the retry timer then aborted each new link:
+  `lost()` leaves a timeout on a connected socket alone, `tryConnect` aborts without signals, an answered hello stops
+  the timer); `7a0d961`, the Folders page's intro line takes the row's width (the trackpad's highlight still lands
+  on it); `241997a`, the tab strips have the Passport's room on every phone (strip 8 du, 1 du around the row, pills
+  at least 6 du high, 3.2 du at their sides, 1 du between), only the smaller words stay the Passport's. None seen on
+  a phone yet.
 - **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
   voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
