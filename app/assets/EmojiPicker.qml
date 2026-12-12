@@ -110,6 +110,8 @@ Container {
     ListView {
         id: list
         preferredHeight: ui.px(screenWidth >= 1440 ? 308 : 240)
+        // The emoji's side: 81 px on the Passport, the PNGs' own size; 54 on the Q10, scaled down. Here for the cells: list items can't see context properties.
+        property int emojiPx: screenWidth >= 1440 ? 81 : 54
         dataModel: emojis
         // headerMode must be set: a grid's default (None) shows only the groups, as cells, never their emoji.
         layout: GridListLayout {
@@ -134,16 +136,18 @@ Container {
             ListItemComponent {
                 type: "item"
                 Container {
+                    id: item
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
                     layout: DockLayout {}
                     ImageView {
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
-                        // 81 px on the Passport; picker.k isn't reachable from a list item.
-                        preferredWidth: ui.px(screenWidth >= 1440 ? 81 : 54)
-                        preferredHeight: ui.px(screenWidth >= 1440 ? 81 : 54)
+                        preferredWidth: ui.px(item.ListItem.view.emojiPx)
+                        preferredHeight: ui.px(item.ListItem.view.emojiPx)
                         imageSource: ListItemData.image
+                        // An asset is otherwise read and decoded on the UI thread, a row of cells at a time as the grid scrolls.
+                        loadEffect: ImageViewLoadEffect.DefaultDeferred
                     }
                 }
             }
