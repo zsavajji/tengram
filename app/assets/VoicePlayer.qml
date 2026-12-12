@@ -36,6 +36,8 @@ MediaPlayer {
     onGuardedChanged: proximity.guard(player, guarded)
     onAtEarChanged: {
         audioManagerHandle = atEar ? proximity.earHandle() : 0
+        if (!atEar)
+            proximity.dropEar()
         console.log("voice: at the ear " + atEar + ", audio handle " + audioManagerHandle)
     }
     // Anything but a failed download, which the bubble shows as retry.

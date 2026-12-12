@@ -27,8 +27,10 @@ public:
     // A page asks while the ear is where its sound goes (a voice note playing, a call not on the speaker, Settings' ear
     // sensor on). A destroyed holder stops asking.
     Q_INVOKABLE void guard(QObject *holder, bool on);
-    // An audio_manager handle routed to the handset, made on first use and kept for the run (0 if refused).
+    // An audio_manager handle routed to the handset (0 if refused), for a player at the ear. While it exists the phone's
+    // sound goes to the handset: dropEar() frees it when the player has gone back to its own.
     Q_INVOKABLE unsigned int earHandle();
+    Q_INVOKABLE void dropEar();
 
     void event(bps_event_t *event);
 

@@ -29,6 +29,7 @@ Proximity::~Proximity()
         m_users = 1;
         drop();
     }
+    dropEar();
 }
 
 static void keepAwake(bool on)
@@ -131,6 +132,18 @@ unsigned int Proximity::earHandle()
     }
     qDebug("proximity: ear handle %u", h);
     return m_ear = h;
+}
+
+// The VOICE handle rules the phone's audio mode for as long as it exists, whichever handle the player has: audioman's log of
+// 1.1.0.242 had "audio mode overridden by type(voice),output(handset)" on after the player went back to its own handle, and
+// the note stayed on the earpiece. Freed, the mode is the player's again.
+void Proximity::dropEar()
+{
+    if (!m_ear)
+        return;
+    const int rc = audio_manager_free_handle(m_ear);
+    qDebug("proximity: ear handle %u freed, rc %d", m_ear, rc);
+    m_ear = 0;
 }
 
 void Proximity::event(bps_event_t *event)
