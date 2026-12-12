@@ -226,8 +226,8 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.241** (the user: "install") was built from `7bacbe3` and installed on the Passport on 2026-12-12 (read back
-from its manifest): it has everything in the blocks below. 1.1.0.240 ("build and install after it's done") was
+**1.1.0.242** (the user: "install") was built from `3373c5b` and installed on the Passport on 2026-12-12 (read back
+from its manifest): it has everything in the blocks below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
 `07f90e5`. Build and install only on the user's word, each time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
@@ -440,6 +440,15 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   speaks of switching to another handle, not of 0, and the VOICE handle is kept for the run: two guesses, no proof.
   The phone's `slog2info` shows audioman's handles and modes (`calculating current audio mode got type(default),
   output(speaker)…`): asked the user to do it once in Tengram, then read those lines before changing anything.
+- **Seen in 1.1.0.241 (the user), the ear on the Passport:** "the audio comes from the speaker at all times, never
+  switches". The phone's log: the sensor service saw "Prox saw close" and "Face detect: FAR->CLOSE", the Screen Input
+  Guard switched the screen off, and the app's own proximity reading never came, so it asked for no handset handle.
+  **In 1.1.0.242** (`9792148`): the sensor goes on in the background and near is the reading or the guard's status;
+  `ui.log` has `proximity: the sensor reads…`, `proximity: ear handle N`, `voice: at the ear B, audio handle N`.
+  Read those and audioman's lines after the user's next test: whether the handset handle moves a playing note is not
+  seen yet, and the bug above (stays on the earpiece) is still open behind it.
+- **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
+  voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
   waits, two drives on real 60 s timers) and takes 7 minutes; the UI cross-build is 3 to 4 minutes (the NDK image is
   32-bit x86, emulated on this Mac); a package 10. Done at the user's word ("we don't need 32 drives of the same run
