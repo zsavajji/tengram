@@ -193,8 +193,7 @@ void chat_open(std::uint64_t conn, const std::string &id, std::int64_t chat, std
       return server.reply_error(conn, id, "bad_chat", "no such chat");
     }
     auto opened = [=] {
-      live_open(conn, chat);  // typing and presence now flow for it
-      bots_open(chat);        // and a bot's keyboard and commands
+      bots_open(chat);  // a bot's keyboard and commands
       auto page = std::make_shared<Page>(Page{conn, id, chat, want, INT64_MAX, {}});
       page->topic = topic;
       page->thread = thread;
@@ -207,9 +206,13 @@ void chat_open(std::uint64_t conn, const std::string &id, std::int64_t chat, std
     if (live_has(conn, chat)) {
       return opened();
     }
+    // Held from the request on, not from TDLib's answer: a chat.close that comes before the answer finds the open and
+    // closes it (TDLib takes the two in order). Typing and presence flow for the chat from here.
+    live_open(conn, chat);
     tdlib.send(make_object<td_api::openChat>(chat), [=](Obj o2) {
       if (auto e = as_error(o2)) {
         say("td error: %d %s", e->code_, e->message_.c_str());
+        live_close(conn, chat);  // TDLib opened nothing
         return reply_td_error(conn, id, *e);
       }
       opened();

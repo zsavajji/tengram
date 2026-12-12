@@ -387,7 +387,7 @@ void ring_stop(std::int64_t chat);   // the tone ends, the item goes. Safe if no
 
 // TDLib counts a chat's opens; each connection holds at most one (the app and the Hub card are two), so one UI's close
 // never closes the chat under the other, and a UI that asks twice still gives one.
-void live_open(std::uint64_t conn, std::int64_t chat);   // chat.open succeeded: the chat is open for this connection
+void live_open(std::uint64_t conn, std::int64_t chat);   // chat.open sends openChat: the chat is open for this connection
 bool live_has(std::uint64_t conn, std::int64_t chat);    // this connection holds an open of the chat
 bool live_close(std::uint64_t conn, std::int64_t chat);  // chat.close: true when it held one, which TDLib must close
 void live_conn_closed(std::uint64_t conn);               // a connection went away: each open it held is closed

@@ -522,8 +522,6 @@ bool requests_handle(std::uint64_t conn, const std::string &id, const std::strin
     chat_mention(conn, id, req, chat, cmd == "chat.reaction");
   } else if (cmd == "chat.close") {
     // This connection's one open goes (live.cpp); a close it doesn't hold, as a page's second, sends TDLib nothing.
-    // ponytail: a close that beats its own open's openChat reply leaves the chat open until the connection goes; count
-    // the opens in flight if that ever shows.
     if (live_close(conn, chat)) {
       tdlib.send(make_object<td_api::closeChat>(chat), [conn, id](Obj) { server.reply_ok(conn, id); });
     } else {

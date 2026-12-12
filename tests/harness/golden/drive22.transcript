@@ -839,11 +839,9 @@ getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 110
 getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 1106 offset = -8 limit = 8 }
 getMessageThread { chat_id = 5011 message_id = 1100 }
 createPrivateChat { user_id = 5011 force = true }
-openChat { chat_id = 5011 }
 getMessageThreadHistory { chat_id = 5011 message_id = 1200 from_message_id = 0 offset = 0 limit = 50 }
 getMessageThread { chat_id = 5011 message_id = 1200 }
 createPrivateChat { user_id = 5011 force = true }
-openChat { chat_id = 5011 }
 getMessageThreadHistory { chat_id = 5011 message_id = 999 from_message_id = 0 offset = 0 limit = 50 }
 getMessageThread { chat_id = 5011 message_id = 999 }
 getMessageThreadHistory { chat_id = 5011 message_id = 999 from_message_id = 5 offset = 0 limit = 50 }

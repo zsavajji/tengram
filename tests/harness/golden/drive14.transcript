@@ -587,7 +587,6 @@ createPrivateChat { user_id = 1 force = true }
 createPrivateChat { user_id = 1 force = true }
 createPrivateChat { user_id = 1 force = true }
 createPrivateChat { user_id = 1 force = true }
-closeChat { chat_id = 1 }
 createPrivateChat { user_id = 1 force = true }
 deleteChatHistory { chat_id = 1 remove_from_chat_list = true revoke = false }
 createPrivateChat { user_id = 1 force = true }

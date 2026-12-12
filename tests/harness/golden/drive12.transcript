@@ -62,18 +62,15 @@ getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 50 only_loca
 getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 49 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 29 only_local = false }
 createPrivateChat { user_id = 2 force = true }
-openChat { chat_id = 2 }
 getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 7 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 6 only_local = false }
 createPrivateChat { user_id = 2 force = true }
-openChat { chat_id = 2 }
 getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 100 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 100 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 100 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 500 offset = 0 limit = 100 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 10 offset = 0 limit = 100 only_local = false }
 createPrivateChat { user_id = 2 force = true }
-openChat { chat_id = 2 }
 getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 100 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 100 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 100 only_local = false }

@@ -295,36 +295,53 @@ hub: log backend
 # chataction 2 12 typing
 # chataction 1 1 typing
 # otherstatus 1 online 300
-> {"chat": "1", "text": "hi", "mentions": "x", "@": "r11", "cmd": "msg.send"}
-< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "mentions is an array of objects with jid and name"}}
-> {"chat": "1", "text": "hi", "mentions": [5], "@": "r12", "cmd": "msg.send"}
-< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name"}}
-> {"chat": "1", "text": "hi", "mentions": [{"jid": "1"}], "@": "r13", "cmd": "msg.send"}
-< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
-> {"chat": "1", "text": "hi", "mentions": [{"name": "A"}], "@": "r14", "cmd": "msg.send"}
-< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
-> {"chat": "1", "text": "hi", "mentions": [{"jid": 1, "name": "A"}], "@": "r15", "cmd": "msg.send"}
-< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
-> {"chat": "1", "text": "hi", "mentions": [{"jid": "1", "name": 5}], "@": "r16", "cmd": "msg.send"}
-< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
-> {"chat": "1", "text": "\ud83d\ude00 hi @Ann and @Bob!", "mentions": [{"jid": "11", "name": "Bob"}, {"jid": "12", "name": "Ann"}], "@": "r17", "cmd": "msg.send"}
-< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
-< {"@": "r17", "ok": true, "result": {"id": "7000"}}
-> {"chat": "1", "text": "@Ann @Ann @Zed", "mentions": [{"jid": "1", "name": "Ann"}, {"jid": "2", "name": "Ann"}, {"jid": "3", "name": "Zed"}, {"jid": "4", "name": "Nobody"}, {"jid": "abc", "name": "Ann"}, {"jid": "-5", "name": "Ann"}, {"jid": "6", "name": ""}], "@": "r18", "cmd": "msg.send"}
-< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
-< {"@": "r18", "ok": true, "result": {"id": "7000"}}
-> {"chat": "1", "text": "@Ann", "mentions": [{"jid": "1", "name": "Ann"}, {"jid": "2", "name": "Ann"}], "@": "r19", "cmd": "msg.send"}
-< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
-< {"@": "r19", "ok": true, "result": {"id": "7000"}}
-> {"chat": "1", "text": "no mentions", "@": "r20", "cmd": "msg.send"}
-< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
-< {"@": "r20", "ok": true, "result": {"id": "7000"}}
-> {"chat": "1", "text": "empty list", "mentions": [], "@": "r21", "cmd": "msg.send"}
+> {"chat": "2", "@": "r11", "cmd": "chat.open"}
+< {"ev": "keyboard", "chat": "2", "id": ""}
+< {"@": "r11", "ok": true, "result": {"oldest": "510", "newest": "1000", "count": 50, "more": true}}
+# chataction 2 12 typing
+< {"ev": "keyboard", "chat": "2", "id": ""}
+< {"ev": "keyboard", "chat": "2", "id": ""}
+< {"ev": "typing", "chat": "2", "who": "Bob", "on": true, "voice": false, "topic": 0}
+> {"chat": "2", "@": "r12", "cmd": "chat.close"}
+< {"@": "r12", "ok": true}
+> {"chat": "2", "@": "r13", "cmd": "chat.open"}
+< {"ev": "keyboard", "chat": "2", "id": ""}
+< {"@": "r13", "ok": true, "result": {"oldest": "510", "newest": "1000", "count": 50, "more": true}}
+# chataction 2 12 typing
+< {"ev": "keyboard", "chat": "2", "id": ""}
+< {"ev": "typing", "chat": "2", "who": "Bob", "on": true, "voice": false, "topic": 0}
+> {"chat": "2", "@": "r14", "cmd": "chat.close"}
+< {"@": "r14", "ok": true}
+> {"chat": "1", "text": "hi", "mentions": "x", "@": "r15", "cmd": "msg.send"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "mentions is an array of objects with jid and name"}}
+> {"chat": "1", "text": "hi", "mentions": [5], "@": "r16", "cmd": "msg.send"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name"}}
+> {"chat": "1", "text": "hi", "mentions": [{"jid": "1"}], "@": "r17", "cmd": "msg.send"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
+> {"chat": "1", "text": "hi", "mentions": [{"name": "A"}], "@": "r18", "cmd": "msg.send"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
+> {"chat": "1", "text": "hi", "mentions": [{"jid": 1, "name": "A"}], "@": "r19", "cmd": "msg.send"}
+< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
+> {"chat": "1", "text": "hi", "mentions": [{"jid": "1", "name": 5}], "@": "r20", "cmd": "msg.send"}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "mentions are objects with jid and name, both strings"}}
+> {"chat": "1", "text": "\ud83d\ude00 hi @Ann and @Bob!", "mentions": [{"jid": "11", "name": "Bob"}, {"jid": "12", "name": "Ann"}], "@": "r21", "cmd": "msg.send"}
 < {"ev": "msgs", "chat": "1", "ids": ["7000"]}
 < {"@": "r21", "ok": true, "result": {"id": "7000"}}
-> {"chat": "1", "text": "\u20ac\ud83d\ude00@Ann", "mentions": [{"jid": "7", "name": "Ann"}], "@": "r22", "cmd": "msg.send"}
+> {"chat": "1", "text": "@Ann @Ann @Zed", "mentions": [{"jid": "1", "name": "Ann"}, {"jid": "2", "name": "Ann"}, {"jid": "3", "name": "Zed"}, {"jid": "4", "name": "Nobody"}, {"jid": "abc", "name": "Ann"}, {"jid": "-5", "name": "Ann"}, {"jid": "6", "name": ""}], "@": "r22", "cmd": "msg.send"}
 < {"ev": "msgs", "chat": "1", "ids": ["7000"]}
 < {"@": "r22", "ok": true, "result": {"id": "7000"}}
+> {"chat": "1", "text": "@Ann", "mentions": [{"jid": "1", "name": "Ann"}, {"jid": "2", "name": "Ann"}], "@": "r23", "cmd": "msg.send"}
+< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
+< {"@": "r23", "ok": true, "result": {"id": "7000"}}
+> {"chat": "1", "text": "no mentions", "@": "r24", "cmd": "msg.send"}
+< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
+< {"@": "r24", "ok": true, "result": {"id": "7000"}}
+> {"chat": "1", "text": "empty list", "mentions": [], "@": "r25", "cmd": "msg.send"}
+< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
+< {"@": "r25", "ok": true, "result": {"id": "7000"}}
+> {"chat": "1", "text": "\u20ac\ud83d\ude00@Ann", "mentions": [{"jid": "7", "name": "Ann"}], "@": "r26", "cmd": "msg.send"}
+< {"ev": "msgs", "chat": "1", "ids": ["7000"]}
+< {"@": "r26", "ok": true, "result": {"id": "7000"}}
 # newmsg 1 9500 11 0 0 fwd:photospoiler
 < {"ev": "msgs", "chat": "1", "ids": ["9500"]}
 # newmsg 1 9501 11 0 0 videospoiler
@@ -387,6 +404,34 @@ createPrivateChat { user_id = 1 force = true }
 openChat { chat_id = 1 }
 getChatHistory { chat_id = 1 from_message_id = 0 offset = 0 limit = 50 only_local = false }
 closeChat { chat_id = 1 }
+closeChat { chat_id = 2 }
+createPrivateChat { user_id = 2 force = true }
+openChat { chat_id = 2 }
+getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 49 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 29 only_local = false }
+createPrivateChat { user_id = 2 force = true }
+openChat { chat_id = 2 }
+getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 49 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 29 only_local = false }
+createPrivateChat { user_id = 2 force = true }
+getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 49 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 29 only_local = false }
+closeChat { chat_id = 2 }
+closeChat { chat_id = 2 }
+createPrivateChat { user_id = 2 force = true }
+openChat { chat_id = 2 }
+getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 49 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 29 only_local = false }
+createPrivateChat { user_id = 2 force = true }
+openChat { chat_id = 2 }
+getChatHistory { chat_id = 2 from_message_id = 0 offset = 0 limit = 50 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 1000 offset = 0 limit = 49 only_local = false }
+getChatHistory { chat_id = 2 from_message_id = 800 offset = 0 limit = 29 only_local = false }
+closeChat { chat_id = 2 }
 closeChat { chat_id = 2 }
 sendMessage { chat_id = 1 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageText { text = formattedText { text = "😀 hi @Ann and @Bob!" entities = vector[2] { textEntity { offset = 6 length = 4 type = textEntityTypeMentionName { user_id = 12 } } textEntity { offset = 15 length = 4 type = textEntityTypeMentionName { user_id = 11 } } } } link_preview_options = null clear_draft = true } }
 sendMessage { chat_id = 1 topic_id = null reply_to = null options = null reply_markup = null input_message_content = inputMessageText { text = formattedText { text = "@Ann @Ann @Zed" entities = vector[3] { textEntity { offset = 0 length = 4 type = textEntityTypeMentionName { user_id = 1 } } textEntity { offset = 5 length = 4 type = textEntityTypeMentionName { user_id = 2 } } textEntity { offset = 10 length = 4 type = textEntityTypeMentionName { user_id = 3 } } } } link_preview_options = null clear_draft = true } }
