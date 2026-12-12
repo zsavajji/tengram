@@ -226,8 +226,9 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.240** (the user: "build and install after it's done") was built from `7c67913` and installed on the Passport
-on 2026-12-12 (read back from its manifest): it has everything in the blocks below. 1.1.0.239 ("build and install when
+**1.1.0.241** (the user: "install") was built from `7bacbe3` and installed on the Passport on 2026-12-12 (read back
+from its manifest): it has everything in the blocks below. 1.1.0.240 ("build and install after it's done") was
+`7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
 `07f90e5`. Build and install only on the user's word, each time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
 user: "install when done. so we can test all the open features"); the phone on USB was a **Passport** (SQW100-1, OS
@@ -425,7 +426,20 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   send" over a previewed GIF, which Enter and Send send; the bot's placeholder is padded; a bot's chat has a robot's
   head before its name in the list; a bot's page is "Bot info" with "bot", @username and the bot's own text
   (`contact.info` has `username`, and a bot's `about` from `bot_info`).
-- After 1.1.0.240, committed, in no package: `FoldersPage.fill()` waits for its first values (a TypeError in the log).
+- **Seen in 1.1.0.240 (the user):** "Hub card + chat works, the hub card is a bit slow on first load"; the reorder mode
+  "is better but the space left is still asymmetrical, also the time touches the separator".
+- **In 1.1.0.241** (`f5f04f3`, `986640d`, `7bacbe3`): `FoldersPage.fill()` waits for its first values (a TypeError in the
+  log); the grip's strip is 8 du (the system's grip measured 68 px wide, 14 px from the edge, on the Passport) with 2 du
+  before its line; a cold Hub card shows a light page (the chat's name, a spinner) and compiles the chat page's parts a
+  tick at a time (`warm.js`, shared with the app's spare page) before the chat page goes in: the log of 1.1.0.240 had
+  the scene at 0.36 s, the UI blocked 1.1 to 1.4 s building the first ChatPage, the page at 1.8 s, and a pooled card's
+  opens at 0.2 to 0.6 s. `ui.log` now says `card: warmed N parts in X ms`.
+- **Open, a bug the user saw in HyperBerry, same code here (`VoicePlayer.qml`, `Proximity::earHandle`):** a voice note
+  moved to the earpiece at the ear and stayed there when the phone came away. At the ear the player gets an
+  audio_manager handle (VOICE, handset); away it is set back to 0. `MediaPlayer::setAudioManagerHandle`'s reference
+  speaks of switching to another handle, not of 0, and the VOICE handle is kept for the run: two guesses, no proof.
+  The phone's `slog2info` shows audioman's handles and modes (`calculating current audio mode got type(default),
+  output(speaker)…`): asked the user to do it once in Tengram, then read those lines before changing anything.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
   waits, two drives on real 60 s timers) and takes 7 minutes; the UI cross-build is 3 to 4 minutes (the NDK image is
   32-bit x86, emulated on this Mac); a package 10. Done at the user's word ("we don't need 32 drives of the same run
