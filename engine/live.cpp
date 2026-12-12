@@ -4,6 +4,7 @@
 #include "engine.h"
 
 #include <ctime>
+#include <iterator>
 #include <map>
 #include <set>
 #include <unordered_map>
@@ -95,21 +96,28 @@ bool live_is_open(std::int64_t chat) {
   return open.count(chat) != 0;
 }
 
-void live_close(std::uint64_t conn, std::int64_t chat) {
+bool live_has(std::uint64_t conn, std::int64_t chat) {
   auto it = open.find(chat);
-  if (it != open.end() && it->second.erase(conn) && it->second.empty()) {
+  return it != open.end() && it->second.count(conn) != 0;
+}
+
+bool live_close(std::uint64_t conn, std::int64_t chat) {
+  auto it = open.find(chat);
+  if (it == open.end() || !it->second.erase(conn)) {
+    return false;
+  }
+  if (it->second.empty()) {
     open.erase(it);
   }
+  return true;
 }
 
 void live_conn_closed(std::uint64_t conn) {
   for (auto it = open.begin(); it != open.end();) {
-    if (it->second.erase(conn) && it->second.empty()) {
-      tdlib.send(td_api::make_object<td_api::closeChat>(it->first));  // the UI never said so
-      it = open.erase(it);
-    } else {
-      ++it;
+    if (it->second.erase(conn)) {
+      tdlib.send(td_api::make_object<td_api::closeChat>(it->first));  // the UI never said so; another UI's open stays
     }
+    it = it->second.empty() ? open.erase(it) : std::next(it);
   }
 }
 

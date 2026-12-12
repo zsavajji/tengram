@@ -141,6 +141,22 @@ try:
     e.cmd("action delete 3"); wait_for(e, "hub: remove 3", 1.5, k)
     time.sleep(0.2)
     assert json.load(open(hj)) == {"account": True, "glyph": 5, "lang": "", "chats": ["1", "2"], "read": ["2"]}
+    # two UIs, the app and the Hub card: a state for each connection. The card in front on 2 keeps 2 quiet, also when the app
+    # says again that it is not in front (its ui.state at a reconnect); with the card off screen 2 alerts. Read again at the
+    # end, as the restart below expects.
+    app, card = second_conn(e), second_conn(e)
+    k = len(lines(e))
+    assert ui_open(app, False, "")["ok"] and ui_open(card, True, "2")["ok"]
+    e.cmd("notif 2 m 1 5 0 6020 1 text card"); expect_item(e, 2, "unread=1 alert=0 new=0", k)
+    assert ui_open(app, False, "")["ok"]
+    e.cmd("notif 2 m 2 5 0 6021 1 text app again"); expect_item(e, 2, "unread=2 alert=0 new=0", k)
+    assert ui_open(card, False, "2")["ok"]
+    e.cmd("notif 2 m 3 5 0 6022 1 text card gone"); expect_item(e, 2, "unread=3 alert=1 new=0", k)
+    app.close(); card.close(); wait_for(e, "ui: not in front", 1.5, k)
+    e.cmd("notifclear 2 m 0"); expect_item(e, 2, "unread=0 alert=0 new=0", k)
+    time.sleep(0.2)
+    assert json.load(open(hj))["read"] == ["2"]
+    print("two UIs ok")
     log = e.stop()
     secrets = ["hello", "silent msg", "soundless", "something private", "abcdef", "mention"]
     assert all(not any(x in l for x in secrets) for l in log.splitlines() if not l.startswith("FAKE")), "text in the log"

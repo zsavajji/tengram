@@ -11,7 +11,10 @@
 namespace {
 
 constexpr uds_account_key_t kAccount = 1413960269;  // "TENM"
+// A chat's item opens the Hub card, a ringing call's the app, where the call screen is: app/bar-descriptor.xml has a
+// target for each, and the service's filters name both. Keep them in step.
 const char *const kMime = "application/vnd.zsavajji.tengram.chat";
+const char *const kCallMime = "application/vnd.zsavajji.tengram.call";
 
 // Every UDS function used: the pointer types come from the header, the names from this list.
 #define UDS_FUNCTIONS(X)                                                                                       \
@@ -225,7 +228,7 @@ void hubuds_item(const HubItem &item, bool is_new) {
   uds.inbox_item_data_set_description(i, item.body.c_str());
   // The Hub is light and tints nothing, so a white glyph vanishes: yellow unread, grey read.
   uds.inbox_item_data_set_icon(i, item.unread > 0 ? "hub_unread2.png" : "hub_read2.png");
-  uds.inbox_item_data_set_mime_type(i, kMime);
+  uds.inbox_item_data_set_mime_type(i, item.call ? kCallMime : kMime);
   // 1, not the notifications: the Hub adds the items' counts, and it counts chats, as it shows a row per chat.
   uds.inbox_item_data_set_unread_count(i, item.unread > 0 ? 1 : 0);
   uds.inbox_item_data_set_total_count(i, 1);

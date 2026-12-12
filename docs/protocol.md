@@ -54,7 +54,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `chat.newer` | `chat`, `after` (a message id), `limit` (1 to 100, default 50); optional `topic` or `thread` | `{oldest, newest, count, more}` | |
 | `chat.pins` | `chat`; optional `topic` | `{ids: [message ids]}`, newest message first | |
 | `chat.find` | `chat`, `query` (a string, not empty); optional `topic` or `thread` | `{ids: [message ids]}`, newest message first: what Telegram's search finds in the chat's whole history (fuzzy, as its app's), 100 a call, at most 5 calls; the rows are not written, a jump to one opens a window of history at it (`chat.newer`) | `bad_request`, `td` |
-| `chat.close` | `chat` | — | |
+| `chat.close` | `chat` (closes this connection's open of it: see *Two UIs*, under `ui.state`) | — | |
 | `topics.list` | `chat` (a forum: `chats.forum` is 1) | `{count}` | `bad_chat` |
 | `chat.read` | `chat`; optional `upto` (a message id), `topic` or `thread` | — | |
 | `chat.mention`, `chat.reaction` | `chat`; optional `topic` | `{id}` | |
@@ -200,6 +200,15 @@ that went) and starts a fresh TDLib client.
 
 **`ui.state`:** `fullscreen: true` sets TDLib's `online` option, `false` clears it. It also
 drives the delivery mode (below). A connection that closes counts as `fullscreen: false`.
+
+**Two UIs.** The app and the Hub card (a chat opened from the Hub as a card inside it, a second UI process) can be
+connected at once, each with its own connection. Each connection has its own `ui.state`: the UI counts as in front while
+any connection says `fullscreen: true`, and a chat does not alert while it is the `openChat` of any connection that is in
+front, so one UI's `ui.state` (the app's at a reconnect) never clears the other's. TDLib counts a chat's opens, and each
+connection holds at most one: `chat.open` opens the chat in TDLib only when this connection doesn't have it open (a
+second `chat.open` only reads the page), `chat.close` closes it only when this connection has it open (a second close
+sends TDLib nothing), and a connection that goes closes each chat it had open. So one UI's close never closes the chat
+under the other.
 
 **`chat.open`:** the UI paints the chat from `chats.db` first and sends this at the same time.
 The engine opens the chat in TDLib and makes the newest `limit` messages (default 50) in `chats.db` exactly
@@ -1311,6 +1320,10 @@ read on another device, and the delay while another device is in use are all Tel
 - `hub.json` in the data folder records the account, the chats that have items and which of those items show read
   (`read`). At the start only the items that may show unread, and whose chat has no notifications left, are set read.
 - An incoming call has an alerting item of its own, "Incoming voice call" or "Incoming video call", for as long as it rings (see "Calls").
+- A chat's item is `chat_` and the chat id (`n` for its minus sign), MIME type `application/vnd.zsavajji.tengram.chat`:
+  the Hub's tap opens the Hub card on it. A ringing call's item is `call_chat_` and the chat id, MIME type
+  `application/vnd.zsavajji.tengram.call`: the tap opens the app, where the call screen is. The Hub's own Delete on
+  either comes to the engine (`bb.action.DELETE` by the MIME type); on a call's item it takes only that item away.
 
 ## chats.db, as the UI reads it
 

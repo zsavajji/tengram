@@ -151,6 +151,32 @@ try:
     e.cmd("chataction 2 12 typing"); e.cmd("chataction 1 1 typing"); e.cmd("otherstatus 1 online 300")
     assert only(e.events(0.5), "typing") + only(e.events(0.1), "presence") == []
     assert sum(1 for l in lines(e) if "FAKE closeChat 1" in l) == n + 1
+    # two UIs (the app and the Hub card) with chat 2 open: each holds one of TDLib's opens, however often it asks. The card
+    # opens twice and closes twice (minimised, then its page goes): one close reaches TDLib, and the chat stays open for e.
+    card = Conn2(e)
+    opens = lambda: sum(1 for l in lines(e) if "FAKE openChat 2" in l)
+    closes = lambda: sum(1 for l in lines(e) if "FAKE closeChat 2" in l)
+    o, n = opens(), closes()
+    r, _ = e.req("chat.open", chat="2"); assert r["ok"]
+    r, _ = card.req("chat.open", chat="2"); assert r["ok"]
+    r, _ = card.req("chat.open", chat="2"); assert r["ok"]          # a page again: no second open
+    assert opens() == o + 2, opens()
+    for _ in range(2):
+        r, _ = card.req("chat.close", chat="2"); assert r["ok"]
+    assert closes() == n + 1, closes()
+    e.cmd("chataction 2 12 typing"); t = only(e.events(0.3), "typing")      # still open for e
+    assert len(t) == 1 and t[0]["chat"] == "2", t
+    r, _ = e.req("chat.close", chat="2"); assert r["ok"]
+    assert closes() == n + 2, closes()
+    # a connection that goes closes its own open only: the other's stays
+    r, _ = e.req("chat.open", chat="2"); assert r["ok"]
+    r, _ = card.req("chat.open", chat="2"); assert r["ok"]
+    card.s.close(); time.sleep(0.3)
+    assert closes() == n + 3, closes()
+    e.cmd("chataction 2 12 typing"); t = only(e.events(0.3), "typing")
+    assert len(t) == 1, t
+    r, _ = e.req("chat.close", chat="2"); assert r["ok"]
+    assert closes() == n + 4, closes()
     print("typing, presence ok")
 
     def send(text, mentions, **f):

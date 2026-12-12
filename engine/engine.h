@@ -385,9 +385,12 @@ void location_map(std::uint64_t conn, const std::string &id, const td_api::messa
 void ring_start(std::int64_t chat, bool video);  // a tone already playing is stopped first
 void ring_stop(std::int64_t chat);   // the tone ends, the item goes. Safe if nothing rings
 
+// TDLib counts a chat's opens; each connection holds at most one (the app and the Hub card are two), so one UI's close
+// never closes the chat under the other, and a UI that asks twice still gives one.
 void live_open(std::uint64_t conn, std::int64_t chat);   // chat.open succeeded: the chat is open for this connection
-void live_close(std::uint64_t conn, std::int64_t chat);  // chat.close
-void live_conn_closed(std::uint64_t conn);               // a connection went away: what it opened is closed
+bool live_has(std::uint64_t conn, std::int64_t chat);    // this connection holds an open of the chat
+bool live_close(std::uint64_t conn, std::int64_t chat);  // chat.close: true when it held one, which TDLib must close
+void live_conn_closed(std::uint64_t conn);               // a connection went away: each open it held is closed
 void live_reset();                                       // a new client after a logout
 void live_update(td_api::Object &update);                // updateChatAction, updateUser, updateUserStatus
 bool live_is_open(std::int64_t chat);                    // between a chat.open and its chat.close, on any connection

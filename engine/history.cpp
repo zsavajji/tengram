@@ -192,11 +192,7 @@ void chat_open(std::uint64_t conn, const std::string &id, std::int64_t chat, std
     if (as_error(o)) {
       return server.reply_error(conn, id, "bad_chat", "no such chat");
     }
-    tdlib.send(make_object<td_api::openChat>(chat), [=](Obj o2) {
-      if (auto e = as_error(o2)) {
-        say("td error: %d %s", e->code_, e->message_.c_str());
-        return reply_td_error(conn, id, *e);
-      }
+    auto opened = [=] {
       live_open(conn, chat);  // typing and presence now flow for it
       bots_open(chat);        // and a bot's keyboard and commands
       auto page = std::make_shared<Page>(Page{conn, id, chat, want, INT64_MAX, {}});
@@ -206,6 +202,17 @@ void chat_open(std::uint64_t conn, const std::string &id, std::int64_t chat, std
         topics_watch(chat);
       }
       fetch(page, 0);
+    };
+    // A connection holds one of TDLib's opens (live.cpp): asked again (a page again, a window left), only the page.
+    if (live_has(conn, chat)) {
+      return opened();
+    }
+    tdlib.send(make_object<td_api::openChat>(chat), [=](Obj o2) {
+      if (auto e = as_error(o2)) {
+        say("td error: %d %s", e->code_, e->message_.c_str());
+        return reply_td_error(conn, id, *e);
+      }
+      opened();
     });
   });
 }
