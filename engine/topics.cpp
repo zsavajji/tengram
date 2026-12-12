@@ -44,8 +44,7 @@ struct Row {
   bool operator==(const Row &) const = default;
 };
 
-// muted_until is the time the mute was learned plus what was left of it: the same mute learned a second later is not
-// a change.
+// muted_until is the time the mute was learned plus what was left of it: the same mute learned a second later is not a change.
 bool same(Row a, const Row &b) {
   if (std::abs(a.muted_until - b.muted_until) <= 2) {
     a.muted_until = b.muted_until;
@@ -357,6 +356,16 @@ void list_fetch(const std::shared_ptr<List> &p) {
   });
 }
 
+void list_start(std::uint64_t conn, const std::string &id, std::int64_t chat) {
+  ChatBrief brief = {};
+  if (!chat_brief(chat, brief) || !brief.forum) {
+    return server.reply_error(conn, id, "bad_chat", "no such forum");
+  }
+  watched.insert(chat);
+  listing.insert(chat);
+  list_fetch(std::make_shared<List>(List{conn, id, chat}));
+}
+
 }  // namespace
 
 bool topics_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
@@ -364,17 +373,11 @@ bool topics_handle(std::uint64_t conn, const std::string &id, const std::string 
     return false;
   }
   std::int64_t chat = 0;
-  if (!request_chat(conn, id, req, chat)) {
-    return true;
+  // getChat first: a forum opened right after a start was not in the table yet ("no such forum", 2026-12-12); TDLib answers after
+  // its updates of the chat and its supergroup, and from memory when it has them.
+  if (request_chat(conn, id, req, chat)) {
+    tdlib.send(chat_lookup(chat), [conn, id, chat](Obj) { list_start(conn, id, chat); });
   }
-  ChatBrief brief = {};
-  if (!chat_brief(chat, brief) || !brief.forum) {
-    server.reply_error(conn, id, "bad_chat", "no such forum");
-    return true;
-  }
-  watched.insert(chat);
-  listing.insert(chat);
-  list_fetch(std::make_shared<List>(List{conn, id, chat}));
   return true;
 }
 

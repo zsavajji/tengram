@@ -263,10 +263,16 @@ loadChats { chat_list = chatListMain { } limit = 100 }
 loadChats { chat_list = chatListArchive { } limit = 100 }
 loadChats { chat_list = chatListArchive { } limit = 100 }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 5005 force = true }
+createPrivateChat { user_id = 999 force = true }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+createPrivateChat { user_id = 5001 force = true }
 getForumTopics { chat_id = 5001 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5001 query = "" offset_date = 1700000000 offset_message_id = 0 offset_forum_topic_id = 101 limit = 100 }
 getForumTopics { chat_id = 5001 query = "" offset_date = 1700000000 offset_message_id = 0 offset_forum_topic_id = 102 limit = 100 }
@@ -287,7 +293,9 @@ getForumTopics { chat_id = 5001 query = "" offset_date = 1700000000 offset_messa
 getForumTopics { chat_id = 5001 query = "" offset_date = 1700000000 offset_message_id = 0 offset_forum_topic_id = 117 limit = 100 }
 getForumTopics { chat_id = 5001 query = "" offset_date = 1700000000 offset_message_id = 0 offset_forum_topic_id = 118 limit = 100 }
 getForumTopics { chat_id = 5001 query = "" offset_date = 1700000000 offset_message_id = 0 offset_forum_topic_id = 119 limit = 100 }
+createPrivateChat { user_id = 5002 force = true }
 getForumTopics { chat_id = 5002 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+createPrivateChat { user_id = 5003 force = true }
 getForumTopics { chat_id = 5003 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5003 query = "" offset_date = 1700000000 offset_message_id = 0 offset_forum_topic_id = 32 limit = 100 }
 createPrivateChat { user_id = 5000 force = true }

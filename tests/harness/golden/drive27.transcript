@@ -49,14 +49,17 @@ loadChats { chat_list = chatListMain { } limit = 100 }
 loadChats { chat_list = chatListArchive { } limit = 100 }
 loadChats { chat_list = chatListArchive { } limit = 100 }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[1] { 7770001 } }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[3] { 7770002 7770003 7770099 } }
 downloadFile { file_id = 9201 priority = 16 offset = 0 limit = 0 synchronous = true }
 downloadFile { file_id = 9202 priority = 16 offset = 0 limit = 0 synchronous = true }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 close { }
@@ -134,12 +137,14 @@ getMe { }
 loadChats { chat_list = chatListMain { } limit = 20 }
 setOption { name = "online" value = optionValueBoolean { value = false } }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[2] { 7770001 7770002 } }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[2] { 7770003 7770099 } }
 downloadFile { file_id = 9201 priority = 16 offset = 0 limit = 0 synchronous = true }
 downloadFile { file_id = 9202 priority = 16 offset = 0 limit = 0 synchronous = true }
+createPrivateChat { user_id = 5000 force = true }
 getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 close { }

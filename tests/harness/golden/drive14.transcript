@@ -682,6 +682,7 @@ optimizeStorage { size = 0 ttl = 2147483647 count = 2147483647 immunity_delay = 
 optimizeStorage { size = 0 ttl = 2147483647 count = 2147483647 immunity_delay = 0 file_types = vector[7] { fileTypePhoto { } fileTypeVideo { } fileTypeAnimation { } fileTypeDocument { } fileTypeAudio { } fileTypeVoiceNote { } fileTypeVideoNote { } } chat_ids = vector[0] { } exclude_chat_ids = vector[0] { } return_deleted_file_statistics = true chat_limit = 0 }
 getStorageStatisticsFast { }
 getStorageStatisticsFast { }
+createPrivateChat { user_id = 1 force = true }
 getConnectedWebsites { }
 getConnectedWebsites { }
 close { }
