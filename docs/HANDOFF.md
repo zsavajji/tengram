@@ -226,10 +226,10 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.245** (the user: "install") was built from `1e5d0f5` and installed on the Classic on 2026-12-12 (read back
-from its manifest). 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
+**1.1.0.246** (the user: "install") was built from `cd58500` and installed on the Classic on 2026-12-12 (read back
+from its manifest). 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
 `f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
-`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 and 1.1.0.245 have: it has everything else in the blocks
+`3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.1.0.246 have: it has everything else in the blocks
 below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
 `7c67913`. 1.1.0.239 ("build and install when
 done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
@@ -481,6 +481,13 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   the channel's page are `SettingRow`s with `large` (TitleText, BodyText, 2 du). My reading of "the same as the
   profile screen": rows and a page that scrolls as a whole; told to the user. Privacy's and the folder pages'
   SettingRows are as they were; asked whether they should follow. None seen on a phone yet.
+- **Seen in 1.1.0.245 on the Classic (the user):** "Shared media grid still stutters on scroll", "does not rebuild"
+  (the tiles are no longer redrawn: one `media.get` in the log where there were 176). The log had a 1.45 s UI stall
+  when the first fifty rows came. **In 1.1.0.246** (`cd58500`), neither cause measured apart: a tile shows a copy
+  with the short side of a cell (`MediaData::tile`, 240 px, 360 on the Passport, made once by PreviewMaker's worker,
+  `cache/previews/ph-…-t240.jpg`) where it showed and made the 640 px preview, and a page's rows are read six a turn
+  of the event loop (`SharedMedia::readSome`). `ui.log` says `shared: N rows of <tab> read in X ms`: read it if the
+  grid still stutters. Not seen on a phone yet.
 - **In 1.1.0.242** (`3373c5b`): the voice bubble's disc and waveform take 1.5 on the Passport (the user: "why is the
   voice message so small on passport?"); HyperBerry's pxZoom was never taken over. The waveform's picture is stretched.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
