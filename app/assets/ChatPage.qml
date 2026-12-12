@@ -19,12 +19,13 @@ Page {
     // openActionMenu() still opens the ⋮ menu with the bar hidden.
     actionBarVisibility: ChromeVisibility.Hidden
     paneProperties: NavigationPaneProperties {
+        // The Classic's Back key: in the Hub card a pop left an empty, black pane (backFrom closes the card there).
         backButton: ActionItem {
             onTriggered: {
                 if (input.picking) {
                     input.picking = false
                 } else {
-                    nav.pop()
+                    nav.backFrom(page)
                 }
             }
         }
