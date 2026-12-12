@@ -1096,6 +1096,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>पिन की गई चैट का क्रम बदलें</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>क्रम बदलना पूरा करें</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>ड्राफ़्ट:</translation>
     </message>
@@ -2056,10 +2064,6 @@
         <translation>चैनल</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>रंग</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>संपर्क</translation>
     </message>
@@ -2233,6 +2237,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>फ़ोल्डर का क्रम बदलें</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>क्रम बदलना पूरा करें</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>ऊपर ले जाएँ</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>नीचे ले जाएँ</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>फ़ोल्डर डिलीट करें</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>सभी चैट</translation>
     </message>
@@ -2290,8 +2314,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>सभी चैट</translation>
+        <source>Your folders</source>
+        <translation>आपके फ़ोल्डर</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2302,28 +2326,12 @@
         <translation>चैट के अलग-अलग समूहों के लिए फ़ोल्डर बनाएँ और उनके बीच तेज़ी से बदलें।</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>फ़ोल्डर डिलीट करें</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>नीचे ले जाएँ</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>ऊपर ले जाएँ</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>नया फ़ोल्डर</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>सुझाए गए फ़ोल्डर</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>फ़ोल्डर टैग दिखाएँ</translation>
     </message>
 </context>
 <context>

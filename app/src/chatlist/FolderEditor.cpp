@@ -8,14 +8,6 @@ FolderEditor::FolderEditor(QObject *parent)
 {
 }
 
-QStringList FolderEditor::colors() const
-{
-    QStringList list;
-    for (int i = 0; i < kSenderCount; ++i)
-        list << kSenders[i];
-    return list;
-}
-
 QVariantList FolderEditor::withTiles(const QVariantList &chats) const
 {
     QVariantList out;
@@ -78,13 +70,6 @@ void FolderEditor::order(const QVariantList &ids, int main)
     args["ids"] = ids;
     args["main"] = main;
     send("folder.order", args);
-}
-
-void FolderEditor::setTags(bool on)
-{
-    QVariantMap args;
-    args["on"] = on;
-    send("folder.tags", args);
 }
 
 void FolderEditor::askRecommended()

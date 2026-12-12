@@ -41,6 +41,7 @@ private slots:
     void onPopulating();
     void onRead();
     void onPin();
+    void onReorder();
     void onUp();
     void onDown();
     void onMute();
@@ -56,9 +57,7 @@ private:
     void paintBackground();
     void makeAt();
     void makeActions();
-    void showMoves(bool on);
-    void showTags(const QVariantList &tags, bool round);
-    void makeTag();
+    void showMoves(bool on, bool reorder);
     bb::cascades::ActionItem *action(const char *slot);
 
     bb::cascades::ListView *m_list;
@@ -94,16 +93,6 @@ private:
     bb::cascades::Container *m_badge;
     bb::cascades::ImageView *m_badgePill; // Round mode: the badge's colour, under the count (Cascades has no radius)
     bb::cascades::Label *m_count;
-    // The folder tags after the preview, built at the first row that has one: a box (the pill in Round mode, a background in Square)
-    // with the name, and "+N" when a chat has more than two.
-    struct Tag
-    {
-        bb::cascades::Container *box;
-        bb::cascades::ImageView *pill;
-        bb::cascades::Label *name;
-    };
-    QList<Tag> m_tags;
-    bb::cascades::Label *m_more;
     bb::cascades::Container *m_dot;
     bb::cascades::ImageView *m_dotDisc;
     bb::cascades::Container *m_sep;
@@ -111,6 +100,7 @@ private:
     bb::cascades::ActionSet *m_menu;
     bb::cascades::ActionItem *m_readItem;
     bb::cascades::ActionItem *m_pinItem;
+    bb::cascades::ActionItem *m_reorderItem; // Reorder pinned chats / Done reordering, under Pin (showMoves)
     bb::cascades::ActionItem *m_upItem; // Move up and down: in the menu for a pinned chat only (showMoves)
     bb::cascades::ActionItem *m_downItem;
     bb::cascades::ActionItem *m_muteItem;

@@ -3,7 +3,7 @@ import bb.system 1.2
 import tengram 1.0
 import "errors.js" as Errors
 
-// One folder: its name, what it includes and leaves out, its colour, its links. The caller sets `folder` after createObject(): 0 for a new
+// One folder: its name, what it includes and leaves out, its links. The caller sets `folder` after createObject(): 0 for a new
 // one, else its id; nothing is asked before. The page works on a copy and sends it all at Save.
 Page {
     id: page
@@ -13,12 +13,9 @@ Page {
     property bool nameOk: false
     property bool saving: false
     property bool loadFailed: false
-    // The colour index 0..6, -1 none.
-    property int color: -1
     // The working lists: [{jid, name, kind, pin?}], replaced as a whole when they change.
     property variant included: []
     property variant excluded: []
-    property bool tagsOn: folders.tagsOn
     titleBar: PageBar {
         title: page.folder > 0 ? qsTr("Edit folder") : qsTr("New folder")
     }
@@ -36,13 +33,6 @@ Page {
         editor.saved.connect(page.done)
         editor.removed.connect(page.done)
         editor.failed.connect(page.actionFailed)
-        swatches.add(swatchDef.createObject())
-        for (var i = 0; i < editor.colors.length; i++) {
-            var sw = swatchDef.createObject()
-            sw.tint = editor.colors[i]
-            sw.value = i
-            swatches.add(sw)
-        }
     }
     function done() {
         nav.pop()
@@ -69,7 +59,6 @@ Page {
         mutedRow.checked = f.noMuted
         readRow.checked = f.noRead
         archivedRow.checked = f.noArchived
-        color = f.color
         setList("included", f.included)
         setList("excluded", f.excluded)
     }
@@ -165,10 +154,6 @@ Page {
         if (folder > 0) {
             d.folder = folder
         }
-        // Telegram lets only Premium accounts set one: sent only when the user changed it.
-        if (color != editor.folder.color) {
-            d.color = color
-        }
         saving = true
         editor.save(d)
     }
@@ -217,16 +202,6 @@ Page {
                 onTapped: page.dropChat(chatRow.which, chatRow.jid)
             }
         },
-        ComponentDefinition {
-            id: swatchDef
-            FolderSwatch {
-                id: colorSwatch
-                // The colour's index; -1 for none.
-                property int value: -1
-                on: page.color == colorSwatch.value
-                onClicked: page.color = colorSwatch.value
-            }
-        },
         SystemToast {
             id: failedToast
         }
@@ -257,7 +232,7 @@ Page {
                         TextField {
                             id: nameField
                             hintText: qsTr("Folder name")
-                            maxLength: 12
+                            maximumLength: 12
                             onTextChanging: page.nameOk = text.replace(/^\s+|\s+$/g, "") != ""
                         }
                     }
@@ -331,22 +306,6 @@ Page {
                         SettingRow {
                             title: qsTr("Add chats…")
                             onTapped: page.addChats("excluded")
-                        }
-                    }
-                    Header {
-                        visible: page.tagsOn
-                        title: qsTr("Colour")
-                    }
-                    Container {
-                        id: swatches
-                        visible: page.tagsOn
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        topPadding: ui.du(1)
-                        bottomPadding: ui.du(1)
-                        leftPadding: ui.du(1.5)
-                        rightPadding: ui.du(1.5)
-                        layout: StackLayout {
-                            orientation: LayoutOrientation.LeftToRight
                         }
                     }
                     SettingRow {

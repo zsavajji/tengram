@@ -9,21 +9,25 @@ QVariantList FolderTabs::order(const QVariantList &folders, const QVariantMap &a
 
 QVariantMap FolderTabs::moved(const QVariantList &tabs, int index, int delta)
 {
-    const int to = index + delta;
     QVariantMap out;
-    if (index < 0 || index >= tabs.size() || to < 0 || to >= tabs.size())
+    if (index < 0 || index >= tabs.size())
         return out;
-    QVariantList list = tabs;
-    list.move(index, to);
     QVariantList ids;
-    int main = 0;
-    for (int i = 0; i < list.size(); ++i) {
-        const int id = list.at(i).toMap()["id"].toInt();
-        if (id == 0)
+    int main = 0, at = -1;
+    for (int i = 0; i < tabs.size(); ++i) {
+        const int id = tabs.at(i).toMap()["id"].toInt();
+        if (id == 0) {
             main = i;
-        else
-            ids << id;
+            continue;
+        }
+        if (i == index)
+            at = ids.size();
+        ids << id;
     }
+    const int to = at + delta;
+    if (at < 0 || to < 0 || to >= ids.size())
+        return out;
+    ids.move(at, to);
     out["ids"] = ids;
     out["main"] = main;
     return out;

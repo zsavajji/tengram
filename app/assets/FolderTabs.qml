@@ -7,14 +7,15 @@ Container {
     id: strip
     // The id of the tab shown, 0 for All chats.
     property int selected: 0
-    property int bodySize: nav.bodySize
-    property int smallSize: nav.smallSize
+    property bool big: screenWidth >= 1440
+    property int bodySize: Math.round(nav.bodySize * (big ? 1.3 : 1))
+    property int smallSize: Math.round(nav.smallSize * (big ? 1.3 : 1))
     property variant tabs: folders.tabs
     signal picked(int id)
     signal editFolder(int id)
     signal openFolders()
     horizontalAlignment: HorizontalAlignment.Fill
-    preferredHeight: ui.du(6.5 * settings.textScale)
+    preferredHeight: ui.du((big ? 9 : 6.5) * settings.textScale)
     background: Color.create(nav.headerColor)
     onTabsChanged: fill()
     onCreationCompleted: fill()

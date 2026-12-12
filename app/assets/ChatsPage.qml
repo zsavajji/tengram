@@ -32,11 +32,26 @@ Page {
         "PinnedAction", "PollAction", "ReactBar", "RevokeDialog", "SearchBar", "TimerAction", "Busy", "TranslateDialog",
         "TranslatePicker", "VoicePlayer", "ChatPage"]
     property int warmed: 0
+    // The list's rearrange mode: Done on the bar is the way out whatever a long press does there.
+    property bool reordering: list.reordering
+    onReorderingChanged: {
+        if (reordering) {
+            addAction(doneAction, ActionBarPlacement.OnBar)
+        } else {
+            removeAction(doneAction)
+        }
+    }
     attachedObjects: [
         Timer {
             id: spareTimer
             singleShot: true
             onTimeout: page.makeSpare()
+        },
+        ActionItem {
+            id: doneAction
+            title: qsTranslate("ChatList", "Done")
+            imageSource: "asset:///images/tick_action.png"
+            onTriggered: list.reordering = false
         },
         ComponentDefinition {
             id: warmDef
@@ -290,6 +305,7 @@ Page {
     }
     // Called by nav when this page is on top: builds the next page after the delay (building stutters the pop animation).
     function uncovered() {
+        list.reordering = false
         spareTimer.interval = page.spareLater ? 700 : 500
         page.spareLater = true
         spareTimer.start()

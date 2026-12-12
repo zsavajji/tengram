@@ -35,12 +35,22 @@ ListView {
     property int folder: 0
     // True on a forum's topics (TopicsPage): a flat model with no headers and no long-press menu.
     property bool topicList: false
+    // Rearrange mode for the pinned chats (ChatRow's menu toggles it): the model keeps its rows still, and each drop sends the order.
+    property bool reordering: false
+    onReorderingChanged: {
+        if (!topicList && !archivedList && !channelList) {
+            dataModel.reordering = reordering
+        }
+    }
+    // Another folder's pins are another list.
+    onFolderChanged: reordering = false
     signal chatTapped(variant chat)
     // A failed move of a pin shows as a toast, once per failure.
     property string failedCmd: engine.freshFailure.cmd || ""
     onFailedCmdChanged: {
         if (failedCmd == "chat.pinOrder" && !archivedList && !topicList) {
             moveFailed.show()
+            dataModel.reread() // a drag left the rows in the order Telegram refused
         }
         if ((failedCmd == "folder.chat" || failedCmd == "folder.chat.options") && !archivedList && !topicList) {
             removeFailed.body = qsTr("That didn't work: %1").arg(engine.failure.message)
@@ -77,6 +87,26 @@ ListView {
         }
         jids[i] = jids[j]
         jids[j] = chat.jid
+        var args = {"ids": jids}
+        if (folder != 0) {
+            args.folder = folder
+        }
+        engine.request("chat.pinOrder", args)
+    }
+    function toggleReorder() {
+        if (!topicList && !archivedList && !channelList) {
+            reordering = !reordering
+        }
+    }
+    // A drag moved a pinned chat and its order is not sent yet.
+    property bool dirty: false
+    // The pinned chats' order as the rows hold it, sent as Move up and Move down do.
+    function sendOrder() {
+        var jids = dataModel.pinnedShown()
+        if (!dirty || jids.length == 0) {
+            return
+        }
+        dirty = false
         var args = {"ids": jids}
         if (folder != 0) {
             args.folder = folder
@@ -267,8 +297,29 @@ ListView {
             }
         }
     ]
+    rearrangeHandler {
+        active: list.reordering
+        onMoveStarted: console.log("reorder: chats start " + event.startIndexPath)
+        onMoveUpdated: {
+            var done = list.dataModel.movePinned(event.fromIndexPath, event.toIndexPath)
+            console.log("reorder: chats " + event.fromIndexPath + " to " + event.toIndexPath + (done ? " accepted" : " denied"))
+            if (done) {
+                list.dirty = true
+            } else {
+                event.denyMove()
+            }
+        }
+        onMoveEnded: {
+            console.log("reorder: chats ended at " + event.endIndexPath)
+            list.sendOrder()
+        }
+        onMoveAborted: {
+            console.log("reorder: chats aborted at " + event.endIndexPath)
+            list.sendOrder()
+        }
+    }
     onTriggered: {
-        if (indexPath.length < 2 && !topicList) {
+        if (reordering || (indexPath.length < 2 && !topicList)) {
             return
         }
         chatTapped(dataModel.data(indexPath))

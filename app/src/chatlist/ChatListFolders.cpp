@@ -1,11 +1,6 @@
 #include "chatlist/ChatListModel.h"
 #include "chatlist/ChatListFolders.h"
-
-#include "core/ChatsDb.h"
-#include "core/colors.h"
-
-#include <QSqlQuery>
-#include <QVariantMap>
+#include "chatlist/PinMove.h"
 
 QString FolderRows::listSql(const char *columns)
 {
@@ -23,33 +18,6 @@ QString FolderRows::rowSql(const char *columns)
            "WHERE m.folder = ? AND chats.jid = ?";
 }
 
-bool FolderRows::tagsOn(QSqlDatabase &db)
-{
-    QSqlQuery q(db);
-    return q.exec("SELECT value FROM engine_state WHERE key = 'folders_tags'") && q.next() && q.value(0).toInt() != 0;
-}
-
-QHash<QString, QVariantList> FolderRows::tags(QSqlDatabase &db, int shown, const QString &chat)
-{
-    QHash<QString, QVariantList> out;
-    QSqlQuery q(db);
-    q.prepare(QString("SELECT m.chat, f.name, f.color FROM folder_members m JOIN folders f ON f.id = m.folder "
-                      "WHERE f.color >= 0 AND f.id != ?%1 ORDER BY f.pos").arg(chat.isEmpty() ? "" : " AND m.chat = ?"));
-    q.addBindValue(shown);
-    if (!chat.isEmpty())
-        q.addBindValue(chat);
-    if (!q.exec())
-        return out;
-    while (q.next()) {
-        const int color = q.value(2).toInt();
-        QVariantMap tag;
-        tag["name"] = q.value(1).toString();
-        tag["color"] = QString::fromLatin1(kSenders[qBound(0, color, kSenderCount - 1)]);
-        out[q.value(0).toString()].append(tag);
-    }
-    return out;
-}
-
 void ChatListModel::setFolder(int folder)
 {
     if (folder == m_folder)
@@ -59,10 +27,59 @@ void ChatListModel::setFolder(int folder)
     reload();
 }
 
-// The folders changed: the list of a folder, and the tags, come from them.
+// The folders changed: the list of a folder comes from them.
 void ChatListModel::onFolders()
 {
-    QSqlDatabase db = ChatsDb::open(m_dbName);
-    if (m_folder != 0 || m_tags || (db.isOpen() && FolderRows::tagsOn(db)))
+    if (m_folder != 0)
+        reload();
+}
+
+QStringList ChatListModel::pinnedShown() const
+{
+    QStringList jids;
+    if (m_groups.isEmpty())
+        return jids;
+    foreach (const QVariantMap &row, m_groups.first().rows) {
+        if (!row["pinned"].toBool())
+            return QStringList();
+        jids << row["jid"].toString();
+    }
+    return jids;
+}
+
+bool ChatListModel::movePinned(const QVariantList &from, const QVariantList &to)
+{
+    if (from.size() != 2 || to.size() != 2 || from.first() != to.first() || !m_filter.isEmpty() || !m_kinds.isEmpty()
+        || !m_only.isEmpty())
+        return false;
+    const int g = from.first().toInt();
+    if (g < 0 || g >= m_groups.size())
+        return false;
+    QList<QVariantMap> &rows = m_groups[g].rows;
+    QList<bool> pinned;
+    foreach (const QVariantMap &row, rows)
+        pinned << row["pinned"].toBool();
+    const int i = from.last().toInt(), j = to.last().toInt();
+    if (!PinMove::allowed(pinned, i, j))
+        return false;
+    rows.move(i, j);
+    emit itemMoved(from, to);
+    return true;
+}
+
+void ChatListModel::reread()
+{
+    m_full = true;
+    reloadSoon();
+}
+
+// While it lasts the rows stay as the user holds them: reload() and update() only note the change, and the end reads once.
+void ChatListModel::setReordering(bool on)
+{
+    if (on == m_reordering)
+        return;
+    m_reordering = on;
+    emit reorderingChanged();
+    if (!on && m_stale)
         reload();
 }

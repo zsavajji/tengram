@@ -1096,6 +1096,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>Réorganiser les discussions épinglées</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Terminer la réorganisation</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>Brouillon :</translation>
     </message>
@@ -2056,10 +2064,6 @@
         <translation>Chaînes</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>Couleur</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>Contacts</translation>
     </message>
@@ -2233,6 +2237,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>Réorganiser les dossiers</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Terminer la réorganisation</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Supprimer le dossier</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>Toutes les discussions</translation>
     </message>
@@ -2290,8 +2314,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>Toutes les discussions</translation>
+        <source>Your folders</source>
+        <translation>Vos dossiers</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2302,28 +2326,12 @@
         <translation>Créez des dossiers pour différents groupes de discussions et passez de l’un à l’autre rapidement.</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>Supprimer le dossier</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Descendre</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Monter</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>Nouveau dossier</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>Dossiers recommandés</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>Afficher les étiquettes de dossier</translation>
     </message>
 </context>
 <context>

@@ -33,7 +33,7 @@ stickers are all there, and a background engine keeps them current after you clo
 - Sign in with a code sent to your phone, two-step verification password, or a QR code
 - Chat list with pinned, archived, muted and unread chats, and Mark all read
 - Chat folders: a tab for each over the chat list with its unread count, make, change, order and delete them,
-  put a chat in a folder from its menu, share a folder by link or add one from a link, and folder tags on the rows
+  put a chat in a folder from its menu, share a folder by link or add one from a link
 - Search with Telegram: chats, channels and apps, with the people you write to most
 - Shared media in a chat's info: its photos and videos, files, links, music and voice messages; save one or go to its message
 - Private chats, groups, channels, groups with topics, and secret chats

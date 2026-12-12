@@ -1095,6 +1095,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>Sắp xếp lại đoạn chat đã ghim</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Xong sắp xếp</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>Bản nháp:</translation>
     </message>
@@ -2053,10 +2061,6 @@
         <translation>Kênh</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>Màu</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>Liên hệ</translation>
     </message>
@@ -2227,6 +2231,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>Sắp xếp lại thư mục</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Xong sắp xếp</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Chuyển lên</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Chuyển xuống</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Xóa thư mục</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>Tất cả đoạn chat</translation>
     </message>
@@ -2284,8 +2308,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>Tất cả đoạn chat</translation>
+        <source>Your folders</source>
+        <translation>Thư mục của bạn</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2296,28 +2320,12 @@
         <translation>Tạo thư mục cho các nhóm đoạn chat khác nhau và chuyển đổi nhanh giữa chúng.</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>Xóa thư mục</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Chuyển xuống</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Chuyển lên</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>Thư mục mới</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>Thư mục đề xuất</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>Hiện nhãn thư mục</translation>
     </message>
 </context>
 <context>

@@ -1096,6 +1096,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>Reordenar chats fijados</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Terminar de reordenar</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>Borrador:</translation>
     </message>
@@ -2056,10 +2064,6 @@
         <translation>Canales</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>Color</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>Contactos</translation>
     </message>
@@ -2233,6 +2237,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>Reordenar carpetas</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Terminar de reordenar</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Mover arriba</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Mover abajo</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Eliminar carpeta</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>Todos los chats</translation>
     </message>
@@ -2290,8 +2314,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>Todos los chats</translation>
+        <source>Your folders</source>
+        <translation>Tus carpetas</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2302,28 +2326,12 @@
         <translation>Crea carpetas para distintos grupos de chats y cambia entre ellas rápidamente.</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>Eliminar carpeta</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Mover abajo</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Mover arriba</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>Nueva carpeta</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>Carpetas recomendadas</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>Mostrar etiquetas de carpeta</translation>
     </message>
 </context>
 <context>

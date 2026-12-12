@@ -450,7 +450,7 @@ Container {
             input.messages.followOwn = true
             input.chatCtl.startBot()
         }
-        commands: !!input.chatCtl && !!input.chatCtl.bot.commands && input.chatCtl.bot.commands.length > 0
+        commands: !!input.chatCtl && !!input.chatCtl.bot.bot && !!input.chatCtl.bot.commands && input.chatCtl.bot.commands.length > 0
         // "/" in an empty composer (the list follows it); over text, the whole list and the text untouched.
         onSlashTapped: input.composer.text == "" ? input.putText("/") : commandBar.showAll()
         keys: replyKeys.hasKeys

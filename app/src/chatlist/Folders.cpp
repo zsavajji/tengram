@@ -44,14 +44,8 @@ static FolderRead readFolders(qint64 now)
         while (q.next())
             folders << tab(q.value(0).toInt(), q.value(1).toString(), q.value(2).toInt() != 0);
         int main = 0;
-        if (q.exec("SELECT key, value FROM engine_state WHERE key IN ('folders_main', 'folders_tags')")) {
-            while (q.next()) {
-                if (q.value(0).toString() == "folders_main")
-                    main = q.value(1).toInt();
-                else
-                    out.tags = q.value(1).toInt() != 0;
-            }
-        }
+        if (q.exec("SELECT value FROM engine_state WHERE key = 'folders_main'") && q.next())
+            main = q.value(0).toInt();
         // A chat counts when something is unread; it is loud unless muted with no mention.
         const QString quiet = "SUM(CASE WHEN c.muted_until > :now AND c.mentions = 0 THEN 0 ELSE 1 END)";
         QHash<int, QPair<int, int> > counts;
@@ -135,7 +129,7 @@ void Folders::onDone()
 {
     m_reading = false;
     const FolderRead read = m_watcher.result();
-    if (read.ok && (read.tabs != m_read.tabs || read.tags != m_read.tags)) {
+    if (read.ok && (read.tabs != m_read.tabs)) {
         m_read = read;
         emit tabsChanged();
     }

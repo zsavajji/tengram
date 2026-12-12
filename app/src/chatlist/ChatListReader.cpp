@@ -44,13 +44,18 @@ void ChatListModel::onRead(const ChatListRead &read)
     QElapsedTimer timer;
     timer.start();
     m_reading = false;
+    // A read that was out when the drag began is older than the user's order: dropped, and read again when the drag ends.
+    if (m_reordering) {
+        m_stale = true;
+        m_again = false;
+        return;
+    }
     if (read.folder != m_folder) {
         // Asked for another folder than the one shown now: the read that follows (m_again) is the right one.
         if (m_again)
             reload();
         return;
     }
-    m_tags = read.tags;
     const bool shownEmpty = empty();
     m_loaded = true;
     if (read.ok) {

@@ -1096,6 +1096,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>Angeheftete Chats anordnen</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Anordnen beenden</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>Entwurf:</translation>
     </message>
@@ -2056,10 +2064,6 @@
         <translation>Kanäle</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>Farbe</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>Kontakte</translation>
     </message>
@@ -2233,6 +2237,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>Ordner anordnen</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Anordnen beenden</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Nach oben</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Nach unten</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Ordner löschen</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>Alle Chats</translation>
     </message>
@@ -2290,8 +2314,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>Alle Chats</translation>
+        <source>Your folders</source>
+        <translation>Deine Ordner</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2302,28 +2326,12 @@
         <translation>Erstelle Ordner für verschiedene Chatgruppen und wechsle schnell zwischen ihnen.</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>Ordner löschen</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Nach unten</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Nach oben</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>Neuer Ordner</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>Empfohlene Ordner</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>Ordner-Tags anzeigen</translation>
     </message>
 </context>
 <context>

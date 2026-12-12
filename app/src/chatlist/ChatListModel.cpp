@@ -178,10 +178,10 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     , m_frameCounts(QVariantList() << 0 << 0 << 0 << 0)
     , m_frameNames(QStringList() << QString() << QString() << QString() << QString())
     , m_revision(0)
+    , m_reordering(false)
     , m_stale(false)
     , m_full(false)
     , m_folder(0)
-    , m_tags(false)
     , m_region(bb::system::LocaleType::Region)
     , m_thread(new QThread) // no parent, see ~ChatListModel
     , m_reading(false)
@@ -341,6 +341,10 @@ void ChatListModel::onFullscreenChanged()
 // In the background reload() only marks the list stale.
 void ChatListModel::update()
 {
+    if (m_reordering) {
+        reload();
+        return;
+    }
     // A patch during a read would be overwritten by the read's older rows: reload() queues the change instead.
     if (m_reading || !m_engine->fullscreen() || m_full || m_groups.isEmpty() || !patch())
         reload();
@@ -397,11 +401,6 @@ bool ChatListModel::patch()
         bool here = false;
         if (q.next() && (folder || (q.value(17).toInt() != 0) == (m_mode == Archived))) {
             row = baseRow(q, clock.now);
-            if (m_tags) {
-                const QVariantList tags = FolderRows::tags(db, folder, jid).value(jid);
-                if (!tags.isEmpty())
-                    row["tags"] = tags;
-            }
             here = matches(row);
         }
         const QHash<QString, QPair<int, int> >::const_iterator was = at.constFind(jid);
@@ -472,6 +471,12 @@ void ChatListModel::setFilter(const QString &text)
 // ponytail: move the rows with itemMoved if reloads still show in the log.
 void ChatListModel::reload()
 {
+    if (m_reordering) {
+        m_stale = true;
+        m_changed.clear();
+        m_full = false;
+        return;
+    }
     // Nobody sees the list: the next time the app is in front reads it.
     if (!m_engine->fullscreen()) {
         m_stale = true;
@@ -537,8 +542,6 @@ void ChatListReader::read(const ChatListRequest &request)
         emit done(out);
         return;
     }
-    out.tags = FolderRows::tagsOn(db);
-    const QHash<QString, QVariantList> tags = out.tags ? FolderRows::tags(db, request.folder) : QHash<QString, QVariantList>();
     QSqlQuery q(db);
     bool queried;
     if (request.folder) {
@@ -567,8 +570,6 @@ void ChatListReader::read(const ChatListRequest &request)
             break;
         const QString jid = q.value(0).toString();
         QVariantMap row = baseRow(q, clock.now);
-        if (tags.contains(jid))
-            row["tags"] = tags.value(jid);
         if (!nameMatches(request.filter, row["name"].toString()) || !kindMatches(request.kinds, request.only, row))
             continue;
         const QString title = clock.place(&row, q.value(3), row["pinned"].toBool());

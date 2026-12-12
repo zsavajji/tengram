@@ -36,6 +36,7 @@ void ChatRow::makeActions()
 {
     m_readItem = action(SLOT(onRead()));
     m_pinItem = action(SLOT(onPin()));
+    m_reorderItem = action(SLOT(onReorder()));
     m_upItem = action(SLOT(onUp()));
     m_downItem = action(SLOT(onDown()));
     m_muteItem = action(SLOT(onMute()));
@@ -50,17 +51,22 @@ void ChatRow::makeActions()
     m_menu->add(m_deleteItem);
 }
 
-// Move up/down sit under Pin only for a pinned chat: ActionItem has no visible, so they leave the menu and come back (the
+// Reorder pinned chats, Move up and Move down sit under Pin: the first for a pinned chat, and on every row while the list is being
+// reordered (it ends there); the others for a pinned chat only. ActionItem has no visible, so they leave the menu and come back (the
 // ActionSet deletes the ones it let go of).
-void ChatRow::showMoves(bool on)
+void ChatRow::showMoves(bool on, bool reorder)
 {
-    ActionItem *const items[] = {m_upItem, m_downItem};
-    for (int i = 0; i < 2; ++i) {
+    ActionItem *const items[] = {m_reorderItem, m_upItem, m_downItem};
+    const bool want[] = {reorder, on, on};
+    int at = 2;
+    for (int i = 0; i < 3; ++i) {
         const bool in = m_menu->indexOf(items[i]) >= 0;
-        if (on && !in)
-            m_menu->insert(2 + i, items[i]);
-        else if (!on && in)
+        if (want[i] && !in)
+            m_menu->insert(at, items[i]);
+        else if (!want[i] && in)
             m_menu->remove(items[i]);
+        if (want[i])
+            ++at;
     }
 }
 
@@ -80,7 +86,12 @@ void ChatRow::onPopulating()
     setItem(m_pinItem, flag("pinned") ? QT_TRANSLATE_NOOP("ChatRow", "Unpin") : QT_TRANSLATE_NOOP("ChatRow", "Pin"), "asset:///images/pin_action.png");
     m_pinItem->setEnabled(!channels);
     const bool movable = flag("pinned") && !archived && !channels;
-    showMoves(movable);
+    const bool reordering = m_list->property("reordering").toBool();
+    showMoves(movable, movable || reordering);
+    if (movable || reordering) {
+        setItem(m_reorderItem, reordering ? QT_TRANSLATE_NOOP("ChatRow", "Done reordering")
+                                          : QT_TRANSLATE_NOOP("ChatRow", "Reorder pinned chats"));
+    }
     if (movable) {
         ChatListModel *model = qobject_cast<ChatListModel *>(m_list->dataModel());
         const QStringList pins = model ? model->pinnedJids() : QStringList();
@@ -117,6 +128,7 @@ void ChatRow::onPopulating()
 
 void ChatRow::onRead() { Card::call(m_list, "toggleUnread", m_chat); }
 void ChatRow::onPin() { Card::call(m_list, "togglePin", m_chat); }
+void ChatRow::onReorder() { Card::call(m_list, "toggleReorder"); }
 void ChatRow::onUp() { Card::call(m_list, "movePin", m_chat, -1); }
 void ChatRow::onDown() { Card::call(m_list, "movePin", m_chat, 1); }
 void ChatRow::onMute() { Card::call(m_list, "toggleMute", m_chat); }

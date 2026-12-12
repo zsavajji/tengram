@@ -1097,6 +1097,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>Изменить порядок закреплённых чатов</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Завершить сортировку</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>Черновик:</translation>
     </message>
@@ -2059,10 +2067,6 @@
         <translation>Каналы</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>Цвет</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>Контакты</translation>
     </message>
@@ -2239,6 +2243,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>Изменить порядок папок</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Завершить сортировку</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Вверх</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Удалить папку</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>Все чаты</translation>
     </message>
@@ -2296,8 +2320,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>Все чаты</translation>
+        <source>Your folders</source>
+        <translation>Ваши папки</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2308,28 +2332,12 @@
         <translation>Создавайте папки для разных групп чатов и быстро переключайтесь между ними.</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>Удалить папку</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Вниз</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Вверх</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>Новая папка</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>Рекомендуемые папки</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>Показывать теги папок</translation>
     </message>
 </context>
 <context>

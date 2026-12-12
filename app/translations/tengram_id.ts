@@ -1095,6 +1095,14 @@
 <context>
     <name>ChatRow</name>
     <message>
+        <source>Reorder pinned chats</source>
+        <translation>Atur ulang chat yang disematkan</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Selesai mengatur ulang</translation>
+    </message>
+    <message>
         <source>Draft:</source>
         <translation>Draf:</translation>
     </message>
@@ -2053,10 +2061,6 @@
         <translation>Saluran</translation>
     </message>
     <message>
-        <source>Colour</source>
-        <translation>Warna</translation>
-    </message>
-    <message>
         <source>Contacts</source>
         <translation>Kontak</translation>
     </message>
@@ -2227,6 +2231,26 @@
 <context>
     <name>FolderRow</name>
     <message>
+        <source>Reorder folders</source>
+        <translation>Atur ulang folder</translation>
+    </message>
+    <message>
+        <source>Done reordering</source>
+        <translation>Selesai mengatur ulang</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Pindah ke atas</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Pindah ke bawah</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Hapus folder</translation>
+    </message>
+    <message>
         <source>All chats</source>
         <translation>Semua chat</translation>
     </message>
@@ -2284,8 +2308,8 @@
 <context>
     <name>FoldersPage</name>
     <message>
-        <source>All chats</source>
-        <translation>Semua chat</translation>
+        <source>Your folders</source>
+        <translation>Folder Anda</translation>
     </message>
     <message>
         <source>Chat folders</source>
@@ -2296,28 +2320,12 @@
         <translation>Buat folder untuk berbagai kelompok chat dan beralih di antaranya dengan cepat.</translation>
     </message>
     <message>
-        <source>Delete folder</source>
-        <translation>Hapus folder</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Pindah ke bawah</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Pindah ke atas</translation>
-    </message>
-    <message>
         <source>New folder</source>
         <translation>Folder baru</translation>
     </message>
     <message>
         <source>Recommended folders</source>
         <translation>Folder yang disarankan</translation>
-    </message>
-    <message>
-        <source>Show folder tags</source>
-        <translation>Tampilkan label folder</translation>
     </message>
 </context>
 <context>

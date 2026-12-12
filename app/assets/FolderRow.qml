@@ -1,42 +1,74 @@
 import bb.cascades 1.4
 
-// A line of FoldersPage: a tab's name (All chats has none), "Shared folder" under a shared one. FoldersPage sets info, {id, name, shareable},
-// and gives it its long-press actions. All chats takes no tap and no focus. The trackpad reaches the others: lit with the focus, Enter taps.
-TapArea {
+// A folder's line in FoldersPage's list. item is {id, name, shareable, pos, first, last}; All chats is id 0. The page's list gives the look and
+// the long-press calls (toggleReorder, moveFolder, askDelete) and whether it is rearranging. All chats has no menu: it is no folder to move
+// or delete, and it keeps its place.
+Container {
     id: row
-    property variant info
-    property bool pressed: false
-    signal tapped
+    property variant item
     horizontalAlignment: HorizontalAlignment.Fill
-    focusPolicy: !!row.info && row.info.id != 0 ? FocusPolicy.KeyAndTouch : FocusPolicy.None
-    background: pressed || focused ? Color.create(nav.pressColor) : Color.Transparent
-    onClicked: {
-        if (row.info.id != 0) {
-            row.tapped()
+    background: row.ListItem.active ? Color.create(row.ListItem.view.pressColor) : Color.Transparent
+    contextMenuHandler: ContextMenuHandler {
+        onPopulating: {
+            if (row.item.id == 0) {
+                event.abort()
+            }
         }
     }
-    onTouch: row.pressed = !!row.info && row.info.id != 0 && (event.isDown() || event.isMove())
-    onTouchExit: row.pressed = false
+    contextActions: [
+        ActionSet {
+            title: row.item.name
+            ActionItem {
+                title: row.ListItem.view.reordering ? qsTr("Done reordering") : qsTr("Reorder folders")
+                onTriggered: row.ListItem.view.toggleReorder()
+            }
+            ActionItem {
+                title: qsTr("Move up")
+                enabled: !row.item.first && !row.ListItem.view.reordering
+                onTriggered: row.ListItem.view.moveFolder(row.item, -1)
+            }
+            ActionItem {
+                title: qsTr("Move down")
+                enabled: !row.item.last && !row.ListItem.view.reordering
+                onTriggered: row.ListItem.view.moveFolder(row.item, 1)
+            }
+            DeleteActionItem {
+                title: qsTr("Delete folder")
+                enabled: !row.ListItem.view.reordering
+                onTriggered: row.ListItem.view.askDelete(row.item)
+            }
+        }
+    ]
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        topPadding: ui.du(1.2)
-        bottomPadding: ui.du(1.2)
-        leftPadding: ui.du(1.5)
-        rightPadding: ui.du(1.5)
-        Label {
-            text: !row.info ? "" : row.info.id == 0 ? qsTr("All chats") : row.info.name
-            textFormat: TextFormat.Plain
-            textStyle.base: nav.emojiStyle
-            topMargin: 0
-            bottomMargin: 0
+        minHeight: ui.du(row.ListItem.view.wide ? 11 : 9.4)
+        leftPadding: ui.du(2)
+        rightPadding: ui.du(2)
+        layout: StackLayout {
+            orientation: LayoutOrientation.LeftToRight
         }
-        Label {
-            visible: !!row.info && row.info.shareable
-            text: qsTr("Shared folder")
-            topMargin: 0
-            bottomMargin: 0
-            textStyle.base: SystemDefaults.TextStyles.SubtitleText
-            textStyle.color: ui.palette.secondaryTextOnPlain
+        Container {
+            verticalAlignment: VerticalAlignment.Center
+            layoutProperties: StackLayoutProperties {
+                spaceQuota: 1
+            }
+            Label {
+                text: row.item.id == 0 ? qsTr("All chats") : row.item.name
+                textFormat: TextFormat.Plain
+                textStyle.base: row.ListItem.view.emojiStyle
+                textStyle.fontSize: FontSize.PercentageValue
+                textStyle.fontSizeValue: row.ListItem.view.bodySize
+                topMargin: 0
+                bottomMargin: 0
+            }
+            Label {
+                visible: row.item.shareable
+                text: qsTr("Shared folder")
+                topMargin: 0
+                bottomMargin: 0
+                textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                textStyle.color: ui.palette.secondaryTextOnPlain
+            }
         }
     }
     Container {

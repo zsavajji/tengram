@@ -15,10 +15,9 @@ class EngineLink;
 // What a worker read from chats.db for the tab strip.
 struct FolderRead
 {
-    FolderRead() : ok(false), tags(false) {}
+    FolderRead() : ok(false) {}
     bool ok;
     QVariantList tabs;
-    bool tags;
 };
 
 // The chat folders for the tab strip and the row menu. The strip's tabs are read on a worker, one read at a time.
@@ -30,8 +29,6 @@ class Folders : public QObject
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY tabsChanged)
     // The number of folders: 0 hides the strip.
     Q_PROPERTY(int count READ count NOTIFY tabsChanged)
-    // Whether the chat rows show their folders' tags.
-    Q_PROPERTY(bool tagsOn READ tagsOn NOTIFY tabsChanged)
     // askOptions()'s last answer: {jid, add (the ids of the folders the chat can be added to), n (a count, so two equal
     // answers still differ)}. A property, not a signal: a list's binding ends with the list.
     Q_PROPERTY(QVariantMap answer READ answer NOTIFY answerChanged)
@@ -40,7 +37,6 @@ public:
 
     QVariantList tabs() const { return m_read.tabs; }
     int count() const { return qMax(0, m_read.tabs.size() - 1); }
-    bool tagsOn() const { return m_read.tags; }
     QVariantMap answer() const { return m_answer; }
 
     // The ids of the folders that hold the chat. Reads on the calling thread: for a menu that is opening.

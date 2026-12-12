@@ -57,10 +57,9 @@ struct ChatListRequest
 // ok is false when chats.db could not be read (the engine hasn't made it yet).
 struct ChatListRead
 {
-    ChatListRead() : ok(false), folder(0), tags(false), roundGen(-1), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
+    ChatListRead() : ok(false), folder(0), roundGen(-1), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
     bool ok;
     int folder; // the request's: a read of another folder than the model's now is dropped
-    bool tags;  // the rows carry their folders' tags
     QList<ChatListGroup> groups;
     QHash<QString, int> groupAt;              // new group index, by title (Moves::groups)
     QHash<QString, QPair<int, int> > itemAt;  // new [g, i], by jid (Moves::items)
@@ -116,8 +115,9 @@ class ChatListModel : public bb::cascades::DataModel
     // Bumped after each reload or patch, so a QML binding that calls chat() is evaluated again.
     Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
     // A folder's id: the list is that folder's chats (archived ones too), pinned as the folder has them. 0: the model's own list.
-    // With tags on, a row has `tags`, a list of {name, color} of its other folders.
     Q_PROPERTY(int folder READ folder WRITE setFolder NOTIFY folderChanged)
+    // True while the user drags pinned chats (ChatList's rearrange mode): the rows are left alone, a change waits for its end.
+    Q_PROPERTY(bool reordering READ reordering WRITE setReordering NOTIFY reorderingChanged)
 public:
     enum Mode { Chats, Archived };
     explicit ChatListModel(EngineLink *engine, Mode mode = Chats, QObject *parent = 0);
@@ -134,10 +134,19 @@ public:
     int revision() const { return m_revision; }
     int folder() const { return m_folder; }
     void setFolder(int folder);
+    bool reordering() const { return m_reordering; }
+    void setReordering(bool on);
     // The chat's map as the rows have it, archived chats included; empty when there is none.
     Q_INVOKABLE QVariantMap chat(const QString &jid);
     // The jids of the main list's (or the folder's) pinned chats, top first (all of them, whatever the filter), for chat.pinOrder.
     Q_INVOKABLE QStringList pinnedJids();
+    // The jids of the pinned group as the rows have them now, top first: the order to send after a drag. Empty without one.
+    Q_INVOKABLE QStringList pinnedShown() const;
+    // A drag's proposed move of a pinned chat, rows [group, index]: done (itemMoved) and true only inside the pinned group, with no
+    // filter set; else false and nothing changes.
+    Q_INVOKABLE bool movePinned(const QVariantList &from, const QVariantList &to);
+    // The rows as chats.db has them, soon: after an order Telegram refused, which left them as the user dragged them.
+    Q_INVOKABLE void reread();
     Q_INVOKABLE void setFilter(const QString &text);
     // Only chats of these kinds, comma-separated: user, bot, group, channel ("" all). The bot pickers' (SharePage.kinds).
     Q_INVOKABLE void setKinds(const QString &kinds);
@@ -149,6 +158,7 @@ signals:
     void frameChanged();
     void revisionChanged();
     void folderChanged();
+    void reorderingChanged();
     void readWanted(const ChatListRequest &request);
 
 private slots:
@@ -178,6 +188,7 @@ private:
     QVariantList m_frameCounts;
     QStringList m_frameNames;
     int m_revision;
+    bool m_reordering;
     bool m_stale;          // the app was not in front for a change: read the list when it is
     bool m_full;           // the changed jids are not all there is: reload, don't patch
     QSet<QString> m_changed; // jids of chats events since the last update
@@ -185,7 +196,6 @@ private:
     QString m_kinds;
     QStringList m_only;
     int m_folder;
-    bool m_tags;           // the last read's rows carry tags
     QTimer m_soon;
     bb::system::LocaleHandler m_region;
     QThread *m_thread;       // no parent, see ~ChatListModel

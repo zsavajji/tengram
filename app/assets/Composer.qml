@@ -20,7 +20,7 @@ Container {
     // A bot's chat: Start (startText) takes the row but for the menu, as Join does. Set with readOnly.
     property bool start: false
     property string startText
-    // A chat with bot commands: the "/" key; a bot's reply keyboard: its toggle (keysShown while the panel shows).
+    // A bot's own chat with commands (not a group that has a bot): the "/" key; a bot's reply keyboard: its toggle (keysShown while the panel shows).
     property bool commands: false
     property bool keys: false
     property bool keysShown: false
@@ -313,20 +313,20 @@ Container {
                 id: slashBtn
                 visible: bar.commands
                 verticalAlignment: VerticalAlignment.Bottom
-                preferredWidth: ui.du(6 * bar.big)
+                preferredWidth: ui.du(7 * bar.big)
                 minHeight: ui.du(8 * bar.big)
                 layout: DockLayout {}
                 focusPolicy: FocusPolicy.Key
                 background: slashBtn.focused ? Color.create(nav.pressColor) : Color.Transparent
                 onClicked: bar.slashTapped()
-                Label {
+                ImageView {
                     horizontalAlignment: HorizontalAlignment.Center
                     verticalAlignment: VerticalAlignment.Center
-                    text: "/"
-                    textStyle.fontSize: FontSize.PercentageValue
-                    textStyle.fontSizeValue: 150 * bar.big
-                    textStyle.fontWeight: FontWeight.Bold
-                    textStyle.color: ui.palette.textOnPlain
+                    preferredWidth: ui.du(6 * bar.big)
+                    preferredHeight: ui.du(6 * bar.big)
+                    scalingMethod: ScalingMethod.AspectFit
+                    imageSource: "asset:///images/slash.png"
+                    filterColor: ui.palette.textOnPlain
                 }
             }
             TapArea {

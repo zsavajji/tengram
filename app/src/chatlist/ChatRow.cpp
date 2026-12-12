@@ -48,10 +48,10 @@ ChatRow::ChatRow(ListView *list)
     , m_bottom(0)
     , m_at(0)
     , m_atDisc(0)
-    , m_more(0)
     , m_menu(0)
     , m_readItem(0)
     , m_pinItem(0)
+    , m_reorderItem(0)
     , m_upItem(0)
     , m_downItem(0)
     , m_muteItem(0)
@@ -373,8 +373,6 @@ void ChatRow::show(const QVariantMap &chat)
             m_at->setBackground(primary);
         m_at->setPreferredSize(m_ui->du(3.2 * m_scale), m_ui->du(3.2 * m_scale));
     }
-
-    showTags(m_topics || m_search ? QVariantList() : m_chat.value("tags").toList(), roundBadge);
 
     m_sep->setBackground(palette->plain());
 }
