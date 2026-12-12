@@ -122,6 +122,8 @@ public:
     // Called by main.qml's nav when the top page changes: true while no chat page is on top, and the animated stickers
     // pause.
     Q_INVOKABLE void coverStickers(bool covered);
+    // The Hub card: a pooled process outlives changes made in the app, so each open reads the file again.
+    Q_INVOKABLE void reload();
     // Plays images/welcome.tgs once in a logo ImageView at px; icon-288.png is the still. Plays again from the start when
     // called again.
     Q_INVOKABLE void playLogo(QObject *view, int px);

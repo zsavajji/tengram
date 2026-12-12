@@ -3,6 +3,7 @@
 #include <bb/cascades/Application>
 #include <bb/cascades/QmlDocument>
 #include <bb/platform/NotificationDefaultApplicationSettings>
+#include <bb/system/ApplicationStartupMode>
 #include <bb/system/LocaleHandler>
 #include <QDir>
 #include <QFile>
@@ -41,6 +42,7 @@
 #include "people/ContactPicker.h"
 #include "stickers/EmojiModel.h"
 #include "core/EngineLink.h"
+#include "core/HubCard.h"
 #include "chat/Invites.h"
 #include "location/MapChooser.h"
 #include "location/MapPicker.h"
@@ -69,6 +71,8 @@ static bool toSlog = false;
 static const int SlowStartMs = 2000;
 static const int SlowBookWaitMs = 15000;
 static FILE *logFile = 0;
+// "card: " in the Hub card's process, which writes the same ui.log as the app beside it.
+static const char *logTag = "";
 
 static void writeLog(QtMsgType type, const char *msg)
 {
@@ -86,7 +90,7 @@ static void writeLog(QtMsgType type, const char *msg)
     localtime_r(&now.tv_sec, &local);
     char stamp[32];
     strftime(stamp, sizeof stamp, "%b %d %H:%M:%S", &local);
-    fprintf(logFile, "%s.%03d %s\n", stamp, int(now.tv_usec / 1000), msg);
+    fprintf(logFile, "%s.%03d %s%s\n", stamp, int(now.tv_usec / 1000), logTag, msg);
     fflush(logFile);
 }
 
@@ -159,19 +163,33 @@ Q_DECL_EXPORT int main(int argc, char **argv)
         app.installTranslator(&translator);
     EngineLink engine(&app);
     engine.setLanguage(language);
+    // A chat's Hub item opens this entry point a second time as a card inside the Hub, beside the app or alone (HubCard.h).
+    const bool asHubCard = engine.invoker()->startupMode() == bb::system::ApplicationStartupMode::InvokeCard;
+    if (asHubCard) {
+        logTag = "card: ";
+        engine.setHubCard();
+    }
+    qDebug("ui: started as %s", asHubCard ? "the Hub card" : "the app");
+    app.setMenuEnabled(!asHubCard); // a card has no application menu
     // First of all, before the models and QML: the engine comes up while they load.
     engine.start();
     // Before every model: its connectedChanged slot runs first, so the models find chats.db reopened.
     ChatsDbReconnect chatsDbReconnect(&engine, &app);
     Settings settings(&engine, &app);
-    ContactBook book(&engine, &settings, &app);
+    // The address book is the app's to read and send.
+    ContactBook *book = asHubCard ? 0 : new ContactBook(&engine, &settings, &app);
     ChatListModel chats(&engine, ChatListModel::Chats, &app);
     ChatListModel archivedChats(&engine, ChatListModel::Archived, &app);
     Folders folders(&engine, &app);
-    CallAudio callAudio(&engine, &app);
-    CallVideo callVideo(&engine, &app);
-    callVideo.setQuality(settings.videoQuality());
-    QObject::connect(&settings, SIGNAL(videoQualityChanged(int)), &callVideo, SLOT(setQuality(int)));
+    // A call's audio and video links have one owner, the app.
+    CallAudio *callAudio = 0;
+    CallVideo *callVideo = 0;
+    if (!asHubCard) {
+        callAudio = new CallAudio(&engine, &app);
+        callVideo = new CallVideo(&engine, &app);
+        callVideo->setQuality(settings.videoQuality());
+        QObject::connect(&settings, SIGNAL(videoQualityChanged(int)), callVideo, SLOT(setQuality(int)));
+    }
     Proximity proximity(&app);
     EmojiModel emojis(&app);
     QrImage qr(&app);
@@ -182,8 +200,12 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     notifyDefaults.setLed(bb::platform::NotificationPolicy::Allow);
     if (notifyDefaults.apply() != bb::platform::NotificationSettingsError::None)
         qWarning() << "notification defaults refused";
+    // Before OpenRequests, so an invocation shows the card (ui.state) before it opens the chat, as the app is fullscreen
+    // before its page.
+    HubCard *hubCard = asHubCard ? new HubCard(&engine, &app) : 0;
     OpenRequests openRequests(engine.invoker(), &app);
     Invites invites(&engine, &app);
+    invites.setHandOff(asHubCard);
     // Offered by main.qml when the engine runs under 30 MB.
     MemoryPatch memPatch(&app);
 
@@ -211,15 +233,21 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     qmlRegisterType<TopicModel>("tengram", 1, 0, "TopicModel");
     engine.awaitLink();
     qDebug("ui: link %s at %d ms", engine.connected() ? "up" : "not up yet", sinceLaunch());
-    QmlDocument *document = QmlDocument::create("asset:///main.qml").parent(&app);
-    if (!loaded(document, "main.qml"))
+    // The card's root is one chat's pane (HubChat.qml), not the app's.
+    const char *rootQml = asHubCard ? "HubChat.qml" : "main.qml";
+    QmlDocument *document = QmlDocument::create(QString("asset:///") + rootQml).parent(&app);
+    if (!loaded(document, rootQml))
         return 1;
     document->setContextProperty("engine", &engine);
     document->setContextProperty("chats", &chats);
     document->setContextProperty("archivedChats", &archivedChats);
     document->setContextProperty("folders", &folders);
-    document->setContextProperty("callAudio", &callAudio);
-    document->setContextProperty("callVideo", &callVideo);
+    if (asHubCard) {
+        document->setContextProperty("hubCard", hubCard);
+    } else {
+        document->setContextProperty("callAudio", callAudio);
+        document->setContextProperty("callVideo", callVideo);
+    }
     // versionNumber.buildId, from the .bar.
     document->documentContext()->setContextProperty("appVersion", bb::ApplicationInfo().version());
     // The pages' px(): a 720 px stage scaled to the screen's width.
@@ -251,6 +279,13 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     const bool slow = sceneAt > SlowStartMs;
     if (slow)
         qDebug("ui: a slow start, the contact book waits %d s", SlowBookWaitMs / 1000);
-    book.readAfter(slow ? SlowBookWaitMs : 2000);
-    return Application::exec();
+    if (book)
+        book->readAfter(slow ? SlowBookWaitMs : 2000);
+    const int status = Application::exec();
+    // As the stack objects they were: gone before the engine link they use.
+    delete hubCard;
+    delete callVideo;
+    delete callAudio;
+    delete book;
+    return status;
 }

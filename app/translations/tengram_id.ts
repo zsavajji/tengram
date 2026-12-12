@@ -1063,6 +1063,10 @@
         <source>Copied</source>
         <translation>Disalin</translation>
     </message>
+    <message>
+        <source>Open in Tengram</source>
+        <translation>Buka di Tengram</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>

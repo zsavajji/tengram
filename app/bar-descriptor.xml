@@ -73,6 +73,12 @@
             <mime-type>application/vnd.zsavajji.tengram.chat</mime-type>
             <property var="uris" value="data://,pim:"/>
         </filter>
+        <!-- A ringing call's item has a MIME type of its own (it opens the app): the Hub's Delete takes only that item away. -->
+        <filter>
+            <action>bb.action.DELETE</action>
+            <mime-type>application/vnd.zsavajji.tengram.call</mime-type>
+            <property var="uris" value="data://,pim:"/>
+        </filter>
         <!-- The Hub's Mark Prior Read on a date divider: it invokes the account's target with the cut-off time. -->
         <filter>
             <action>bb.action.MARKPRIORREAD</action>
@@ -80,16 +86,37 @@
             <property var="uris" value="data://,pim:"/>
         </filter>
     </invoke-target>
-    <!-- The UI, opened by a tap on a chat's item in the Hub (engine/hub_qnx.go). Without the pim:
-         uri a tap matches nothing. -->
-    <invoke-target id="com.zsavajji.tengram">
-        <invoke-target-type>application</invoke-target-type>
+    <!-- A tap on a chat's item in the Hub opens the chat as a card inside the Hub (src/core/HubCard.cpp, HubChat.qml): the
+         UI's entry point in a second process, as stock BBM's sys.bbm.chathandler. The tap is an unbound VIEW by the item's
+         MIME type (the account's target name is not used for it), and of two matching targets the one installed first won
+         (Passport, 1.0.4.166): this is the only one for the chat's MIME type. Without the pim: uri a tap matches nothing. -->
+    <invoke-target id="com.zsavajji.tengram.card">
+        <invoke-target-type>card.previewer</invoke-target-type>
         <entry-point-id>Tengram</entry-point-id>
         <filter>
             <action>bb.action.OPEN</action>
             <action>bb.action.VIEW</action>
             <mime-type>application/vnd.zsavajji.tengram.chat</mime-type>
             <property var="uris" value="pim:"/>
+        </filter>
+    </invoke-target>
+    <invoke-target id="com.zsavajji.tengram">
+        <invoke-target-type>application</invoke-target-type>
+        <entry-point-id>Tengram</entry-point-id>
+        <!-- A ringing call's item in the Hub opens the app, where the call screen is; so does EngineLink::toFront. -->
+        <filter>
+            <action>bb.action.OPEN</action>
+            <action>bb.action.VIEW</action>
+            <mime-type>application/vnd.zsavajji.tengram.call</mime-type>
+            <property var="uris" value="pim:"/>
+        </filter>
+        <!-- The Hub card's way to the app, a bound invoke: CHAT with a chat's item id as data, LINK with a Telegram link
+             (src/core/OpenRequests.cpp). -->
+        <filter>
+            <action>com.zsavajji.tengram.CHAT</action>
+            <action>com.zsavajji.tengram.LINK</action>
+            <mime-type>application/vnd.zsavajji.tengram.chat</mime-type>
+            <property var="uris" value="data://local"/>
         </filter>
         <!-- The phone's Share menu: a file of any type, or a text. src/OpenRequests.cpp takes it,
              SharePage.qml picks the chat. -->

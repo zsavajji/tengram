@@ -35,6 +35,9 @@ EngineLink::EngineLink(QObject *parent)
     , m_fresh(false)
     , m_sharingRevision(0)
     , m_fullscreen(true)
+    , m_window(true)
+    , m_hubCard(false)
+    , m_shown(true)
 {
     // Qt 4.8's QElapsedTimer has no constructor: unset it holds garbage that can read as a recent START.
     m_invokedAt.invalidate();
@@ -83,6 +86,25 @@ void EngineLink::setSharing(const QVariantList &items)
 bool EngineLink::fullscreen() const { return m_fullscreen; }
 QString EngineLink::openChat() const { return m_openChat; }
 
+void EngineLink::setHubCard()
+{
+    m_hubCard = true;
+    m_shown = false;
+    m_fullscreen = false;
+    m_beat.stop();
+}
+
+// Whether a card's window gets the Application signals is undocumented: being invoked is what puts it on screen, as the
+// app's fullscreen() does (which also retries the engine at once).
+void EngineLink::setHubCardShown(bool on)
+{
+    m_shown = on;
+    if (on)
+        onFullscreen();
+    else
+        applyFullscreen();
+}
+
 void EngineLink::start()
 {
     // Each can fire twice for one change; setFullscreen acts only on a change.
@@ -127,6 +149,13 @@ void EngineLink::beat()
 
 void EngineLink::setFullscreen(bool on)
 {
+    m_window = on;
+    applyFullscreen();
+}
+
+void EngineLink::applyFullscreen()
+{
+    const bool on = m_window && (!m_hubCard || m_shown);
     if (on == m_fullscreen)
         return;
     beat();
@@ -215,13 +244,13 @@ void EngineLink::startEngine()
 }
 
 // The engine can't bring the app to the front (the navigator refuses a headless service's invoke), so the app invokes
-// itself.
+// itself, with the MIME type of a ringing call's Hub item: a chat's opens the Hub card (bar-descriptor.xml).
 void EngineLink::toFront(const QString &chat)
 {
     InvokeRequest request;
     request.setTarget("com.zsavajji.tengram");
     request.setAction("bb.action.OPEN");
-    request.setMimeType("application/vnd.zsavajji.tengram.chat");
+    request.setMimeType("application/vnd.zsavajji.tengram.call");
     request.setUri("pim:call_chat_" + chat);
     InvokeTargetReply *reply = m_invoker->invoke(request);
     qDebug() << "call: to the front" << (reply ? "asked" : "refused");
@@ -326,7 +355,8 @@ void EngineLink::readLines()
                 m_call = map;
                 m_call.remove("ev");
                 emit callChanged();
-                if (map["state"].toString() == "ringing" && !fullscreen())
+                // Not from the Hub card, which has no call screen: the app's process brings itself up.
+                if (map["state"].toString() == "ringing" && !fullscreen() && !m_hubCard)
                     toFront(map["chat"].toString());
             } else if (ev == "live")
                 setSharing(map["items"].toList());
@@ -417,71 +447,4 @@ void EngineLink::fail(const QString &cmd, const QString &code, const QString &me
     emit freshFailureChanged();
     m_fresh = false;
     emit freshFailureChanged();
-}
-
-QString EngineLink::request(const QString &cmd, const QVariantMap &args)
-{
-    if (m_failure.value("cmd").toString() == cmd) {
-        m_failure.clear();
-        emit failureChanged();
-    }
-    if (!m_connected) {
-        fail(cmd, "no_engine", tr("The engine isn't running."));
-        return QString();
-    }
-    return post(cmd, args);
-}
-
-QString EngineLink::requestQuiet(const QString &cmd, const QVariantMap &args)
-{
-    if (!m_connected)
-        return QString();
-    const QString id = post(cmd, args);
-    m_quiet.insert(id);
-    return id;
-}
-
-QString EngineLink::post(const QString &cmd, const QVariantMap &args)
-{
-    QVariantMap map = args;
-    const QString id = QString::number(++m_counter);
-    map["@"] = id;
-    map["cmd"] = cmd;
-    m_pending.insert(id, cmd);
-    send(map);
-    return id;
-}
-
-// QML numbers are doubles, which JsonDataAccess doesn't write as integers; the engine's integer fields refuse them.
-static QVariant wholeNumbers(const QVariant &v)
-{
-    if (v.type() == QVariant::Double) {
-        const double d = v.toDouble();
-        if (qAbs(d) < 9e15 && d == double(qlonglong(d)))
-            return QVariant(qlonglong(d));
-    } else if (v.type() == QVariant::Map) {
-        QVariantMap m = v.toMap();
-        for (QVariantMap::iterator it = m.begin(); it != m.end(); ++it)
-            it.value() = wholeNumbers(it.value());
-        return m;
-    } else if (v.type() == QVariant::List) {
-        QVariantList l = v.toList();
-        for (int i = 0; i < l.size(); ++i)
-            l[i] = wholeNumbers(l[i]);
-        return l;
-    }
-    return v;
-}
-
-void EngineLink::send(const QVariantMap &map)
-{
-    QByteArray buf;
-    JsonDataAccess json;
-    json.saveToBuffer(wholeNumbers(map), &buf);
-    // JsonDataAccess may indent; JSON escapes newlines in strings, so a raw one is layout. One object per line is the
-    // framing.
-    buf.replace('\n', "");
-    buf.replace('\r', "");
-    buf.append('\n');
-    m_socket.write(buf);
 }

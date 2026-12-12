@@ -1065,6 +1065,10 @@
         <source>Copied</source>
         <translation>Скопировано</translation>
     </message>
+    <message>
+        <source>Open in Tengram</source>
+        <translation>Открыть в Tengram</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>

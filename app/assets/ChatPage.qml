@@ -109,7 +109,8 @@ Page {
         // ActionItem has no visible: actions are added per chat kind.
         InfoAction {
             id: infoAction
-            title: !page.chat ? "" : page.chat.kind == 0 ? qsTr("Contact info") : page.chat.kind == 3 ? qsTr("Channel info") : qsTr("Group info")
+            title: nav.inHub ? qsTr("Open in Tengram")
+                 : !page.chat ? "" : page.chat.kind == 0 ? qsTr("Contact info") : page.chat.kind == 3 ? qsTr("Channel info") : qsTr("Group info")
             chat: page.chat
             chatCtl: ctl
         },
@@ -390,12 +391,7 @@ Page {
         secret: page.secret
         members: ctl.groupInfo.participants ? ctl.groupInfo.participants.length : 0
         onTapped: infoAction.showInfo()
-        // Only while on top: a second tap during the slide-out popped the last page too.
-        onBack: {
-            if (nav.top == page) {
-                nav.pop()
-            }
-        }
+        onBack: nav.backFrom(page)
     }
     // A voice note at the ear blacks out the screen and takes no touch; the title bar hides so the black covers it all.
     Container {

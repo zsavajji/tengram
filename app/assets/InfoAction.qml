@@ -1,11 +1,12 @@
 import bb.cascades 1.4
 
 // The info page of a person, group or channel; the page sets the title. Added to the menu for those (ActionItem has no visible).
+// In the Hub card it is Open in Tengram: the info pages, and a person's, are the app's.
 ActionItem {
     id: action
     property variant chat
     property variant chatCtl
-    imageSource: "asset:///images/contacts_action.png"
+    imageSource: nav.inHub ? "asset:///images/message.png" : "asset:///images/contacts_action.png"
     onTriggered: showInfo()
     attachedObjects: [
         ComponentDefinition {
@@ -23,6 +24,10 @@ ActionItem {
     ]
     // A person's page asks the engine itself, with a fresh row for the mute state; a group's gets the chat page's controller.
     function showInfo() {
+        if (nav.inHub) {
+            nav.openInApp()
+            return
+        }
         if (!chat || chat.kind == 2) {
             return
         }
@@ -45,6 +50,10 @@ ActionItem {
     // A mention's link: the person's page, the row built as GroupInfoPage's openPerson does.
     // ponytail: that tile is plain; the controller's initials() and pickColor() if it shows.
     function showPerson(jid, name) {
+        if (nav.inHub) {
+            nav.openInApp()
+            return
+        }
         var row = chats.chat(jid)
         if (!row.jid) {
             var ps = chatCtl && chatCtl.groupInfo.participants ? chatCtl.groupInfo.participants : []

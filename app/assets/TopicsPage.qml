@@ -38,7 +38,7 @@ Page {
             nav.forwardTo(chat, fwd, topic)
             return
         }
-        var chatPage = nav.at(0).takeChatPage()
+        var chatPage = nav.takeChatPage()
         chatPage.topic = topic.topic
         chatPage.topicName = topic.name
         chatPage.chat = chat
@@ -69,7 +69,7 @@ Page {
     ]
     actions: [
         InfoAction {
-            title: qsTranslate("GroupInfoPage", "Group info")
+            title: nav.inHub ? qsTranslate("ChatPage", "Open in Tengram") : qsTranslate("GroupInfoPage", "Group info")
             ActionBar.placement: ActionBarPlacement.InOverflow
             chat: page.chat
             chatCtl: infoCtl
@@ -89,11 +89,37 @@ Page {
                 horizontalAlignment: HorizontalAlignment.Fill
                 verticalAlignment: VerticalAlignment.Fill
                 background: Color.create(nav.headerColor)
-                leftPadding: ui.du(2)
+                leftPadding: nav.inHub ? 0 : ui.du(2)
                 rightPadding: ui.du(2)
-                layout: DockLayout {}
+                layout: StackLayout {
+                    orientation: LayoutOrientation.LeftToRight
+                }
+                // In the Hub card the topics may be the first page, whose action bar has no Back: this arrow, as the chat's
+                // title bar's, closes the card there and pops anywhere else (ChatPane.backFrom).
+                TapArea {
+                    id: backBtn
+                    visible: nav.inHub
+                    verticalAlignment: VerticalAlignment.Fill
+                    preferredWidth: ui.du(7)
+                    layout: DockLayout {}
+                    focusPolicy: FocusPolicy.KeyAndTouch
+                    background: backBtn.focused ? Color.create("#33ffffff") : Color.Transparent
+                    onClicked: nav.backFrom(page)
+                    ImageView {
+                        horizontalAlignment: HorizontalAlignment.Center
+                        verticalAlignment: VerticalAlignment.Center
+                        imageSource: "asset:///images/back_action.png"
+                        preferredWidth: ui.du(6)
+                        preferredHeight: ui.du(6)
+                        scalingMethod: ScalingMethod.AspectFit
+                        filterColor: Color.White
+                    }
+                }
                 Label {
                     verticalAlignment: VerticalAlignment.Center
+                    layoutProperties: StackLayoutProperties {
+                        spaceQuota: 1
+                    }
                     text: page.chat ? page.chat.name : ""
                     textFormat: TextFormat.Plain
                     textStyle.base: nav.emojiStyle

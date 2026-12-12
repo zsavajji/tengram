@@ -76,6 +76,7 @@ stickers are all there, and a background engine keeps them current after you clo
 
 **BlackBerry 10 integration**
 - A Hub account, with one item per chat
+- A tap on a chat in the Hub opens it inside the Hub, with the whole chat: no switch to the app
 - Messages keep arriving after you close the app
 - Active Frame counting unread private chats, groups and channels
 - Light and dark themes, a black or grey dark background, round or square look, text size, "Enter sends"

@@ -43,7 +43,12 @@ void OpenRequests::invoked(const InvokeRequest &request)
             emit shared(path, text);
         return;
     }
-    if (request.action() != "bb.action.OPEN" && request.action() != "bb.action.VIEW")
+    if (request.action() == "com.zsavajji.tengram.LINK") {
+        emit link(QString::fromUtf8(request.data()));
+        return;
+    }
+    if (request.action() != "bb.action.OPEN" && request.action() != "bb.action.VIEW"
+        && request.action() != "com.zsavajji.tengram.CHAT")
         return;
     qDebug() << "invoked:" << request.action() << request.mimeType() << request.uri()
              << request.data();

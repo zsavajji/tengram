@@ -131,8 +131,7 @@ Container {
             row = {"jid": jid, "kind": kind == "channel" ? 3 : kind == "group" ? 1 : 0, "bot": kind == "bot" ? 1 : 0,
                    "initials": "#", "color": "#087099", "name": name}
         }
-        nav.backToList()
-        var opened = nav.at(0).openChat(row)
+        var opened = nav.openRow(row) // the app opens it over the list, the Hub card in this one's place
         if (opened.putText) {
             opened.putText(text)
         }

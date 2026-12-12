@@ -436,6 +436,27 @@ void Settings::coverStickers(bool covered)
     StickerPlayer::setCovered(covered);
 }
 
+void Settings::reload()
+{
+    const int was = theme();
+    m_file.sync();
+    Prefs::setStickerPlay(stickerPlay());
+    Prefs::setStickerSize(stickerSize());
+    if (theme() != was)
+        applyTheme(); // Dark too: the descriptor's default is only the start's
+    emit themeChanged();
+    emit enterSendsChanged();
+    emit textSizeChanged();
+    emit compactChanged();
+    emit roundChanged();
+    emit darkGreyChanged();
+    emit earSensorChanged();
+    emit keyboardScrollChanged();
+    emit stickerPlayChanged();
+    emit stickerSizeChanged();
+    emit googleKeyChanged();
+}
+
 void Settings::playLogo(QObject *view, int px)
 {
     bb::cascades::ImageView *image = qobject_cast<bb::cascades::ImageView *>(view);

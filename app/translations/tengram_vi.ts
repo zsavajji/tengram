@@ -1063,6 +1063,10 @@
         <source>Copied</source>
         <translation>Đã sao chép</translation>
     </message>
+    <message>
+        <source>Open in Tengram</source>
+        <translation>Mở trong Tengram</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>

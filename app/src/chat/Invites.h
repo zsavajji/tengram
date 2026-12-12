@@ -21,6 +21,8 @@ class Invites : public QObject
     Q_OBJECT
 public:
     Invites(EngineLink *engine, QObject *parent = 0);
+    // The Hub card's: a Telegram link is not asked here but handed to the app (handedOff), which opens it as its own.
+    void setHandOff(bool on) { m_handOff = on; }
 
     // True when it's a Telegram link (t.me, telegram.me, telegram.dog, tg:), now being asked about (person, joined or offered follows,
     // or the browser opens it); false for anything else, which the caller opens as usual.
@@ -43,6 +45,8 @@ signals:
     void botStart(const QString &jid, const QString &name, const QString &start, bool now);
     // A shared folder's link: {link, folder, name, missing, added}.
     void folderOffered(const QVariantMap &addlist);
+    // A Telegram link tapped in the Hub card (setHandOff): HubChat.qml sends it to the app.
+    void handedOff(const QString &url);
 
 private slots:
     void onReplied(const QString &id, const QString &cmd, const QVariant &result);
@@ -58,6 +62,7 @@ private:
     bb::system::InvokeManager *m_invoker; // made at the first browser open
     QString m_cmd; // what accept() sends: set when offered
     QVariantMap m_args;
+    bool m_handOff;
 };
 
 #endif

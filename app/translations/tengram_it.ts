@@ -1064,6 +1064,10 @@
         <source>Copied</source>
         <translation>Copiato</translation>
     </message>
+    <message>
+        <source>Open in Tengram</source>
+        <translation>Apri in Tengram</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>

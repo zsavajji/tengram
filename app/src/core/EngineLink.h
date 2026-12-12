@@ -55,11 +55,17 @@ public:
     // engine.json's port and hello token (0 and "" before the first read).
     int port() const { return m_port; }
     QString token() const { return m_token; }
-    // Thumbnail and invisible both mean false.
+    // Thumbnail and invisible both mean false. The Hub card counts only while shown.
     bool fullscreen() const;
     QString openChat() const;
     // "" for none. Sends ui.state.
     void setOpenChat(const QString &jid);
+
+    // This process is the Hub card, not the app (before start()): it is on screen only once invoked, and a ringing call is the
+    // app's to bring up.
+    void setHubCard();
+    // The Hub card was invoked (true) or pooled (false).
+    void setHubCardShown(bool on);
 
     // Starts the engine first when it isn't running. Call once, from main().
     void start();
@@ -129,6 +135,7 @@ private:
     void setLink(const QVariantMap &link);
     void setConn(const QString &conn);
     void setFullscreen(bool on);
+    void applyFullscreen();
     void sendUiState();
     void fail(const QString &cmd, const QString &code, const QString &message);
     void setSharing(const QVariantList &items);
@@ -154,7 +161,11 @@ private:
     QVariantMap m_call;
     QVariantList m_sharing;
     int m_sharingRevision;
+    // m_window: what Application's fullscreen, thumbnail and invisible last said; m_fullscreen is the effective value.
     bool m_fullscreen;
+    bool m_window;
+    bool m_hubCard;
+    bool m_shown;
     QString m_openChat;
     QTimer m_beat;
     QElapsedTimer m_beatAt;

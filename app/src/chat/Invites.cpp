@@ -15,6 +15,7 @@ Invites::Invites(EngineLink *engine, QObject *parent)
     : QObject(parent)
     , m_engine(engine)
     , m_invoker(0)
+    , m_handOff(false)
 {
     connect(m_engine, SIGNAL(replied(QString, QString, QVariant)), this,
             SLOT(onReplied(QString, QString, QVariant)));
@@ -28,10 +29,16 @@ bool Invites::isTelegramLink(const QString &url) const
     return telegram.indexIn(url) >= 0;
 }
 
-// Not asked while the engine is down.
+// Not asked while the engine is down. In the Hub card the app asks it.
 bool Invites::openLink(const QString &url)
 {
-    if (!m_engine || !m_engine->connected() || !isTelegramLink(url))
+    if (!isTelegramLink(url))
+        return false;
+    if (m_handOff) {
+        emit handedOff(url);
+        return true;
+    }
+    if (!m_engine || !m_engine->connected())
         return false;
     QVariantMap args;
     args["url"] = url;

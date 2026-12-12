@@ -14,8 +14,9 @@ TitleBar {
     property bool hasPhoto: photo != ""
     // How many are in the group, us included (ChatPage reads it from the group info); 0 until known.
     property int members: 0
-    // A call button for a person's chat (a secret one too), not Saved Messages (our user id, link.me).
-    property bool canCall: !!bar.chat && engine.linked && !!engine.link.me && bar.chat.kind == 0
+    // A call button for a person's chat (a secret one too), not Saved Messages (our user id, link.me). Not in the Hub card: calls
+    // are the app's.
+    property bool canCall: !nav.inHub && !!bar.chat && engine.linked && !!engine.link.me && bar.chat.kind == 0
         && String(engine.link.me) != String(bar.chat.jid)
     signal tapped
     signal back
