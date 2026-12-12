@@ -166,11 +166,10 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `bot.inline` | `chat` (where the user types), `bot` (an inline bot's username, no `@`), `query` (a string, "" too); optional `offset` (the previous reply's `next`), `lat` and `lon` (degrees, both or neither) | `{query, next, placeholder, location, results, button?}`, see *Bots* | `not_inline`, `bad_request`, `td` |
 | `bot.inline.send` | `chat`, `query` (`bot.inline`'s `query`), `result` (a result's `id`); optional `quote` (a message id), `topic` or `thread` | `{id}`, as `msg.send` | `bad_request`, `td` |
 | `folder.get` | `folder` (a folder's id, a number, as in every request below) | `{name, color, shareable, contacts, nonContacts, bots, groups, channels, noMuted, noRead, noArchived, included, excluded}`, see *Chat folders* | `unlinked`, `not_found`, `td` |
-| `folder.save` | `name` (not empty); optional `folder` (the folder to change; absent makes a new one), `contacts`, `nonContacts`, `bots`, `groups`, `channels`, `noMuted`, `noRead`, `noArchived` (bools, absent is false), `included`, `excluded` (arrays of chat keys, absent is []), `color` (-1 to 6; absent keeps the folder's, -1 for a new one) | `{folder}`, its id | `unlinked`, `bad_request`, `not_found`, `td` |
+| `folder.save` | `name` (not empty); optional `folder` (the folder to change; absent makes a new one), `contacts`, `nonContacts`, `bots`, `groups`, `channels`, `noMuted`, `noRead`, `noArchived` (bools, absent is false), `included`, `excluded` (arrays of chat keys, absent is []) | `{folder}`, its id | `unlinked`, `bad_request`, `not_found`, `td` |
 | `folder.delete` | `folder`; optional `leave` (chat keys: the chats of a shared folder to leave with it) | — | `unlinked`, `bad_request`, `td` |
 | `folder.leave.options` | `folder` | `{chats: [{jid, name, kind}, …]}`: the chats Telegram suggests leaving when the shared folder goes | `unlinked`, `td` |
 | `folder.order` | `ids` (every folder's id, numbers, in the new order); optional `main` (the place of All chats among them, from 0; absent keeps it) | — | `unlinked`, `bad_request`, `td` |
-| `folder.tags` | `on` (bool) | — | `unlinked`, `bad_request`, `td` (an account without Premium) |
 | `folder.recommended` | — | `{folders: [{n, name, desc}, …]}`: Telegram's suggestions, `n` a number for `folder.recommended.add` | `unlinked`, `td` |
 | `folder.recommended.add` | `n` (from the last `folder.recommended` reply of this connection) | `{folder}`, the new folder's id | `unlinked`, `bad_request`, `td` |
 | `folder.chat` | `folder`, `chat`, `in` (bool) | — | `unlinked`, `bad_request`, `not_found`, `td` |
@@ -1096,12 +1095,14 @@ first page of the chat list after the first full load, and a chat TDLib has not 
 - **`folder.save`:** `createChatFolder`, or with `folder` `editChatFolder` on the folder as TDLib has it: its icon and whether
   it is shared stay; a pinned chat that is still in `included` stays pinned, in its place; the rest of `included` is the
   included chats. Telegram's rules (a name of 1 to 12 characters, a folder that holds something, at most 100 chosen chats
-  (200 with Premium), 10 folders (20), a colour only with Premium, no kinds or exclusions in a shared folder) are the `td`
+  (200 with Premium), 10 folders (20), no kinds or exclusions in a shared folder) are the `td`
   error with Telegram's message. The rows follow with the `folders` event, not with the reply.
 - **`folder.delete`:** `deleteChatFolder` with `leave` as the chats to leave. `folder.leave.options` is
   `getChatFolderChatsToLeave`, for a folder with `shareable` 1.
+- **Premium features.** Tengram offers none of Telegram's Premium features (folder tags, a folder's colour, moving All chats):
+  the engine mirrors what Telegram says of them (`folders.color`, `folders_tags`, `folders_main`) and has no request that sets
+  them. `folder.save` sends no colour: an edit keeps the one the folder has (set on another device, say), a new folder has none.
 - **`folder.order`:** `reorderChatFolders`. `ids` must name every folder once. `main` other than 0 needs Premium (`td`).
-- **`folder.tags`:** `toggleChatFolderTags`: whether the chat rows show their folders' coloured names (`folders_tags`).
 - **`folder.recommended`:** `getRecommendedChatFolders`; `desc` is Telegram's line about the folder. The engine keeps the
   answer for the connection; `folder.recommended.add` makes folder `n` of it (`createChatFolder`), `bad_request` when there is no such `n`.
 - **`folder.chat`:** `in: true` adds the chat to the folder's included chats (`addChatToList` with `chatListFolder`, which

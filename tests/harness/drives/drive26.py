@@ -33,7 +33,7 @@ def rows(e, sql):
     return e.q(sql)
 
 ME = "123456789012345"
-NAMES = ["folder.get", "folder.save", "folder.delete", "folder.leave.options", "folder.order", "folder.tags", "folder.recommended",
+NAMES = ["folder.get", "folder.save", "folder.delete", "folder.leave.options", "folder.order", "folder.recommended",
          "folder.recommended.add", "folder.chat", "folder.chat.options", "folder.links", "folder.link.options", "folder.link.save",
          "folder.link.delete", "folder.join", "folder.news", "folder.news.done"]
 
@@ -158,10 +158,9 @@ try:
     line = td_lines(e, "createChatFolder")[-1]
     assert "color_id = -1" in line and "is_shareable = false" in line and "icon = chatFolderIcon" not in line, line
     for f in ({}, {"name": ""}, {"name": 5}, {"name": "x", "included": "8001"}, {"name": "x", "included": ["a"]}, {"name": "x", "excluded": [8001]},
-              {"name": "x", "contacts": "yes"}, {"name": "x", "color": 7}, {"name": "x", "color": 1.5}, {"name": "x", "folder": 0}, {"name": "x", "folder": "3"}):
+              {"name": "x", "contacts": "yes"}, {"name": "x", "folder": 0}, {"name": "x", "folder": "3"}):
         bad(e.req("folder.save", **f)[0], "bad_request")
     bad(e.req("folder.save", name="x" * 13)[0], "td", "title")            # Telegram: 1 to 12 characters
-    bad(e.req("folder.save", name="Colour", color=3)[0], "td", "Premium")  # a colour needs Premium
     bad(e.req("folder.save", name="x", folder=999)[0], "not_found")
 
     # folder.save, an existing folder keeps its icon, its shared mark, its name's entities and its pins that stay
@@ -212,9 +211,6 @@ try:
         bad(e.req("folder.order", **f)[0], "bad_request")
     bad(e.req("folder.order", ids=ids[1:])[0], "td", "Wrong chat folder identifiers")
     bad(e.req("folder.order", ids=ids, main=1)[0], "td", "Premium")
-    bad(e.req("folder.tags", on=True)[0], "td", "Premium")
-    for f in ({}, {"on": "yes"}, {"on": 1}):
-        bad(e.req("folder.tags", **f)[0], "bad_request")
     fc(e, "fpremium 1")
     r, _ = e.req("folder.order", ids=ids, main=1); assert OK(r), r
     e.events(0.5)
@@ -222,11 +218,10 @@ try:
     r, _ = e.req("folder.order", ids=ids[::-1]); assert OK(r), r  # main absent: where it is
     assert "main_chat_list_position = 1" in td_lines(e, "reorderChatFolders")[-1]
     e.events(0.4)
-    r, _ = e.req("folder.tags", on=True); assert OK(r), r
-    assert len(only(e.events(0.5), "folders")) == 1 and rows(e, "select value from engine_state where key='folders_tags'") == [["1"]]
-    r, _ = e.req("folder.save", folder=40, name="Renamed", color=4, included=["8002"]); assert OK(r), r
-    e.events(0.4)
-    r, _ = e.req("folder.save", folder=40, name="Renamed", included=["8002"]); assert OK(r), r  # no colour: the folder's own stays
+    fc(e, "ftags 1")  # Telegram's own state, mirrored
+    assert rows(e, "select value from engine_state where key='folders_tags'") == [["1"]]
+    fc(e, "fset 40 Renamed color=4 inc=8002")  # a colour set on another device
+    r, _ = e.req("folder.save", folder=40, name="Renamed", included=["8002"]); assert OK(r), r  # no colour sent: the folder's own stays
     assert "color_id = 4" in edit_line(), edit_line()
     e.events(0.4)
     assert rows(e, "select color from folders where id=40") == [["4"]]

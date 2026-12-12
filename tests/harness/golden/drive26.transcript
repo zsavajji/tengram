@@ -12,30 +12,28 @@
 < {"@": "r4", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
 > {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r5", "cmd": "folder.order"}
 < {"@": "r5", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r6", "cmd": "folder.tags"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r6", "cmd": "folder.recommended"}
 < {"@": "r6", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r7", "cmd": "folder.recommended"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r7", "cmd": "folder.recommended.add"}
 < {"@": "r7", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r8", "cmd": "folder.recommended.add"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r8", "cmd": "folder.chat"}
 < {"@": "r8", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r9", "cmd": "folder.chat"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r9", "cmd": "folder.chat.options"}
 < {"@": "r9", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r10", "cmd": "folder.chat.options"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r10", "cmd": "folder.links"}
 < {"@": "r10", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r11", "cmd": "folder.links"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r11", "cmd": "folder.link.options"}
 < {"@": "r11", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r12", "cmd": "folder.link.options"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r12", "cmd": "folder.link.save"}
 < {"@": "r12", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r13", "cmd": "folder.link.save"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r13", "cmd": "folder.link.delete"}
 < {"@": "r13", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r14", "cmd": "folder.link.delete"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r14", "cmd": "folder.join"}
 < {"@": "r14", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r15", "cmd": "folder.join"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r15", "cmd": "folder.news"}
 < {"@": "r15", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r16", "cmd": "folder.news"}
+> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r16", "cmd": "folder.news.done"}
 < {"@": "r16", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
-> {"folder": 2, "chat": "1", "name": "x", "ids": [2], "on": true, "n": 0, "link": "l", "chats": ["1"], "in": true, "@": "r17", "cmd": "folder.news.done"}
-< {"@": "r17", "ok": false, "error": {"code": "unlinked", "message": "not logged in"}}
 # engine exit 0
 -- td
 getOption { name = "version" }
@@ -170,121 +168,105 @@ hub: log backend
 < {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "excluded are strings with chat keys"}}
 > {"name": "x", "contacts": "yes", "@": "r16", "cmd": "folder.save"}
 < {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "contacts is true or false"}}
-> {"name": "x", "color": 7, "@": "r17", "cmd": "folder.save"}
-< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "color is a whole number from -1 to 6"}}
-> {"name": "x", "color": 1.5, "@": "r18", "cmd": "folder.save"}
-< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "color is a whole number from -1 to 6"}}
-> {"name": "x", "folder": 0, "@": "r19", "cmd": "folder.save"}
-< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"name": "x", "folder": "3", "@": "r20", "cmd": "folder.save"}
-< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"name": "xxxxxxxxxxxxx", "@": "r21", "cmd": "folder.save"}
-< {"@": "r21", "ok": false, "error": {"code": "td", "message": "400 Chat folder title is invalid"}}
-> {"name": "Colour", "color": 3, "@": "r22", "cmd": "folder.save"}
-< {"@": "r22", "ok": false, "error": {"code": "td", "message": "400 Can't set a folder's color without Telegram Premium"}}
-> {"name": "x", "folder": 999, "@": "r23", "cmd": "folder.save"}
-< {"@": "r23", "ok": false, "error": {"code": "not_found", "message": "404 Not Found"}}
+> {"name": "x", "folder": 0, "@": "r17", "cmd": "folder.save"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"name": "x", "folder": "3", "@": "r18", "cmd": "folder.save"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"name": "xxxxxxxxxxxxx", "@": "r19", "cmd": "folder.save"}
+< {"@": "r19", "ok": false, "error": {"code": "td", "message": "400 Chat folder title is invalid"}}
+> {"name": "x", "folder": 999, "@": "r20", "cmd": "folder.save"}
+< {"@": "r20", "ok": false, "error": {"code": "not_found", "message": "404 Not Found"}}
 # fset 40 Keep icon=Work animate share links pin=8011,8002 inc=8012
 < {"ev": "folders"}
-> {"folder": 40, "name": "Keep", "contacts": true, "included": ["8002", "8012", "8013"], "excluded": ["8001"], "@": "r24", "cmd": "folder.save"}
-< {"@": "r24", "ok": true, "result": {"folder": 40}}
+> {"folder": 40, "name": "Keep", "contacts": true, "included": ["8002", "8012", "8013"], "excluded": ["8001"], "@": "r21", "cmd": "folder.save"}
+< {"@": "r21", "ok": true, "result": {"folder": 40}}
 < {"ev": "folders"}
-> {"folder": 40, "@": "r25", "cmd": "folder.get"}
-< {"@": "r25", "ok": true, "result": {"name": "Keep", "color": -1, "shareable": true, "contacts": true, "nonContacts": false, "bots": false, "groups": false, "channels": false, "noMuted": false, "noRead": false, "noArchived": false, "included": [{"jid": "8002", "name": "P2", "kind": 0, "pin": true}, {"jid": "8012", "name": "P12", "kind": 0, "pin": false}, {"jid": "8013", "name": "P13", "kind": 0, "pin": false}], "excluded": [{"jid": "8001", "name": "P1", "kind": 0}]}}
-> {"folder": 40, "name": "Renamed", "included": ["8002"], "@": "r26", "cmd": "folder.save"}
-< {"@": "r26", "ok": true, "result": {"folder": 40}}
+> {"folder": 40, "@": "r22", "cmd": "folder.get"}
+< {"@": "r22", "ok": true, "result": {"name": "Keep", "color": -1, "shareable": true, "contacts": true, "nonContacts": false, "bots": false, "groups": false, "channels": false, "noMuted": false, "noRead": false, "noArchived": false, "included": [{"jid": "8002", "name": "P2", "kind": 0, "pin": true}, {"jid": "8012", "name": "P12", "kind": 0, "pin": false}, {"jid": "8013", "name": "P13", "kind": 0, "pin": false}], "excluded": [{"jid": "8001", "name": "P1", "kind": 0}]}}
+> {"folder": 40, "name": "Renamed", "included": ["8002"], "@": "r23", "cmd": "folder.save"}
+< {"@": "r23", "ok": true, "result": {"folder": 40}}
 < {"ev": "folders"}
 # fset 41 Gone pin=8001 inc=8002 share
 < {"ev": "folders"}
-> {"folder": 41, "@": "r27", "cmd": "folder.leave.options"}
-< {"@": "r27", "ok": true, "result": {"chats": [{"jid": "8001", "name": "P1", "kind": 0}, {"jid": "8002", "name": "P2", "kind": 0}]}}
-> {"folder": 999, "@": "r28", "cmd": "folder.leave.options"}
-< {"@": "r28", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"@": "r29", "cmd": "folder.leave.options"}
-< {"@": "r29", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 41, "leave": ["8001"], "@": "r30", "cmd": "folder.delete"}
-< {"@": "r30", "ok": true}
+> {"folder": 41, "@": "r24", "cmd": "folder.leave.options"}
+< {"@": "r24", "ok": true, "result": {"chats": [{"jid": "8001", "name": "P1", "kind": 0}, {"jid": "8002", "name": "P2", "kind": 0}]}}
+> {"folder": 999, "@": "r25", "cmd": "folder.leave.options"}
+< {"@": "r25", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"@": "r26", "cmd": "folder.leave.options"}
+< {"@": "r26", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 41, "leave": ["8001"], "@": "r27", "cmd": "folder.delete"}
+< {"@": "r27", "ok": true}
 < {"ev": "folders"}
 # fset 42 Empty
 < {"ev": "folders"}
-> {"folder": 42, "@": "r31", "cmd": "folder.delete"}
-< {"@": "r31", "ok": true}
+> {"folder": 42, "@": "r28", "cmd": "folder.delete"}
+< {"@": "r28", "ok": true}
 < {"ev": "folders"}
-> {"@": "r32", "cmd": "folder.delete"}
-< {"@": "r32", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 0, "@": "r33", "cmd": "folder.delete"}
-< {"@": "r33", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 40, "leave": "8001", "@": "r34", "cmd": "folder.delete"}
-< {"@": "r34", "ok": false, "error": {"code": "bad_request", "message": "need the field leave, an array of chat keys"}}
-> {"folder": 40, "leave": ["x"], "@": "r35", "cmd": "folder.delete"}
-< {"@": "r35", "ok": false, "error": {"code": "bad_request", "message": "leave are strings with chat keys"}}
-> {"folder": 999, "@": "r36", "cmd": "folder.delete"}
-< {"@": "r36", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"ids": [40, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 3, 2], "@": "r37", "cmd": "folder.order"}
-< {"@": "r37", "ok": true}
+> {"@": "r29", "cmd": "folder.delete"}
+< {"@": "r29", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 0, "@": "r30", "cmd": "folder.delete"}
+< {"@": "r30", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 40, "leave": "8001", "@": "r31", "cmd": "folder.delete"}
+< {"@": "r31", "ok": false, "error": {"code": "bad_request", "message": "need the field leave, an array of chat keys"}}
+> {"folder": 40, "leave": ["x"], "@": "r32", "cmd": "folder.delete"}
+< {"@": "r32", "ok": false, "error": {"code": "bad_request", "message": "leave are strings with chat keys"}}
+> {"folder": 999, "@": "r33", "cmd": "folder.delete"}
+< {"@": "r33", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"ids": [40, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 3, 2], "@": "r34", "cmd": "folder.order"}
+< {"@": "r34", "ok": true}
 < {"ev": "folders"}
-> {"@": "r38", "cmd": "folder.order"}
-< {"@": "r38", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of folder ids"}}
-> {"ids": "2", "@": "r39", "cmd": "folder.order"}
-< {"@": "r39", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of folder ids"}}
-> {"ids": ["2"], "@": "r40", "cmd": "folder.order"}
-< {"@": "r40", "ok": false, "error": {"code": "bad_request", "message": "ids are folder ids, whole numbers from 1"}}
-> {"ids": [0], "@": "r41", "cmd": "folder.order"}
-< {"@": "r41", "ok": false, "error": {"code": "bad_request", "message": "ids are folder ids, whole numbers from 1"}}
-> {"ids": [2.5], "@": "r42", "cmd": "folder.order"}
-< {"@": "r42", "ok": false, "error": {"code": "bad_request", "message": "ids are folder ids, whole numbers from 1"}}
-> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": -1, "@": "r43", "cmd": "folder.order"}
-< {"@": "r43", "ok": false, "error": {"code": "bad_request", "message": "main is a whole number from 0 to 100"}}
-> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": "1", "@": "r44", "cmd": "folder.order"}
-< {"@": "r44", "ok": false, "error": {"code": "bad_request", "message": "main is a whole number from 0 to 100"}}
-> {"ids": [3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "@": "r45", "cmd": "folder.order"}
-< {"@": "r45", "ok": false, "error": {"code": "td", "message": "400 Wrong chat folder identifiers specified"}}
-> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": 1, "@": "r46", "cmd": "folder.order"}
-< {"@": "r46", "ok": false, "error": {"code": "td", "message": "400 Premium is needed to move the main list"}}
-> {"on": true, "@": "r47", "cmd": "folder.tags"}
-< {"@": "r47", "ok": false, "error": {"code": "td", "message": "400 Premium is needed for folder tags"}}
-> {"@": "r48", "cmd": "folder.tags"}
-< {"@": "r48", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
-> {"on": "yes", "@": "r49", "cmd": "folder.tags"}
-< {"@": "r49", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
-> {"on": 1, "@": "r50", "cmd": "folder.tags"}
-< {"@": "r50", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"@": "r35", "cmd": "folder.order"}
+< {"@": "r35", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of folder ids"}}
+> {"ids": "2", "@": "r36", "cmd": "folder.order"}
+< {"@": "r36", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of folder ids"}}
+> {"ids": ["2"], "@": "r37", "cmd": "folder.order"}
+< {"@": "r37", "ok": false, "error": {"code": "bad_request", "message": "ids are folder ids, whole numbers from 1"}}
+> {"ids": [0], "@": "r38", "cmd": "folder.order"}
+< {"@": "r38", "ok": false, "error": {"code": "bad_request", "message": "ids are folder ids, whole numbers from 1"}}
+> {"ids": [2.5], "@": "r39", "cmd": "folder.order"}
+< {"@": "r39", "ok": false, "error": {"code": "bad_request", "message": "ids are folder ids, whole numbers from 1"}}
+> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": -1, "@": "r40", "cmd": "folder.order"}
+< {"@": "r40", "ok": false, "error": {"code": "bad_request", "message": "main is a whole number from 0 to 100"}}
+> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": "1", "@": "r41", "cmd": "folder.order"}
+< {"@": "r41", "ok": false, "error": {"code": "bad_request", "message": "main is a whole number from 0 to 100"}}
+> {"ids": [3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "@": "r42", "cmd": "folder.order"}
+< {"@": "r42", "ok": false, "error": {"code": "td", "message": "400 Wrong chat folder identifiers specified"}}
+> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": 1, "@": "r43", "cmd": "folder.order"}
+< {"@": "r43", "ok": false, "error": {"code": "td", "message": "400 Premium is needed to move the main list"}}
 # fpremium 1
-> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": 1, "@": "r51", "cmd": "folder.order"}
-< {"@": "r51", "ok": true}
+> {"ids": [2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 40], "main": 1, "@": "r44", "cmd": "folder.order"}
+< {"@": "r44", "ok": true}
 < {"ev": "folders"}
-> {"ids": [40, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 3, 2], "@": "r52", "cmd": "folder.order"}
-< {"@": "r52", "ok": true}
+> {"ids": [40, 30, 28, 27, 26, 25, 24, 23, 22, 21, 20, 3, 2], "@": "r45", "cmd": "folder.order"}
+< {"@": "r45", "ok": true}
 < {"ev": "folders"}
-> {"on": true, "@": "r53", "cmd": "folder.tags"}
-< {"@": "r53", "ok": true}
+# ftags 1
 < {"ev": "folders"}
-> {"folder": 40, "name": "Renamed", "color": 4, "included": ["8002"], "@": "r54", "cmd": "folder.save"}
-< {"@": "r54", "ok": true, "result": {"folder": 40}}
+# fset 40 Renamed color=4 inc=8002
 < {"ev": "folders"}
-> {"folder": 40, "name": "Renamed", "included": ["8002"], "@": "r55", "cmd": "folder.save"}
-< {"@": "r55", "ok": true, "result": {"folder": 40}}
-> {"@": "r56", "cmd": "folder.recommended"}
-< {"@": "r56", "ok": true, "result": {"folders": [{"n": 0, "name": "Bots", "desc": "All Bots"}, {"n": 1, "name": "Unread", "desc": "All Unread"}]}}
+> {"folder": 40, "name": "Renamed", "included": ["8002"], "@": "r46", "cmd": "folder.save"}
+< {"@": "r46", "ok": true, "result": {"folder": 40}}
+> {"@": "r47", "cmd": "folder.recommended"}
+< {"@": "r47", "ok": true, "result": {"folders": [{"n": 0, "name": "Bots", "desc": "All Bots"}, {"n": 1, "name": "Unread", "desc": "All Unread"}]}}
 c1 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
 c1 < {"@": "h", "ok": true, "result": {"state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}}
 c1 > {"n": 0, "@": "a1", "cmd": "folder.recommended.add"}
 c1 < {"@": "a1", "ok": false, "error": {"code": "bad_request", "message": "n is a number from the last folder.recommended answer, not added yet"}}
-> {"n": 0, "@": "r57", "cmd": "folder.recommended.add"}
-< {"@": "r57", "ok": true, "result": {"folder": 43}}
+> {"n": 0, "@": "r48", "cmd": "folder.recommended.add"}
+< {"@": "r48", "ok": true, "result": {"folder": 43}}
 < {"ev": "folders"}
-> {"n": 0, "@": "r58", "cmd": "folder.recommended.add"}
-< {"@": "r58", "ok": false, "error": {"code": "bad_request", "message": "n is a number from the last folder.recommended answer, not added yet"}}
-> {"n": 7, "@": "r59", "cmd": "folder.recommended.add"}
-< {"@": "r59", "ok": false, "error": {"code": "bad_request", "message": "n is a number from the last folder.recommended answer, not added yet"}}
-> {"@": "r60", "cmd": "folder.recommended.add"}
-< {"@": "r60", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
-> {"n": -1, "@": "r61", "cmd": "folder.recommended.add"}
-< {"@": "r61", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
-> {"n": "0", "@": "r62", "cmd": "folder.recommended.add"}
-< {"@": "r62", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
-> {"n": 1, "@": "r63", "cmd": "folder.recommended.add"}
-< {"@": "r63", "ok": true, "result": {"folder": 44}}
+> {"n": 0, "@": "r49", "cmd": "folder.recommended.add"}
+< {"@": "r49", "ok": false, "error": {"code": "bad_request", "message": "n is a number from the last folder.recommended answer, not added yet"}}
+> {"n": 7, "@": "r50", "cmd": "folder.recommended.add"}
+< {"@": "r50", "ok": false, "error": {"code": "bad_request", "message": "n is a number from the last folder.recommended answer, not added yet"}}
+> {"@": "r51", "cmd": "folder.recommended.add"}
+< {"@": "r51", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
+> {"n": -1, "@": "r52", "cmd": "folder.recommended.add"}
+< {"@": "r52", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
+> {"n": "0", "@": "r53", "cmd": "folder.recommended.add"}
+< {"@": "r53", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
+> {"n": 1, "@": "r54", "cmd": "folder.recommended.add"}
+< {"@": "r54", "ok": true, "result": {"folder": 44}}
 < {"ev": "folders"}
 # fset 50 Inc inc=8001
 < {"ev": "folders"}
@@ -292,165 +274,165 @@ c1 < {"@": "a1", "ok": false, "error": {"code": "bad_request", "message": "n is 
 < {"ev": "folders"}
 # fset 52 Pin pin=8011 inc=8012
 < {"ev": "folders"}
-> {"folder": 50, "chat": "8001", "in": false, "@": "r64", "cmd": "folder.chat"}
-< {"@": "r64", "ok": true}
-> {"folder": 51, "chat": "8001", "in": false, "@": "r65", "cmd": "folder.chat"}
-< {"@": "r65", "ok": true}
-> {"folder": 51, "chat": "8001", "in": false, "@": "r66", "cmd": "folder.chat"}
-< {"@": "r66", "ok": true}
-> {"folder": 52, "chat": "8011", "in": false, "@": "r67", "cmd": "folder.chat"}
-< {"@": "r67", "ok": true}
+> {"folder": 50, "chat": "8001", "in": false, "@": "r55", "cmd": "folder.chat"}
+< {"@": "r55", "ok": true}
+> {"folder": 51, "chat": "8001", "in": false, "@": "r56", "cmd": "folder.chat"}
+< {"@": "r56", "ok": true}
+> {"folder": 51, "chat": "8001", "in": false, "@": "r57", "cmd": "folder.chat"}
+< {"@": "r57", "ok": true}
+> {"folder": 52, "chat": "8011", "in": false, "@": "r58", "cmd": "folder.chat"}
+< {"@": "r58", "ok": true}
 < {"ev": "folders"}
-> {"folder": 52, "chat": "8011", "in": true, "@": "r68", "cmd": "folder.chat"}
-< {"@": "r68", "ok": true}
+> {"folder": 52, "chat": "8011", "in": true, "@": "r59", "cmd": "folder.chat"}
+< {"@": "r59", "ok": true}
 < {"ev": "folders"}
-> {"folder": 52, "chat": "8011", "@": "r69", "cmd": "folder.chat"}
-< {"@": "r69", "ok": false, "error": {"code": "bad_request", "message": "need the field in, true or false"}}
-> {"folder": 52, "chat": "8011", "in": "yes", "@": "r70", "cmd": "folder.chat"}
-< {"@": "r70", "ok": false, "error": {"code": "bad_request", "message": "need the field in, true or false"}}
-> {"folder": 52, "in": true, "@": "r71", "cmd": "folder.chat"}
-< {"@": "r71", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "8011", "in": true, "@": "r72", "cmd": "folder.chat"}
-< {"@": "r72", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 0, "chat": "8011", "in": true, "@": "r73", "cmd": "folder.chat"}
-< {"@": "r73", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 52, "chat": 8011, "in": true, "@": "r74", "cmd": "folder.chat"}
-< {"@": "r74", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"folder": 999, "chat": "8011", "in": true, "@": "r75", "cmd": "folder.chat"}
-< {"@": "r75", "ok": false, "error": {"code": "not_found", "message": "400 Chat folder not found"}}
-> {"folder": 999, "chat": "8011", "in": false, "@": "r76", "cmd": "folder.chat"}
-< {"@": "r76", "ok": false, "error": {"code": "not_found", "message": "404 Not Found"}}
-> {"chat": "8011", "@": "r77", "cmd": "folder.chat.options"}
-< {"@": "r77", "ok": true, "result": {"add": [40, 30, 28, 27, 26, 25, 24, 23, 22, 21, 3, 2, 43, 44, 50, 51]}}
-> {"@": "r78", "cmd": "folder.chat.options"}
-< {"@": "r78", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"folder": 52, "chat": "8011", "@": "r60", "cmd": "folder.chat"}
+< {"@": "r60", "ok": false, "error": {"code": "bad_request", "message": "need the field in, true or false"}}
+> {"folder": 52, "chat": "8011", "in": "yes", "@": "r61", "cmd": "folder.chat"}
+< {"@": "r61", "ok": false, "error": {"code": "bad_request", "message": "need the field in, true or false"}}
+> {"folder": 52, "in": true, "@": "r62", "cmd": "folder.chat"}
+< {"@": "r62", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "8011", "in": true, "@": "r63", "cmd": "folder.chat"}
+< {"@": "r63", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 0, "chat": "8011", "in": true, "@": "r64", "cmd": "folder.chat"}
+< {"@": "r64", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 52, "chat": 8011, "in": true, "@": "r65", "cmd": "folder.chat"}
+< {"@": "r65", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"folder": 999, "chat": "8011", "in": true, "@": "r66", "cmd": "folder.chat"}
+< {"@": "r66", "ok": false, "error": {"code": "not_found", "message": "400 Chat folder not found"}}
+> {"folder": 999, "chat": "8011", "in": false, "@": "r67", "cmd": "folder.chat"}
+< {"@": "r67", "ok": false, "error": {"code": "not_found", "message": "404 Not Found"}}
+> {"chat": "8011", "@": "r68", "cmd": "folder.chat.options"}
+< {"@": "r68", "ok": true, "result": {"add": [40, 30, 28, 27, 26, 25, 24, 23, 22, 21, 3, 2, 43, 44, 50, 51]}}
+> {"@": "r69", "cmd": "folder.chat.options"}
+< {"@": "r69", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
 # fset 60 Pins pin=8011
 < {"ev": "folders"}
-> {"chat": "8002", "pin": true, "folder": 60, "@": "r79", "cmd": "chat.set"}
-< {"@": "r79", "ok": true}
+> {"chat": "8002", "pin": true, "folder": 60, "@": "r70", "cmd": "chat.set"}
+< {"@": "r70", "ok": true}
 < {"ev": "folders"}
-> {"chat": "8001", "pin": true, "folder": 60, "@": "r80", "cmd": "chat.set"}
+> {"chat": "8001", "pin": true, "folder": 60, "@": "r71", "cmd": "chat.set"}
+< {"@": "r71", "ok": true}
+> {"chat": "8003", "pin": true, "folder": 60, "@": "r72", "cmd": "chat.set"}
+< {"@": "r72", "ok": false, "error": {"code": "td", "message": "400 Maximum number of pinned chats exceeded"}}
+> {"chat": "8002", "pin": false, "folder": 60, "@": "r73", "cmd": "chat.set"}
+< {"@": "r73", "ok": true}
+< {"ev": "folders"}
+> {"chat": "8003", "pin": true, "@": "r74", "cmd": "chat.set"}
+< {"@": "r74", "ok": true}
+> {"chat": "8002", "mute": 0, "folder": 60, "@": "r75", "cmd": "chat.set"}
+< {"@": "r75", "ok": false, "error": {"code": "bad_request", "message": "folder goes with pin"}}
+> {"chat": "8002", "pin": true, "folder": 0, "@": "r76", "cmd": "chat.set"}
+< {"@": "r76", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "8002", "pin": true, "folder": "60", "@": "r77", "cmd": "chat.set"}
+< {"@": "r77", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "8002", "pin": true, "folder": 1.5, "@": "r78", "cmd": "chat.set"}
+< {"@": "r78", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "8002", "pin": true, "folder": 999, "@": "r79", "cmd": "chat.set"}
+< {"@": "r79", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"ids": ["8011", "8001"], "folder": 60, "@": "r80", "cmd": "chat.pinOrder"}
 < {"@": "r80", "ok": true}
-> {"chat": "8003", "pin": true, "folder": 60, "@": "r81", "cmd": "chat.set"}
-< {"@": "r81", "ok": false, "error": {"code": "td", "message": "400 Maximum number of pinned chats exceeded"}}
-> {"chat": "8002", "pin": false, "folder": 60, "@": "r82", "cmd": "chat.set"}
-< {"@": "r82", "ok": true}
 < {"ev": "folders"}
-> {"chat": "8003", "pin": true, "@": "r83", "cmd": "chat.set"}
-< {"@": "r83", "ok": true}
-> {"chat": "8002", "mute": 0, "folder": 60, "@": "r84", "cmd": "chat.set"}
-< {"@": "r84", "ok": false, "error": {"code": "bad_request", "message": "folder goes with pin"}}
-> {"chat": "8002", "pin": true, "folder": 0, "@": "r85", "cmd": "chat.set"}
-< {"@": "r85", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"chat": "8002", "pin": true, "folder": "60", "@": "r86", "cmd": "chat.set"}
+> {"ids": ["8011"], "@": "r81", "cmd": "chat.pinOrder"}
+< {"@": "r81", "ok": true}
+> {"ids": ["8011"], "folder": 0, "@": "r82", "cmd": "chat.pinOrder"}
+< {"@": "r82", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"ids": ["8011"], "folder": "60", "@": "r83", "cmd": "chat.pinOrder"}
+< {"@": "r83", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 60, "@": "r84", "cmd": "chat.readAll"}
+< {"@": "r84", "ok": true}
+> {"@": "r85", "cmd": "chat.readAll"}
+< {"@": "r85", "ok": true}
+> {"folder": 0, "@": "r86", "cmd": "chat.readAll"}
 < {"@": "r86", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"chat": "8002", "pin": true, "folder": 1.5, "@": "r87", "cmd": "chat.set"}
-< {"@": "r87", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"chat": "8002", "pin": true, "folder": 999, "@": "r88", "cmd": "chat.set"}
-< {"@": "r88", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"ids": ["8011", "8001"], "folder": 60, "@": "r89", "cmd": "chat.pinOrder"}
-< {"@": "r89", "ok": true}
-< {"ev": "folders"}
-> {"ids": ["8011"], "@": "r90", "cmd": "chat.pinOrder"}
-< {"@": "r90", "ok": true}
-> {"ids": ["8011"], "folder": 0, "@": "r91", "cmd": "chat.pinOrder"}
-< {"@": "r91", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"ids": ["8011"], "folder": "60", "@": "r92", "cmd": "chat.pinOrder"}
-< {"@": "r92", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 60, "@": "r93", "cmd": "chat.readAll"}
-< {"@": "r93", "ok": true}
-> {"@": "r94", "cmd": "chat.readAll"}
-< {"@": "r94", "ok": true}
-> {"folder": 0, "@": "r95", "cmd": "chat.readAll"}
-< {"@": "r95", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 999, "@": "r96", "cmd": "chat.readAll"}
-< {"@": "r96", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"folder": 999, "@": "r87", "cmd": "chat.readAll"}
+< {"@": "r87", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
 # fset 70 Shared share pin=8001 inc=8002,8003
 < {"ev": "folders"}
-> {"folder": 70, "@": "r97", "cmd": "folder.links"}
-< {"@": "r97", "ok": true, "result": {"links": []}}
-> {"folder": 70, "@": "r98", "cmd": "folder.link.options"}
-< {"@": "r98", "ok": true, "result": {"chats": [{"jid": "8001", "name": "P1", "kind": 0}, {"jid": "8002", "name": "P2", "kind": 0}, {"jid": "8003", "name": "Bot3", "kind": 0}]}}
-> {"folder": 70, "chats": ["8001", "8002"], "name": "first", "@": "r99", "cmd": "folder.link.save"}
-< {"@": "r99", "ok": true, "result": {"link": "https://t.me/addlist/mine1", "name": "first", "chats": [{"jid": "8001", "name": "P1", "kind": 0}, {"jid": "8002", "name": "P2", "kind": 0}]}}
+> {"folder": 70, "@": "r88", "cmd": "folder.links"}
+< {"@": "r88", "ok": true, "result": {"links": []}}
+> {"folder": 70, "@": "r89", "cmd": "folder.link.options"}
+< {"@": "r89", "ok": true, "result": {"chats": [{"jid": "8001", "name": "P1", "kind": 0}, {"jid": "8002", "name": "P2", "kind": 0}, {"jid": "8003", "name": "Bot3", "kind": 0}]}}
+> {"folder": 70, "chats": ["8001", "8002"], "name": "first", "@": "r90", "cmd": "folder.link.save"}
+< {"@": "r90", "ok": true, "result": {"link": "https://t.me/addlist/mine1", "name": "first", "chats": [{"jid": "8001", "name": "P1", "kind": 0}, {"jid": "8002", "name": "P2", "kind": 0}]}}
 < {"ev": "folders"}
-> {"folder": 70, "chats": ["8001"], "link": "https://t.me/addlist/mine1", "@": "r100", "cmd": "folder.link.save"}
-< {"@": "r100", "ok": true, "result": {"link": "https://t.me/addlist/mine1", "name": "", "chats": [{"jid": "8001", "name": "P1", "kind": 0}]}}
-> {"folder": 70, "@": "r101", "cmd": "folder.links"}
-< {"@": "r101", "ok": true, "result": {"links": [{"link": "https://t.me/addlist/mine1", "name": "", "chats": [{"jid": "8001", "name": "P1", "kind": 0}]}]}}
-> {"folder": 70, "@": "r102", "cmd": "folder.link.save"}
-< {"@": "r102", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
-> {"folder": 70, "chats": [], "@": "r103", "cmd": "folder.link.save"}
-< {"@": "r103", "ok": false, "error": {"code": "bad_request", "message": "chats holds at least one chat"}}
-> {"folder": 70, "chats": [1], "@": "r104", "cmd": "folder.link.save"}
-< {"@": "r104", "ok": false, "error": {"code": "bad_request", "message": "chats are strings with chat keys"}}
-> {"folder": 70, "chats": ["8001"], "link": 5, "@": "r105", "cmd": "folder.link.save"}
-< {"@": "r105", "ok": false, "error": {"code": "bad_request", "message": "link and name are strings"}}
-> {"folder": 70, "chats": ["8001"], "name": 5, "@": "r106", "cmd": "folder.link.save"}
-< {"@": "r106", "ok": false, "error": {"code": "bad_request", "message": "link and name are strings"}}
-> {"chats": ["8001"], "@": "r107", "cmd": "folder.link.save"}
-< {"@": "r107", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 999, "chats": ["8001"], "@": "r108", "cmd": "folder.link.save"}
-< {"@": "r108", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"folder": 70, "@": "r109", "cmd": "folder.link.delete"}
-< {"@": "r109", "ok": false, "error": {"code": "bad_request", "message": "need the field link, one of the folder's links"}}
-> {"folder": 70, "link": "", "@": "r110", "cmd": "folder.link.delete"}
-< {"@": "r110", "ok": false, "error": {"code": "bad_request", "message": "need the field link, one of the folder's links"}}
-> {"folder": 70, "link": "https://t.me/addlist/none", "@": "r111", "cmd": "folder.link.delete"}
-< {"@": "r111", "ok": false, "error": {"code": "td", "message": "400 INVITE_SLUG_INVALID"}}
-> {"folder": 70, "link": "https://t.me/addlist/mine1", "@": "r112", "cmd": "folder.link.delete"}
-< {"@": "r112", "ok": true}
+> {"folder": 70, "chats": ["8001"], "link": "https://t.me/addlist/mine1", "@": "r91", "cmd": "folder.link.save"}
+< {"@": "r91", "ok": true, "result": {"link": "https://t.me/addlist/mine1", "name": "", "chats": [{"jid": "8001", "name": "P1", "kind": 0}]}}
+> {"folder": 70, "@": "r92", "cmd": "folder.links"}
+< {"@": "r92", "ok": true, "result": {"links": [{"link": "https://t.me/addlist/mine1", "name": "", "chats": [{"jid": "8001", "name": "P1", "kind": 0}]}]}}
+> {"folder": 70, "@": "r93", "cmd": "folder.link.save"}
+< {"@": "r93", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
+> {"folder": 70, "chats": [], "@": "r94", "cmd": "folder.link.save"}
+< {"@": "r94", "ok": false, "error": {"code": "bad_request", "message": "chats holds at least one chat"}}
+> {"folder": 70, "chats": [1], "@": "r95", "cmd": "folder.link.save"}
+< {"@": "r95", "ok": false, "error": {"code": "bad_request", "message": "chats are strings with chat keys"}}
+> {"folder": 70, "chats": ["8001"], "link": 5, "@": "r96", "cmd": "folder.link.save"}
+< {"@": "r96", "ok": false, "error": {"code": "bad_request", "message": "link and name are strings"}}
+> {"folder": 70, "chats": ["8001"], "name": 5, "@": "r97", "cmd": "folder.link.save"}
+< {"@": "r97", "ok": false, "error": {"code": "bad_request", "message": "link and name are strings"}}
+> {"chats": ["8001"], "@": "r98", "cmd": "folder.link.save"}
+< {"@": "r98", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 999, "chats": ["8001"], "@": "r99", "cmd": "folder.link.save"}
+< {"@": "r99", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"folder": 70, "@": "r100", "cmd": "folder.link.delete"}
+< {"@": "r100", "ok": false, "error": {"code": "bad_request", "message": "need the field link, one of the folder's links"}}
+> {"folder": 70, "link": "", "@": "r101", "cmd": "folder.link.delete"}
+< {"@": "r101", "ok": false, "error": {"code": "bad_request", "message": "need the field link, one of the folder's links"}}
+> {"folder": 70, "link": "https://t.me/addlist/none", "@": "r102", "cmd": "folder.link.delete"}
+< {"@": "r102", "ok": false, "error": {"code": "td", "message": "400 INVITE_SLUG_INVALID"}}
+> {"folder": 70, "link": "https://t.me/addlist/mine1", "@": "r103", "cmd": "folder.link.delete"}
+< {"@": "r103", "ok": true}
 < {"ev": "folders"}
-> {"@": "r113", "cmd": "folder.links"}
-< {"@": "r113", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 999, "@": "r114", "cmd": "folder.links"}
-< {"@": "r114", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"folder": 999, "@": "r115", "cmd": "folder.link.options"}
-< {"@": "r115", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"url": "https://t.me/addlist/new1", "@": "r116", "cmd": "link.open"}
-< {"@": "r116", "ok": true, "result": {"addlist": {"link": "https://t.me/addlist/new1", "folder": 0, "name": "Shared", "missing": [{"jid": "3", "name": "News", "kind": 3}], "added": [{"jid": "1", "name": "Anna", "kind": 0}, {"jid": "2", "name": "Friends", "kind": 1}]}}}
-> {"url": "https://t.me/addlist/have1", "@": "r117", "cmd": "link.open"}
-< {"@": "r117", "ok": true, "result": {"addlist": {"link": "https://t.me/addlist/have1", "folder": 2, "name": "Work2", "missing": [{"jid": "3", "name": "News", "kind": 3}], "added": [{"jid": "1", "name": "Anna", "kind": 0}, {"jid": "2", "name": "Friends", "kind": 1}]}}}
-> {"url": "https://t.me/addlist/bad1", "@": "r118", "cmd": "link.open"}
-< {"@": "r118", "ok": false, "error": {"code": "link_invalid", "message": "400 INVITE_SLUG_EXPIRED"}}
-> {"link": "https://t.me/addlist/new1", "chats": ["3"], "@": "r119", "cmd": "folder.join"}
-< {"@": "r119", "ok": true}
+> {"@": "r104", "cmd": "folder.links"}
+< {"@": "r104", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 999, "@": "r105", "cmd": "folder.links"}
+< {"@": "r105", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"folder": 999, "@": "r106", "cmd": "folder.link.options"}
+< {"@": "r106", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"url": "https://t.me/addlist/new1", "@": "r107", "cmd": "link.open"}
+< {"@": "r107", "ok": true, "result": {"addlist": {"link": "https://t.me/addlist/new1", "folder": 0, "name": "Shared", "missing": [{"jid": "3", "name": "News", "kind": 3}], "added": [{"jid": "1", "name": "Anna", "kind": 0}, {"jid": "2", "name": "Friends", "kind": 1}]}}}
+> {"url": "https://t.me/addlist/have1", "@": "r108", "cmd": "link.open"}
+< {"@": "r108", "ok": true, "result": {"addlist": {"link": "https://t.me/addlist/have1", "folder": 2, "name": "Work2", "missing": [{"jid": "3", "name": "News", "kind": 3}], "added": [{"jid": "1", "name": "Anna", "kind": 0}, {"jid": "2", "name": "Friends", "kind": 1}]}}}
+> {"url": "https://t.me/addlist/bad1", "@": "r109", "cmd": "link.open"}
+< {"@": "r109", "ok": false, "error": {"code": "link_invalid", "message": "400 INVITE_SLUG_EXPIRED"}}
+> {"link": "https://t.me/addlist/new1", "chats": ["3"], "@": "r110", "cmd": "folder.join"}
+< {"@": "r110", "ok": true}
 < {"ev": "folders"}
-> {"link": "https://t.me/addlist/bad1", "chats": [], "@": "r120", "cmd": "folder.join"}
-< {"@": "r120", "ok": false, "error": {"code": "td", "message": "400 INVITE_SLUG_EXPIRED"}}
-> {"chats": [], "@": "r121", "cmd": "folder.join"}
-< {"@": "r121", "ok": false, "error": {"code": "bad_request", "message": "need the field link, the addlist link link.open gave"}}
-> {"link": "x", "@": "r122", "cmd": "folder.join"}
-< {"@": "r122", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
-> {"link": "x", "chats": "3", "@": "r123", "cmd": "folder.join"}
-< {"@": "r123", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
-> {"link": "x", "chats": [3], "@": "r124", "cmd": "folder.join"}
-< {"@": "r124", "ok": false, "error": {"code": "bad_request", "message": "chats are strings with chat keys"}}
-> {"link": "", "chats": [], "@": "r125", "cmd": "folder.join"}
-< {"@": "r125", "ok": false, "error": {"code": "bad_request", "message": "need the field link, the addlist link link.open gave"}}
+> {"link": "https://t.me/addlist/bad1", "chats": [], "@": "r111", "cmd": "folder.join"}
+< {"@": "r111", "ok": false, "error": {"code": "td", "message": "400 INVITE_SLUG_EXPIRED"}}
+> {"chats": [], "@": "r112", "cmd": "folder.join"}
+< {"@": "r112", "ok": false, "error": {"code": "bad_request", "message": "need the field link, the addlist link link.open gave"}}
+> {"link": "x", "@": "r113", "cmd": "folder.join"}
+< {"@": "r113", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
+> {"link": "x", "chats": "3", "@": "r114", "cmd": "folder.join"}
+< {"@": "r114", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
+> {"link": "x", "chats": [3], "@": "r115", "cmd": "folder.join"}
+< {"@": "r115", "ok": false, "error": {"code": "bad_request", "message": "chats are strings with chat keys"}}
+> {"link": "", "chats": [], "@": "r116", "cmd": "folder.join"}
+< {"@": "r116", "ok": false, "error": {"code": "bad_request", "message": "need the field link, the addlist link link.open gave"}}
 # fnew 71 3 4
-> {"folder": 71, "@": "r126", "cmd": "folder.news"}
-< {"@": "r126", "ok": true, "result": {"chats": [{"jid": "3", "name": "News", "kind": 3}, {"jid": "4", "name": "Carl", "kind": 0}]}}
-> {"folder": 71, "chats": ["3"], "@": "r127", "cmd": "folder.news.done"}
-< {"@": "r127", "ok": true}
-> {"folder": 71, "chats": [], "@": "r128", "cmd": "folder.news.done"}
-< {"@": "r128", "ok": true}
-> {"folder": 71, "@": "r129", "cmd": "folder.news"}
-< {"@": "r129", "ok": true, "result": {"chats": []}}
-> {"folder": 71, "@": "r130", "cmd": "folder.news.done"}
-< {"@": "r130", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
-> {"folder": 71, "chats": "3", "@": "r131", "cmd": "folder.news.done"}
-< {"@": "r131", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
-> {"chats": [], "@": "r132", "cmd": "folder.news.done"}
-< {"@": "r132", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 71, "chats": [3], "@": "r133", "cmd": "folder.news.done"}
-< {"@": "r133", "ok": false, "error": {"code": "bad_request", "message": "chats are strings with chat keys"}}
-> {"folder": 999, "@": "r134", "cmd": "folder.news"}
-< {"@": "r134", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
-> {"@": "r135", "cmd": "folder.news"}
-< {"@": "r135", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
-> {"folder": 999, "chats": [], "@": "r136", "cmd": "folder.news.done"}
-< {"@": "r136", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"folder": 71, "@": "r117", "cmd": "folder.news"}
+< {"@": "r117", "ok": true, "result": {"chats": [{"jid": "3", "name": "News", "kind": 3}, {"jid": "4", "name": "Carl", "kind": 0}]}}
+> {"folder": 71, "chats": ["3"], "@": "r118", "cmd": "folder.news.done"}
+< {"@": "r118", "ok": true}
+> {"folder": 71, "chats": [], "@": "r119", "cmd": "folder.news.done"}
+< {"@": "r119", "ok": true}
+> {"folder": 71, "@": "r120", "cmd": "folder.news"}
+< {"@": "r120", "ok": true, "result": {"chats": []}}
+> {"folder": 71, "@": "r121", "cmd": "folder.news.done"}
+< {"@": "r121", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
+> {"folder": 71, "chats": "3", "@": "r122", "cmd": "folder.news.done"}
+< {"@": "r122", "ok": false, "error": {"code": "bad_request", "message": "need the field chats, an array of chat keys"}}
+> {"chats": [], "@": "r123", "cmd": "folder.news.done"}
+< {"@": "r123", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 71, "chats": [3], "@": "r124", "cmd": "folder.news.done"}
+< {"@": "r124", "ok": false, "error": {"code": "bad_request", "message": "chats are strings with chat keys"}}
+> {"folder": 999, "@": "r125", "cmd": "folder.news"}
+< {"@": "r125", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
+> {"@": "r126", "cmd": "folder.news"}
+< {"@": "r126", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"folder": 999, "chats": [], "@": "r127", "cmd": "folder.news.done"}
+< {"@": "r127", "ok": false, "error": {"code": "td", "message": "400 Chat folder not found"}}
 # fdel 40
 < {"ev": "folders"}
 # fdel 30
@@ -494,8 +476,8 @@ c1 < {"@": "a1", "ok": false, "error": {"code": "bad_request", "message": "n is 
 # fset 3 Reading color=3 kinds=channels
 # ftags 0
 < {"ev": "folders"}
-> {"ids": [2, 3], "main": 0, "@": "r137", "cmd": "folder.order"}
-< {"@": "r137", "ok": true}
+> {"ids": [2, 3], "main": 0, "@": "r128", "cmd": "folder.order"}
+< {"@": "r128", "ok": true}
 < {"ev": "folders"}
 # engine exit 0
 -- td
@@ -622,7 +604,6 @@ getChatFolder { chat_folder_id = 27 }
 getChatFolder { chat_folder_id = 28 }
 getChatFolder { chat_folder_id = 30 }
 createChatFolder { folder = chatFolder { name = chatFolderName { text = formattedText { text = "xxxxxxxxxxxxx" entities = vector[0] { } } animate_custom_emoji = false } icon = null color_id = -1 is_shareable = false pinned_chat_ids = vector[0] { } included_chat_ids = vector[0] { } excluded_chat_ids = vector[0] { } exclude_muted = false exclude_read = false exclude_archived = false include_contacts = false include_non_contacts = false include_bots = false include_groups = false include_channels = false } }
-createChatFolder { folder = chatFolder { name = chatFolderName { text = formattedText { text = "Colour" entities = vector[0] { } } animate_custom_emoji = false } icon = null color_id = 3 is_shareable = false pinned_chat_ids = vector[0] { } included_chat_ids = vector[0] { } excluded_chat_ids = vector[0] { } exclude_muted = false exclude_read = false exclude_archived = false include_contacts = false include_non_contacts = false include_bots = false include_groups = false include_channels = false } }
 getChatFolder { chat_folder_id = 999 }
 getChatFolder { chat_folder_id = 2 }
 getChatFolder { chat_folder_id = 3 }
@@ -743,7 +724,6 @@ getChatFolder { chat_folder_id = 30 }
 getChatFolder { chat_folder_id = 40 }
 reorderChatFolders { chat_folder_ids = vector[12] { 3 20 21 22 23 24 25 26 27 28 30 40 } main_chat_list_position = 0 }
 reorderChatFolders { chat_folder_ids = vector[13] { 2 3 20 21 22 23 24 25 26 27 28 30 40 } main_chat_list_position = 1 }
-toggleChatFolderTags { are_tags_enabled = true }
 reorderChatFolders { chat_folder_ids = vector[13] { 2 3 20 21 22 23 24 25 26 27 28 30 40 } main_chat_list_position = 1 }
 getChatFolder { chat_folder_id = 2 }
 getChatFolder { chat_folder_id = 3 }
@@ -772,7 +752,19 @@ getChatFolder { chat_folder_id = 27 }
 getChatFolder { chat_folder_id = 28 }
 getChatFolder { chat_folder_id = 30 }
 getChatFolder { chat_folder_id = 40 }
-toggleChatFolderTags { are_tags_enabled = true }
+getChatFolder { chat_folder_id = 2 }
+getChatFolder { chat_folder_id = 3 }
+getChatFolder { chat_folder_id = 20 }
+getChatFolder { chat_folder_id = 21 }
+getChatFolder { chat_folder_id = 22 }
+getChatFolder { chat_folder_id = 23 }
+getChatFolder { chat_folder_id = 24 }
+getChatFolder { chat_folder_id = 25 }
+getChatFolder { chat_folder_id = 26 }
+getChatFolder { chat_folder_id = 27 }
+getChatFolder { chat_folder_id = 28 }
+getChatFolder { chat_folder_id = 30 }
+getChatFolder { chat_folder_id = 40 }
 getChatFolder { chat_folder_id = 2 }
 getChatFolder { chat_folder_id = 3 }
 getChatFolder { chat_folder_id = 20 }
@@ -787,22 +779,7 @@ getChatFolder { chat_folder_id = 28 }
 getChatFolder { chat_folder_id = 30 }
 getChatFolder { chat_folder_id = 40 }
 getChatFolder { chat_folder_id = 40 }
-editChatFolder { chat_folder_id = 40 folder = chatFolder { name = chatFolderName { text = formattedText { text = "Renamed" entities = vector[0] { } } animate_custom_emoji = false } icon = chatFolderIcon { name = "Work" } color_id = 4 is_shareable = true pinned_chat_ids = vector[1] { 8002 } included_chat_ids = vector[0] { } excluded_chat_ids = vector[0] { } exclude_muted = false exclude_read = false exclude_archived = false include_contacts = false include_non_contacts = false include_bots = false include_groups = false include_channels = false } }
-getChatFolder { chat_folder_id = 2 }
-getChatFolder { chat_folder_id = 3 }
-getChatFolder { chat_folder_id = 20 }
-getChatFolder { chat_folder_id = 21 }
-getChatFolder { chat_folder_id = 22 }
-getChatFolder { chat_folder_id = 23 }
-getChatFolder { chat_folder_id = 24 }
-getChatFolder { chat_folder_id = 25 }
-getChatFolder { chat_folder_id = 26 }
-getChatFolder { chat_folder_id = 27 }
-getChatFolder { chat_folder_id = 28 }
-getChatFolder { chat_folder_id = 30 }
-getChatFolder { chat_folder_id = 40 }
-getChatFolder { chat_folder_id = 40 }
-editChatFolder { chat_folder_id = 40 folder = chatFolder { name = chatFolderName { text = formattedText { text = "Renamed" entities = vector[0] { } } animate_custom_emoji = false } icon = chatFolderIcon { name = "Work" } color_id = 4 is_shareable = true pinned_chat_ids = vector[1] { 8002 } included_chat_ids = vector[0] { } excluded_chat_ids = vector[0] { } exclude_muted = false exclude_read = false exclude_archived = false include_contacts = false include_non_contacts = false include_bots = false include_groups = false include_channels = false } }
+editChatFolder { chat_folder_id = 40 folder = chatFolder { name = chatFolderName { text = formattedText { text = "Renamed" entities = vector[0] { } } animate_custom_emoji = false } icon = null color_id = 4 is_shareable = false pinned_chat_ids = vector[0] { } included_chat_ids = vector[1] { 8002 } excluded_chat_ids = vector[0] { } exclude_muted = false exclude_read = false exclude_archived = false include_contacts = false include_non_contacts = false include_bots = false include_groups = false include_channels = false } }
 getChatFolder { chat_folder_id = 2 }
 getChatFolder { chat_folder_id = 3 }
 getChatFolder { chat_folder_id = 20 }

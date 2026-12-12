@@ -9,7 +9,7 @@ chat.delete chat.export chat.find chat.history chat.mention chat.newer chat.open
 chat.reaction chat.set chat.ttl chat.typing contact.block contact.info contacts.book contacts.clearImported
 contacts.list draft.get draft.set folder.chat folder.chat.options folder.delete folder.get folder.join
 folder.leave.options folder.link.delete folder.link.options folder.link.save folder.links folder.news folder.news.done folder.order
-folder.recommended folder.recommended.add folder.save folder.tags group.create group.info group.join group.participants invite.accept invite.info link.code
+folder.recommended folder.recommended.add folder.save group.create group.info group.join group.participants invite.accept invite.info link.code
 link.email link.emailCode link.open link.password link.phone link.qr link.register link.resend location.active location.alert
 location.extend location.last location.live location.search location.send location.stop map.get media.album
 media.cancel media.get media.send msg.delete msg.edit msg.forward msg.react msg.reactions msg.send msg.thread

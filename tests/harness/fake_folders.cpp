@@ -103,7 +103,6 @@ const char *refuse(const Folder &f) {
   size_t chars = 0;
   for (unsigned char ch : f.name) chars += (ch & 0xC0) != 0x80;
   if (chars < 1 || chars > 12) return "Chat folder title is invalid";
-  if (f.color != -1 && !premium) return "Can't set a folder's color without Telegram Premium";
   return nullptr;
 }
 P<T::chats> chats_of(const Ids &v) { return mk<T::chats>(static_cast<int32_t>(v.size()), Ids(v)); }
@@ -228,13 +227,6 @@ bool request(T::Function &f, Ctx &ctx) {
       for (int32_t id : p.chat_folder_ids_) sorted.push_back(*find(id));
       folders = sorted;
       main_pos = p.main_chat_list_position_;
-      ctx.ok();
-      ctx.update(update_of());
-      return true;
-    }
-    case T::toggleChatFolderTags::ID: {
-      if (!premium) return ctx.error(400, "Premium is needed for folder tags"), true;
-      tags = static_cast<T::toggleChatFolderTags &>(f).are_tags_enabled_;
       ctx.ok();
       ctx.update(update_of());
       return true;

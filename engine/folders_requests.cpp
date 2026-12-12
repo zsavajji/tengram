@@ -1,4 +1,4 @@
-// folder.get, folder.save, folder.delete, folder.leave.options, folder.order, folder.tags, folder.recommended,
+// folder.get, folder.save, folder.delete, folder.leave.options, folder.order, folder.recommended,
 // folder.recommended.add, folder.chat and folder.chat.options: the folders' own requests. The shared folders' are in
 // folders_shared.cpp. The rows follow with the `folders` event (folders.cpp), not with the replies.
 
@@ -82,14 +82,16 @@ void folder_get(std::uint64_t conn, const std::string &id, td::JsonObject &req) 
   });
 }
 
-// A folder with the request's definition. `old` is the folder as TDLib has it (null for a new one).
-td_api::object_ptr<td_api::chatFolder> definition(td_api::chatFolder *old, const std::string &name, std::int64_t color,
+// A folder with the request's definition. `old` is the folder as TDLib has it (null for a new one). Its colour (a Premium
+// feature, not ours to set) stays as Telegram has it: none for a new one.
+td_api::object_ptr<td_api::chatFolder> definition(td_api::chatFolder *old, const std::string &name,
                                                   const std::vector<std::int64_t> &included,
                                                   std::vector<std::int64_t> excluded, const bool (&on)[8]) {
   td_api::object_ptr<td_api::chatFolderName> title;
   td_api::object_ptr<td_api::chatFolderIcon> icon;
   std::vector<std::int64_t> pinned, rest;
   bool shareable = false;
+  std::int32_t color = -1;
   if (old) {
     if (old->name_ && old->name_->text_ && old->name_->text_->text_ == name) {
       title = std::move(old->name_);  // its entities and animation stay
@@ -101,12 +103,7 @@ td_api::object_ptr<td_api::chatFolder> definition(td_api::chatFolder *old, const
         pinned.push_back(chat);
       }
     }
-    if (color < -1) {
-      color = old->color_id_;
-    }
-  }
-  if (color < -1) {
-    color = -1;
+    color = old->color_id_;
   }
   for (std::int64_t chat : included) {
     if (!has(pinned, chat)) {
@@ -114,13 +111,13 @@ td_api::object_ptr<td_api::chatFolder> definition(td_api::chatFolder *old, const
     }
   }
   return make_object<td_api::chatFolder>(title ? std::move(title) : plain_name(name), std::move(icon),
-                                         static_cast<std::int32_t>(color), shareable, std::move(pinned), std::move(rest),
+                                         color, shareable, std::move(pinned), std::move(rest),
                                          std::move(excluded), on[5], on[6], on[7], on[0], on[1], on[2], on[3], on[4]);
 }
 
 void folder_save(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   auto name = string_field(req, "name");
-  std::int64_t folder = 0, color = -2;  // -2: not given
+  std::int64_t folder = 0;
   bool on[8];
   std::vector<std::int64_t> included, excluded;
   if (name.is_error() || name.ok().empty()) {
@@ -128,8 +125,7 @@ void folder_save(std::uint64_t conn, const std::string &id, td::JsonObject &req)
   }
   if (!folder_field(conn, id, req, folder, true) || !switches(conn, id, req, on) ||
       !chat_keys_field(conn, id, req, "included", false, included) ||
-      !chat_keys_field(conn, id, req, "excluded", false, excluded) ||
-      !whole_field(conn, id, req, "color", -1, 6, true, color)) {
+      !chat_keys_field(conn, id, req, "excluded", false, excluded)) {
     return;
   }
   auto done = [conn, id](Obj o) {
@@ -139,7 +135,7 @@ void folder_save(std::uint64_t conn, const std::string &id, td::JsonObject &req)
     reply_folder(conn, id, static_cast<const td_api::chatFolderInfo &>(*o));
   };
   if (!folder) {
-    return tdlib.send(make_object<td_api::createChatFolder>(definition(nullptr, name.ok(), color, included, excluded, on)),
+    return tdlib.send(make_object<td_api::createChatFolder>(definition(nullptr, name.ok(), included, excluded, on)),
                       done);
   }
   const auto target = static_cast<std::int32_t>(folder);
@@ -149,7 +145,7 @@ void folder_save(std::uint64_t conn, const std::string &id, td::JsonObject &req)
                  return folder_failed(conn, id, *e);
                }
                tdlib.send(make_object<td_api::editChatFolder>(
-                              target, definition(static_cast<td_api::chatFolder *>(o.get()), text, color, included,
+                              target, definition(static_cast<td_api::chatFolder *>(o.get()), text, included,
                                                  excluded, on)),
                           done);
              });
@@ -197,14 +193,6 @@ void folder_order(std::uint64_t conn, const std::string &id, td::JsonObject &req
   }
   tdlib.send(make_object<td_api::reorderChatFolders>(std::move(ids), static_cast<std::int32_t>(main)),
              [conn, id](Obj o) { answer(conn, id, o); });
-}
-
-void folder_tags(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
-  td::JsonValue on;
-  if (optional_field(req, "on", td::JsonValue::Type::Boolean, on) != 1) {
-    return bad_request(conn, id, "need the field on, true or false");
-  }
-  tdlib.send(make_object<td_api::toggleChatFolderTags>(on.get_boolean()), [conn, id](Obj o) { answer(conn, id, o); });
 }
 
 // What folder.recommended answered each connection, for folder.recommended.add; a folder is moved out when added.
@@ -378,7 +366,6 @@ bool folders_handle(std::uint64_t conn, const std::string &id, const std::string
               {"folder.delete", folder_delete},
               {"folder.leave.options", folder_leave_options},
               {"folder.order", folder_order},
-              {"folder.tags", folder_tags},
               {"folder.recommended", [](std::uint64_t conn, const std::string &id, td::JsonObject &) { folder_recommended(conn, id); }},
               {"folder.recommended.add", folder_recommended_add},
               {"folder.chat", folder_chat},
