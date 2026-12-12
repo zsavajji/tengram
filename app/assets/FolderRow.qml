@@ -46,7 +46,8 @@ Container {
         horizontalAlignment: HorizontalAlignment.Fill
         minHeight: ui.du(row.ListItem.view.wide ? 11 : 9.4)
         leftPadding: ui.du(2)
-        rightPadding: row.ListItem.view.reordering ? ui.du(11) : ui.du(2)
+        // In the rearrange mode the right end is the grip's: 8 du, as a chat row's (ChatRow.cpp).
+        rightPadding: row.ListItem.view.reordering ? ui.du(8) : ui.du(2)
         layout: StackLayout {
             orientation: LayoutOrientation.LeftToRight
         }
@@ -77,6 +78,7 @@ Container {
         Container {
             visible: row.ListItem.view.reordering
             verticalAlignment: VerticalAlignment.Fill
+            leftMargin: ui.du(2)
             preferredWidth: ui.px(2)
             background: ui.palette.plain
         }

@@ -243,7 +243,9 @@ void ChatRow::show(const QVariantMap &chat)
         const float side = compact ? 1.5 : 2;
         const float tile = compact ? 7 : passport() ? 10 : 9;
         m_row->setLeftPadding(m_ui->du(side));
-        m_row->setRightPadding(m_ui->du(reordering ? side + 9 : side));
+        // In the rearrange mode the right end is the grip's: 8 du, the system's grip (5.7 du wide) with the 1.2 du it keeps from
+        // the screen's edge on its other side too (measured on the Passport, 1.1.0.240: 68 px and 14 px).
+        m_row->setRightPadding(m_ui->du(reordering ? 8 : side));
         m_col->setLeftMargin(m_ui->du(side));
         m_row->setMinHeight(m_ui->du((compact ? 9.4 : passport() ? 14 : 12.6) * scale));
         m_tile->setPreferredSize(m_ui->du(tile * scale), m_ui->du(tile * scale));
@@ -260,6 +262,7 @@ void ChatRow::show(const QVariantMap &chat)
         m_grip = new Container();
         m_grip->setVerticalAlignment(VerticalAlignment::Fill);
         m_grip->setPreferredWidth(m_ui->px(2));
+        m_grip->setLeftMargin(m_ui->du(2)); // the time does not touch the line
         m_row->add(m_grip);
     }
     if (m_grip) {
