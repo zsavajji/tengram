@@ -48,6 +48,7 @@ ChatRow::ChatRow(ListView *list)
     , m_bottom(0)
     , m_at(0)
     , m_atDisc(0)
+    , m_more(0)
     , m_menu(0)
     , m_readItem(0)
     , m_pinItem(0)
@@ -56,6 +57,7 @@ ChatRow::ChatRow(ListView *list)
     , m_muteItem(0)
     , m_translateItem(0)
     , m_archiveItem(0)
+    , m_foldersItem(0)
     , m_clearItem(0)
     , m_deleteItem(0)
 {
@@ -251,24 +253,33 @@ void ChatRow::show(const QVariantMap &chat)
     paintBackground();
 
     // The initials on the chat's colour (a topic with none: the accent). The image is set only when it changed, as a binding would.
-    // Round mode: a disc and the picture's round copy, but a forum's topics keep square tiles.
-    const bool round = !m_topics && Card::isRound(m_list);
+    // Round mode: a disc and the picture's round copy. A topic's icon is a picture alone, whatever the mode.
+    const bool round = Card::isRound(m_list);
     const QString photo = str("photo");
+    const QString icon = m_topics ? str("iconPic") : QString();
+    const bool iconic = !icon.isEmpty();
     const Color tint = str("color").isEmpty() ? primary : Card::color(str("color"));
-    if (round) {
+    if (iconic) {
+        m_tile->resetBackground();
+    } else if (round) {
         m_tile->resetBackground();
         m_disc->setFilterColor(tint);
     } else {
         m_tile->setBackground(tint);
     }
     // No file access on the UI thread: a worker makes the round copy ("" until ready) and ChatListModel::onPictures redraws the row.
-    const QString shown = !round ? photo : photo.isEmpty() ? QString() : roundPhotoSoon(photo);
+    const QString shown = iconic ? icon : !round ? photo : photo.isEmpty() ? QString() : roundPhotoSoon(photo);
     const bool pictured = !shown.isEmpty();
     m_disc->setVisible(round && !pictured);
     if (shown != m_photoPath) {
         m_photoPath = shown;
         m_photo->setImageSource(shown.isEmpty() ? QUrl() : QUrl(QString::fromLatin1("file://") + shown));
     }
+    m_photo->setScalingMethod(iconic ? ScalingMethod::AspectFit : ScalingMethod::AspectFill);
+    if (iconic && flag("iconPaint"))
+        m_photo->setFilterColor(palette->textOnPlain());
+    else
+        m_photo->resetFilterColor();
     m_photo->setVisible(pictured);
     m_initials->setVisible(!pictured);
     m_initials->setText(str("initials"));
@@ -362,6 +373,8 @@ void ChatRow::show(const QVariantMap &chat)
             m_at->setBackground(primary);
         m_at->setPreferredSize(m_ui->du(3.2 * m_scale), m_ui->du(3.2 * m_scale));
     }
+
+    showTags(m_topics || m_search ? QVariantList() : m_chat.value("tags").toList(), roundBadge);
 
     m_sep->setBackground(palette->plain());
 }

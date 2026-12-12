@@ -29,6 +29,10 @@ ListView {
     property bool archivedList: false
     // True on a list of channels only: the row's menu has Unfollow for Archive, and no pin or mute.
     property bool channelList: false
+    // False while there is no folder: the row menu's Folders… is off.
+    property bool foldersAvailable: folders.count > 0
+    // A folder's id on the chat page's list when a folder is shown (its pins are the folder's), else 0.
+    property int folder: 0
     // True on a forum's topics (TopicsPage): a flat model with no headers and no long-press menu.
     property bool topicList: false
     signal chatTapped(variant chat)
@@ -37,6 +41,10 @@ ListView {
     onFailedCmdChanged: {
         if (failedCmd == "chat.pinOrder" && !archivedList && !topicList) {
             moveFailed.show()
+        }
+        if ((failedCmd == "folder.chat" || failedCmd == "folder.chat.options") && !archivedList && !topicList) {
+            removeFailed.body = qsTr("That didn't work: %1").arg(engine.failure.message)
+            removeFailed.show()
         }
         if ((failedCmd == "chat.clear" || failedCmd == "chat.delete" || failedCmd == "channel.unfollow") && !topicList) {
             removeFailed.body = engine.failure.code == "cant_clear" ? qsTr("Telegram doesn't let anyone clear this chat's history.")
@@ -53,7 +61,11 @@ ListView {
         set(chat.jid, {"unread": chat.unread == 0})
     }
     function togglePin(chat) {
-        set(chat.jid, {"pin": !chat.pinned})
+        var args = {"pin": !chat.pinned}
+        if (folder != 0) {
+            args.folder = folder
+        }
+        set(chat.jid, args)
     }
     // Moves a pinned chat one place up (-1) or down (1) among the main list's pins.
     function movePin(chat, step) {
@@ -65,7 +77,11 @@ ListView {
         }
         jids[i] = jids[j]
         jids[j] = chat.jid
-        engine.request("chat.pinOrder", {"ids": jids})
+        var args = {"ids": jids}
+        if (folder != 0) {
+            args.folder = folder
+        }
+        engine.request("chat.pinOrder", args)
     }
     function toggleArchive(chat) {
         if (channelList) {
@@ -124,6 +140,44 @@ ListView {
         }
         confirmDialog.show()
     }
+    // Folders… : the folders that hold the chat are ticked, the ones that can take it are not; a change is sent for each tick that moved.
+    function pickFolders(chat) {
+        foldersDialog.jid = chat.jid
+        foldersDialog.title = chat.name
+        foldersDialog.waiting = true
+        folders.askOptions(chat.jid)
+    }
+    // The answer to pickFolders: the chat's folders and the ones it can join, in the strip's order. Only the list that asked shows it.
+    property variant folderAnswer: folders.answer
+    onFolderAnswerChanged: fillFolders(folderAnswer.jid, folderAnswer.add)
+    function fillFolders(jid, add) {
+        if (!foldersDialog.waiting || jid != foldersDialog.jid) {
+            return
+        }
+        foldersDialog.waiting = false
+        var held = folders.memberOf(jid)
+        var tabs = folders.tabs
+        var ids = []
+        foldersDialog.clearList()
+        for (var i = 0; i < tabs.length; i++) {
+            var id = tabs[i].id
+            if (id == 0) {
+                continue
+            }
+            var inFolder = held.indexOf(id) >= 0
+            if (inFolder || add.indexOf(id) >= 0) {
+                foldersDialog.appendItem(tabs[i].name, true, inFolder)
+                ids.push(id)
+            }
+        }
+        if (ids.length == 0) {
+            noFolder.show()
+            return
+        }
+        foldersDialog.ids = ids
+        foldersDialog.held = held
+        foldersDialog.show()
+    }
     function pickTranslate(chat) {
         translateDialog.pick(chat.jid, chat.translate)
     }
@@ -168,6 +222,31 @@ ListView {
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     engine.request("channel.unfollow", {"chat": jid})
+                }
+            }
+        },
+        SystemToast {
+            id: noFolder
+            body: qsTr("No folder can take this chat")
+        },
+        SystemListDialog {
+            id: foldersDialog
+            property string jid
+            property bool waiting: false
+            property variant ids: []
+            property variant held: []
+            selectionMode: ListSelectionMode.Multiple
+            confirmButton.label: qsTr("Done")
+            cancelButton.label: qsTr("Cancel")
+            onFinished: {
+                if (value != SystemUiResult.ConfirmButtonSelection) {
+                    return
+                }
+                for (var i = 0; i < ids.length; i++) {
+                    var now = selectedIndices.indexOf(i) >= 0
+                    if (now != (held.indexOf(ids[i]) >= 0)) {
+                        folders.setChat(ids[i], jid, now)
+                    }
                 }
             }
         },

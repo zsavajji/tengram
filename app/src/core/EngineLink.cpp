@@ -311,6 +311,8 @@ void EngineLink::readLines()
                 emit msgsChanged(map["chat"].toString(), map["ids"].toStringList());
             else if (ev == "topics")
                 emit topicsChanged(map["chat"].toString());
+            else if (ev == "folders")
+                emit foldersChanged();
             else if (ev == "stories")
                 emit storiesChanged();
             else if (ev == "storyviews")

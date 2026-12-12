@@ -4,6 +4,20 @@ import tengram 1.0
 
 Page {
     id: page
+    // The folder shown, 0 for All chats: the chat model's and the list's folder follow it.
+    property int folder: 0
+    onFolderChanged: {
+        chats.folder = folder
+        list.scrollToPosition(ScrollPosition.Beginning, ScrollAnimation.None)
+        askNews()
+    }
+    // The chats added to each shared folder we have, {folder id: [{jid, name, kind}]}, replaced as a whole: the line under the strip reads it.
+    property variant newsFor: ({})
+    // The folders asked this run: one folder.news each (it is a request to Telegram).
+    property variant newsAsked: ({})
+    property bool folderShared: page.isShared(folder, folders.tabs)
+    onFolderSharedChanged: askNews()
+    onCreationCompleted: folderNews.news.connect(page.newsAnswered)
     property variant picker
     property variant groupPage
     // The next chat page, built ahead while the list is on top (one idle page): building ChatPage.qml is the wait after a tap.
@@ -57,6 +71,23 @@ Page {
         ComponentDefinition {
             id: searchDef
             source: "SearchPage.qml"
+        },
+        // From the next page's file: the editor of one folder and the list of them.
+        ComponentDefinition {
+            id: folderEditDef
+            source: "FolderEditPage.qml"
+        },
+        ComponentDefinition {
+            id: foldersDef
+            source: "FoldersPage.qml"
+        },
+        ComponentDefinition {
+            id: joinDef
+            source: "FolderJoinPage.qml"
+        },
+        FolderLinks {
+            id: folderNews
+            link: engine
         }
     ]
     actions: [
@@ -111,6 +142,11 @@ Page {
             onTriggered: nav.push(archivedDef.createObject())
         },
         ActionItem {
+            title: qsTr("Chat folders")
+            ActionBar.placement: ActionBarPlacement.InOverflow
+            onTriggered: page.openFolders()
+        },
+        ActionItem {
             title: qsTr("Calls")
             imageSource: "file:///usr/share/icons/ic_phone.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
@@ -125,6 +161,86 @@ Page {
             onTriggered: page.openSaved()
         }
     ]
+    function editFolder(id) {
+        var editPage = folderEditDef.createObject()
+        editPage.folder = id
+        nav.push(editPage)
+    }
+    function openFolders() {
+        nav.push(foldersDef.createObject())
+    }
+    // The folder was deleted or is not there any more: back to All chats.
+    property bool folderHere: page.hasTab(folder, folders.tabs)
+    function hasTab(id, tabs) {
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].id == id) {
+                return true
+            }
+        }
+        return false
+    }
+    function isShared(id, tabs) {
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].id == id) {
+                return tabs[i].shareable
+            }
+        }
+        return false
+    }
+    function tabName(id) {
+        for (var i = 0; i < folders.tabs.length; i++) {
+            if (folders.tabs[i].id == id) {
+                return folders.tabs[i].name
+            }
+        }
+        return ""
+    }
+    function askNews() {
+        if (folderShared && !newsAsked[folder]) {
+            // Replaced as a whole: a member set on a variant property's object is set on a copy.
+            var asked = {}
+            for (var k in newsAsked) {
+                asked[k] = true
+            }
+            asked[folder] = true
+            newsAsked = asked
+            folderNews.askNews(folder)
+        }
+    }
+    function newsAnswered(id, chats) {
+        if (chats.length > 0) {
+            var all = {}
+            for (var k in newsFor) {
+                all[k] = newsFor[k]
+            }
+            all[id] = chats
+            newsFor = all
+        }
+    }
+    function dropNews(id) {
+        var all = {}
+        for (var k in newsFor) {
+            if (k != id) {
+                all[k] = newsFor[k]
+            }
+        }
+        newsFor = all
+    }
+    function openNews() {
+        var join = joinDef.createObject()
+        join.news = {"folder": folder, "name": tabName(folder), "chats": newsFor[folder]}
+        join.finished.connect(page.dropNews)
+        nav.push(join)
+    }
+    function dismissNews() {
+        folderNews.newsDone(folder, [])
+        dropNews(folder)
+    }
+    onFolderHereChanged: {
+        if (!folderHere) {
+            folder = 0
+        }
+    }
     function openSaved() {
         var me = String(engine.link.me)
         var chat = chats.chat(me)
@@ -193,6 +309,7 @@ Page {
         chats.setFilter("")
         chats.setKinds("")
         chats.setOnly([])
+        chats.folder = folder
     }
     function newChat() {
         picker = newChatDef.createObject()
@@ -266,12 +383,26 @@ Page {
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
+        FolderTabs {
+            visible: folders.count > 0
+            selected: page.folder
+            onPicked: page.folder = id
+            onEditFolder: page.editFolder(id)
+            onOpenFolders: page.openFolders()
+        }
+        FolderNewsLine {
+            visible: !!page.newsFor[page.folder]
+            count: page.newsFor[page.folder] ? page.newsFor[page.folder].length : 0
+            onOpened: page.openNews()
+            onDismissed: page.dismissNews()
+        }
         Container {
             layout: DockLayout {}
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
             ChatList {
                 id: list
+                folder: page.folder
                 refocusOnTouch: screenWidth >= 1440 && nav.top == page
                 dataModel: chats
                 emojiStyle: nav.emojiStyle
@@ -285,7 +416,7 @@ Page {
                 horizontalAlignment: HorizontalAlignment.Center
                 verticalAlignment: VerticalAlignment.Center
                 textStyle.color: ui.palette.secondaryTextOnPlain
-                text: qsTr("No chats yet")
+                text: page.folder == 0 ? qsTr("No chats yet") : qsTr("No chats in this folder")
             }
         }
     }

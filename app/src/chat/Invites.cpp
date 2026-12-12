@@ -75,6 +75,10 @@ void Invites::onReplied(const QString &id, const QString &, const QVariant &resu
                           map.value("auto").toBool());
             return;
         }
+        if (map.contains("addlist")) {
+            emit folderOffered(map.value("addlist").toMap());
+            return;
+        }
         const QString who = map.value("person").toString();
         if (!who.isEmpty()) {
             emit person(who, map.value("name").toString());

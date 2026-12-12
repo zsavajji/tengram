@@ -144,6 +144,14 @@ NavigationPane {
             id: personDef
             source: "ContactInfoPage.qml"
         },
+        ComponentDefinition {
+            id: folderJoinDef
+            source: "FolderJoinPage.qml"
+        },
+        SystemToast {
+            id: haveFolder
+            body: qsTr("You already have this folder")
+        },
         TextStyleDefinition {
             id: emoji
             fontFamily: "sans-serif, HBEmoji"
@@ -233,6 +241,7 @@ NavigationPane {
         invites.joined.connect(nav.openRequested)
         invites.person.connect(nav.showPerson)
         invites.botStart.connect(nav.openBot)
+        invites.folderOffered.connect(nav.offerFolder)
         engine.linkChanged.connect(nav.checkMemory)
         engine.linkChanged.connect(nav.checkHub)
         memPatch.finished.connect(nav.memFinished)
@@ -301,6 +310,17 @@ NavigationPane {
             callFailed.body = Errors.callError(engine.failure)
             callFailed.show()
         }
+    }
+
+    // A shared folder's link: nothing to add when we have the folder and every chat of it.
+    function offerFolder(addlist) {
+        if (addlist.missing.length == 0 && addlist.folder != 0) {
+            haveFolder.show()
+            return
+        }
+        var join = folderJoinDef.createObject()
+        join.offer = addlist
+        push(join)
     }
 
     function askToJoin(kind, name, count) {

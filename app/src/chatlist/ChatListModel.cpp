@@ -5,6 +5,7 @@
 #include "core/Moves.h"
 #include "core/colors.h"
 #include "chat/Pins.h"
+#include "chatlist/ChatListFolders.h"
 #include "media/PreviewMaker.h"
 #include "settings/Settings.h"
 #include "core/dates.h"
@@ -179,6 +180,8 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     , m_revision(0)
     , m_stale(false)
     , m_full(false)
+    , m_folder(0)
+    , m_tags(false)
     , m_region(bb::system::LocaleType::Region)
     , m_thread(new QThread) // no parent, see ~ChatListModel
     , m_reading(false)
@@ -193,6 +196,7 @@ ChatListModel::ChatListModel(EngineLink *engine, Mode mode, QObject *parent)
     // Events sent while the link was down are lost; the database has what they said.
     connect(engine, SIGNAL(connectedChanged()), this, SLOT(onConnected()));
     connect(engine, SIGNAL(fullscreenChanged()), this, SLOT(onFullscreenChanged()));
+    connect(engine, SIGNAL(foldersChanged()), this, SLOT(onFolders()));
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPictures(QStringList)));
     qRegisterMetaType<ChatListRequest>("ChatListRequest");
     qRegisterMetaType<ChatListRead>("ChatListRead");
@@ -285,7 +289,13 @@ QStringList ChatListModel::pinnedJids()
     if (m_mode != Chats || !db.isOpen())
         return jids;
     QSqlQuery q(db);
-    if (!q.exec("SELECT jid FROM chats WHERE pinned != 0 AND archived = 0 ORDER BY pinned DESC, last_ts DESC")) {
+    if (m_folder) {
+        q.prepare("SELECT chat FROM folder_members WHERE folder = ? AND pin != 0 ORDER BY pin DESC");
+        q.addBindValue(m_folder);
+    } else {
+        q.prepare("SELECT jid FROM chats WHERE pinned != 0 AND archived = 0 ORDER BY pinned DESC, last_ts DESC");
+    }
+    if (!q.exec()) {
         qWarning() << "pinned:" << q.lastError().text();
         return jids;
     }
@@ -372,18 +382,26 @@ bool ChatListModel::patch()
 
     RowClock clock(m_region.locale());
     QSqlQuery q(db);
-    q.prepare(QString("SELECT %1, archived FROM chats WHERE jid = ?").arg(kRowColumns));
+    const int folder = m_folder;
+    q.prepare(folder ? FolderRows::rowSql(kRowColumns) : QString("SELECT %1, archived FROM chats WHERE jid = ?").arg(kRowColumns));
     Patches patched;
     foreach (const QString &jid, m_changed) {
-        q.bindValue(0, jid);
+        if (folder)
+            q.bindValue(0, folder);
+        q.bindValue(folder ? 1 : 0, jid);
         if (!q.exec()) {
             qWarning() << "chat:" << q.lastError().text();
             return false;
         }
         QVariantMap row;
         bool here = false;
-        if (q.next() && (q.value(17).toInt() != 0) == (m_mode == Archived)) {
+        if (q.next() && (folder || (q.value(17).toInt() != 0) == (m_mode == Archived))) {
             row = baseRow(q, clock.now);
+            if (m_tags) {
+                const QVariantList tags = FolderRows::tags(db, folder, jid).value(jid);
+                if (!tags.isEmpty())
+                    row["tags"] = tags;
+            }
             here = matches(row);
         }
         const QHash<QString, QPair<int, int> >::const_iterator was = at.constFind(jid);
@@ -479,6 +497,7 @@ void ChatListModel::reload()
     request.filter = m_filter;
     request.kinds = m_kinds;
     request.only = m_only;
+    request.folder = m_folder;
     request.clock = RowClock(m_region.locale());
     emit readWanted(request);
 }
@@ -510,6 +529,7 @@ QString ChatListReader::roundOf(const QString &path)
 void ChatListReader::read(const ChatListRequest &request)
 {
     ChatListRead out;
+    out.folder = request.folder;
     QElapsedTimer timer;
     timer.start();
     QSqlDatabase db = ChatsDb::open(m_dbName);
@@ -517,9 +537,19 @@ void ChatListReader::read(const ChatListRequest &request)
         emit done(out);
         return;
     }
+    out.tags = FolderRows::tagsOn(db);
+    const QHash<QString, QVariantList> tags = out.tags ? FolderRows::tags(db, request.folder) : QHash<QString, QVariantList>();
     QSqlQuery q(db);
-    const QString where = QString("archived = %1").arg(request.archived ? 1 : 0);
-    if (!q.exec(QString("SELECT %1 FROM chats WHERE %2 ORDER BY pinned DESC, last_ts DESC").arg(kRowColumns).arg(where))) {
+    bool queried;
+    if (request.folder) {
+        q.prepare(FolderRows::listSql(kRowColumns));
+        q.addBindValue(request.folder);
+        queried = q.exec();
+    } else {
+        const QString where = QString("archived = %1").arg(request.archived ? 1 : 0);
+        queried = q.exec(QString("SELECT %1 FROM chats WHERE %2 ORDER BY pinned DESC, last_ts DESC").arg(kRowColumns).arg(where));
+    }
+    if (!queried) {
         qWarning() << "chats:" << q.lastError().text();
         emit done(out);
         return;
@@ -537,6 +567,8 @@ void ChatListReader::read(const ChatListRequest &request)
             break;
         const QString jid = q.value(0).toString();
         QVariantMap row = baseRow(q, clock.now);
+        if (tags.contains(jid))
+            row["tags"] = tags.value(jid);
         if (!nameMatches(request.filter, row["name"].toString()) || !kindMatches(request.kinds, request.only, row))
             continue;
         const QString title = clock.place(&row, q.value(3), row["pinned"].toBool());

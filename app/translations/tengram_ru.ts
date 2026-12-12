@@ -872,6 +872,14 @@
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>No folder can take this chat</source>
+        <translation>Ни одна папка не может принять этот чат</translation>
+    </message>
 </context>
 <context>
     <name>ChatListModel</name>
@@ -1160,6 +1168,10 @@
         <source>Delete chat</source>
         <translation>Удалить чат</translation>
     </message>
+    <message>
+        <source>Folders…</source>
+        <translation>Папки…</translation>
+    </message>
 </context>
 <context>
     <name>ChatSettingsPage</name>
@@ -1349,6 +1361,14 @@
     <message>
         <source>Starred messages</source>
         <translation type="obsolete">Избранные сообщения</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Папки чатов</translation>
+    </message>
+    <message>
+        <source>No chats in this folder</source>
+        <translation>В этой папке нет чатов</translation>
     </message>
 </context>
 <context>
@@ -1991,6 +2011,325 @@
         <location filename="../src/EngineLink.cpp" line="347"/>
         <source>The engine isn&apos;t running.</source>
         <translation>Движок не запущен.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderDelete</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Удалить папку</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Удалить эту папку?</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Чаты останутся в вашем списке чатов.</translation>
+    </message>
+    <message>
+        <source>Leave these chats too?</source>
+        <translation>Выйти и из этих чатов?</translation>
+    </message>
+</context>
+<context>
+    <name>FolderEditPage</name>
+    <message>
+        <source>Add chats…</source>
+        <translation>Добавить чаты…</translation>
+    </message>
+    <message>
+        <source>Archived</source>
+        <translation>Архив</translation>
+    </message>
+    <message>
+        <source>Bots</source>
+        <translation>Боты</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Каналы</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Цвет</translation>
+    </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Контакты</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Удалить папку</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Изменить папку</translation>
+    </message>
+    <message>
+        <source>Excluded chats</source>
+        <translation>Исключённые чаты</translation>
+    </message>
+    <message>
+        <source>Folder name</source>
+        <translation>Название папки</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Группы</translation>
+    </message>
+    <message>
+        <source>Included chats</source>
+        <translation>Включённые чаты</translation>
+    </message>
+    <message>
+        <source>Invite links</source>
+        <translation>Пригласительные ссылки</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Загрузка…</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Без звука</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Новая папка</translation>
+    </message>
+    <message>
+        <source>Non-contacts</source>
+        <translation>Не контакты</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Прочитанные</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Поделиться папкой</translation>
+    </message>
+</context>
+<context>
+    <name>FolderJoinPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Добавить папку</translation>
+    </message>
+    <message>
+        <source>Add this folder and join its chats</source>
+        <translation>Добавьте эту папку и вступите в её чаты</translation>
+    </message>
+    <message>
+        <source>Join chats</source>
+        <translation>Вступить в чаты</translation>
+    </message>
+    <message>
+        <source>New chats were added to this folder</source>
+        <translation>В эту папку добавлены новые чаты</translation>
+    </message>
+    <message>
+        <source>You already have this folder. Join the chats that were added to it</source>
+        <translation>Эта папка у вас уже есть. Вступите в чаты, которые в неё добавили</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chats you are already in</source>
+        <translation>
+            <numerusform>%n чат, в котором вы уже состоите</numerusform>
+            <numerusform>%n чата, в которых вы уже состоите</numerusform>
+            <numerusform>%n чатов, в которых вы уже состоите</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderLinksPage</name>
+    <message numerus="yes">
+        <source>%n chats</source>
+        <translation>
+            <numerusform>%n чат</numerusform>
+            <numerusform>%n чата</numerusform>
+            <numerusform>%n чатов</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Anyone who has it can no longer use it. Chats already joined stay.</source>
+        <translation>Все, у кого она есть, больше не смогут ею пользоваться. Чаты, в которые уже вступили, останутся.</translation>
+    </message>
+    <message>
+        <source>Anyone with the link can add this folder and join the chats you choose.</source>
+        <translation>Любой, у кого есть ссылка, сможет добавить эту папку и вступить в выбранные вами чаты.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Chats in the link</source>
+        <translation>Чаты в ссылке</translation>
+    </message>
+    <message>
+        <source>Choose chats…</source>
+        <translation>Выбрать чаты…</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Копировать ссылку</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation>Удалить ссылку</translation>
+    </message>
+    <message>
+        <source>Delete this link?</source>
+        <translation>Удалить эту ссылку?</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Ссылка скопирована</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Загрузка…</translation>
+    </message>
+    <message>
+        <source>New link</source>
+        <translation>Новая ссылка</translation>
+    </message>
+    <message>
+        <source>No links yet</source>
+        <translation>Пока нет ссылок</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Поделиться папкой</translation>
+    </message>
+    <message>
+        <source>This folder has no chats you can share</source>
+        <translation>В этой папке нет чатов, которыми можно поделиться</translation>
+    </message>
+</context>
+<context>
+    <name>FolderNewsLine</name>
+    <message numerus="yes">
+        <source>%n new chats in this folder</source>
+        <translation>
+            <numerusform>%n новый чат в этой папке</numerusform>
+            <numerusform>%n новых чата в этой папке</numerusform>
+            <numerusform>%n новых чатов в этой папке</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderRow</name>
+    <message>
+        <source>All chats</source>
+        <translation>Все чаты</translation>
+    </message>
+    <message>
+        <source>Shared folder</source>
+        <translation>Общая папка</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTab</name>
+    <message>
+        <source>All chats</source>
+        <translation>Все чаты</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabs</name>
+    <message>
+        <source>All chats</source>
+        <translation>Все чаты</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Удалить папку</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Удалить эту папку?</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Изменить папку</translation>
+    </message>
+    <message>
+        <source>Edit folders</source>
+        <translation>Изменить папки</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Чаты останутся в вашем списке чатов.</translation>
+    </message>
+    <message>
+        <source>Mark as read</source>
+        <translation>Отметить как прочитанное</translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <source>All chats</source>
+        <translation>Все чаты</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Папки чатов</translation>
+    </message>
+    <message>
+        <source>Create folders for different groups of chats and switch between them quickly.</source>
+        <translation>Создавайте папки для разных групп чатов и быстро переключайтесь между ними.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Удалить папку</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Вверх</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Новая папка</translation>
+    </message>
+    <message>
+        <source>Recommended folders</source>
+        <translation>Рекомендуемые папки</translation>
+    </message>
+    <message>
+        <source>Show folder tags</source>
+        <translation>Показывать теги папок</translation>
     </message>
 </context>
 <context>
@@ -3395,6 +3734,17 @@
     </message>
 </context>
 <context>
+    <name>PickChatsPage</name>
+    <message>
+        <source>No chats</source>
+        <translation>Нет чатов</translation>
+    </message>
+    <message>
+        <source>Search chats</source>
+        <translation>Поиск чатов</translation>
+    </message>
+</context>
+<context>
     <name>PickPeoplePage</name>
     <message>
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
@@ -4323,6 +4673,14 @@
         <source>Service, API key</source>
         <translation>Сервис, ключ API</translation>
     </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Папки чатов</translation>
+    </message>
+    <message>
+        <source>Create, order and share folders</source>
+        <translation>Создание, порядок и общий доступ к папкам</translation>
+    </message>
 </context>
 <context>
     <name>SharePage</name>
@@ -5151,6 +5509,10 @@ After the install, Tengram closes once: open it again. Without the patch, Tengra
     <message>
         <source>Stories</source>
         <translation type="obsolete">Статусы</translation>
+    </message>
+    <message>
+        <source>You already have this folder</source>
+        <translation>Эта папка у вас уже есть</translation>
     </message>
 </context>
 </TS>

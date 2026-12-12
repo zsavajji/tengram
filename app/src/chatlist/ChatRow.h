@@ -3,7 +3,9 @@
 
 #include <bb/cascades/CustomControl>
 #include <bb/cascades/ListItemListener>
+#include <QList>
 #include <QString>
+#include <QVariantList>
 #include <QVariantMap>
 
 namespace bb {
@@ -44,6 +46,7 @@ private slots:
     void onMute();
     void onTranslate();
     void onArchive();
+    void onFolders();
     void onClear();
     void onDelete();
 private:
@@ -54,6 +57,8 @@ private:
     void makeAt();
     void makeActions();
     void showMoves(bool on);
+    void showTags(const QVariantList &tags, bool round);
+    void makeTag();
     bb::cascades::ActionItem *action(const char *slot);
 
     bb::cascades::ListView *m_list;
@@ -89,6 +94,16 @@ private:
     bb::cascades::Container *m_badge;
     bb::cascades::ImageView *m_badgePill; // Round mode: the badge's colour, under the count (Cascades has no radius)
     bb::cascades::Label *m_count;
+    // The folder tags after the preview, built at the first row that has one: a box (the pill in Round mode, a background in Square)
+    // with the name, and "+N" when a chat has more than two.
+    struct Tag
+    {
+        bb::cascades::Container *box;
+        bb::cascades::ImageView *pill;
+        bb::cascades::Label *name;
+    };
+    QList<Tag> m_tags;
+    bb::cascades::Label *m_more;
     bb::cascades::Container *m_dot;
     bb::cascades::ImageView *m_dotDisc;
     bb::cascades::Container *m_sep;
@@ -101,6 +116,7 @@ private:
     bb::cascades::ActionItem *m_muteItem;
     bb::cascades::ActionItem *m_translateItem;
     bb::cascades::ActionItem *m_archiveItem;
+    bb::cascades::ActionItem *m_foldersItem; // 0 on the Archived and the channels-only lists
     bb::cascades::ActionItem *m_clearItem;
     bb::cascades::AbstractActionItem *m_deleteItem; // Delete chat, Leave group or Unfollow channel: a DeleteActionItem, red, last
 };

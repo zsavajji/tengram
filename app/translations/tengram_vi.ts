@@ -870,6 +870,14 @@
         <source>Delete</source>
         <translation>Xóa</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
+    <message>
+        <source>No folder can take this chat</source>
+        <translation>Không có thư mục nào nhận được đoạn chat này</translation>
+    </message>
 </context>
 <context>
     <name>ChatListModel</name>
@@ -1158,6 +1166,10 @@
         <source>Delete chat</source>
         <translation>Xóa đoạn chat</translation>
     </message>
+    <message>
+        <source>Folders…</source>
+        <translation>Thư mục…</translation>
+    </message>
 </context>
 <context>
     <name>ChatSettingsPage</name>
@@ -1345,6 +1357,14 @@
     <message>
         <source>Starred messages</source>
         <translation type="obsolete">Tin nhắn có gắn dấu sao</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Thư mục đoạn chat</translation>
+    </message>
+    <message>
+        <source>No chats in this folder</source>
+        <translation>Không có đoạn chat nào trong thư mục này</translation>
     </message>
 </context>
 <context>
@@ -1985,6 +2005,319 @@
         <location filename="../src/EngineLink.cpp" line="347"/>
         <source>The engine isn&apos;t running.</source>
         <translation>Engine không chạy.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderDelete</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Xóa thư mục</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Xóa thư mục này?</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Các đoạn chat trong đó vẫn ở trong danh sách đoạn chat của bạn.</translation>
+    </message>
+    <message>
+        <source>Leave these chats too?</source>
+        <translation>Rời cả các đoạn chat này?</translation>
+    </message>
+</context>
+<context>
+    <name>FolderEditPage</name>
+    <message>
+        <source>Add chats…</source>
+        <translation>Thêm đoạn chat…</translation>
+    </message>
+    <message>
+        <source>Archived</source>
+        <translation>Đã lưu trữ</translation>
+    </message>
+    <message>
+        <source>Bots</source>
+        <translation>Bot</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Kênh</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Màu</translation>
+    </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Liên hệ</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Xóa thư mục</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Sửa thư mục</translation>
+    </message>
+    <message>
+        <source>Excluded chats</source>
+        <translation>Đoạn chat bị loại trừ</translation>
+    </message>
+    <message>
+        <source>Folder name</source>
+        <translation>Tên thư mục</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Nhóm</translation>
+    </message>
+    <message>
+        <source>Included chats</source>
+        <translation>Đoạn chat được bao gồm</translation>
+    </message>
+    <message>
+        <source>Invite links</source>
+        <translation>Liên kết mời</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Đang tải…</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Đã tắt tiếng</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Thư mục mới</translation>
+    </message>
+    <message>
+        <source>Non-contacts</source>
+        <translation>Không phải liên hệ</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Đã đọc</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Chia sẻ thư mục</translation>
+    </message>
+</context>
+<context>
+    <name>FolderJoinPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Thêm thư mục</translation>
+    </message>
+    <message>
+        <source>Add this folder and join its chats</source>
+        <translation>Thêm thư mục này và tham gia các đoạn chat trong đó</translation>
+    </message>
+    <message>
+        <source>Join chats</source>
+        <translation>Tham gia các đoạn chat</translation>
+    </message>
+    <message>
+        <source>New chats were added to this folder</source>
+        <translation>Đã có đoạn chat mới được thêm vào thư mục này</translation>
+    </message>
+    <message>
+        <source>You already have this folder. Join the chats that were added to it</source>
+        <translation>Bạn đã có thư mục này. Hãy tham gia các đoạn chat vừa được thêm vào</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chats you are already in</source>
+        <translation>
+            <numerusform>%n đoạn chat bạn đã tham gia</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderLinksPage</name>
+    <message numerus="yes">
+        <source>%n chats</source>
+        <translation>
+            <numerusform>%n đoạn chat</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Anyone who has it can no longer use it. Chats already joined stay.</source>
+        <translation>Ai có liên kết này sẽ không dùng được nữa. Các đoạn chat đã tham gia vẫn còn.</translation>
+    </message>
+    <message>
+        <source>Anyone with the link can add this folder and join the chats you choose.</source>
+        <translation>Bất kỳ ai có liên kết đều có thể thêm thư mục này và tham gia các đoạn chat bạn chọn.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Chats in the link</source>
+        <translation>Đoạn chat trong liên kết</translation>
+    </message>
+    <message>
+        <source>Choose chats…</source>
+        <translation>Chọn đoạn chat…</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Sao chép liên kết</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation>Xóa liên kết</translation>
+    </message>
+    <message>
+        <source>Delete this link?</source>
+        <translation>Xóa liên kết này?</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Đã sao chép liên kết</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Đang tải…</translation>
+    </message>
+    <message>
+        <source>New link</source>
+        <translation>Liên kết mới</translation>
+    </message>
+    <message>
+        <source>No links yet</source>
+        <translation>Chưa có liên kết nào</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Chia sẻ thư mục</translation>
+    </message>
+    <message>
+        <source>This folder has no chats you can share</source>
+        <translation>Thư mục này không có đoạn chat nào bạn có thể chia sẻ</translation>
+    </message>
+</context>
+<context>
+    <name>FolderNewsLine</name>
+    <message numerus="yes">
+        <source>%n new chats in this folder</source>
+        <translation>
+            <numerusform>%n đoạn chat mới trong thư mục này</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderRow</name>
+    <message>
+        <source>All chats</source>
+        <translation>Tất cả đoạn chat</translation>
+    </message>
+    <message>
+        <source>Shared folder</source>
+        <translation>Thư mục được chia sẻ</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTab</name>
+    <message>
+        <source>All chats</source>
+        <translation>Tất cả đoạn chat</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabs</name>
+    <message>
+        <source>All chats</source>
+        <translation>Tất cả đoạn chat</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Xóa thư mục</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Xóa thư mục này?</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Sửa thư mục</translation>
+    </message>
+    <message>
+        <source>Edit folders</source>
+        <translation>Sửa thư mục</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Các đoạn chat trong đó vẫn ở trong danh sách đoạn chat của bạn.</translation>
+    </message>
+    <message>
+        <source>Mark as read</source>
+        <translation>Đánh dấu đã đọc</translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <source>All chats</source>
+        <translation>Tất cả đoạn chat</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Thư mục đoạn chat</translation>
+    </message>
+    <message>
+        <source>Create folders for different groups of chats and switch between them quickly.</source>
+        <translation>Tạo thư mục cho các nhóm đoạn chat khác nhau và chuyển đổi nhanh giữa chúng.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Xóa thư mục</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Chuyển xuống</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Chuyển lên</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Thư mục mới</translation>
+    </message>
+    <message>
+        <source>Recommended folders</source>
+        <translation>Thư mục đề xuất</translation>
+    </message>
+    <message>
+        <source>Show folder tags</source>
+        <translation>Hiện nhãn thư mục</translation>
     </message>
 </context>
 <context>
@@ -3385,6 +3718,17 @@
     </message>
 </context>
 <context>
+    <name>PickChatsPage</name>
+    <message>
+        <source>No chats</source>
+        <translation>Không có đoạn chat</translation>
+    </message>
+    <message>
+        <source>Search chats</source>
+        <translation>Tìm đoạn chat</translation>
+    </message>
+</context>
+<context>
     <name>PickPeoplePage</name>
     <message>
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
@@ -4311,6 +4655,14 @@
         <source>Service, API key</source>
         <translation>Dịch vụ, khóa API</translation>
     </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Thư mục đoạn chat</translation>
+    </message>
+    <message>
+        <source>Create, order and share folders</source>
+        <translation>Tạo, sắp xếp và chia sẻ thư mục</translation>
+    </message>
 </context>
 <context>
     <name>SharePage</name>
@@ -5139,6 +5491,10 @@ Sau khi cài, Tengram sẽ đóng một lần: hãy mở lại. Không có bản
     <message>
         <source>Stories</source>
         <translation type="obsolete">Trạng thái</translation>
+    </message>
+    <message>
+        <source>You already have this folder</source>
+        <translation>Bạn đã có thư mục này</translation>
     </message>
 </context>
 </TS>

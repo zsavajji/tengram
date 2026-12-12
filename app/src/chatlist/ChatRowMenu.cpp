@@ -41,6 +41,9 @@ void ChatRow::makeActions()
     m_muteItem = action(SLOT(onMute()));
     m_translateItem = action(SLOT(onTranslate()));
     m_archiveItem = action(SLOT(onArchive()));
+    // After Archive: a list that has no folders to offer has none of the item.
+    if (!m_list->property("archivedList").toBool() && !m_list->property("channelList").toBool())
+        m_foldersItem = action(SLOT(onFolders()));
     m_clearItem = action(SLOT(onClear()));
     m_deleteItem = new DeleteActionItem();
     connect(m_deleteItem, SIGNAL(triggered()), this, SLOT(onDelete()));
@@ -97,6 +100,11 @@ void ChatRow::onPopulating()
     else
         setItem(m_archiveItem, archived ? QT_TRANSLATE_NOOP("ChatRow", "Unarchive") : QT_TRANSLATE_NOOP("ChatRow", "Archive"),
                 "file:///usr/share/icons/bb_action_archive.png");
+    // Not for the archive or a channels-only list; off while there is no folder.
+    if (m_foldersItem) {
+        setItem(m_foldersItem, QT_TRANSLATE_NOOP("ChatRow", "Folders\xE2\x80\xA6"));
+        m_foldersItem->setEnabled(m_list->property("foldersAvailable").toBool());
+    }
     // A channel's history can't be cleared, nor a public supergroup's, which the engine answers (cant_clear) as chats.db doesn't tell the
     // two groups apart.
     const int kind = m_chat.value("kind").toInt();
@@ -114,5 +122,6 @@ void ChatRow::onDown() { Card::call(m_list, "movePin", m_chat, 1); }
 void ChatRow::onMute() { Card::call(m_list, "toggleMute", m_chat); }
 void ChatRow::onTranslate() { Card::call(m_list, "pickTranslate", m_chat); }
 void ChatRow::onArchive() { Card::call(m_list, "toggleArchive", m_chat); }
+void ChatRow::onFolders() { Card::call(m_list, "pickFolders", m_chat); }
 void ChatRow::onClear() { Card::call(m_list, "askClear", m_chat); }
 void ChatRow::onDelete() { Card::call(m_list, "askDelete", m_chat); }

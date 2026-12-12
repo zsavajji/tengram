@@ -872,6 +872,14 @@
         <source>Delete</source>
         <translation>Видалити</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>No folder can take this chat</source>
+        <translation>Жодна папка не може прийняти цей чат</translation>
+    </message>
 </context>
 <context>
     <name>ChatListModel</name>
@@ -1160,6 +1168,10 @@
         <source>Delete chat</source>
         <translation>Видалити чат</translation>
     </message>
+    <message>
+        <source>Folders…</source>
+        <translation>Папки…</translation>
+    </message>
 </context>
 <context>
     <name>ChatSettingsPage</name>
@@ -1349,6 +1361,14 @@
     <message>
         <source>Starred messages</source>
         <translation type="obsolete">Обрані повідомлення</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Папки чатів</translation>
+    </message>
+    <message>
+        <source>No chats in this folder</source>
+        <translation>У цій папці немає чатів</translation>
     </message>
 </context>
 <context>
@@ -1991,6 +2011,325 @@
         <location filename="../src/EngineLink.cpp" line="347"/>
         <source>The engine isn&apos;t running.</source>
         <translation>Рушій не запущено.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderDelete</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Видалити папку</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Видалити цю папку?</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Чати залишаться у вашому списку чатів.</translation>
+    </message>
+    <message>
+        <source>Leave these chats too?</source>
+        <translation>Вийти і з цих чатів?</translation>
+    </message>
+</context>
+<context>
+    <name>FolderEditPage</name>
+    <message>
+        <source>Add chats…</source>
+        <translation>Додати чати…</translation>
+    </message>
+    <message>
+        <source>Archived</source>
+        <translation>Архів</translation>
+    </message>
+    <message>
+        <source>Bots</source>
+        <translation>Боти</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Канали</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Колір</translation>
+    </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Контакти</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Видалити папку</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Змінити папку</translation>
+    </message>
+    <message>
+        <source>Excluded chats</source>
+        <translation>Виключені чати</translation>
+    </message>
+    <message>
+        <source>Folder name</source>
+        <translation>Назва папки</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Групи</translation>
+    </message>
+    <message>
+        <source>Included chats</source>
+        <translation>Включені чати</translation>
+    </message>
+    <message>
+        <source>Invite links</source>
+        <translation>Посилання-запрошення</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Завантаження…</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Без звуку</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Нова папка</translation>
+    </message>
+    <message>
+        <source>Non-contacts</source>
+        <translation>Не контакти</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Прочитані</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Зберегти</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Поділитися папкою</translation>
+    </message>
+</context>
+<context>
+    <name>FolderJoinPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Додати папку</translation>
+    </message>
+    <message>
+        <source>Add this folder and join its chats</source>
+        <translation>Додайте цю папку та приєднайтеся до її чатів</translation>
+    </message>
+    <message>
+        <source>Join chats</source>
+        <translation>Приєднатися до чатів</translation>
+    </message>
+    <message>
+        <source>New chats were added to this folder</source>
+        <translation>До цієї папки додано нові чати</translation>
+    </message>
+    <message>
+        <source>You already have this folder. Join the chats that were added to it</source>
+        <translation>Ця папка у вас уже є. Приєднайтеся до чатів, які до неї додали</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chats you are already in</source>
+        <translation>
+            <numerusform>%n чат, у якому ви вже є</numerusform>
+            <numerusform>%n чати, у яких ви вже є</numerusform>
+            <numerusform>%n чатів, у яких ви вже є</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderLinksPage</name>
+    <message numerus="yes">
+        <source>%n chats</source>
+        <translation>
+            <numerusform>%n чат</numerusform>
+            <numerusform>%n чати</numerusform>
+            <numerusform>%n чатів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Anyone who has it can no longer use it. Chats already joined stay.</source>
+        <translation>Усі, у кого вона є, більше не зможуть нею користуватися. Чати, до яких уже приєдналися, залишаться.</translation>
+    </message>
+    <message>
+        <source>Anyone with the link can add this folder and join the chats you choose.</source>
+        <translation>Будь-хто, у кого є посилання, зможе додати цю папку та приєднатися до вибраних вами чатів.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Chats in the link</source>
+        <translation>Чати в посиланні</translation>
+    </message>
+    <message>
+        <source>Choose chats…</source>
+        <translation>Вибрати чати…</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Копіювати посилання</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation>Видалити посилання</translation>
+    </message>
+    <message>
+        <source>Delete this link?</source>
+        <translation>Видалити це посилання?</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Посилання скопійовано</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Завантаження…</translation>
+    </message>
+    <message>
+        <source>New link</source>
+        <translation>Нове посилання</translation>
+    </message>
+    <message>
+        <source>No links yet</source>
+        <translation>Поки немає посилань</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Поділитися папкою</translation>
+    </message>
+    <message>
+        <source>This folder has no chats you can share</source>
+        <translation>У цій папці немає чатів, якими можна поділитися</translation>
+    </message>
+</context>
+<context>
+    <name>FolderNewsLine</name>
+    <message numerus="yes">
+        <source>%n new chats in this folder</source>
+        <translation>
+            <numerusform>%n новий чат у цій папці</numerusform>
+            <numerusform>%n нові чати у цій папці</numerusform>
+            <numerusform>%n нових чатів у цій папці</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderRow</name>
+    <message>
+        <source>All chats</source>
+        <translation>Усі чати</translation>
+    </message>
+    <message>
+        <source>Shared folder</source>
+        <translation>Спільна папка</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTab</name>
+    <message>
+        <source>All chats</source>
+        <translation>Усі чати</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabs</name>
+    <message>
+        <source>All chats</source>
+        <translation>Усі чати</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Видалити папку</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Видалити цю папку?</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Змінити папку</translation>
+    </message>
+    <message>
+        <source>Edit folders</source>
+        <translation>Змінити папки</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Чати залишаться у вашому списку чатів.</translation>
+    </message>
+    <message>
+        <source>Mark as read</source>
+        <translation>Позначити як прочитане</translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <source>All chats</source>
+        <translation>Усі чати</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Папки чатів</translation>
+    </message>
+    <message>
+        <source>Create folders for different groups of chats and switch between them quickly.</source>
+        <translation>Створюйте папки для різних груп чатів і швидко перемикайтеся між ними.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Видалити папку</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Вгору</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Нова папка</translation>
+    </message>
+    <message>
+        <source>Recommended folders</source>
+        <translation>Рекомендовані папки</translation>
+    </message>
+    <message>
+        <source>Show folder tags</source>
+        <translation>Показувати теги папок</translation>
     </message>
 </context>
 <context>
@@ -3395,6 +3734,17 @@
     </message>
 </context>
 <context>
+    <name>PickChatsPage</name>
+    <message>
+        <source>No chats</source>
+        <translation>Немає чатів</translation>
+    </message>
+    <message>
+        <source>Search chats</source>
+        <translation>Пошук чатів</translation>
+    </message>
+</context>
+<context>
     <name>PickPeoplePage</name>
     <message>
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
@@ -4323,6 +4673,14 @@
         <source>Service, API key</source>
         <translation>Сервіс, ключ API</translation>
     </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Папки чатів</translation>
+    </message>
+    <message>
+        <source>Create, order and share folders</source>
+        <translation>Створення, порядок і спільний доступ до папок</translation>
+    </message>
 </context>
 <context>
     <name>SharePage</name>
@@ -5151,6 +5509,10 @@ After the install, Tengram closes once: open it again. Without the patch, Tengra
     <message>
         <source>Stories</source>
         <translation type="obsolete">Статуси</translation>
+    </message>
+    <message>
+        <source>You already have this folder</source>
+        <translation>Ця папка у вас уже є</translation>
     </message>
 </context>
 </TS>

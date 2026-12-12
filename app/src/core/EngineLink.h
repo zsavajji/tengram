@@ -82,6 +82,8 @@ signals:
     void storyViewsChanged();
     void storyOp(const QString &cmd, const QString &id, bool ok);
     void topicsChanged(const QString &chat);
+    // The chat folders' rows changed: read them again.
+    void foldersChanged();
     // voice: recording; topic: the forum topic, 0 for none.
     void typing(const QString &chat, const QString &who, bool on, bool voice, int topic);
     // lastSeen in unix seconds, 0 when hidden.

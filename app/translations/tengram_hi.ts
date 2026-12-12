@@ -871,6 +871,14 @@
         <source>Delete</source>
         <translation>डिलीट करें</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>हो गया</translation>
+    </message>
+    <message>
+        <source>No folder can take this chat</source>
+        <translation>कोई फ़ोल्डर इस चैट को नहीं ले सकता</translation>
+    </message>
 </context>
 <context>
     <name>ChatListModel</name>
@@ -1159,6 +1167,10 @@
         <source>Delete chat</source>
         <translation>चैट डिलीट करें</translation>
     </message>
+    <message>
+        <source>Folders…</source>
+        <translation>फ़ोल्डर…</translation>
+    </message>
 </context>
 <context>
     <name>ChatSettingsPage</name>
@@ -1347,6 +1359,14 @@
     <message>
         <source>Starred messages</source>
         <translation type="obsolete">स्टार किए गए संदेश</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>चैट फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>No chats in this folder</source>
+        <translation>इस फ़ोल्डर में कोई चैट नहीं</translation>
     </message>
 </context>
 <context>
@@ -1988,6 +2008,322 @@
         <location filename="../src/EngineLink.cpp" line="347"/>
         <source>The engine isn&apos;t running.</source>
         <translation>इंजन नहीं चल रहा है।</translation>
+    </message>
+</context>
+<context>
+    <name>FolderDelete</name>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>फ़ोल्डर डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>यह फ़ोल्डर डिलीट करें?</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>इसकी चैट आपकी चैट सूची में बनी रहेंगी।</translation>
+    </message>
+    <message>
+        <source>Leave these chats too?</source>
+        <translation>क्या इन चैट को भी छोड़ें?</translation>
+    </message>
+</context>
+<context>
+    <name>FolderEditPage</name>
+    <message>
+        <source>Add chats…</source>
+        <translation>चैट जोड़ें…</translation>
+    </message>
+    <message>
+        <source>Archived</source>
+        <translation>आर्काइव्ड</translation>
+    </message>
+    <message>
+        <source>Bots</source>
+        <translation>बॉट</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>चैनल</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>रंग</translation>
+    </message>
+    <message>
+        <source>Contacts</source>
+        <translation>संपर्क</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>फ़ोल्डर डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>फ़ोल्डर संपादित करें</translation>
+    </message>
+    <message>
+        <source>Excluded chats</source>
+        <translation>बाहर रखी गई चैट</translation>
+    </message>
+    <message>
+        <source>Folder name</source>
+        <translation>फ़ोल्डर का नाम</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>ग्रुप</translation>
+    </message>
+    <message>
+        <source>Included chats</source>
+        <translation>शामिल की गई चैट</translation>
+    </message>
+    <message>
+        <source>Invite links</source>
+        <translation>आमंत्रण लिंक</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>लोड हो रहा है…</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>म्यूट की गई</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>नया फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Non-contacts</source>
+        <translation>जो संपर्क नहीं हैं</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>पढ़ी गई</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>सेव करें</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>फ़ोल्डर शेयर करें</translation>
+    </message>
+</context>
+<context>
+    <name>FolderJoinPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>फ़ोल्डर जोड़ें</translation>
+    </message>
+    <message>
+        <source>Add this folder and join its chats</source>
+        <translation>इस फ़ोल्डर को जोड़ें और इसकी चैट में शामिल हों</translation>
+    </message>
+    <message>
+        <source>Join chats</source>
+        <translation>चैट में जुड़ें</translation>
+    </message>
+    <message>
+        <source>New chats were added to this folder</source>
+        <translation>इस फ़ोल्डर में नई चैट जोड़ी गई हैं</translation>
+    </message>
+    <message>
+        <source>You already have this folder. Join the chats that were added to it</source>
+        <translation>यह फ़ोल्डर आपके पास पहले से है। इसमें जोड़ी गई चैट में शामिल हों</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chats you are already in</source>
+        <translation>
+            <numerusform>%n चैट जिसमें आप पहले से हैं</numerusform>
+            <numerusform>%n चैट जिनमें आप पहले से हैं</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderLinksPage</name>
+    <message numerus="yes">
+        <source>%n chats</source>
+        <translation>
+            <numerusform>%n चैट</numerusform>
+            <numerusform>%n चैट</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Anyone who has it can no longer use it. Chats already joined stay.</source>
+        <translation>जिसके पास यह है वह इसे अब इस्तेमाल नहीं कर सकेगा। जिन चैट में लोग जुड़ चुके हैं वे बनी रहेंगी।</translation>
+    </message>
+    <message>
+        <source>Anyone with the link can add this folder and join the chats you choose.</source>
+        <translation>लिंक वाला कोई भी व्यक्ति यह फ़ोल्डर जोड़ सकता है और आपकी चुनी हुई चैट में शामिल हो सकता है।</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Chats in the link</source>
+        <translation>लिंक की चैट</translation>
+    </message>
+    <message>
+        <source>Choose chats…</source>
+        <translation>चैट चुनें…</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>लिंक कॉपी करें</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation>लिंक डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Delete this link?</source>
+        <translation>यह लिंक डिलीट करें?</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>लिंक कॉपी हो गया</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>लोड हो रहा है…</translation>
+    </message>
+    <message>
+        <source>New link</source>
+        <translation>नया लिंक</translation>
+    </message>
+    <message>
+        <source>No links yet</source>
+        <translation>अभी तक कोई लिंक नहीं</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>फ़ोल्डर शेयर करें</translation>
+    </message>
+    <message>
+        <source>This folder has no chats you can share</source>
+        <translation>इस फ़ोल्डर में ऐसी कोई चैट नहीं जिसे आप शेयर कर सकें</translation>
+    </message>
+</context>
+<context>
+    <name>FolderNewsLine</name>
+    <message numerus="yes">
+        <source>%n new chats in this folder</source>
+        <translation>
+            <numerusform>इस फ़ोल्डर में %n नई चैट</numerusform>
+            <numerusform>इस फ़ोल्डर में %n नई चैट</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderRow</name>
+    <message>
+        <source>All chats</source>
+        <translation>सभी चैट</translation>
+    </message>
+    <message>
+        <source>Shared folder</source>
+        <translation>शेयर किया गया फ़ोल्डर</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTab</name>
+    <message>
+        <source>All chats</source>
+        <translation>सभी चैट</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabs</name>
+    <message>
+        <source>All chats</source>
+        <translation>सभी चैट</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>फ़ोल्डर डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>यह फ़ोल्डर डिलीट करें?</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>फ़ोल्डर संपादित करें</translation>
+    </message>
+    <message>
+        <source>Edit folders</source>
+        <translation>फ़ोल्डर संपादित करें</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>इसकी चैट आपकी चैट सूची में बनी रहेंगी।</translation>
+    </message>
+    <message>
+        <source>Mark as read</source>
+        <translation>पढ़ा हुआ मार्क करें</translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <source>All chats</source>
+        <translation>सभी चैट</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>चैट फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Create folders for different groups of chats and switch between them quickly.</source>
+        <translation>चैट के अलग-अलग समूहों के लिए फ़ोल्डर बनाएँ और उनके बीच तेज़ी से बदलें।</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>फ़ोल्डर डिलीट करें</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>नीचे ले जाएँ</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>ऊपर ले जाएँ</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>नया फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Recommended folders</source>
+        <translation>सुझाए गए फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Show folder tags</source>
+        <translation>फ़ोल्डर टैग दिखाएँ</translation>
     </message>
 </context>
 <context>
@@ -3390,6 +3726,17 @@
     </message>
 </context>
 <context>
+    <name>PickChatsPage</name>
+    <message>
+        <source>No chats</source>
+        <translation>कोई चैट नहीं</translation>
+    </message>
+    <message>
+        <source>Search chats</source>
+        <translation>चैट खोजें</translation>
+    </message>
+</context>
+<context>
     <name>PickPeoplePage</name>
     <message>
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
@@ -4317,6 +4664,14 @@
         <source>Service, API key</source>
         <translation>सेवा, API कुंजी</translation>
     </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>चैट फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Create, order and share folders</source>
+        <translation>फ़ोल्डर बनाएँ, क्रम में लगाएँ और शेयर करें</translation>
+    </message>
 </context>
 <context>
     <name>SharePage</name>
@@ -5145,6 +5500,10 @@ After the install, Tengram closes once: open it again. Without the patch, Tengra
     <message>
         <source>Stories</source>
         <translation type="obsolete">स्टेटस</translation>
+    </message>
+    <message>
+        <source>You already have this folder</source>
+        <translation>यह फ़ोल्डर आपके पास पहले से है</translation>
     </message>
 </context>
 </TS>

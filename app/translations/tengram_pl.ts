@@ -872,6 +872,14 @@
         <source>Delete</source>
         <translation>Usuń</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Gotowe</translation>
+    </message>
+    <message>
+        <source>No folder can take this chat</source>
+        <translation>Żaden folder nie może przyjąć tego czatu</translation>
+    </message>
 </context>
 <context>
     <name>ChatListModel</name>
@@ -1160,6 +1168,10 @@
         <source>Delete chat</source>
         <translation>Usuń czat</translation>
     </message>
+    <message>
+        <source>Folders…</source>
+        <translation>Foldery…</translation>
+    </message>
 </context>
 <context>
     <name>ChatSettingsPage</name>
@@ -1349,6 +1361,14 @@
     <message>
         <source>Starred messages</source>
         <translation type="obsolete">Wiadomości z gwiazdką</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Foldery czatów</translation>
+    </message>
+    <message>
+        <source>No chats in this folder</source>
+        <translation>Brak czatów w tym folderze</translation>
     </message>
 </context>
 <context>
@@ -1991,6 +2011,325 @@
         <location filename="../src/EngineLink.cpp" line="347"/>
         <source>The engine isn&apos;t running.</source>
         <translation>Silnik nie działa.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderDelete</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Usuń folder</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Usunąć ten folder?</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Jego czaty zostają na twojej liście czatów.</translation>
+    </message>
+    <message>
+        <source>Leave these chats too?</source>
+        <translation>Opuścić też te czaty?</translation>
+    </message>
+</context>
+<context>
+    <name>FolderEditPage</name>
+    <message>
+        <source>Add chats…</source>
+        <translation>Dodaj czaty…</translation>
+    </message>
+    <message>
+        <source>Archived</source>
+        <translation>Zarchiwizowane</translation>
+    </message>
+    <message>
+        <source>Bots</source>
+        <translation>Boty</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Kanały</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Kolor</translation>
+    </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Kontakty</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Usuń folder</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Edytuj folder</translation>
+    </message>
+    <message>
+        <source>Excluded chats</source>
+        <translation>Wykluczone czaty</translation>
+    </message>
+    <message>
+        <source>Folder name</source>
+        <translation>Nazwa folderu</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Grupy</translation>
+    </message>
+    <message>
+        <source>Included chats</source>
+        <translation>Uwzględnione czaty</translation>
+    </message>
+    <message>
+        <source>Invite links</source>
+        <translation>Linki zaproszeń</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Ładowanie…</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Wyciszone</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Nowy folder</translation>
+    </message>
+    <message>
+        <source>Non-contacts</source>
+        <translation>Spoza kontaktów</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Przeczytane</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Zapisz</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Udostępnij folder</translation>
+    </message>
+</context>
+<context>
+    <name>FolderJoinPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Dodaj folder</translation>
+    </message>
+    <message>
+        <source>Add this folder and join its chats</source>
+        <translation>Dodaj ten folder i dołącz do jego czatów</translation>
+    </message>
+    <message>
+        <source>Join chats</source>
+        <translation>Dołącz do czatów</translation>
+    </message>
+    <message>
+        <source>New chats were added to this folder</source>
+        <translation>Do tego folderu dodano nowe czaty</translation>
+    </message>
+    <message>
+        <source>You already have this folder. Join the chats that were added to it</source>
+        <translation>Masz już ten folder. Dołącz do czatów, które do niego dodano</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chats you are already in</source>
+        <translation>
+            <numerusform>%n czat, w którym już jesteś</numerusform>
+            <numerusform>%n czaty, w których już jesteś</numerusform>
+            <numerusform>%n czatów, w których już jesteś</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderLinksPage</name>
+    <message numerus="yes">
+        <source>%n chats</source>
+        <translation>
+            <numerusform>%n czat</numerusform>
+            <numerusform>%n czaty</numerusform>
+            <numerusform>%n czatów</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Anyone who has it can no longer use it. Chats already joined stay.</source>
+        <translation>Nikt, kto go ma, nie będzie mógł już z niego korzystać. Czaty, do których już dołączono, zostają.</translation>
+    </message>
+    <message>
+        <source>Anyone with the link can add this folder and join the chats you choose.</source>
+        <translation>Każdy, kto ma link, może dodać ten folder i dołączyć do wybranych przez ciebie czatów.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <source>Chats in the link</source>
+        <translation>Czaty w linku</translation>
+    </message>
+    <message>
+        <source>Choose chats…</source>
+        <translation>Wybierz czaty…</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Kopiuj link</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation>Usuń link</translation>
+    </message>
+    <message>
+        <source>Delete this link?</source>
+        <translation>Usunąć ten link?</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Skopiowano link</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Ładowanie…</translation>
+    </message>
+    <message>
+        <source>New link</source>
+        <translation>Nowy link</translation>
+    </message>
+    <message>
+        <source>No links yet</source>
+        <translation>Nie ma jeszcze linków</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Udostępnij folder</translation>
+    </message>
+    <message>
+        <source>This folder has no chats you can share</source>
+        <translation>Ten folder nie ma czatów, które możesz udostępnić</translation>
+    </message>
+</context>
+<context>
+    <name>FolderNewsLine</name>
+    <message numerus="yes">
+        <source>%n new chats in this folder</source>
+        <translation>
+            <numerusform>%n nowy czat w tym folderze</numerusform>
+            <numerusform>%n nowe czaty w tym folderze</numerusform>
+            <numerusform>%n nowych czatów w tym folderze</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderRow</name>
+    <message>
+        <source>All chats</source>
+        <translation>Wszystkie czaty</translation>
+    </message>
+    <message>
+        <source>Shared folder</source>
+        <translation>Udostępniony folder</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTab</name>
+    <message>
+        <source>All chats</source>
+        <translation>Wszystkie czaty</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabs</name>
+    <message>
+        <source>All chats</source>
+        <translation>Wszystkie czaty</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Usuń folder</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Usunąć ten folder?</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Edytuj folder</translation>
+    </message>
+    <message>
+        <source>Edit folders</source>
+        <translation>Edytuj foldery</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Jego czaty zostają na twojej liście czatów.</translation>
+    </message>
+    <message>
+        <source>Mark as read</source>
+        <translation>Oznacz jako przeczytane</translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <source>All chats</source>
+        <translation>Wszystkie czaty</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Foldery czatów</translation>
+    </message>
+    <message>
+        <source>Create folders for different groups of chats and switch between them quickly.</source>
+        <translation>Twórz foldery dla różnych grup czatów i szybko przełączaj się między nimi.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Usuń folder</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Przesuń w dół</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Przesuń w górę</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Nowy folder</translation>
+    </message>
+    <message>
+        <source>Recommended folders</source>
+        <translation>Polecane foldery</translation>
+    </message>
+    <message>
+        <source>Show folder tags</source>
+        <translation>Pokaż tagi folderów</translation>
     </message>
 </context>
 <context>
@@ -3395,6 +3734,17 @@
     </message>
 </context>
 <context>
+    <name>PickChatsPage</name>
+    <message>
+        <source>No chats</source>
+        <translation>Brak czatów</translation>
+    </message>
+    <message>
+        <source>Search chats</source>
+        <translation>Szukaj czatów</translation>
+    </message>
+</context>
+<context>
     <name>PickPeoplePage</name>
     <message>
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
@@ -4323,6 +4673,14 @@
         <source>Service, API key</source>
         <translation>Usługa, klucz API</translation>
     </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Foldery czatów</translation>
+    </message>
+    <message>
+        <source>Create, order and share folders</source>
+        <translation>Twórz, porządkuj i udostępniaj foldery</translation>
+    </message>
 </context>
 <context>
     <name>SharePage</name>
@@ -5151,6 +5509,10 @@ Po instalacji Tengram raz się zamknie: otwórz go ponownie. Bez poprawki Tengra
     <message>
         <source>Stories</source>
         <translation type="obsolete">Status</translation>
+    </message>
+    <message>
+        <source>You already have this folder</source>
+        <translation>Masz już ten folder</translation>
     </message>
 </context>
 </TS>

@@ -870,6 +870,14 @@
         <source>Delete</source>
         <translation>Hapus</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>No folder can take this chat</source>
+        <translation>Tidak ada folder yang bisa menampung chat ini</translation>
+    </message>
 </context>
 <context>
     <name>ChatListModel</name>
@@ -1158,6 +1166,10 @@
         <source>Delete chat</source>
         <translation>Hapus chat</translation>
     </message>
+    <message>
+        <source>Folders…</source>
+        <translation>Folder…</translation>
+    </message>
 </context>
 <context>
     <name>ChatSettingsPage</name>
@@ -1345,6 +1357,14 @@
     <message>
         <source>Starred messages</source>
         <translation type="obsolete">Pesan berbintang</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Folder chat</translation>
+    </message>
+    <message>
+        <source>No chats in this folder</source>
+        <translation>Tidak ada chat di folder ini</translation>
     </message>
 </context>
 <context>
@@ -1985,6 +2005,319 @@
         <location filename="../src/EngineLink.cpp" line="347"/>
         <source>The engine isn&apos;t running.</source>
         <translation>Mesin tidak berjalan.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderDelete</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Hapus folder</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Hapus folder ini?</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Chat di dalamnya tetap ada di daftar chat Anda.</translation>
+    </message>
+    <message>
+        <source>Leave these chats too?</source>
+        <translation>Keluar juga dari chat ini?</translation>
+    </message>
+</context>
+<context>
+    <name>FolderEditPage</name>
+    <message>
+        <source>Add chats…</source>
+        <translation>Tambah chat…</translation>
+    </message>
+    <message>
+        <source>Archived</source>
+        <translation>Diarsipkan</translation>
+    </message>
+    <message>
+        <source>Bots</source>
+        <translation>Bot</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Saluran</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Warna</translation>
+    </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Kontak</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Hapus folder</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Ubah folder</translation>
+    </message>
+    <message>
+        <source>Excluded chats</source>
+        <translation>Chat yang dikecualikan</translation>
+    </message>
+    <message>
+        <source>Folder name</source>
+        <translation>Nama folder</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Grup</translation>
+    </message>
+    <message>
+        <source>Included chats</source>
+        <translation>Chat yang disertakan</translation>
+    </message>
+    <message>
+        <source>Invite links</source>
+        <translation>Tautan undangan</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Memuat…</translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation>Dibisukan</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Folder baru</translation>
+    </message>
+    <message>
+        <source>Non-contacts</source>
+        <translation>Bukan kontak</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Sudah dibaca</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Simpan</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Bagikan folder</translation>
+    </message>
+</context>
+<context>
+    <name>FolderJoinPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Tambah folder</translation>
+    </message>
+    <message>
+        <source>Add this folder and join its chats</source>
+        <translation>Tambahkan folder ini dan gabung ke chat di dalamnya</translation>
+    </message>
+    <message>
+        <source>Join chats</source>
+        <translation>Gabung ke chat</translation>
+    </message>
+    <message>
+        <source>New chats were added to this folder</source>
+        <translation>Chat baru ditambahkan ke folder ini</translation>
+    </message>
+    <message>
+        <source>You already have this folder. Join the chats that were added to it</source>
+        <translation>Anda sudah punya folder ini. Gabung ke chat yang baru ditambahkan</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chats you are already in</source>
+        <translation>
+            <numerusform>%n chat yang sudah Anda ikuti</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderLinksPage</name>
+    <message numerus="yes">
+        <source>%n chats</source>
+        <translation>
+            <numerusform>%n chat</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Anyone who has it can no longer use it. Chats already joined stay.</source>
+        <translation>Siapa pun yang memilikinya tidak bisa lagi memakainya. Chat yang sudah digabungi tetap ada.</translation>
+    </message>
+    <message>
+        <source>Anyone with the link can add this folder and join the chats you choose.</source>
+        <translation>Siapa pun yang punya tautan dapat menambahkan folder ini dan bergabung ke chat yang Anda pilih.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>Chats in the link</source>
+        <translation>Chat di tautan</translation>
+    </message>
+    <message>
+        <source>Choose chats…</source>
+        <translation>Pilih chat…</translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation>Salin tautan</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Delete link</source>
+        <translation>Hapus tautan</translation>
+    </message>
+    <message>
+        <source>Delete this link?</source>
+        <translation>Hapus tautan ini?</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Tautan disalin</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Memuat…</translation>
+    </message>
+    <message>
+        <source>New link</source>
+        <translation>Tautan baru</translation>
+    </message>
+    <message>
+        <source>No links yet</source>
+        <translation>Belum ada tautan</translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Bagikan folder</translation>
+    </message>
+    <message>
+        <source>This folder has no chats you can share</source>
+        <translation>Folder ini tidak punya chat yang bisa Anda bagikan</translation>
+    </message>
+</context>
+<context>
+    <name>FolderNewsLine</name>
+    <message numerus="yes">
+        <source>%n new chats in this folder</source>
+        <translation>
+            <numerusform>%n chat baru di folder ini</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FolderRow</name>
+    <message>
+        <source>All chats</source>
+        <translation>Semua chat</translation>
+    </message>
+    <message>
+        <source>Shared folder</source>
+        <translation>Folder bersama</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTab</name>
+    <message>
+        <source>All chats</source>
+        <translation>Semua chat</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabs</name>
+    <message>
+        <source>All chats</source>
+        <translation>Semua chat</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Hapus folder</translation>
+    </message>
+    <message>
+        <source>Delete this folder?</source>
+        <translation>Hapus folder ini?</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Ubah folder</translation>
+    </message>
+    <message>
+        <source>Edit folders</source>
+        <translation>Ubah folder</translation>
+    </message>
+    <message>
+        <source>Its chats stay in your chat list.</source>
+        <translation>Chat di dalamnya tetap ada di daftar chat Anda.</translation>
+    </message>
+    <message>
+        <source>Mark as read</source>
+        <translation>Tandai sudah dibaca</translation>
+    </message>
+</context>
+<context>
+    <name>FoldersPage</name>
+    <message>
+        <source>All chats</source>
+        <translation>Semua chat</translation>
+    </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Folder chat</translation>
+    </message>
+    <message>
+        <source>Create folders for different groups of chats and switch between them quickly.</source>
+        <translation>Buat folder untuk berbagai kelompok chat dan beralih di antaranya dengan cepat.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Hapus folder</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Pindah ke bawah</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Pindah ke atas</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Folder baru</translation>
+    </message>
+    <message>
+        <source>Recommended folders</source>
+        <translation>Folder yang disarankan</translation>
+    </message>
+    <message>
+        <source>Show folder tags</source>
+        <translation>Tampilkan label folder</translation>
     </message>
 </context>
 <context>
@@ -3385,6 +3718,17 @@
     </message>
 </context>
 <context>
+    <name>PickChatsPage</name>
+    <message>
+        <source>No chats</source>
+        <translation>Tidak ada chat</translation>
+    </message>
+    <message>
+        <source>Search chats</source>
+        <translation>Cari chat</translation>
+    </message>
+</context>
+<context>
     <name>PickPeoplePage</name>
     <message>
         <location filename="../assets/PickPeoplePage.qml" line="12"/>
@@ -4311,6 +4655,14 @@
         <source>Service, API key</source>
         <translation>Layanan, kunci API</translation>
     </message>
+    <message>
+        <source>Chat folders</source>
+        <translation>Folder chat</translation>
+    </message>
+    <message>
+        <source>Create, order and share folders</source>
+        <translation>Buat, atur urutan, dan bagikan folder</translation>
+    </message>
 </context>
 <context>
     <name>SharePage</name>
@@ -5139,6 +5491,10 @@ Setelah dipasang, Tengram menutup sekali: buka lagi. Tanpa patch ini, Tengram ti
     <message>
         <source>Stories</source>
         <translation type="obsolete">Status</translation>
+    </message>
+    <message>
+        <source>You already have this folder</source>
+        <translation>Anda sudah punya folder ini</translation>
     </message>
 </context>
 </TS>

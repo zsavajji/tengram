@@ -5,6 +5,8 @@
 #include "core/Moves.h"
 #include "core/colors.h"
 #include "core/dates.h"
+#include "media/PreviewMaker.h"
+#include "media/Sticker.h"
 
 #include <bb/utility/i18n/Formatting>
 #include <QDateTime>
@@ -20,6 +22,8 @@ using namespace bb::utility::i18n;
 
 // The connection ChatListModel and MessageModel share, read-only.
 static const char *const kDb = "chats";
+// PreviewMaker's id for an icon's picture, followed by the file's path.
+static const char *const kIconPrefix = "topic-icon:";
 
 TopicModel::TopicModel(QObject *parent)
     : DataModel(parent)
@@ -29,6 +33,7 @@ TopicModel::TopicModel(QObject *parent)
     m_soon.setSingleShot(true);
     m_soon.setInterval(100);
     connect(&m_soon, SIGNAL(timeout()), this, SLOT(reload()));
+    connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPictures(QStringList)));
 }
 
 QObject *TopicModel::link() const
@@ -130,7 +135,7 @@ void TopicModel::reload()
         return;
     QSqlQuery q(db);
     q.prepare("SELECT topic, name, color, general, pinned, closed, unread, last_ts, last_preview, muted_until, "
-              "(SELECT muted_until FROM chats WHERE jid = topics.chat), draft FROM topics WHERE chat = ? AND hidden = 0 "
+              "(SELECT muted_until FROM chats WHERE jid = topics.chat), draft, icon, icon_paint FROM topics WHERE chat = ? AND hidden = 0 "
               "ORDER BY pinned DESC, CAST(ord AS INTEGER) DESC");
     q.addBindValue(m_chat);
     if (!q.exec()) {
@@ -163,6 +168,10 @@ void TopicModel::reload()
         row["pinned"] = q.value(4).toInt() != 0;
         row["closed"] = q.value(5).toInt() != 0;
         row["photo"] = QString();
+        const QString icon = q.value(12).toString();
+        row["icon"] = icon;
+        row["iconPic"] = icon.isEmpty() ? QString() : iconPic(icon);
+        row["iconPaint"] = q.value(13).toInt() != 0;
         if (ts > 0) {
             const QDateTime when = QDateTime::fromTime_t(ts);
             const int age = when.date().daysTo(today);
@@ -193,4 +202,31 @@ void TopicModel::reload()
     }
     if (wasEmpty != rows.isEmpty())
         emit emptyChanged();
+}
+
+QString TopicModel::iconPic(const QString &path)
+{
+    QString png = m_icons.value(path);
+    if (png.isEmpty()) {
+        png = Sticker::picture(QString::fromLatin1(kIconPrefix) + path, path);
+        if (!png.isEmpty())
+            m_icons.insert(path, png);
+    }
+    return png;
+}
+
+// A made icon picture redraws the rows that show it.
+void TopicModel::onPictures(const QStringList &ids)
+{
+    foreach (const QString &id, ids) {
+        if (!id.startsWith(QLatin1String(kIconPrefix)))
+            continue;
+        const QString path = id.mid(int(qstrlen(kIconPrefix)));
+        for (int i = 0; i < m_rows.size(); ++i) {
+            if (m_rows.at(i).value("icon").toString() != path)
+                continue;
+            m_rows[i]["iconPic"] = iconPic(path);
+            emit itemUpdated(QVariantList() << i);
+        }
+    }
 }

@@ -36,6 +36,10 @@ Page {
             source: "DataSettingsPage.qml"
         },
         ComponentDefinition {
+            id: foldersDef
+            source: "FoldersPage.qml"
+        },
+        ComponentDefinition {
             id: translationDef
             source: "TranslationSettingsPage.qml"
         }
@@ -54,6 +58,9 @@ Page {
         }
         items.push({ title: qsTr("Appearance"), description: qsTr("Theme, text size"), target: "appearance" })
         items.push({ title: qsTr("Chats"), description: qsTr("Enter key, proximity sensor"), target: "chats" })
+        if (engine.linked) {
+            items.push({ title: qsTr("Chat folders"), description: qsTr("Create, order and share folders"), target: "folders" })
+        }
         items.push({
             title: qsTr("Notifications"),
             description: qsTr("Preview, background delivery, start at boot"),
@@ -74,6 +81,8 @@ Page {
             nav.push(appearanceDef.createObject())
         } else if (target == "chats") {
             nav.push(chatSettingsDef.createObject())
+        } else if (target == "folders") {
+            nav.push(foldersDef.createObject())
         } else if (target == "notifications") {
             nav.push(notificationDef.createObject())
         } else if (target == "data") {

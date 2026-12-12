@@ -41,6 +41,8 @@ signals:
     void person(const QString &jid, const QString &name);
     // A bot's start link (t.me/bot?start=x): its chat, its name, the parameter, and now when the link starts it at once.
     void botStart(const QString &jid, const QString &name, const QString &start, bool now);
+    // A shared folder's link: {link, folder, name, missing, added}.
+    void folderOffered(const QVariantMap &addlist);
 
 private slots:
     void onReplied(const QString &id, const QString &cmd, const QVariant &result);

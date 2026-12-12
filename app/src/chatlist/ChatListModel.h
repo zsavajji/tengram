@@ -50,14 +50,17 @@ struct ChatListRequest
     QString filter;
     QString kinds; // setKinds'
     QStringList only; // setOnly's
+    int folder; // a folder's id, 0 for the model's own list
     RowClock clock;
 };
 
 // ok is false when chats.db could not be read (the engine hasn't made it yet).
 struct ChatListRead
 {
-    ChatListRead() : ok(false), roundGen(-1), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
+    ChatListRead() : ok(false), folder(0), tags(false), roundGen(-1), chats(0), queryMs(0), fetchMs(0), rowsMs(0) {}
     bool ok;
+    int folder; // the request's: a read of another folder than the model's now is dropped
+    bool tags;  // the rows carry their folders' tags
     QList<ChatListGroup> groups;
     QHash<QString, int> groupAt;              // new group index, by title (Moves::groups)
     QHash<QString, QPair<int, int> > itemAt;  // new [g, i], by jid (Moves::items)
@@ -112,6 +115,9 @@ class ChatListModel : public bb::cascades::DataModel
     Q_PROPERTY(QStringList frameNames READ frameNames NOTIFY frameChanged)
     // Bumped after each reload or patch, so a QML binding that calls chat() is evaluated again.
     Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
+    // A folder's id: the list is that folder's chats (archived ones too), pinned as the folder has them. 0: the model's own list.
+    // With tags on, a row has `tags`, a list of {name, color} of its other folders.
+    Q_PROPERTY(int folder READ folder WRITE setFolder NOTIFY folderChanged)
 public:
     enum Mode { Chats, Archived };
     explicit ChatListModel(EngineLink *engine, Mode mode = Chats, QObject *parent = 0);
@@ -126,9 +132,11 @@ public:
     QVariantList frameCounts() const { return m_frameCounts; }
     QStringList frameNames() const { return m_frameNames; }
     int revision() const { return m_revision; }
+    int folder() const { return m_folder; }
+    void setFolder(int folder);
     // The chat's map as the rows have it, archived chats included; empty when there is none.
     Q_INVOKABLE QVariantMap chat(const QString &jid);
-    // The jids of the main list's pinned chats, top first (all of them, whatever the filter), for chat.pinOrder.
+    // The jids of the main list's (or the folder's) pinned chats, top first (all of them, whatever the filter), for chat.pinOrder.
     Q_INVOKABLE QStringList pinnedJids();
     Q_INVOKABLE void setFilter(const QString &text);
     // Only chats of these kinds, comma-separated: user, bot, group, channel ("" all). The bot pickers' (SharePage.kinds).
@@ -140,6 +148,7 @@ signals:
     void emptyChanged();
     void frameChanged();
     void revisionChanged();
+    void folderChanged();
     void readWanted(const ChatListRequest &request);
 
 private slots:
@@ -153,6 +162,7 @@ private slots:
     void onRead(const ChatListRead &read);
     void onRounds(const QHash<QString, QString> &found, int generation);
     void onPictures(const QStringList &ids);
+    void onFolders();
 
 private:
     bool matches(const QVariantMap &row) const;
@@ -174,6 +184,8 @@ private:
     QString m_filter;
     QString m_kinds;
     QStringList m_only;
+    int m_folder;
+    bool m_tags;           // the last read's rows carry tags
     QTimer m_soon;
     bb::system::LocaleHandler m_region;
     QThread *m_thread;       // no parent, see ~ChatListModel

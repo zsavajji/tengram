@@ -22,6 +22,8 @@ Page {
     }
     // The field filters the chat list's own model: main.qml clears it when this page goes.
     property bool filtersChats: true
+    // The picker lists every chat, whatever folder the chat list shows; ChatsPage.closeSearch() puts it back.
+    onCreationCompleted: chats.folder = 0
     function focusSearch() {
         search.requestFocus()
     }

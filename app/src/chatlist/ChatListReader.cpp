@@ -44,6 +44,13 @@ void ChatListModel::onRead(const ChatListRead &read)
     QElapsedTimer timer;
     timer.start();
     m_reading = false;
+    if (read.folder != m_folder) {
+        // Asked for another folder than the one shown now: the read that follows (m_again) is the right one.
+        if (m_again)
+            reload();
+        return;
+    }
+    m_tags = read.tags;
     const bool shownEmpty = empty();
     m_loaded = true;
     if (read.ok) {

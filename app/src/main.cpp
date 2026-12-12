@@ -31,6 +31,10 @@
 #include <bb/device/DisplayInfo>
 #include <QDeclarativeContext>
 #include "chatlist/ChatListModel.h"
+#include "chatlist/ChatPicker.h"
+#include "chatlist/FolderEditor.h"
+#include "chatlist/FolderLinks.h"
+#include "chatlist/Folders.h"
 #include "core/ChatsDb.h"
 #include "people/ContactBook.h"
 #include "people/ContactInfo.h"
@@ -162,6 +166,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     ContactBook book(&engine, &settings, &app);
     ChatListModel chats(&engine, ChatListModel::Chats, &app);
     ChatListModel archivedChats(&engine, ChatListModel::Archived, &app);
+    Folders folders(&engine, &app);
     CallAudio callAudio(&engine, &app);
     CallVideo callVideo(&engine, &app);
     callVideo.setQuality(settings.videoQuality());
@@ -185,10 +190,13 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     qmlRegisterType<QTimer>("tengram", 1, 0, "Timer");
     qmlRegisterType<CallLog>("tengram", 1, 0, "CallLog");
     qmlRegisterType<ChatController>("tengram", 1, 0, "ChatController");
+    qmlRegisterType<ChatPicker>("tengram", 1, 0, "ChatPicker");
     qmlRegisterType<ChatRows>("tengram", 1, 0, "ChatRows");
     qmlRegisterType<ChatSearch>("tengram", 1, 0, "ChatSearch");
     qmlRegisterType<ContactInfo>("tengram", 1, 0, "ContactInfo");
     qmlRegisterType<ContactPicker>("tengram", 1, 0, "ContactPicker");
+    qmlRegisterType<FolderEditor>("tengram", 1, 0, "FolderEditor");
+    qmlRegisterType<FolderLinks>("tengram", 1, 0, "FolderLinks");
     qmlRegisterType<MapChooser>("tengram", 1, 0, "MapChooser");
     qmlRegisterType<MapPicker>("tengram", 1, 0, "MapPicker");
     qmlRegisterType<MediaOpener>("tengram", 1, 0, "MediaOpener");
@@ -207,6 +215,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     document->setContextProperty("engine", &engine);
     document->setContextProperty("chats", &chats);
     document->setContextProperty("archivedChats", &archivedChats);
+    document->setContextProperty("folders", &folders);
     document->setContextProperty("callAudio", &callAudio);
     document->setContextProperty("callVideo", &callVideo);
     // versionNumber.buildId, from the .bar.
