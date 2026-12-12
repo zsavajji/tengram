@@ -1,5 +1,7 @@
 # Tengram: handoff, 2026-11-17 (evening)
 
+**The latest state is the first block of §7 (2026-12-12).** The dated sections below are history.
+
 For whoever picks this up next. It says what exists, what is proven on the phone and what only compiles,
 how to build, install and test, what the user has decided, and where to resume. Details live in:
 
@@ -75,7 +77,7 @@ Host `bb10rootx` in `~/.ssh/config`, **USB only** (169.254.0.1), a root shell.
 - **The `headless-mem` addon** (`../rlimit-patch`) is installed in `/var/addons`; authman's
   `_sys_headless_xlarge` is patched to 128 MiB in memory since the 11:22 boot. Authman also still holds a
   harmless `hmem` prefix from a failed experiment, until the next reboot.
-- **Installed: Tengram 0.1.0.14** (evening; `build/buildid.txt` is at 14). The `headless-mem` addon is installed (by
+- **Installed: Tengram 1.1.0.233** (read 2026-12-12; it was 0.1.0.14 when this section was written). The `headless-mem` addon is installed (by
   the app, 0.1.0.7) and authman is patched since 13:40 (boot 13:34).
 
 ## 4. Build and install
@@ -117,11 +119,11 @@ again); the editor's red C++ errors are noise (no SDK on the Mac). `../bb10-cxx2
   `tests/engine_smoke.py`, `tests/engine_client.py <cmd> '<json>' --listen 10`. It needs its own login. **Don't
   run it beside the app on the same session.**
 - **The engine's regression harness** (`tests/harness/run.sh`, on the Mac, no phone): builds the engine against a
-  scripted fake of TDLib's `ClientManager` and runs 26 drives over the socket; each asserts and leaves a transcript
+  scripted fake of TDLib's `ClientManager` and runs 31 drives over the socket; each asserts and leaves a transcript
   (requests, replies, events, the TDLib requests sent, Hub calls, every `chats.db` table) compared with
   `tests/harness/golden/`. `calls.cpp`, `bb10.cpp`, `hub_qnx.cpp` and `https.cpp` are stubbed. About seven minutes.
   `tests/harness/README.md` says how to record and how to build TDLib's host libraries.
-- **The UI's host tests** (`tests/ui/run.sh`, a Qt 5 container): 17 tests of the headers and classes that need no
+- **The UI's host tests** (`tests/ui/run.sh`, a Qt 5 container): 18 tests of the headers and classes that need no
   Cascades (`Markup.h`, `BigEmoji.h`, `Albums`, `Polls`, `Pins`, `colors.h`, `sizes.h`, …).
 - **`tests/layers.py`**: fails when a folder of `app/src` includes a header of a folder above it (the order is in the
   script: core, media, video, stickers, settings, storage, account, chat, cards, chatlist, people, location, calls).
@@ -219,6 +221,92 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 `QT_TRANSLATE_NOOP` before the next lupdate.
 
 ## 7. Where to resume, in order
+
+### Now (2026-12-12): bots, chat folders and topic icons are written and wait for one package
+
+**State.** `master` is clean at `b00fdd0`, nothing pushed. The phone has **1.1.0.233** (read from
+`/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF` on 2026-12-12). Not on any phone yet:
+
+| What | Commits | Where it is described |
+|---|---|---|
+| Bots: keyboards, commands, Start, inline mode, the "@" list | `c0165eb`, `d0e7eff`, `4996e39`, `e6c27d9` | `docs/next/bots-plan.md` |
+| Chat folders, all parts (the user's answers: a tab strip; manage, chat row actions, shared folders, tags) | `a4468f8` engine, `b00fdd0` UI | `docs/protocol.md` "Chat folders", this block |
+| Forum topic icons (the user: the emoji in the tile's place, no disc; without one a round disc with the letter, square in Square mode) | the same two | `docs/protocol.md`, forum topics, "The icon" |
+
+`build/tengram.bar` on disk is **1.1.0.236**, built before the folder commits and never installed. Don't install it.
+
+**Next step: wait for the user's word.** "build" means `scripts/build-app.sh` (not through a pipe; check `$?` and that
+the new `Package-Version` is above 233). A build is not an install: ask before installing, with the numbered list below
+and the bots' list from `docs/next/bots-plan.md`. One package for the whole round.
+
+**Checks that passed on the Mac, to run again after any change:** `tests/harness/run.sh` (31 drives; drive26 is
+folders, drive27 topic icons), `tests/ui/run.sh` (18; `foldertabs_test` is new), `python3 tests/layers.py`,
+`scripts/build-ui.sh`. The QML was edited after the last `build-ui.sh`; its `lupdate` parse check was run again on the
+committed files and is clean, the C++ did not change.
+
+**The first start after the update** migrates `chats.db` to schema 13. The step deletes `chatlist_complete`, so the
+engine loads the whole chat list once more, quietly (no `syncing`, no "Getting your chats" screen). Until that ends,
+`chats.peer` and `people.contact` are not filled for every row and a folder that goes by contacts can be wrong.
+
+**How folders work** (the one design decision): the engine keeps only the first page of the chat list loaded, so TDLib
+can't say which folders hold a chat. Telegram's folders are mirrored into `folders` and `folder_chats`, and membership
+is the SQL view `folder_members(folder, chat, pin)` in `engine/db.cpp`, a port of TDLib's `DialogFilter::need_dialog`
+over the `chats` rows. If a folder on the phone shows the wrong chats, compare the view with that function in
+`third_party/td` first; drive26 covers each branch against the fake only.
+
+**Where the code is.**
+- Engine: `folders.cpp` (the mirror, `folders_touch()`, `chat_list_of`), `folders_requests.cpp` (the `folder.*`
+  requests), `folders_shared.cpp` (links, join, news), `topics_icons.cpp` (the emoji's still picture), `chats.cpp`
+  (`peer`, `contact`, `people_unsure`: a person noted before our own id is known keeps the table's `contact`).
+- UI, `app/src/chatlist/`: `Folders` (context property `folders`: `tabs`, `tagsOn`, `answer`), `FolderTabs`,
+  `ChatListFolders` (the list's SQL per folder), `ChatRowTags.cpp`, `FolderCalls`, `FolderEditor`, `FolderLinks`,
+  `ChatPicker`; the topic icon is in `TopicModel` and `ChatRowMenu.cpp`.
+- QML: `FolderTabs.qml` and `FolderTab.qml` (the strip, in `ChatsPage.qml`), `FoldersPage`, `FolderEditPage`,
+  `FolderDelete`, `FolderLinksPage`, `FolderJoinPage`, `PickChatsPage`, `FolderNewsLine`, the rows and the swatch.
+
+**Traps met while writing it** (each one was a bug in review):
+- A short-lived QML object must not connect to a signal of a long-lived C++ object. `ChatList` reads `folders.answer`
+  through a property binding and `on…Changed`.
+- `folders.tabs` changes at every unread count. `FolderTabs.qml` and `FoldersPage.qml` rebuild their rows only when the
+  ids or their order change, else they update in place; a rebuild loses the trackpad's focus.
+- A JS object in a `property variant` is a copy: set a member and it is lost. Replace the whole object
+  (`ChatsPage.newsAsked`).
+- Our own `updateUser` arrives before `link_me_id()` is known; without `people_unsure` our `contact` flipped at every
+  start and sent a `folders` event.
+
+**To test on the phone** (nothing below has run there; Premium limits, pin limits and the link calls were only checked
+against the fake):
+1. The update: the app opens to the chat list as before, and tengramd.log shows the list loading once more.
+2. The strip appears once a folder exists; it scrolls sideways; the trackpad moves along it and keeps its place when a
+   message arrives; counts, and a dimmed count when all unread chats are muted.
+3. A tap on a tab lists the folder: the same chats as Telegram on another device, archived ones too, the folder's own
+   pins on top.
+4. A long press on a tab: Mark as read, Edit folder, Delete folder.
+5. A chat's long press > Folders…: the tick list (`SystemListDialog`, multiple selection), ticks kept, add and remove;
+   Pin, Unpin and Move inside a folder change that folder's pins only.
+6. Settings > Chat folders (and the chat list's menu): Move up and down (All chats moves only with Premium), New
+   folder, Show folder tags, the recommended folders.
+7. The edit page: name, kinds, included and excluded chats (`PickChatsPage`), the colour, Delete (added with
+   `page.addAction`).
+8. Shared folders: create a link, copy, change, delete; deleting a shared folder offers its chats to leave
+   (`FolderDelete`, a Container kept in `attachedObjects`); a `t.me/addlist/…` link opens the join page; a shared
+   folder's tab shows the line when chats were added to it.
+9. Tags: up to two names in their colours, then "+N", in Round and in Square; the swatches in both shapes.
+10. Share and forward pickers list every chat whatever tab is shown.
+11. Topics: an emoji icon as a still picture in the tile's place, tinted in the text's colour where Telegram asks
+    (`ImageView` filter colour, reset on a recycled row); a topic without one is a disc with its letter in Round, a
+    square in Square.
+
+**Left out, told to the user, no answer yet** (ask before doing any): swiping between tabs; an "unsaved changes"
+prompt on the edit page; sharing a folder link to another app (it is copy only); a custom emoji in a folder's name
+(shown as the plain emoji). Topics' create, rename and close are still not asked for.
+
+**Rules that bear on this work and are newer than §2 and §8:** Round is the default look and Square an option
+(Settings > Appearance > Shape): a new control honours both (`Tile.qml`, `settings.round`, `Card::isRound`). Ask the
+user before cutting scope. Source files stay under 500 lines. Commit messages carry no `Claude-Session` line. The
+fuller notes are in `~/.claude-personal/projects/-Users-andreafaggin-own-projects-bb10-tengram/memory/`.
+
+### Older
 
 **Chat opening, left open (2026-11-20 evening, 1.0.0.93 to 1.0.0.102; the user: "just write it down, I am ok for
 now").** Measured on the Classic from the tap to the list shown, with timing lines that are out again (1.0.0.102 has
@@ -350,7 +438,7 @@ offset/limit) and the request waits for it, so mm-renderer waits instead of endi
 then opens that URL at once; a "Stream videos" toggle on Data and storage, as Android's. The simpler route, mm-renderer on
 TDLib's partial file, risks the player stopping at the file's end when it catches up, and can't seek ahead.
 
-**Left of step 4:** topics' create/rename/close and custom-emoji icons (not asked yet); voice encoding as the WAV grows
+**Left of step 4:** topics' create/rename/close (not asked yet; the custom-emoji icons are written, `a4468f8`); voice encoding as the WAV grows
 (only if long notes stall the engine at send). No voter names or who-reacted any more: Telegram gives counts here.
 
 **The older list follows (items 0 to 8 below; 3's walk of §8b is mostly done by the evening's tests).**
