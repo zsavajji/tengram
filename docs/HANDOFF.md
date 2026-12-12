@@ -119,11 +119,11 @@ again); the editor's red C++ errors are noise (no SDK on the Mac). `../bb10-cxx2
   `tests/engine_smoke.py`, `tests/engine_client.py <cmd> '<json>' --listen 10`. It needs its own login. **Don't
   run it beside the app on the same session.**
 - **The engine's regression harness** (`tests/harness/run.sh`, on the Mac, no phone): builds the engine against a
-  scripted fake of TDLib's `ClientManager` and runs 31 drives over the socket; each asserts and leaves a transcript
+  scripted fake of TDLib's `ClientManager` and runs 32 drives over the socket; each asserts and leaves a transcript
   (requests, replies, events, the TDLib requests sent, Hub calls, every `chats.db` table) compared with
   `tests/harness/golden/`. `calls.cpp`, `bb10.cpp`, `hub_qnx.cpp` and `https.cpp` are stubbed. About seven minutes.
   `tests/harness/README.md` says how to record and how to build TDLib's host libraries.
-- **The UI's host tests** (`tests/ui/run.sh`, a Qt 5 container): 18 tests of the headers and classes that need no
+- **The UI's host tests** (`tests/ui/run.sh`, a Qt 5 container): 19 tests of the headers and classes that need no
   Cascades (`Markup.h`, `BigEmoji.h`, `Albums`, `Polls`, `Pins`, `colors.h`, `sizes.h`, …).
 - **`tests/layers.py`**: fails when a folder of `app/src` includes a header of a folder above it (the order is in the
   script: core, media, video, stickers, settings, storage, account, chat, cards, chatlist, people, location, calls).
@@ -222,9 +222,9 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-12): bots, chat folders and topic icons are written and wait for one package
+### Now (2026-12-12): bots, chat folders, topic icons and shared media are written and wait for one package
 
-**State.** `master` is clean at `b00fdd0`, nothing pushed. The phone has **1.1.0.233** (read from
+**State.** `master` is clean at `af611da` (plus this file's commit), nothing pushed. The phone has **1.1.0.233** (read from
 `/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF` on 2026-12-12). Not on any phone yet:
 
 | What | Commits | Where it is described |
@@ -232,6 +232,7 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 | Bots: keyboards, commands, Start, inline mode, the "@" list | `c0165eb`, `d0e7eff`, `4996e39`, `e6c27d9` | `docs/next/bots-plan.md` |
 | Chat folders, all parts (the user's answers: a tab strip; manage, chat row actions, shared folders, tags) | `a4468f8` engine, `b00fdd0` UI | `docs/protocol.md` "Chat folders", this block |
 | Forum topic icons (the user: the emoji in the tile's place, no disc; without one a round disc with the letter, square in Square mode) | the same two | `docs/protocol.md`, forum topics, "The icon" |
+| Shared media on the info pages (the user's answers: Media, Files, Links, Music, Voice; rows on the info page that open a page with tabs; a forum's page lists the whole group's) | `54dd218` engine, `af611da` UI | `docs/protocol.md` "`shared.list`, `shared.counts`" and `media.get`'s `save`, the block "Shared media" below |
 
 `build/tengram.bar` on disk is **1.1.0.236**, built before the folder commits and never installed. Don't install it.
 
@@ -239,10 +240,9 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 the new `Package-Version` is above 233). A build is not an install: ask before installing, with the numbered list below
 and the bots' list from `docs/next/bots-plan.md`. One package for the whole round.
 
-**Checks that passed on the Mac, to run again after any change:** `tests/harness/run.sh` (31 drives; drive26 is
-folders, drive27 topic icons), `tests/ui/run.sh` (18; `foldertabs_test` is new), `python3 tests/layers.py`,
-`scripts/build-ui.sh`. The QML was edited after the last `build-ui.sh`; its `lupdate` parse check was run again on the
-committed files and is clean, the C++ did not change.
+**Checks that passed on the Mac at `af611da`, to run again after any change:** `tests/harness/run.sh` (32 drives; drive26 is
+folders, drive27 topic icons, drive28 shared media), `tests/ui/run.sh` (19; `foldertabs_test` and `sharedrows_test` are the
+newest), `python3 tests/layers.py`, `scripts/build-ui.sh`.
 
 **The first start after the update** migrates `chats.db` to schema 13. The step deletes `chatlist_complete`, so the
 engine loads the whole chat list once more, quietly (no `syncing`, no "Getting your chats" screen). Until that ends,
@@ -296,6 +296,33 @@ against the fake):
 11. Topics: an emoji icon as a still picture in the tile's place, tinted in the text's colour where Telegram asks
     (`ImageView` filter colour, reset on a recycled row); a topic without one is a disc with its letter in Round, a
     square in Square.
+
+**Shared media** (2026-12-12, after the folders; nothing of it has run on a phone or against real TDLib).
+- How it works: the info page asks `shared.counts`; a tab's page asks `shared.list`, the engine writes the found messages'
+  rows into `messages` (as `chat.pins` does; the chat page shows only rows from its verified floor up, so old rows don't
+  appear in the chat) and names their ids, and the UI reads those rows. The list is as fetched: a message that arrives while
+  the page is open is not added.
+- Engine: `shared.cpp`; `save_copy` in `data.cpp` (`media.get` with `save` saves every kind now: Downloads, Pictures >
+  Tengram, Videos > Tengram). No test covers the copy: the folders are the phone's.
+- UI: `app/src/chat/SharedMedia` (the model, made in a page's `attachedObjects`), `SharedRows` (a message's links, pure,
+  tested); `SharedSection.qml` (what the three info pages embed; `compact` on the group's page is one line of tabs, since
+  that page doesn't scroll), `SharedTabs.qml` (uses `FolderTab`), `SharedMediaPage.qml`, `SharedRow.qml`; the grid's cell
+  is `AlbumTile`.
+- Changed for it in shared code: `MediaOpener` emits `failed(saving)` for its own request only and `ChatPage.qml` listens
+  to that (it used to toast for any page's failed `media.get`); `VoicePlayer.fail` returns when no request is in flight.
+- To test on the phone:
+  12. A contact's and a channel's info page: the Shared media rows with their counts, none for an empty tab, nothing at
+      all for a chat with no media or a person with no chat. A group's page: the one line of tabs above the members.
+  13. The page: the tabs and their counts, switching (does the list flicker?), the grid 3 across (4 on the Passport), the
+      pictures sharpening as the previews come, the next page on scrolling to the end, a short first page filling up.
+  14. A tap: a photo and a video in the viewers, a GIF, a file with the system, a link (a t.me one inside the app), a
+      voice message playing in place with pause and the ear cover, a round video in the viewer, a second tap stopping a
+      download.
+  15. A long press: Save puts a photo in Pictures > Tengram, a video in Videos > Tengram, a file, a song and a voice note
+      (`voice-YYYYMMDD-HHMMSS`) in Downloads, and the toast names the place; "Couldn't save this file" in a secret or
+      protected chat; Copy link; Go to message opens the chat at the message, a forum at the message's topic.
+  16. The trackpad: the tabs, a grid cell, a row, the long-press menu.
+  17. The chat page still toasts once for its own failed download and once for a voice note that won't play.
 
 **Left out, told to the user, no answer yet** (ask before doing any): swiping between tabs; an "unsaved changes"
 prompt on the edit page; sharing a folder link to another app (it is copy only); a custom emoji in a folder's name
