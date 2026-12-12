@@ -232,8 +232,10 @@ blocks "The first round on the Passport" and "After 1.1.0.238" below list them a
 **Releases** (the user: "adopt for this app the same release on barinstaller pattern adopted for ../hyperberry"):
 `scripts/release.sh` and `scripts/barinstaller-publish.sh`, as HyperBerry's; run them only when the user asks for a
 version's tag (`--dry-run` also sends the package to the catalog). Notes in `docs/changelog/<version>.md`, kept out of
-git by `.git/info/exclude`; 1.2.0's is written. Not run yet: master is not pushed, and whether the catalog has
-com.zsavajji.tengram under the user's token is not known. 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
+git by `.git/info/exclude`. **1.2.0 is released** (the user, 2026-12-12: "commit, tag, push", then "go ahead"):
+master and tag 1.2.0 (on `ad4b90f`) pushed; release.sh built 1.2.0.250, made the GitHub release
+(github.com/zsavajji/tengram/releases/tag/1.2.0) and published it to the catalog, which lists it as 1.2.0.1 (it had
+1.1.0.1), at barinstaller.online/download/Messengers/tengram-1.2.0.bar. The notes are the user's edit of mine. 1.1.0.245 ("install") was `1e5d0f5`. 1.1.0.244 ("install") was `241997a`. 1.1.0.243 ("install on classic, so i can also test the new layout on the smaller display") was
 `f46ce4a`, the first package on the Classic with this session's work (it had 1.1.0.234). The Passport has **1.1.0.242** (the user: "install"), built from
 `3373c5b`, without the ear fix of `f46ce4a` and without what 1.1.0.244 to 1.2.0.249 have: it has everything else in the blocks
 below. 1.1.0.241 ("install") was `7bacbe3`. 1.1.0.240 ("build and install after it's done") was
