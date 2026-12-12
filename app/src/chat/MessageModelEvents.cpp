@@ -260,6 +260,18 @@ void MessageModel::reread(const QStringList &ids)
                 want << id;
         }
     }
+    // A row older than the loaded oldest is not this list's, and merge() drops it. The shared media page's rows come as events too, and
+    // reading one asks for its preview picture (MessageRows): the chat under that page fetched 176 while it scrolled, each answer an
+    // event again and a tile redrawn (the user, 2026-12-12, 1.1.0.244 on the Classic: "superslow", "images continue to be refreshed").
+    if (!m_all.isEmpty() && !isLocal(m_all.first().id) && !atStart()) {
+        const qint64 oldest = m_all.first().rowid;
+        QStringList ours;
+        foreach (const QString &id, want) {
+            if (isLocal(id) || id.toLongLong() >= oldest)
+                ours << id;
+        }
+        want = ours;
+    }
     QList<Msg> fresh;
     for (int from = 0; from < want.size(); from += 500) {
         const QStringList part = want.mid(from, 500);
