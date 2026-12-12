@@ -178,6 +178,9 @@ Page {
                         textStyle.fontSizeValue: nav.bodySize
                     }
                 }
+                SharedSection {
+                    chat: page.chat
+                }
             }
         }
     }

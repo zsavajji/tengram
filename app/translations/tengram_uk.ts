@@ -4701,6 +4701,69 @@
     </message>
 </context>
 <context>
+    <name>SharedMedia</name>
+    <message>
+        <source>Video message</source>
+        <translation>Відеоповідомлення</translation>
+    </message>
+</context>
+<context>
+    <name>SharedMediaPage</name>
+    <message>
+        <source>Saved to Videos</source>
+        <translation>Збережено в «Відео»</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save this file</source>
+        <translation>Не вдалося зберегти цей файл</translation>
+    </message>
+    <message>
+        <source>Nothing here</source>
+        <translation>Тут нічого немає</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load this. Check the connection and try again.</source>
+        <translation>Не вдалося завантажити. Перевірте з’єднання та повторіть спробу.</translation>
+    </message>
+</context>
+<context>
+    <name>SharedRow</name>
+    <message>
+        <source>Go to message</source>
+        <translation>Перейти до повідомлення</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSection</name>
+    <message>
+        <source>Shared media</source>
+        <translation>Спільні медіа</translation>
+    </message>
+</context>
+<context>
+    <name>SharedTabs</name>
+    <message>
+        <source>Media</source>
+        <translation>Медіа</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Файли</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Посилання</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Музика</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Голосові</translation>
+    </message>
+</context>
+<context>
     <name>StagedBar</name>
     <message>
         <location filename="../assets/StagedBar.qml" line="95"/>

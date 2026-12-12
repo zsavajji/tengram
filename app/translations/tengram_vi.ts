@@ -4683,6 +4683,69 @@
     </message>
 </context>
 <context>
+    <name>SharedMedia</name>
+    <message>
+        <source>Video message</source>
+        <translation>Tin nhắn video</translation>
+    </message>
+</context>
+<context>
+    <name>SharedMediaPage</name>
+    <message>
+        <source>Saved to Videos</source>
+        <translation>Đã lưu vào Video</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save this file</source>
+        <translation>Không lưu được tệp này</translation>
+    </message>
+    <message>
+        <source>Nothing here</source>
+        <translation>Chưa có gì ở đây</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load this. Check the connection and try again.</source>
+        <translation>Không tải được. Hãy kiểm tra kết nối và thử lại.</translation>
+    </message>
+</context>
+<context>
+    <name>SharedRow</name>
+    <message>
+        <source>Go to message</source>
+        <translation>Đến tin nhắn</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSection</name>
+    <message>
+        <source>Shared media</source>
+        <translation>Phương tiện đã chia sẻ</translation>
+    </message>
+</context>
+<context>
+    <name>SharedTabs</name>
+    <message>
+        <source>Media</source>
+        <translation>Phương tiện</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Tệp</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Liên kết</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Nhạc</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Tin thoại</translation>
+    </message>
+</context>
+<context>
     <name>StagedBar</name>
     <message>
         <location filename="../assets/StagedBar.qml" line="95"/>

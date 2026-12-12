@@ -4692,6 +4692,69 @@
     </message>
 </context>
 <context>
+    <name>SharedMedia</name>
+    <message>
+        <source>Video message</source>
+        <translation>Messaggio video</translation>
+    </message>
+</context>
+<context>
+    <name>SharedMediaPage</name>
+    <message>
+        <source>Saved to Videos</source>
+        <translation>Salvato in Video</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save this file</source>
+        <translation>Impossibile salvare questo file</translation>
+    </message>
+    <message>
+        <source>Nothing here</source>
+        <translation>Non c&apos;è niente qui</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load this. Check the connection and try again.</source>
+        <translation>Impossibile caricare. Controlla la connessione e riprova.</translation>
+    </message>
+</context>
+<context>
+    <name>SharedRow</name>
+    <message>
+        <source>Go to message</source>
+        <translation>Vai al messaggio</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSection</name>
+    <message>
+        <source>Shared media</source>
+        <translation>Media condivisi</translation>
+    </message>
+</context>
+<context>
+    <name>SharedTabs</name>
+    <message>
+        <source>Media</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Musica</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Vocali</translation>
+    </message>
+</context>
+<context>
     <name>StagedBar</name>
     <message>
         <location filename="../assets/StagedBar.qml" line="95"/>

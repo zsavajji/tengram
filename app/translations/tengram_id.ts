@@ -4683,6 +4683,69 @@
     </message>
 </context>
 <context>
+    <name>SharedMedia</name>
+    <message>
+        <source>Video message</source>
+        <translation>Pesan video</translation>
+    </message>
+</context>
+<context>
+    <name>SharedMediaPage</name>
+    <message>
+        <source>Saved to Videos</source>
+        <translation>Disimpan ke Video</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save this file</source>
+        <translation>Tidak dapat menyimpan file ini</translation>
+    </message>
+    <message>
+        <source>Nothing here</source>
+        <translation>Tidak ada apa-apa di sini</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load this. Check the connection and try again.</source>
+        <translation>Tidak dapat memuat. Periksa koneksi dan coba lagi.</translation>
+    </message>
+</context>
+<context>
+    <name>SharedRow</name>
+    <message>
+        <source>Go to message</source>
+        <translation>Buka pesan</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSection</name>
+    <message>
+        <source>Shared media</source>
+        <translation>Media bersama</translation>
+    </message>
+</context>
+<context>
+    <name>SharedTabs</name>
+    <message>
+        <source>Media</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Tautan</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Musik</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Suara</translation>
+    </message>
+</context>
+<context>
     <name>StagedBar</name>
     <message>
         <location filename="../assets/StagedBar.qml" line="95"/>

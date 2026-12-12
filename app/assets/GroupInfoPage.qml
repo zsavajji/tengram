@@ -240,6 +240,10 @@ Page {
                     textStyle.color: ui.palette.secondaryTextOnPlain
                 }
             }
+            SharedSection {
+                chat: page.chat
+                compact: true
+            }
             // From info, not people.size(): a method call in a binding isn't re-read when the model fills.
             Header {
                 visible: page.loaded

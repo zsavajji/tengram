@@ -90,7 +90,11 @@ MediaPlayer {
             seekTime(at)
         }
     }
+    // voice.play failed. Every page with a player hears of it: only the one whose request is in flight takes it.
     function fail(code) {
+        if (req == "") {
+            return
+        }
         loadingId = ""
         req = ""
         pendingMs = 0

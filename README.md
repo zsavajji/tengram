@@ -35,6 +35,7 @@ stickers are all there, and a background engine keeps them current after you clo
 - Chat folders: a tab for each over the chat list with its unread count, make, change, order and delete them,
   put a chat in a folder from its menu, share a folder by link or add one from a link, and folder tags on the rows
 - Search with Telegram: chats, channels and apps, with the people you write to most
+- Shared media in a chat's info: its photos and videos, files, links, music and voice messages; save one or go to its message
 - Private chats, groups, channels, groups with topics, and secret chats
 - Reply (from the menu or with a swipe), edit, delete for you or for everyone, copy and forward to any chat or topic
 - Reactions, mentions, pinned messages and polls. A tap on a quote goes to the quoted message

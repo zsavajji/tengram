@@ -54,6 +54,7 @@
 #include "media/QrImage.h"
 #include "account/Sessions.h"
 #include "settings/Settings.h"
+#include "chat/SharedMedia.h"
 #include "stickers/StickerGrid.h"
 #include "storage/Storage.h"
 #include "chatlist/TopicModel.h"
@@ -204,6 +205,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     qmlRegisterType<Privacy>("tengram", 1, 0, "Privacy");
     qmlRegisterType<Profile>("tengram", 1, 0, "Profile");
     qmlRegisterType<Sessions>("tengram", 1, 0, "Sessions");
+    qmlRegisterType<SharedMedia>("tengram", 1, 0, "SharedMedia");
     qmlRegisterType<StickerGrid>("tengram", 1, 0, "StickerGrid");
     qmlRegisterType<Storage>("tengram", 1, 0, "Storage");
     qmlRegisterType<TopicModel>("tengram", 1, 0, "TopicModel");

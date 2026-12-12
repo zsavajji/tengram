@@ -418,6 +418,9 @@ Page {
                         onCheckedChanged: page.setMuted(checked)
                     }
                 }
+                SharedSection {
+                    chat: page.chat
+                }
                 Header {
                     visible: page.groupCount > 0
                     title: page.groupCount == 1 ? qsTr("1 group in common") : qsTr("%1 groups in common").arg(page.groupCount)

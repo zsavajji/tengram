@@ -37,10 +37,6 @@ Page {
             deleteFailed.show()
         } else if (failedCmd == "voice.play") {
             if (playerObj) playerObj.fail(engine.failure.code)
-        } else if (failedCmd == "media.get") {
-            if (engine.failure.code != "cancelled") {
-                media.saving() ? saveFailed.show() : mediaFailed.show()
-            }
         } else if (failedCmd == "msg.edit") {
             editFailed.show()
         } else if (failedCmd == "msg.forward") {
@@ -89,6 +85,7 @@ Page {
         ctl.threadFailed.connect(commentsFailed.show)
         ctl.threadFailed.connect(page.commentsOver)
         media.ready.connect(page.mediaReady)
+        media.failed.connect(page.mediaFailure)
         media.openFailed.connect(mediaFailed.show)
         media.saved.connect(savedToast.show)
         media.pictureEdited.connect(input.edited)
@@ -351,6 +348,7 @@ Page {
     function jump(id) {
         list.jump(id)
     }
+    function mediaFailure(saving) { if (saving) { saveFailed.show() } else { mediaFailed.show() } }
     function mediaReady(msgId, kind, path) {
         if (kind == "photo") {
             nav.showPhoto(path)

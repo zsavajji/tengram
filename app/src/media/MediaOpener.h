@@ -36,8 +36,6 @@ public:
     // media.get; ready() follows. A newer get replaces an older one. With save the file is also copied to Downloads and
     // saved() follows instead.
     Q_INVOKABLE void get(const QString &chat, const QString &id, const QString &kind, bool save = false);
-    // The last get() was a save: the page reads it to word a failure.
-    Q_INVOKABLE bool saving() const;
     // Its get() ends with a "cancelled" failure that nobody shows.
     Q_INVOKABLE void cancel();
     // false when the system gave no reply.
@@ -72,12 +70,14 @@ signals:
     // kind is what get() was given.
     void ready(const QString &id, const QString &kind, const QString &path);
     void saved(const QString &path);
+    // This opener's own get() failed, not by cancel(); saving: it was a save.
+    void failed(bool saving);
     void openFailed();
     void pictureEdited(const QString &path);
 
 private slots:
     void onReplied(const QString &id, const QString &cmd, const QVariant &result);
-    void onFailure();
+    void onFailed(const QString &id, const QString &cmd, const QString &code);
     void onProgress(const QString &chat, const QString &id, qint64 done, qint64 size, bool up);
     void onInvoked();
     void onCardDone(const bb::system::CardDoneMessage &done);

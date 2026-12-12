@@ -1,0 +1,54 @@
+import bb.cascades 1.4
+
+// The shared media's tabs in Telegram's order, each with the number of its messages; a tab with none is left out. A tap is picked(tab).
+// counts is shared.counts' answer, {media, files, links, music, voice} (-1: not known, the tab shows no number); selected is the tab
+// shown, "" for none. The tabs are FolderTab's: its count pill, both shapes and the trackpad come with it.
+Container {
+    id: strip
+    property variant counts: ({})
+    property string selected: ""
+    signal picked(string tab)
+    horizontalAlignment: HorizontalAlignment.Fill
+    preferredHeight: ui.du(6.5 * settings.textScale)
+    background: Color.create(nav.headerColor)
+    onCountsChanged: fill()
+    onCreationCompleted: fill()
+    function fill() {
+        var keys = ["media", "files", "links", "music", "voice"]
+        var names = [qsTr("Media"), qsTr("Files"), qsTr("Links"), qsTr("Music"), qsTr("Voice")]
+        row.removeAll()
+        for (var i = 0; i < keys.length; i++) {
+            var n = counts[keys[i]]
+            if (n === undefined || n == 0) {
+                continue
+            }
+            var item = tabDef.createObject()
+            item.info = {"id": i + 1, "key": keys[i], "name": names[i], "unread": n > 0 ? n : 0, "loud": false}
+            row.add(item)
+        }
+    }
+    ScrollView {
+        scrollViewProperties.scrollMode: ScrollMode.Horizontal
+        horizontalAlignment: HorizontalAlignment.Fill
+        verticalAlignment: VerticalAlignment.Fill
+        Container {
+            id: row
+            verticalAlignment: VerticalAlignment.Fill
+            leftPadding: ui.du(0.5)
+            rightPadding: ui.du(0.5)
+            topPadding: ui.du(0.4)
+            bottomPadding: ui.du(0.4)
+            layout: StackLayout {
+                orientation: LayoutOrientation.LeftToRight
+            }
+        }
+    }
+    attachedObjects: ComponentDefinition {
+        id: tabDef
+        FolderTab {
+            id: tab
+            on: !!tab.info && strip.selected == tab.info.key
+            onClicked: strip.picked(tab.info.key)
+        }
+    }
+}

@@ -44,7 +44,7 @@ void MediaOpener::setLink(QObject *link)
     if (m_engine) {
         connect(m_engine, SIGNAL(replied(QString, QString, QVariant)), this,
                 SLOT(onReplied(QString, QString, QVariant)));
-        connect(m_engine, SIGNAL(failureChanged()), this, SLOT(onFailure()));
+        connect(m_engine, SIGNAL(failed(QString, QString, QString)), this, SLOT(onFailed(QString, QString, QString)));
         connect(m_engine, SIGNAL(mediaProgress(QString, QString, qint64, qint64, bool)), this,
                 SLOT(onProgress(QString, QString, qint64, qint64, bool)));
     }
@@ -95,11 +95,8 @@ void MediaOpener::get(const QString &chat, const QString &id, const QString &kin
     m_chat = chat;
     m_reqId = m_engine->request("media.get", args);
     setLoadingId(m_reqId.isEmpty() ? QString() : id);
-}
-
-bool MediaOpener::saving() const
-{
-    return m_saving;
+    if (m_reqId.isEmpty())
+        emit failed(save); // the engine is not connected: EngineLink says nothing then
 }
 
 void MediaOpener::onProgress(const QString &chat, const QString &id, qint64 done, qint64 size, bool up)
@@ -148,15 +145,14 @@ void MediaOpener::onReplied(const QString &id, const QString &cmd, const QVarian
         emit ready(msgId, m_kind, result.toMap()["path"].toString());
 }
 
-// ponytail: a failure names no request, so an older one's failure ends a newer get's spinner too.
-void MediaOpener::onFailure()
+void MediaOpener::onFailed(const QString &id, const QString &cmd, const QString &code)
 {
-    if (m_loadingId.isEmpty() || !m_engine
-        || m_engine->failure().value("cmd").toString() != "media.get"
-        || m_engine->failure().value("code").toString() == "cancelled")
+    if (cmd != "media.get" || id.isEmpty() || id != m_reqId)
         return;
     m_reqId.clear();
     setLoadingId(QString());
+    if (code != "cancelled")
+        emit failed(m_saving);
 }
 
 // The file is in Downloads: another app can't read our sandbox. No target: the system picks the app by type.
