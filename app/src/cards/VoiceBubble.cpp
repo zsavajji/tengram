@@ -27,16 +27,21 @@ using namespace bb::cascades;
 
 namespace {
 
-const int kDisc = 72;
-const int kWave = 381;
+// The disc, the waveform and its height are measured in pixels on a 720 px screen; the Passport's 1440 px take them one and a
+// half times, as the chat list's marks (the user, 2026-12-12, on the Passport: "why is the voice message so small").
+float zoom() { return Card::screen() >= 1440 ? 1.5f : 1.0f; }
+int discPx() { return qRound(72 * zoom()); }
+int wavePx() { return qRound(381 * zoom()); }
 const float kGap = 1.5f; // du
 
 ImageView *waveView()
 {
     ImageView *view = new ImageView();
-    view->setPreferredWidth(kWave);
-    view->setPreferredHeight(45);
-    view->setScalingMethod(ScalingMethod::None);
+    view->setPreferredWidth(wavePx());
+    view->setPreferredHeight(qRound(45 * zoom()));
+    // The picture is 381 x 45 px (Waveform.cpp), stretched on the Passport, as HyperBerry's.
+    // ponytail: stretched bars may look soft there; draw Waveform::image at the view's size if they do.
+    view->setScalingMethod(ScalingMethod::Fill);
     return view;
 }
 
@@ -56,7 +61,7 @@ VoiceBubble::VoiceBubble(ListView *list)
     , m_settling(false)
     , m_settlePos(0)
     , m_waveLeft(0)
-    , m_waveWidth(kWave)
+    , m_waveWidth(wavePx())
     , m_downX(0)
     , m_downY(0)
     , m_scrubFrac(0)
@@ -68,12 +73,12 @@ VoiceBubble::VoiceBubble(ListView *list)
 
     Container *disc = new Container();
     disc->setLayout(new DockLayout());
-    disc->setPreferredWidth(kDisc);
-    disc->setPreferredHeight(kDisc);
+    disc->setPreferredWidth(discPx());
+    disc->setPreferredHeight(discPx());
     // Its least size too: the disc and the 381 px waveform need 467 px, and beside a 12-hour time the column is 427, which would
     // squeeze the disc to 52 px. The waveform gives way instead and loses its last bars.
-    disc->setMinWidth(kDisc);
-    disc->setMinHeight(kDisc);
+    disc->setMinWidth(discPx());
+    disc->setMinHeight(discPx());
     disc->setVerticalAlignment(VerticalAlignment::Center);
     m_icon = new ImageView();
     m_icon->setHorizontalAlignment(HorizontalAlignment::Fill);
@@ -139,7 +144,7 @@ VoiceBubble::VoiceBubble(ListView *list)
 
 float VoiceBubble::width(UIConfig *ui)
 {
-    return kDisc + ui->du(kGap) + kWave;
+    return discPx() + ui->du(kGap) + wavePx();
 }
 
 void VoiceBubble::show(const QVariantMap &msg)
