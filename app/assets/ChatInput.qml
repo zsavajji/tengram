@@ -382,6 +382,7 @@ Container {
         onPicked: input.sendCommand(text)
     }
     InlineResults {
+        id: inlineResults
         chatCtl: input.chatCtl
         onSending: input.messages.followOwn = true
         onSent: input.composer.text = ""
@@ -462,9 +463,10 @@ Container {
         onEmoji: input.picking = !input.picking
         onDiscard: input.recorder().discard()
         onAttach: attachPicker.open()
-        onSend: input.mic ? input.recorder().start() : input.recording ? input.recorder().finish() : input.send()
+        onSend: input.mic ? input.recorder().start() : input.recording ? input.recorder().finish() : inlineResults.sendPreview() || input.send()
         // Off, Enter is a new line: the key still submits, so the field keeps its focus.
-        onSubmitted: settings.enterSends ? input.send() : input.composer.editor.insertPlainText("\n")
+        // A previewed GIF goes on Enter whatever the setting: the text is the bot's query, not a message.
+        onSubmitted: inlineResults.sendPreview() || (settings.enterSends ? input.send() : input.composer.editor.insertPlainText("\n"))
         // The field's text notifies only when committed, so mic follows this.
         onChanging: {
             input.typed = /\S/.test(text)

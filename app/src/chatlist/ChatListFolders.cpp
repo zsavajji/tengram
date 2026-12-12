@@ -73,13 +73,32 @@ void ChatListModel::reread()
     reloadSoon();
 }
 
-// While it lasts the rows stay as the user holds them: reload() and update() only note the change, and the end reads once.
+// While it lasts the list holds only the pinned chats, the ones that can be dragged (the system draws a grip on every item), and the
+// rows stay as the user holds them: reload() and update() only note the change. The end reads the whole list again. Without a pinned
+// group the mode is refused: the reordering stays false, and ChatList.qml reads that back.
 void ChatListModel::setReordering(bool on)
 {
     if (on == m_reordering)
         return;
-    m_reordering = on;
+    if (on) {
+        bool pinned = !m_groups.isEmpty() && !m_groups.first().rows.isEmpty();
+        if (pinned) {
+            foreach (const QVariantMap &row, m_groups.first().rows)
+                pinned = pinned && row["pinned"].toBool();
+        }
+        if (!pinned) {
+            emit reorderingChanged();
+            return;
+        }
+        m_reordering = true;
+        const Group first = m_groups.first();
+        m_groups.clear();
+        m_groups.append(first);
+        emit reorderingChanged();
+        emit itemsChanged(bb::cascades::DataModelChangeType::Init);
+        return;
+    }
+    m_reordering = false;
     emit reorderingChanged();
-    if (!on && m_stale)
-        reload();
+    reload();
 }

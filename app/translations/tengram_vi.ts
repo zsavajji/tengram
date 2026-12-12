@@ -4695,6 +4695,13 @@
     </message>
 </context>
 <context>
+    <name>InlineResults</name>
+    <message>
+        <source>Preview - tap again to send</source>
+        <translation>Xem trước - chạm lần nữa để gửi</translation>
+    </message>
+</context>
+<context>
     <name>SharedMedia</name>
     <message>
         <source>Video message</source>

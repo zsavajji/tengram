@@ -4713,6 +4713,13 @@
     </message>
 </context>
 <context>
+    <name>InlineResults</name>
+    <message>
+        <source>Preview - tap again to send</source>
+        <translation>Предпросмотр — нажмите ещё раз, чтобы отправить</translation>
+    </message>
+</context>
+<context>
     <name>SharedMedia</name>
     <message>
         <source>Video message</source>

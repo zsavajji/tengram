@@ -43,6 +43,8 @@ ChatRow::ChatRow(ListView *list)
     , m_styled(false)
     , m_scale(0)
     , m_compact(false)
+    , m_reordering(false)
+    , m_grip(0)
     , m_topics(list->property("topicList").toBool())
     , m_search(list->property("searchList").toBool())
     , m_bottom(0)
@@ -222,6 +224,7 @@ void ChatRow::show(const QVariantMap &chat)
     m_chat = chat;
     const float scale = Card::textScale(m_list);
     const bool compact = m_list->property("compact").toBool();
+    const bool reordering = m_list->property("reordering").toBool();
     UIPalette *palette = m_ui->palette();
     const Color quiet = palette->secondaryTextOnPlain();
     const Color primary = palette->primary();
@@ -231,14 +234,15 @@ void ChatRow::show(const QVariantMap &chat)
     const int state = m_chat.value("state").toInt();
 
     // Set again only when the text size or interface changes. Normal has a bigger picture and more room; its text is Compact's.
-    if (!m_styled || scale != m_scale || compact != m_compact) {
+    if (!m_styled || scale != m_scale || compact != m_compact || reordering != m_reordering) {
         m_styled = true;
         m_scale = scale;
         m_compact = compact;
+        m_reordering = reordering;
         const float side = compact ? 1.5 : 2;
         const float tile = compact ? 7 : passport() ? 10 : 9;
         m_row->setLeftPadding(m_ui->du(side));
-        m_row->setRightPadding(m_ui->du(side));
+        m_row->setRightPadding(m_ui->du(reordering ? side + 9 : side));
         m_col->setLeftMargin(m_ui->du(side));
         m_row->setMinHeight(m_ui->du((compact ? 9.4 : passport() ? 14 : 12.6) * scale));
         m_tile->setPreferredSize(m_ui->du(tile * scale), m_ui->du(tile * scale));
@@ -248,6 +252,18 @@ void ChatRow::show(const QVariantMap &chat)
         m_secret->setPreferredSize(m_ui->du(2.6 * scale), m_ui->du(2.6 * scale));
         m_time->textStyle()->setFontSizeValue(qRound(100 * scale));
         Card::style(m_preview, m_list, qRound(90 * scale));
+    }
+
+    // The rearrange mode: the system's grip is drawn over the right end of the row, which is left free, with a line at its edge.
+    if (reordering && !m_grip) {
+        m_grip = new Container();
+        m_grip->setVerticalAlignment(VerticalAlignment::Fill);
+        m_grip->setPreferredWidth(m_ui->px(2));
+        m_row->add(m_grip);
+    }
+    if (m_grip) {
+        m_grip->setVisible(reordering);
+        m_grip->setBackground(palette->plain());
     }
 
     paintBackground();

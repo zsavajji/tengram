@@ -40,6 +40,8 @@ ListView {
     onReorderingChanged: {
         if (!topicList && !archivedList && !channelList) {
             dataModel.reordering = reordering
+            // The model refuses a mode with nothing pinned to drag: the list follows it.
+            reordering = dataModel.reordering
         }
     }
     // Another folder's pins are another list.

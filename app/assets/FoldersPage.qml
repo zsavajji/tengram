@@ -11,6 +11,7 @@ Page {
     property variant tabs: folders.tabs
     property variant recs: editor.recommended
     property bool reordering: false
+    property bool barSwapped: false
     // The rows now in the list, as types and ids: the same shape is updated in place (the tabs change with every unread count).
     property string shape: ""
     // Where All chats is among the tabs, and whether a drag moved something not yet sent.
@@ -24,10 +25,17 @@ Page {
     onReorderingChanged: {
         shape = ""
         dirty = false
-        if (reordering) {
-            addAction(doneAction, ActionBarPlacement.OnBar)
-        } else {
-            removeAction(doneAction)
+        // New folder leaves the bar meanwhile, so Done takes the signature place; the page keeps the action. Only on a real
+        // change: a handler also runs for a property's first value, and New folder would be added twice.
+        if (reordering != barSwapped) {
+            barSwapped = reordering
+            if (reordering) {
+                removeAction(newFolderAction)
+                addAction(doneAction, ActionBarPlacement.Signature)
+            } else {
+                removeAction(doneAction)
+                addAction(newFolderAction, ActionBarPlacement.Signature)
+            }
         }
         fill()
     }
@@ -135,6 +143,7 @@ Page {
         nav.push(edit)
     }
     actions: ActionItem {
+        id: newFolderAction
         title: qsTr("New folder")
         imageSource: "asset:///images/plus_action.png"
         ActionBar.placement: ActionBarPlacement.Signature

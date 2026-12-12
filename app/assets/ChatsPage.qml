@@ -32,13 +32,26 @@ Page {
         "PinnedAction", "PollAction", "ReactBar", "RevokeDialog", "SearchBar", "TimerAction", "Busy", "TranslateDialog",
         "TranslatePicker", "VoicePlayer", "ChatPage"]
     property int warmed: 0
-    // The list's rearrange mode: Done on the bar is the way out whatever a long press does there.
+    // The list's rearrange mode: Done on the bar is the way out whatever a long press does there. The bar's other actions leave it
+    // meanwhile, so Done is not pushed into the overflow, and come back in their order (the page keeps what it removed).
     property bool reordering: list.reordering
+    // The bar holds Done alone. A handler also runs for a binding's first value: without this the three would be added twice.
+    property bool barSwapped: false
     onReorderingChanged: {
+        if (reordering == barSwapped) {
+            return
+        }
+        barSwapped = reordering
         if (reordering) {
-            addAction(doneAction, ActionBarPlacement.OnBar)
+            removeAction(searchAction)
+            removeAction(newChatAction)
+            removeAction(newGroupAction)
+            addAction(doneAction, ActionBarPlacement.Signature)
         } else {
             removeAction(doneAction)
+            addAction(searchAction, ActionBarPlacement.OnBar)
+            addAction(newChatAction, ActionBarPlacement.Signature)
+            addAction(newGroupAction, ActionBarPlacement.OnBar)
         }
     }
     attachedObjects: [
@@ -108,6 +121,7 @@ Page {
     actions: [
         // On-bar actions take the sides in declaration order.
         ActionItem {
+            id: searchAction
             title: qsTr("Search")
             imageSource: "asset:///images/search.png"
             ActionBar.placement: ActionBarPlacement.OnBar
@@ -117,6 +131,7 @@ Page {
             onTriggered: page.openSearch()
         },
         ActionItem {
+            id: newChatAction
             title: qsTr("New chat")
             // /usr/share/icons only has BBM's bubble.
             imageSource: "asset:///images/message.png"
@@ -127,6 +142,7 @@ Page {
             onTriggered: page.newChat()
         },
         ActionItem {
+            id: newGroupAction
             title: qsTr("New group")
             imageSource: "asset:///images/contacts_action.png"
             ActionBar.placement: ActionBarPlacement.OnBar

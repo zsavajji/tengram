@@ -46,7 +46,7 @@ Container {
         horizontalAlignment: HorizontalAlignment.Fill
         minHeight: ui.du(row.ListItem.view.wide ? 11 : 9.4)
         leftPadding: ui.du(2)
-        rightPadding: ui.du(2)
+        rightPadding: row.ListItem.view.reordering ? ui.du(11) : ui.du(2)
         layout: StackLayout {
             orientation: LayoutOrientation.LeftToRight
         }
@@ -72,6 +72,13 @@ Container {
                 textStyle.base: SystemDefaults.TextStyles.SubtitleText
                 textStyle.color: ui.palette.secondaryTextOnPlain
             }
+        }
+        // The grip the system draws is over the free strip at the right: a line at its edge.
+        Container {
+            visible: row.ListItem.view.reordering
+            verticalAlignment: VerticalAlignment.Fill
+            preferredWidth: ui.px(2)
+            background: ui.palette.plain
         }
     }
     Container {

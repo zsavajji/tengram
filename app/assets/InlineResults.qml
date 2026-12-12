@@ -52,6 +52,14 @@ Container {
             chatCtl.endPreview()
         }
     }
+    // The previewed GIF, sent: what Enter and Send do while one is shown (ChatInput). False when there is none.
+    function sendPreview() {
+        if (previewKey == "") {
+            return false
+        }
+        results.send([preview.index])
+        return true
+    }
     function send(indexPath) {
         results.sending()
         if (results.chatCtl.sendInline(indexPath[0])) {
@@ -66,15 +74,24 @@ Container {
         text: results.info.button ? results.info.button.text || "" : ""
         onClicked: invites.openLink("https://t.me/" + results.info.bot + "?start=" + encodeURIComponent(results.info.button.start || ""))
     }
-    Label {
+    // Padding, not margins: a margin never spaces from the container's edge (the words sat against the screen's).
+    Container {
         visible: results.info.query == "" && !!results.info.placeholder
-        leftMargin: ui.du(1.5)
-        text: results.info.placeholder || ""
-        textFormat: TextFormat.Plain
-        textStyle.base: nav.emojiStyle
-        textStyle.fontSize: FontSize.PercentageValue
-        textStyle.fontSizeValue: nav.smallSize
-        textStyle.color: ui.palette.secondaryTextOnPlain
+        horizontalAlignment: HorizontalAlignment.Fill
+        leftPadding: ui.du(2)
+        rightPadding: ui.du(2)
+        topPadding: ui.du(1)
+        bottomPadding: ui.du(1)
+        Label {
+            text: results.info.placeholder || ""
+            textFormat: TextFormat.Plain
+            topMargin: 0
+            bottomMargin: 0
+            textStyle.base: nav.emojiStyle
+            textStyle.fontSize: FontSize.PercentageValue
+            textStyle.fontSizeValue: nav.smallSize
+            textStyle.color: ui.palette.secondaryTextOnPlain
+        }
     }
     Container {
         visible: results.previewShown
@@ -101,6 +118,26 @@ Container {
             running: results.previewPath == ""
             horizontalAlignment: HorizontalAlignment.Center
             verticalAlignment: VerticalAlignment.Center
+        }
+        // What the box is and what the next tap does, over the picture's top (the user: it was not clear that it is a preview).
+        Container {
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Top
+            background: Color.create("#99000000")
+            topPadding: ui.du(1)
+            bottomPadding: ui.du(1)
+            leftPadding: ui.du(2)
+            rightPadding: ui.du(2)
+            Label {
+                horizontalAlignment: HorizontalAlignment.Center
+                text: qsTr("Preview - tap again to send")
+                topMargin: 0
+                bottomMargin: 0
+                textStyle.base: nav.emojiStyle
+                textStyle.fontSize: FontSize.PercentageValue
+                textStyle.fontSizeValue: nav.smallSize
+                textStyle.color: Color.White
+            }
         }
         // A tap sends it.
         Container {
