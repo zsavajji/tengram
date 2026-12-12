@@ -97,10 +97,52 @@ CREATE INDEX messages_by_topic ON messages(chat, topic, ts);
 const char *const kTopicReactions = "ALTER TABLE topics ADD COLUMN reactions INTEGER NOT NULL DEFAULT 0";
 const char *const kTopicDraft = "ALTER TABLE topics ADD COLUMN draft TEXT";
 
+// ALTERs, as above: the columns the folders' rules sort by, and a topic's icon.
+const char *const kChatPeer = "ALTER TABLE chats ADD COLUMN peer TEXT";
+const char *const kPeopleContact = "ALTER TABLE people ADD COLUMN contact INTEGER NOT NULL DEFAULT 0";
+const char *const kTopicIcon = R"(
+ALTER TABLE topics ADD COLUMN icon_id TEXT;
+ALTER TABLE topics ADD COLUMN icon TEXT;
+ALTER TABLE topics ADD COLUMN icon_paint INTEGER NOT NULL DEFAULT 0;
+)";
+
 // user: decimal id as in messages.sender; color: 0 to 6 as user_color; photo: local path, NULL until downloaded.
 // The UI joins it to messages so a group opens with its final colours and pictures.
 const char *const kPeople = R"(
 CREATE TABLE people(user TEXT PRIMARY KEY, color INTEGER NOT NULL, photo TEXT);
+)";
+
+// folder_members is TDLib's DialogFilter::need_dialog over the chats rows: keep the two equivalent.
+const char *const kFolders = R"(
+CREATE TABLE folders(
+  id INTEGER PRIMARY KEY, pos INTEGER NOT NULL, name TEXT NOT NULL,
+  color INTEGER NOT NULL DEFAULT -1, shareable INTEGER NOT NULL DEFAULT 0, links INTEGER NOT NULL DEFAULT 0,
+  contacts INTEGER NOT NULL DEFAULT 0, non_contacts INTEGER NOT NULL DEFAULT 0, bots INTEGER NOT NULL DEFAULT 0,
+  groups INTEGER NOT NULL DEFAULT 0, channels INTEGER NOT NULL DEFAULT 0,
+  no_muted INTEGER NOT NULL DEFAULT 0, no_read INTEGER NOT NULL DEFAULT 0, no_archived INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE folder_chats(
+  folder INTEGER NOT NULL, chat TEXT NOT NULL, how INTEGER NOT NULL, pin INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(folder, chat));
+CREATE VIEW folder_members AS
+SELECT f.id AS folder, c.jid AS chat, COALESCE(fc.pin, 0) AS pin
+FROM folders f
+JOIN chats c
+LEFT JOIN folder_chats fc ON fc.folder = f.id AND fc.chat = c.jid
+LEFT JOIN folder_chats fp ON fp.folder = f.id AND c.secret != 0 AND fp.chat = c.peer
+LEFT JOIN people p ON c.kind = 0 AND p.user = COALESCE(c.peer, c.jid)
+WHERE CASE
+  WHEN fc.how = 1 THEN 1
+  WHEN fc.how = 0 THEN 0
+  WHEN fp.how = 1 THEN 1
+  WHEN fp.how = 0 THEN 0
+  WHEN c.mentions = 0 AND f.no_muted != 0 AND c.muted_until > CAST(strftime('%s', 'now') AS INTEGER) THEN 0
+  WHEN c.mentions = 0 AND f.no_read != 0 AND c.unread = 0 THEN 0
+  WHEN f.no_archived != 0 AND c.archived != 0 THEN 0
+  WHEN c.kind = 3 THEN f.channels
+  WHEN c.kind = 1 THEN f.groups
+  WHEN c.bot != 0 THEN f.bots
+  WHEN p.contact = 1 THEN f.contacts
+  ELSE f.non_contacts END != 0;
 )";
 
 }  // namespace
@@ -157,7 +199,7 @@ bool Db::try_open(const std::string &raw_key) {
   }
   auto v = db_.user_version();
   if (v.is_error() || (v.ok() != 0 && v.ok() != 2 && v.ok() != 3 && v.ok() != 4 && v.ok() != 5 && v.ok() != 6 &&
-                         v.ok() != 7 && v.ok() != 8 && v.ok() != 9 && v.ok() != 10 && v.ok() != 11 && v.ok() != 12)) {
+                         v.ok() != 7 && v.ok() != 8 && v.ok() != 9 && v.ok() != 10 && v.ok() != 11 && v.ok() != 12 && v.ok() != 13)) {
     say("chats.db: user_version %d is not ours", v.is_ok() ? v.ok() : -1);
     db_.close();
     return false;
@@ -169,7 +211,8 @@ bool Db::try_open(const std::string &raw_key) {
       ((v.ok() == 2 || v.ok() == 3 || v.ok() == 4 || v.ok() == 5 || v.ok() == 6) && !migrate_6_to_7()) ||
       ((v.ok() >= 2 && v.ok() <= 7) && !migrate_7_to_8()) || ((v.ok() >= 2 && v.ok() <= 8) && !migrate_8_to_9()) ||
       ((v.ok() >= 2 && v.ok() <= 9) && !migrate_9_to_10()) ||
-      ((v.ok() >= 2 && v.ok() <= 10) && !migrate_10_to_11()) || ((v.ok() >= 2 && v.ok() <= 11) && !migrate_11_to_12())) {
+      ((v.ok() >= 2 && v.ok() <= 10) && !migrate_10_to_11()) || ((v.ok() >= 2 && v.ok() <= 11) && !migrate_11_to_12()) ||
+      ((v.ok() >= 2 && v.ok() <= 12) && !migrate_12_to_13())) {
     db_.close();
     return false;
   }
@@ -179,7 +222,8 @@ bool Db::try_open(const std::string &raw_key) {
 bool Db::create_schema() {
   // user_version inside the transaction: a crash leaves nothing or all of it. The migrations do the same.
   return ok(db_.begin_write_transaction(), "begin") && exec(kSchema) && exec(kTopics) && exec(kTopicReactions) && exec(kTopicDraft) && exec(kPeople) &&
-         ok(db_.set_user_version(12), "user_version") && ok(db_.commit_transaction(), "commit");
+         exec(kChatPeer) && exec(kPeopleContact) && exec(kTopicIcon) && exec(kFolders) &&
+         ok(db_.set_user_version(13), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
 // A failed migration closes the file; open() then deletes it and starts again.
@@ -255,6 +299,14 @@ bool Db::migrate_11_to_12() {
          ok(db_.set_user_version(12), "user_version") && ok(db_.commit_transaction(), "commit");
 }
 
+// peer, contact and the icons are empty until the rows are written again; chatlist_complete goes so that the next start
+// loads every chat again and gives each row its peer and each person their contact.
+bool Db::migrate_12_to_13() {
+  return ok(db_.begin_write_transaction(), "begin") && exec(kChatPeer) && exec(kPeopleContact) && exec(kTopicIcon) &&
+         exec(kFolders) && exec("DELETE FROM engine_state WHERE key = 'chatlist_complete'") &&
+         ok(db_.set_user_version(13), "user_version") && ok(db_.commit_transaction(), "commit");
+}
+
 void Db::close() {
   in_tx_ = false;
   db_.close();
@@ -288,6 +340,6 @@ void Db::commit() {
 
 void Db::wipe() {
   begin();
-  exec("DELETE FROM chats; DELETE FROM messages; DELETE FROM topics; DELETE FROM people; DELETE FROM engine_state");
+  exec("DELETE FROM chats; DELETE FROM messages; DELETE FROM topics; DELETE FROM people; DELETE FROM folders; DELETE FROM folder_chats; DELETE FROM engine_state");
   commit();
 }

@@ -11,9 +11,11 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 0 rows
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 0 rows
 ## engine_state (key, value) 0 rows
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
-## people (user, color, photo) 0 rows
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+## people (user, color, photo, contact) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows
 # flood: idle cpu ok, slow client cut, other client answered, no spin

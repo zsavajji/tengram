@@ -37,7 +37,7 @@ assert any("limit=100" in l for l in calls) and not any("limit=150" in l or "lim
 # 3. back to version 2: the column gone, as an old engine left it
 # (the bundled SQLite has no DROP COLUMN: the tables are made again as version 2 had them)
 # a file with the current tables and version 2 would fail the 3 -> 4 step on a duplicate column and be deleted
-for sql in ["create table chats_v2(jid TEXT PRIMARY KEY, kind INTEGER NOT NULL, name TEXT, photo TEXT, last_ts INTEGER, last_preview TEXT, last_out INTEGER, last_state INTEGER, unread INTEGER NOT NULL DEFAULT 0, muted_until INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0)",
+for sql in STRIP13[:3] + ["create table chats_v2(jid TEXT PRIMARY KEY, kind INTEGER NOT NULL, name TEXT, photo TEXT, last_ts INTEGER, last_preview TEXT, last_out INTEGER, last_state INTEGER, unread INTEGER NOT NULL DEFAULT 0, muted_until INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0)",
             "insert into chats_v2 select jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived from chats",
             "drop table chats", "alter table chats_v2 rename to chats",
             "create table messages_v2(chat TEXT NOT NULL, id TEXT NOT NULL, ts INTEGER NOT NULL, out INTEGER NOT NULL, state INTEGER NOT NULL, sender TEXT, sender_name TEXT, kind INTEGER NOT NULL, text TEXT, quote_id TEXT, quote_preview TEXT, edited INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, duration INTEGER, waveform BLOB, media TEXT, media_state INTEGER NOT NULL DEFAULT 0, played INTEGER NOT NULL DEFAULT 0, thumb BLOB, width INTEGER, height INTEGER, size INTEGER, path TEXT, extra TEXT, starred INTEGER NOT NULL DEFAULT 0, sig INTEGER, PRIMARY KEY(chat, id))",
@@ -63,12 +63,11 @@ del os.environ["FAKE_NEVER_READY"]
 os.environ["FAKE_READ_INBOX"] = "9"
 e = Eng("12c", DATA, ready=True)
 evs = e.events(1.0)
-# chat 4 is archived: with chatlist_complete set only the main list's first page is loaded, so it is not announced
-# and keeps 0 until TDLib says something about it
-assert [r[1] for r in e.q(RI)] == ["9", "9", "9", "0"], e.q(RI)
+# the migration to 13 took chatlist_complete away: the whole list is loaded again, the archived chat 4 too
+assert [r[1] for r in e.q(RI)] == ["9", "9", "9", "9"], e.q(RI)
 jids = sorted(sum([ev["jids"] for ev in evs if ev.get("ev") == "chats"], []))
 print("chats events after the migration:", jids)
-assert sorted(set(jids)) == ["1", "2", "3"], evs  # chat 1 twice: its photo arrives later
+assert sorted(set(jids)) == ["1", "2", "3", "4"], evs  # chat 1 twice: its photo arrives later
 # same value again: no row written, no event
 e.stop()
 e = Eng("12d", DATA, ready=True)

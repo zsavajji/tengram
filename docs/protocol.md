@@ -10,7 +10,7 @@ When the code changes, this file changes with it.
 | file | what |
 |---|---|
 | `db/`, `files/` | TDLib's own database and files. Only the engine touches them. |
-| `chats.db` | What the UI shows, written by the engine, read by the UI. SQLCipher 4, WAL. A cache: the engine deletes and rebuilds it when it can't be opened, its `user_version` isn't the engine's (versions 2 to 11 are migrated in place to 12; the step to 4 empties `messages`, the step to 5 drops the unused `reactions` and `poll_votes` tables, the step to 6 adds `chats.secret`, the step to 7 `people`, the step to 8 `chats.mentions` and the step to 9 `chats.mentions_off`, `chats.reactions` and `topics.reactions` and the step to 10 `messages.tr`, `messages.tr_lang` and `chats.translate` and the step to 11 `chats.draft` and `topics.draft` and the step to 12 `chats.bot`, see *chats.db* and *Translation*), or `db.key` is new. |
+| `chats.db` | What the UI shows, written by the engine, read by the UI. SQLCipher 4, WAL. A cache: the engine deletes and rebuilds it when it can't be opened, its `user_version` isn't the engine's (versions 2 to 12 are migrated in place to 13; the step to 4 empties `messages`, the step to 5 drops the unused `reactions` and `poll_votes` tables, the step to 6 adds `chats.secret`, the step to 7 `people`, the step to 8 `chats.mentions` and the step to 9 `chats.mentions_off`, `chats.reactions` and `topics.reactions` and the step to 10 `messages.tr`, `messages.tr_lang` and `chats.translate` and the step to 11 `chats.draft` and `topics.draft` and the step to 12 `chats.bot` and the step to 13 the folders' tables and view, `chats.peer`, `people.contact` and the topics' icon columns, see *chats.db* and *Translation*), or `db.key` is new. |
 | `db.key` | The key of both databases: 64 hex characters (32 bytes read from `/dev/random` at the first launch), mode 0600. The engine hands it to TDLib as its database key; the UI opens `chats.db` with `PRAGMA key = "x'<the 64 characters>'"` (a raw key: no key derivation). There is no setting to turn encryption off and no passcode. |
 | `engine.json` | `{"port": 41234, "token": "<32 hex characters>"}`, mode 0600, written as a temporary file and renamed, new at every start, removed at a clean stop. |
 
@@ -61,9 +61,9 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `chat.typing` | `chat`, `on` (bool); optional `topic` or `thread` | — | |
 | `draft.get` | `chat`; optional `topic` or `thread` | `{text, reply?}` | Telegram's draft of the chat, the forum topic or the comment thread: `text` ("" for none, or for a draft that is not a text), and `reply` `{id, out, sender, text}`, the message it replies to as the reply bar shows it, when TDLib still has it |
 | `draft.set` | `chat`, `text` (plain; "" removes it: the UI sends "" for blanks); optional `quote` (a message id: the reply), `topic` or `thread` | — | Kept by Telegram for every client (`setChatDraftMessage`); formatting is not kept. `chats.draft` or `topics.draft` follows. A sent message clears its chat's or topic's draft (`msg.send`'s `clear_draft`) |
-| `chat.set` | `chat`; optional `pin` (bool), `mute` (unix seconds until; 0 off; -1 always), `archive` (bool), `unread` (bool), `translate` (a language code, or "" for off: see *Translation*); at least one | — | |
-| `chat.readAll` | none (no `chat`) | — | |
-| `chat.pinOrder` | `ids` (the main list's pinned chats, as strings, in their new order, top first; at least one; no `chat`) | — | |
+| `chat.set` | `chat`; optional `pin` (bool; with `folder`, a folder's id, the pin is that folder's: see *Chat folders*), `mute` (unix seconds until; 0 off; -1 always), `archive` (bool), `unread` (bool), `translate` (a language code, or "" for off: see *Translation*); at least one | — | |
+| `chat.readAll` | none (no `chat`); optional `folder` (a folder's id: only that folder's chats) | — | |
+| `chat.pinOrder` | `ids` (the main list's pinned chats, as strings, in their new order, top first; at least one; no `chat`); optional `folder` (a folder's id: that folder's pinned chats instead) | — | |
 | `msg.send` | `chat`, `text`, `quote` (a message id, optional), `mentions` ([{`jid`, `name`}], optional), `topic` or `thread` (optional), `local` (the UI's name for the row it shows already, `[a-z0-9-]`, at most 32; optional) | `{id}` | |
 | `media.send` | `chat`, `path` (absolute path of a file), `quote` (a message id), `caption`, `width`, `height` (whole numbers), `thumb` (ignored), `topic`, `thread`, `file` (true: a document whatever the extension, e.g. a JPEG as it is); all but `chat` and `path` optional | `{id}` | |
 | `media.album` | `chat`, `items` (2 to 10 objects `{path, width, height, file}`, each as `media.send`'s of those names; `path` required), `caption` (on the first item, or a file album's last), `quote` (a message id), `topic`, `thread`; all but `chat` and `items` optional | `{ids}`, the rows' temporary ids in order | |
@@ -116,7 +116,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `poll.create` | `chat`, `question`, `options` [2 to 12 strings], `multiple` (bool); optional `quiz` (the correct option's number, from 0: a quiz, and `multiple` must be false), `quote` (a message id), `topic` or `thread` | `{id}`, the new message's id | `bad_chat`, `bad_request` |
 | `invite.info` | `url` (a `t.me/+…` or `t.me/joinchat/…` link) | `{member: true, jid}`, or `{member: false, kind, code, jid, name, count}` | `invite_invalid` |
 | `invite.accept` | `code` (the link as `invite.info` gave it); `kind`, `jid` and `name` of that answer may come along and are not read | `{jid}`, the chat's key | `invite_invalid`, `invite_not_allowed`, `request_sent` |
-| `link.open` | `url` (a link from a message: `t.me`, `telegram.me`, `telegram.dog` or `tg:`) | `{open: "browser"}`; `{person, name}`; `{bot, name, start, auto}`; `{member: true, jid, msg}`; `{member: false, join, kind, name, count}`; or `invite.info`'s | `link_invalid` |
+| `link.open` | `url` (a link from a message: `t.me`, `telegram.me`, `telegram.dog` or `tg:`) | `{open: "browser"}`; `{person, name}`; `{bot, name, start, auto}`; `{member: true, jid, msg}`; `{member: false, join, kind, name, count}`; `{addlist: {link, folder, name, missing, added}}` (a shared folder's link, see *Chat folders*); or `invite.info`'s | `link_invalid` |
 | `group.join` | `chat` (a public group or channel that `link.open` found) | `{jid}`, the chat's key | `bad_chat`, `invite_not_allowed`, `request_sent` |
 | `chat.export` | `chat` | `{path}`, the absolute path of the text file | `bad_chat`, `write_failed` |
 | `secret.start` | `user` (a user id), or `chat` (a chat with a person, whose person is used); `user` wins when both are given | `{jid}`, the new secret chat's key | `bad_request`, `bad_chat` |
@@ -163,6 +163,23 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `bot.recent` | — | `[{name, title}, …]`: the inline bots the user used lately (`name` the username, no `@`; `title` the full name), in TDLib's order | `unlinked`, `td` |
 | `bot.inline` | `chat` (where the user types), `bot` (an inline bot's username, no `@`), `query` (a string, "" too); optional `offset` (the previous reply's `next`), `lat` and `lon` (degrees, both or neither) | `{query, next, placeholder, location, results, button?}`, see *Bots* | `not_inline`, `bad_request`, `td` |
 | `bot.inline.send` | `chat`, `query` (`bot.inline`'s `query`), `result` (a result's `id`); optional `quote` (a message id), `topic` or `thread` | `{id}`, as `msg.send` | `bad_request`, `td` |
+| `folder.get` | `folder` (a folder's id, a number, as in every request below) | `{name, color, shareable, contacts, nonContacts, bots, groups, channels, noMuted, noRead, noArchived, included, excluded}`, see *Chat folders* | `unlinked`, `not_found`, `td` |
+| `folder.save` | `name` (not empty); optional `folder` (the folder to change; absent makes a new one), `contacts`, `nonContacts`, `bots`, `groups`, `channels`, `noMuted`, `noRead`, `noArchived` (bools, absent is false), `included`, `excluded` (arrays of chat keys, absent is []), `color` (-1 to 6; absent keeps the folder's, -1 for a new one) | `{folder}`, its id | `unlinked`, `bad_request`, `not_found`, `td` |
+| `folder.delete` | `folder`; optional `leave` (chat keys: the chats of a shared folder to leave with it) | — | `unlinked`, `bad_request`, `td` |
+| `folder.leave.options` | `folder` | `{chats: [{jid, name, kind}, …]}`: the chats Telegram suggests leaving when the shared folder goes | `unlinked`, `td` |
+| `folder.order` | `ids` (every folder's id, numbers, in the new order); optional `main` (the place of All chats among them, from 0; absent keeps it) | — | `unlinked`, `bad_request`, `td` |
+| `folder.tags` | `on` (bool) | — | `unlinked`, `bad_request`, `td` (an account without Premium) |
+| `folder.recommended` | — | `{folders: [{n, name, desc}, …]}`: Telegram's suggestions, `n` a number for `folder.recommended.add` | `unlinked`, `td` |
+| `folder.recommended.add` | `n` (from the last `folder.recommended` reply of this connection) | `{folder}`, the new folder's id | `unlinked`, `bad_request`, `td` |
+| `folder.chat` | `folder`, `chat`, `in` (bool) | — | `unlinked`, `bad_request`, `not_found`, `td` |
+| `folder.chat.options` | `chat` | `{add: [folder ids]}`: the folders the chat can be added to | `unlinked`, `td` |
+| `folder.links` | `folder` | `{links: [{link, name, chats: [{jid, name, kind}, …]}, …]}`: our invite links of the folder | `unlinked`, `td` |
+| `folder.link.options` | `folder` | `{chats: [{jid, name, kind}, …]}`: the folder's chats a link may share | `unlinked`, `td` |
+| `folder.link.save` | `folder`, `chats` (chat keys, at least one); optional `link` (one of the folder's links, to change it; absent makes a new one), `name` (the link's, "" by default) | `{link, name, chats}`, as one of `folder.links` | `unlinked`, `bad_request`, `td` |
+| `folder.link.delete` | `folder`, `link` | — | `unlinked`, `bad_request`, `td` |
+| `folder.join` | `link` (`link.open`'s `addlist.link`), `chats` (chat keys of its `missing`, [] for none) | — | `unlinked`, `bad_request`, `td` |
+| `folder.news` | `folder` (a shared folder we joined) | `{chats: [{jid, name, kind}, …]}`: chats added to it since, which we are not in | `unlinked`, `td` |
+| `folder.news.done` | `folder`, `chats` (chat keys of `folder.news` to join, [] to dismiss them all) | — | `unlinked`, `bad_request`, `td` |
 
 **`link.*`:** the login. `link.qr` asks Telegram for a login link to show as a QR code
 (`requestQrCodeAuthentication`); `link.phone`, `link.code` and `link.password` are the phone
@@ -234,10 +251,13 @@ changes with the `chats` event that follows (`topics.mentions` with a `topics` e
 **`chat.reaction`:** the same for the oldest of our messages with unread reactions; `reactions` changes.
 
 **`chat.set`:** `pin`, `archive`, `unread` and `mute` as HyperBerry's. The row changes when
-Telegram's echo arrives (a `chats` event), not before. `translate` is ours alone: see *Translation*.
+Telegram's echo arrives (a `chats` event), not before. `translate` is ours alone: see *Translation*. `pin` with `folder` pins or
+unpins the chat in that folder's list (`toggleChatIsPinned` with `chatListFolder`): `folder_chats.pin` changes with a `folders`
+event, `chats.pinned` does not.
 
 **`chat.readAll`:** `readChatList` for the main list, then for the Archived one: every chat in them is read, a forum's topics too, and a chat marked
-unread is no longer marked. The rows' `unread` change with the `chats` events that follow.
+unread is no longer marked. The rows' `unread` change with the `chats` events that follow. With `folder`, only that folder's
+list is read (`readChatList` with `chatListFolder`).
 
 **`chat.pinOrder`:** `setPinnedChats` for the main list: `ids` is every pinned chat of the list in the order they should
 have, top first. TDLib takes it as the new set of pins, so a chat left out is unpinned and a chat added is pinned (a
@@ -677,6 +697,12 @@ a JSON number, a whole number from 1; anything else is `bad_request`. Without it
   once at a time: a fetch asked for meanwhile runs after the one in flight. TDLib sends the updates above for every topic
   it answers a request of ours with: those are ignored while our own request for the topic, or for the chat's list, is
   out, so a change that comes only as such an update in that short time is seen with the next message of the topic.
+- **The icon:** a topic whose icon is a custom emoji has its id in `topics.icon_id`. The engine asks TDLib for the emoji's
+  sticker (`getCustomEmojiStickers`, the ids of a list in one call, each id once a run), downloads its picture (the
+  thumbnail when that is a still image or a TGS, else the sticker's own file when a WebP or a TGS: what `stickers.get`'s
+  `pic` is) and writes the path to `topics.icon`, with a `topics` event; a WebM emoji with no still thumbnail has none.
+  A row written before the picture is here keeps the `icon` it had while its `icon_id` is the same, so a list read
+  again does not lose its pictures for a moment. `icon_paint` is 1 for an emoji Telegram wants painted in the text's colour.
 - **Sorting the list:** `ORDER BY pinned DESC, CAST(ord AS INTEGER) DESC` (`ord` is TDLib's `order` for the topic, a decimal
   int64 as text: more than a QML number holds, so let SQLite sort it, never compare it in QML).
 
@@ -1022,6 +1048,59 @@ whatever reason.
 
 Never logged: the password, our phone number, a button's callback data.
 
+## Chat folders
+
+Telegram's chat folders (`updateChatFolders`): named lists over the main and the archived chats. The engine mirrors each
+folder's definition into `folders` and `folder_chats` (see *chats.db*), and the UI reads who is in a folder from the view
+`folder_members`, which applies Telegram's rule to the `chats` rows. TDLib is not asked per chat: the engine holds only the
+first page of the chat list after the first full load, and a chat TDLib has not loaded gets no list updates.
+
+- **Keeping it current.** At every `updateChatFolders` (TDLib sends one at each start and after any change of a folder, here or
+  on another device) the engine writes the folders' rows (`pos` is the place in the update), deletes the rows of folders that
+  are gone, writes `folders_main` and `folders_tags` in `engine_state`, and asks TDLib for each folder (`getChatFolder`: from
+  its database, Telegram only for a chat it has never seen) to write its switches and its `folder_chats` rows. Rows that are
+  the same are not written. One `folders` event follows the commit when anything changed. A folder's name is its plain text
+  (a custom emoji in it is the emoji it stands for).
+- **The rule** (`folder_members`, TDLib's `DialogFilter::need_dialog`), for a chat with a `chats` row, first match wins: in the
+  folder when it is pinned or included there; out when it is excluded; a secret chat follows its person's private chat when
+  that one is included or excluded; out when it has no unread mention and the folder leaves out muted chats and it is muted,
+  or leaves out read chats and it has nothing unread (`unread` is 0); out when the folder leaves out archived chats and it is
+  archived; else in by its kind: a channel by `channels`, a group by `groups`, a bot's chat by `bots`, a person's by
+  `contacts` when `people.contact` is 1 (ourselves, Saved Messages, too) and by `non_contacts` otherwise. A folder's list
+  holds archived chats too, unless it leaves them out.
+- **Order of a folder's list:** `ORDER BY folder_members.pin DESC, chats.last_ts DESC`: the folder's own pins in their order,
+  then by time. `chats.pinned` is the main list's pin and says nothing in a folder.
+- **`folder.get`:** the folder as the editor shows it (`getChatFolder`). `color` is -1 for none, else 0 to 6, the accent
+  colours of `people.color`. `included` is the pinned chats in their order, then the other included ones, each
+  `{jid, name, kind, pin}` (`pin` true for a pinned one); `excluded` is `[{jid, name, kind}]`. `name` is the chat's title
+  ("Saved Messages" for ours), `kind` as `chats.kind`. `not_found` for an id that is not a folder.
+- **`folder.save`:** `createChatFolder`, or with `folder` `editChatFolder` on the folder as TDLib has it: its icon and whether
+  it is shared stay; a pinned chat that is still in `included` stays pinned, in its place; the rest of `included` is the
+  included chats. Telegram's rules (a name of 1 to 12 characters, a folder that holds something, at most 100 chosen chats
+  (200 with Premium), 10 folders (20), a colour only with Premium, no kinds or exclusions in a shared folder) are the `td`
+  error with Telegram's message. The rows follow with the `folders` event, not with the reply.
+- **`folder.delete`:** `deleteChatFolder` with `leave` as the chats to leave. `folder.leave.options` is
+  `getChatFolderChatsToLeave`, for a folder with `shareable` 1.
+- **`folder.order`:** `reorderChatFolders`. `ids` must name every folder once. `main` other than 0 needs Premium (`td`).
+- **`folder.tags`:** `toggleChatFolderTags`: whether the chat rows show their folders' coloured names (`folders_tags`).
+- **`folder.recommended`:** `getRecommendedChatFolders`; `desc` is Telegram's line about the folder. The engine keeps the
+  answer for the connection; `folder.recommended.add` makes folder `n` of it (`createChatFolder`), `bad_request` when there is no such `n`.
+- **`folder.chat`:** `in: true` adds the chat to the folder's included chats (`addChatToList` with `chatListFolder`, which
+  also takes it out of the excluded ones). `in: false` takes it out: the folder is edited so that the chat is neither pinned
+  nor included, and, when the rule would still hold it by its kind, it is added to the excluded chats. `not_found` for an id
+  that is not a folder. `folder.chat.options` is `getChatListsToAddChat`: the folders among the lists it names.
+- **Shared folders.** A folder with `shareable` 1 has invite links (`t.me/addlist/…`). `folder.links`
+  (`getChatFolderInviteLinks`), `folder.link.options` (`getChatsForChatFolderInviteLink`), `folder.link.save`
+  (`createChatFolderInviteLink`, or `editChatFolderInviteLink` with `link`) and `folder.link.delete`
+  (`deleteChatFolderInviteLink`) manage ours; making the first link of a folder is what makes it shared. `link.open` of such
+  a link answers `{addlist: {link, folder, name, missing, added}}` (`checkChatFolderInviteLink`): `folder` is the id of the
+  folder when we have it already, else 0; `name` its name; `missing` the link's chats we are not in and `added` those we
+  are, each `{jid, name, kind}`. `folder.join` (`addChatFolderByInviteLink`) joins the `chats` given and adds the folder.
+  `folder.news` (`getChatFolderNewChats`, one request to Telegram) lists what was added to a folder we joined since;
+  `folder.news.done` (`processChatFolderNewChats`) joins the `chats` given and forgets the rest.
+- **Pins and reading:** `chat.set` with `pin` and `folder`, `chat.pinOrder` with `folder` and `chat.readAll` with `folder` act
+  on the folder's list. Telegram's limit of pinned chats in a folder is the `td` error.
+
 ## Events
 
 | ev | fields | meaning |
@@ -1031,6 +1110,7 @@ Never logged: the password, our phone number, a button's callback data.
 | `chats` | `jids`: [chat keys] | these rows of `chats` changed or disappeared: re-read them |
 | `msgs` | `chat`, `ids`: [message ids] | these rows of `messages` changed or disappeared: re-read them |
 | `topics` | `chat`, `topics`: [topic ids, numbers] | these rows of `topics` of that chat changed or disappeared: re-read them |
+| `folders` | — | `folders`, `folder_chats`, `folders_main` or `folders_tags` changed, or a person's `people.contact` did (a folder that sorts by contacts holds other chats now): read the folders and their lists again (see *Chat folders*) |
 | `typing` | `chat`, `who` (first name in a group, "" in a 1:1 chat), `on`, `voice` (recording a voice note), `topic` (the forum topic it happens in, 0 when it is not in a topic) | someone started or stopped typing; only for chats between their `chat.open` and `chat.close` |
 | `presence` | `chat`, `online`, `lastSeen` (unix seconds, 0 when hidden) | the other person's online status in a 1:1 chat, once after `chat.open` and at every change until `chat.close` |
 | `photo` | `jid` (a user id), `photo` (the absolute path of the user's small profile photo) | a photo that `group.info`, `contacts.list` or `senders.get` left out is downloaded: put it on that person's row |
@@ -1041,7 +1121,7 @@ Never logged: the password, our phone number, a button's callback data.
 | `inline.thumb` | `query`, `id` (a `bot.inline` result), `path` (the thumbnail's absolute path) | a result's thumbnail that the reply left out is downloaded |
 | `call` | `id` (the call, a string), `chat` (the person's chat key), `out` (bool: we placed it), `video` (bool: a video call), `videoOurs` (bool: our video is on), `videoTheirs` (bool: the other person's video is on), `state`, `reason` (only with `ended`), `since` (unix ms the call became `active`, 0 before) | the call changed state or either video went on or off; see "Calls" |
 
-`chats`, `msgs` and `topics` come after the engine commits, at most every 50 ms. `photo` does not wait for that: it comes when
+`chats`, `msgs`, `topics` and `folders` come after the engine commits, at most every 50 ms. `photo` does not wait for that: it comes when
 TDLib has downloaded the photo, which is always after the reply that left it out.
 
 **The link body** (the `hello` result and every `link` event): `state`, `conn` and `memMB`, plus:
@@ -1207,7 +1287,7 @@ read on another device, and the delay while another device is in use are all Tel
 ## chats.db, as the UI reads it
 
 HyperBerry's tables and columns (`../hyperberry/docs/protocol.md`, *chats.db, as the UI reads
-it*), with these meanings for Telegram. `user_version` is 12. A file at version 2 to 11 is migrated in place when the engine starts;
+it*), with these meanings for Telegram. `user_version` is 13. A file at version 2 to 12 is migrated in place when the engine starts;
 the step from 3 to 4 adds `chats.forum`, `messages.topic` and `topics`, and **empties `messages`**:
 the old rows have no topic, and the table is a cache that TDLib refills (the engine writes each chat's newest message again
 when it starts, and a page of history when the UI opens a chat). `chats` and its rows stay. The step from 4 to 5 **drops the
@@ -1219,7 +1299,7 @@ tells it of users, so a group's messages from a user it has not written yet have
 7 to 8 adds `chats.mentions`, 0 in every old row until the engine writes the row again (the next start does, for every chat whose
 count is not 0). The step from 8 to 9 adds `chats.mentions_off`, `chats.reactions` and `topics.reactions`; version 8's `mentions` was 0 while
 the chat's mention notifications were off. The next start writes the chat rows that differ; a topic's row has 0 reactions
-until the UI next lists the forum's topics. The step from 9 to 10 adds `messages.tr` and `tr_lang` (NULL: not asked yet) and `chats.translate` ('' in every row), see *Translation*. The step from 10 to 11 adds `chats.draft` and `topics.draft`, NULL until the engine writes the row again (the next start does for each chat with a draft; a topic's row at its next fetch). The step from 11 to 12 adds `chats.bot`, 0 until the engine writes the row again (the next start does for each bot's chat: the row it reads back differs).
+until the UI next lists the forum's topics. The step from 9 to 10 adds `messages.tr` and `tr_lang` (NULL: not asked yet) and `chats.translate` ('' in every row), see *Translation*. The step from 10 to 11 adds `chats.draft` and `topics.draft`, NULL until the engine writes the row again (the next start does for each chat with a draft; a topic's row at its next fetch). The step from 11 to 12 adds `chats.bot`, 0 until the engine writes the row again (the next start does for each bot's chat: the row it reads back differs). The step from 12 to 13 adds `folders`, `folder_chats` and the view `folder_members` (see *Chat folders*), `chats.peer`, `people.contact`, `topics.icon_id`, `icon` and `icon_paint`, and **forgets that the chat list was loaded whole** (`chatlist_complete`): the next start loads every chat once more, in the background (no `syncing`, the rows that are there stay), so that every row gets its `peer` and every person their `contact`; the rule of a folder that sorts by contacts is right for a chat only after that.
 
 **`chats`:** one row per chat in Telegram's main or archived chat list, and no others.
 
@@ -1240,6 +1320,7 @@ until the UI next lists the forum's topics. The step from 9 to 10 adds `messages
 | `reactions` | our messages with reactions we have not seen (TDLib's `unread_reaction_count`), read only when that message is viewed (`chat.reaction`) |
 | `translate` | the language the chat's incoming messages are shown in (`chat.set`'s `translate`); '' when off. Never rewritten by the engine's own row writes, only by `chat.set` |
 | `draft` | the chat's draft, the whole text (Telegram's, written by any client; `draft.set` sets it, `draft.get` gives its reply too), NULL when none or not a text |
+| `peer` | the other person's user id (decimal text, as `people.user`) in a private and in a secret chat; NULL in any other chat, and in a row written before `user_version` 13 until the engine writes it again |
 | `bot` | 1 for the private chat of a bot, else 0 (see *Bots*). A chat whose user TDLib later reports as a bot (or no longer) is written again, with a `chats` event |
 | `mentions_off` | 1 while the chat's mention notifications are off (its own setting, or its kind's default), else 0. A muted chat's `mentions` notify (the Hub) unless this is 1; the Active Frame counts them for a muted chat in place of `unread` |
 | `secret` | 0 for any chat that is not a secret chat; for a secret chat 1 pending, 2 ready, 3 closed (see *Secret chats*); a `chats` event names the row when it changes. 0 in a database that was at `user_version` 5 until the engine next writes the row (no old row is a secret chat) |
@@ -1253,9 +1334,10 @@ sender with no row, a chat that posts as itself, or a message with no sender has
 | `user` | the user id in decimal, as `messages.sender` holds it. Primary key |
 | `color` | the user's name colour as `senders.get` gives it: 0 to 6, Telegram's seven built-in accent colours (a server colour already mapped to its built-in one) |
 | `photo` | the absolute path of the user's small profile photo once TDLib has downloaded it, NULL before |
+| `contact` | 1 for a user in our contacts and for ourselves, else 0: what a folder's `contacts` and `non_contacts` sort by |
 
-The engine writes a row (in the flush's transaction, with the chats and messages) when an `updateUser` gives a user a colour or
-picture the table does not hold, and again when the user's small photo has finished downloading (the same moment as the `photo`
+The engine writes a row (in the flush's transaction, with the chats and messages) when an `updateUser` gives a user a colour,
+picture or `contact` the table does not hold, and again when the user's small photo has finished downloading (the same moment as the `photo`
 event) or `updateAccentColors` changes a server colour's mapping. It reads the table once, at the first `updateUser`, and writes
 nothing for a user whose colour and picture are already there, so a start with nothing changed writes no rows. There is no event
 for a row: the UI reads it with the messages, and `senders.get` stays for what the table does not hold (an administrator's tag)
@@ -1340,6 +1422,38 @@ current by the engine. Only chats with `chats.forum` 1 have rows.
 | `last_id`, `last_ts`, `last_preview`, `last_out` | the newest message: its id (text; NULL with `last_preview` when the topic has none), unix seconds (0 when none; the draft's when it is newer, as `chats.last_ts`), the one-line preview as a group's chat list shows it ("Anna: Photo", "You: hi"), ours or not |
 | `muted_until` | the topic's own mute, as `chats.muted_until` (unix seconds; 0 not muted; 2^40 forever). A topic that follows the chat's setting has 0, and so does one unmuted on purpose in a muted chat: a topic is muted when this is in the future or, when it is 0, when `chats.muted_until` is |
 | `draft` | the topic's draft, the whole text, NULL when none or not a text (`draft.set` with `topic`) |
+| `icon_id` | the custom emoji that is the topic's icon, its id as decimal text; NULL for a topic with the plain coloured icon |
+| `icon` | the absolute path of that emoji's picture (a WebP, JPEG or PNG still, or a TGS: look at the file, as for a sticker) once TDLib has downloaded it, NULL before or when it has none |
+| `icon_paint` | 1 when the emoji is to be painted in the text's colour (a one-colour emoji), else 0 |
+
+**`folders`:** one row per chat folder, primary key `id` (Telegram's id of the folder, 2 or more).
+
+| column | meaning |
+|---|---|
+| `id` | the folder's id, the `folder` of the requests |
+| `pos` | its place among the folders, from 0 |
+| `name` | its name, plain text |
+| `color` | -1 for none, else 0 to 6 (the colours of `people.color`): the colour of the folder's tag on the chat rows |
+| `shareable` | 1 for a shared folder (it has, or came by, an invite link) |
+| `links` | 1 when we made invite links for it |
+| `contacts`, `non_contacts`, `bots`, `groups`, `channels` | 1 when the folder holds every chat of that kind |
+| `no_muted`, `no_read`, `no_archived` | 1 when the folder leaves out muted chats, chats with nothing unread, archived chats |
+
+**`folder_chats`**, primary key `(folder, chat)`: the chats a folder names one by one.
+
+| column | meaning |
+|---|---|
+| `folder`, `chat` | the folder's id and the chat's id (text, as `chats.jid`); the chat may have no `chats` row |
+| `how` | 1 included (the pinned ones too), 0 excluded |
+| `pin` | 0 when not pinned in the folder, else its rank among the folder's pins (the number of pins for the top one, 1 for the last) |
+
+**`folder_members`**, a view `(folder, chat, pin)`: one row for each folder and each chat of `chats` that the folder holds by the rule in
+*Chat folders*; `pin` is `folder_chats.pin` (0 when not pinned). A folder's list is
+`SELECT … FROM chats JOIN folder_members m ON m.chat = chats.jid WHERE m.folder = ? ORDER BY m.pin DESC, last_ts DESC`. The rule reads
+the clock (a mute that ran out), so a row can come or go with no event; a `chats` event follows every other change.
+
+**`engine_state`** `(key, value)`, two keys for the UI: `folders_main`, the place of All chats among the folders (0: first), and
+`folders_tags`, 1 when the chat rows show their folders' tags. Absent until the first `updateChatFolders`.
 
 A notice's `text` is `call`, `video_call`, `missed_call` or `missed_video_call`.
 `deleted`, `media` and `starred` are unused (0 or NULL).

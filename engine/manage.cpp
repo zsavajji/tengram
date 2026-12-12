@@ -175,7 +175,7 @@ void group_create(std::uint64_t conn, const std::string &id, td::JsonObject &req
   });
 }
 
-// The main list's pinned chats in their new order, top first. TDLib answers with an updateChatPosition for each chat
+// The main list's (or a folder's) pinned chats in their new order, top first. TDLib answers with an updateChatPosition for each chat
 // that moved (chats.pinned is the position's order), so the rows change with that, not with this reply.
 void chat_pin_order(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   td::JsonValue list;
@@ -193,7 +193,11 @@ void chat_pin_order(std::uint64_t conn, const std::string &id, td::JsonObject &r
   if (chats.empty()) {  // setPinnedChats with none would unpin them all
     return bad_request(conn, id, "ids holds at least one chat");
   }
-  tdlib.send(make_object<td_api::setPinnedChats>(make_object<td_api::chatListMain>(), std::move(chats)),
+  std::int64_t folder = 0;  // a folder's list instead of the main one
+  if (!folder_field(conn, id, req, folder, true)) {
+    return;
+  }
+  tdlib.send(make_object<td_api::setPinnedChats>(chat_list_of(folder), std::move(chats)),
              [conn, id](Obj o) {
                if (auto e = as_error(o)) {
                  return manage_td_failed(conn, id, *e);
@@ -346,6 +350,14 @@ bool manage_handle(std::uint64_t conn, const std::string &id, const std::string 
     } else if (cmd == "chat.pinOrder") {
       chat_pin_order(conn, id, req);
     } else if (cmd == "chat.readAll") {  // every chat, main list then Archived, forums' topics and marked-unread ones too
+      std::int64_t folder = 0;
+      if (!folder_field(conn, id, req, folder, true)) {
+        return true;
+      }
+      if (folder) {
+        tdlib.send(make_object<td_api::readChatList>(chat_list_of(folder)), [conn, id](Obj o) { answer(conn, id, o); });
+        return true;
+      }
       tdlib.send(make_object<td_api::readChatList>(make_object<td_api::chatListMain>()), [conn, id](Obj o) {
         if (as_error(o)) {
           return answer(conn, id, o);

@@ -39,6 +39,8 @@ struct Row {
   int last_out = 0;
   std::int64_t muted_until = 0;
   std::string draft;  // the topic's draft text, "" is NULL
+  std::string icon_id, icon;  // the custom emoji of the icon (decimal), its picture's path; "" is NULL
+  int icon_paint = 0;
   bool operator==(const Row &) const = default;
 };
 
@@ -62,6 +64,10 @@ bool row_of(std::int64_t chat, const td_api::forumTopic &t, Row &r) {
   r.topic = info->forum_topic_id_;
   r.name = info->name_;
   r.color = info->icon_ ? info->icon_->color_ : 0;
+  if (info->icon_ && info->icon_->custom_emoji_id_ != 0) {
+    r.icon_id = std::to_string(info->icon_->custom_emoji_id_);
+    topic_icon_want(r.icon_id);
+  }
   r.general = info->is_general_;
   r.pinned = t.is_pinned_;
   r.closed = info->is_closed_;
@@ -90,8 +96,12 @@ enum Stmt { kInsert, kDelete, kIds, kChats, kStmts };
 
 const char *const kSql[kStmts] = {
     "INSERT OR REPLACE INTO topics(chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, "
-    "read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) "
-    "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
+    "read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) "
+    "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, "
+    // A row with no picture yet keeps the one the table has for the same emoji.
+    "COALESCE(?21, (SELECT icon FROM topics WHERE chat = ?1 AND topic = ?2 AND icon_id = ?20)), "
+    "CASE WHEN ?21 IS NULL THEN COALESCE((SELECT icon_paint FROM topics WHERE chat = ?1 AND topic = ?2 AND icon_id = ?20 "
+    "AND icon IS NOT NULL), ?22) ELSE ?22 END)",
     "DELETE FROM topics WHERE chat = ?1 AND topic = ?2",
     "SELECT topic FROM topics WHERE chat = ?1",
     "SELECT DISTINCT chat FROM topics",
@@ -143,12 +153,18 @@ td::Status write_row(const Row &r) {
   TRY_STATUS(s.bind_int64(17, r.muted_until));
   TRY_STATUS(s.bind_int32(18, r.reactions));
   TRY_STATUS(r.draft.empty() ? s.bind_null(19) : s.bind_string(19, r.draft));
+  TRY_STATUS(r.icon_id.empty() ? s.bind_null(20) : s.bind_string(20, r.icon_id));
+  TRY_STATUS(r.icon.empty() ? s.bind_null(21) : s.bind_string(21, r.icon));
+  TRY_STATUS(s.bind_int32(22, r.icon_paint));
   auto status = s.step();
   s.reset();
   return status;
 }
 
-void put(const Row &r) {
+void put(Row r) {
+  if (r.icon.empty() && !r.icon_id.empty()) {
+    topic_icon(r.icon_id, r.icon, r.icon_paint);
+  }
   auto it = written.find({r.chat, r.topic});
   if (it != written.end() && same(it->second, r)) {
     return;
@@ -240,6 +256,7 @@ void send_fetch(Key key) {
         last = t.last_message_ ? t.last_message_->id_ : 0;
         ops.push_back([r] { put(r); });
         mark_dirty();
+        topic_icons_ask();
       }
     } else if (e->code_ == 404) {  // Telegram does not have the topic: it was deleted
       ops.push_back([key] { drop(key.first, key.second); });
@@ -327,6 +344,7 @@ void list_fetch(const std::shared_ptr<List> &p) {
         p->rows.push_back(std::move(r));
       }
     }
+    topic_icons_ask();
     // Until the total is reached or a call brings nothing; the calls are capped in case Telegram never says it is done.
     if (p->rows.size() == before || p->rows.size() >= static_cast<std::size_t>(std::max(got.total_count_, 0)) ||
         ++p->calls >= kListCalls) {
@@ -447,7 +465,22 @@ void topics_events() {
   changed.clear();
 }
 
+void topics_icon_here(const std::string &emoji, const std::string &path, int paint) {
+  ops.push_back([emoji, path, paint] {  // the row as it is written by then, not as it was
+    for (const auto &entry : written) {  // put rewrites an entry in place
+      Row r = entry.second;
+      if (r.icon_id == emoji && (r.icon != path || r.icon_paint != paint)) {
+        r.icon = path;
+        r.icon_paint = paint;
+        put(r);
+      }
+    }
+  });
+  mark_dirty();
+}
+
 void topics_reset() {
+  topic_icons_reset();
   ops.clear();
   written.clear();
   changed.clear();

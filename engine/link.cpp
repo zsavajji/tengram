@@ -246,6 +246,7 @@ void on_ready() {
       cur.me = std::to_string(u.id_);
       cur.me_id = u.id_;
       chats_rewrite(u.id_, false);  // Saved Messages, if TDLib announced it before this answer
+      chats_me_known(u.id_);
       cur.name = u.first_name_ + (u.last_name_.empty() ? "" : " " + u.last_name_);
     }
     chats_start();  // before the state is ready: if it sets `syncing`, the first link event carries it
@@ -262,6 +263,7 @@ void on_closed() {
       chats_reset();
       messages_reset();
       topics_reset();
+      folders_reset();
       notifier_reset();
       live_reset();
       data_reset();
@@ -275,6 +277,7 @@ void on_closed() {
   chats_reset();
   messages_reset();
   topics_reset();
+  folders_reset();
   notifier_reset();
   live_reset();
   data_reset();

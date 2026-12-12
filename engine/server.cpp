@@ -155,6 +155,7 @@ void Server::close_conn(Conn &c) {
     if (c.authed) {
       mode_conn_closed(c.id);
       live_conn_closed(c.id);
+      folders_conn_closed(c.id);
     }
   }
 }

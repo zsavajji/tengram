@@ -1084,18 +1084,20 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 9 rows
-'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 'it' | NULL | 0
-'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5000' | 1 | 'Forum' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5010' | 3 | 'Channel' | NULL | 0 | NULL | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5011' | 1 | 'Discussion' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5020' | 1 | 'Sandbox' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5021' | 1 | 'Quiet' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 9 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 'it' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5000' | 1 | 'Forum' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5010' | 3 | 'Channel' | NULL | 0 | NULL | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5011' | 1 | 'Discussion' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5020' | 1 | 'Sandbox' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5021' | 1 | 'Quiet' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
 ## engine_state (key, value) 1 rows
 'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 99 rows
 '1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '2' | '1000' | 1100 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm1000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
@@ -1196,8 +1198,8 @@ hub: log backend
 '5020' | '9209' | 8209 | 1 | 0 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 5000 | '<RUN>/a.jpg' | '{"album":"777003"}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '9500' | 8500 | 1 | 0 | '123456789012345' | NULL | 0 | 'forwarded 2/2000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"forwarded":true}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '9911' | 8100 | 1 | 1 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 800 | 600 | 1000 | '/files/up5902.jpg' | '{"was":"9901"}' | 0 | <sig> | 0 | NULL | NULL
-## people (user, color, photo) 3 rows
-'11' | 0 | NULL
-'12' | 0 | NULL
-'13' | 0 | NULL
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows

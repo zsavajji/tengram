@@ -1,0 +1,174 @@
+=== engine 1: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# forum 5000
+# chatnew 5000 2 Forum5000
+< {"ev": "chats", "jids": ["5000"]}
+# ticon 5000 2 7770001
+# ticon 5000 4 7770002
+# ticon 5000 5 7770003
+# ticon 5000 6 7770099
+# edelay 400
+> {"chat": "5000", "@": "r1", "cmd": "topics.list"}
+< {"ev": "topics", "chat": "5000", "topics": [1, 2, 3, 4, 5, 6]}
+< {"@": "r1", "ok": true, "result": {"count": 6}}
+< {"ev": "topics", "chat": "5000", "topics": [2]}
+< {"ev": "topics", "chat": "5000", "topics": [4]}
+# edelay 0
+> {"chat": "5000", "@": "r2", "cmd": "topics.list"}
+< {"@": "r2", "ok": true, "result": {"count": 6}}
+# ticon 5000 3 7770001
+# ticon 5000 1 7770002
+> {"chat": "5000", "@": "r3", "cmd": "topics.list"}
+< {"ev": "topics", "chat": "5000", "topics": [1, 3]}
+< {"@": "r3", "ok": true, "result": {"count": 6}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getCustomEmojiStickers { custom_emoji_ids = vector[1] { 7770001 } }
+getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getCustomEmojiStickers { custom_emoji_ids = vector[3] { 7770002 7770003 7770099 } }
+downloadFile { file_id = 9201 priority = 16 offset = 0 limit = 0 synchronous = true }
+downloadFile { file_id = 9202 priority = 16 offset = 0 limit = 0 synchronous = true }
+getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 5 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5000' | 1 | 'Forum5000' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 4 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 6 rows
+'5000' | 1 | 'General' | 7322096 | 1 | 0 | 0 | 0 | '7000000000000000001' | 2 | 0 | 1010 | '1020' | 2020 | 'Bob: t1 m1020' | 0 | 0 | 0 | NULL | '7770002' | '/files/emoji9202' | 1
+'5000' | 2 | 'Design' | 13338331 | 0 | 1 | 0 | 0 | '8000000000000000002' | 3 | 1 | 2040 | '2070' | 3070 | 'Bob: t2 m2070' | 0 | 1099511627776 | 2 | NULL | '7770001' | '/files/emoji9201' | 0
+'5000' | 3 | 'Bugs' | 16766590 | 0 | 0 | 1 | 0 | '300000000003' | 0 | 0 | 3030 | '3030' | 4030 | 'You: t3 m3030' | 1 | <time> | 1 | NULL | '7770001' | '/files/emoji9201' | 0
+'5000' | 4 | 'Off-topic' | 16478047 | 0 | 0 | 0 | 1 | '200000000004' | 1 | 0 | 0 | '4010' | 5010 | 'Bob: t4 m4010' | 0 | 0 | 0 | NULL | '7770002' | '/files/emoji9202' | 1
+'5000' | 5 | 'Release' | 0 | 0 | 0 | 0 | 0 | '100000000005' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | '7770003' | NULL | 0
+'5000' | 6 | 'Ideas' | 9367192 | 0 | 0 | 0 | 0 | '50000000006' | 5 | 2 | 0 | '6010' | 7010 | 'Bob: t6 m6010' | 0 | 0 | 0 | NULL | '7770099' | NULL | 0
+=== engine 2: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "chats", "jids": ["1"]}
+< {"ev": "chats", "jids": ["1"]}
+# forum 5000
+# chatnew 5000 2 Forum5000
+# ticon 5000 2 7770001
+# ticon 5000 4 7770002
+# ticon 5000 5 7770003
+# ticon 5000 6 7770099
+# ticon 5000 3 7770001
+# ticon 5000 1 7770002
+# edelay 1500
+> {"chat": "5000", "@": "r1", "cmd": "topics.list"}
+< {"ev": "topics", "chat": "5000", "topics": [1, 2, 3, 4, 5, 6]}
+< {"@": "r1", "ok": true, "result": {"count": 6}}
+< {"ev": "topics", "chat": "5000", "topics": [1, 2, 3, 4]}
+# edelay 0
+# ticon 5000 1 0
+# ticon 5000 2 0
+# ticon 5000 3 0
+# ticon 5000 4 0
+# ticon 5000 5 0
+# ticon 5000 6 0
+> {"chat": "5000", "@": "r2", "cmd": "topics.list"}
+< {"ev": "topics", "chat": "5000", "topics": [1, 2, 3, 4, 5, 6]}
+< {"@": "r2", "ok": true, "result": {"count": 6}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 20 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getCustomEmojiStickers { custom_emoji_ids = vector[2] { 7770001 7770002 } }
+getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getCustomEmojiStickers { custom_emoji_ids = vector[2] { 7770003 7770099 } }
+downloadFile { file_id = 9201 priority = 16 offset = 0 limit = 0 synchronous = true }
+downloadFile { file_id = 9202 priority = 16 offset = 0 limit = 0 synchronous = true }
+getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 5 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5000' | 1 | 'Forum5000' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 4 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 6 rows
+'5000' | 1 | 'General' | 7322096 | 1 | 0 | 0 | 0 | '7000000000000000001' | 2 | 0 | 1010 | '1020' | 2020 | 'Bob: t1 m1020' | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5000' | 2 | 'Design' | 13338331 | 0 | 1 | 0 | 0 | '8000000000000000002' | 3 | 1 | 2040 | '2070' | 3070 | 'Bob: t2 m2070' | 0 | 1099511627776 | 2 | NULL | NULL | NULL | 0
+'5000' | 3 | 'Bugs' | 16766590 | 0 | 0 | 1 | 0 | '300000000003' | 0 | 0 | 3030 | '3030' | 4030 | 'You: t3 m3030' | 1 | <time> | 1 | NULL | NULL | NULL | 0
+'5000' | 4 | 'Off-topic' | 16478047 | 0 | 0 | 0 | 1 | '200000000004' | 1 | 0 | 0 | '4010' | 5010 | 'Bob: t4 m4010' | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5000' | 5 | 'Release' | 0 | 0 | 0 | 0 | 0 | '100000000005' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5000' | 6 | 'Ideas' | 9367192 | 0 | 0 | 0 | 0 | '50000000006' | 5 | 2 | 0 | '6010' | 7010 | 'Bob: t6 m6010' | 0 | 0 | 0 | NULL | NULL | NULL | 0

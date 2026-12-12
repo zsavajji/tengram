@@ -14,9 +14,11 @@ void td_failed(std::uint64_t conn, const std::string &id, const td_api::error &e
   reply_td_error(conn, id, e);
 }
 
-// One sticker, as the grid takes it. `pic` is the sticker's thumbnail (128 px) if a still image or a TGS, else its own file
-// if a WebP or a TGS, else none (a WebM without a still thumbnail). TDLib's file ids last while this process runs.
-auto sticker_object(const td_api::sticker &s) {
+}  // namespace
+
+// The sticker's thumbnail (128 px) if a still image or a TGS, else its own file if a WebP or a TGS, else none (a WebM
+// without a still thumbnail).
+const td_api::file *sticker_pic(const td_api::sticker &s) {
   const std::int32_t format = s.format_ ? s.format_->get_id() : 0;
   const td_api::file *pic = nullptr;
   if (s.thumbnail_ && s.thumbnail_->file_ && s.thumbnail_->format_) {
@@ -31,6 +33,15 @@ auto sticker_object(const td_api::sticker &s) {
   if (!pic && (format == td_api::stickerFormatWebp::ID || format == td_api::stickerFormatTgs::ID)) {
     pic = s.sticker_.get();
   }
+  return pic;
+}
+
+namespace {
+
+// One sticker, as the grid takes it. `pic` is sticker_pic's. TDLib's file ids last while this process runs.
+auto sticker_object(const td_api::sticker &s) {
+  const std::int32_t format = s.format_ ? s.format_->get_id() : 0;
+  const td_api::file *pic = sticker_pic(s);
   return td::json_object([&s, pic, format](auto &o) {
     o("file", std::to_string(s.sticker_->id_));
     o("emoji", s.emoji_);

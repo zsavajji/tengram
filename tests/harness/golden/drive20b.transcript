@@ -57,11 +57,13 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 0 rows
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 0 rows
 ## engine_state (key, value) 0 rows
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 0 rows
-## people (user, color, photo) 0 rows
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+## people (user, color, photo, contact) 0 rows
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows
 === engine 1: tengramd_host ready
 -- client
 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
@@ -104,6 +106,7 @@ hub: log backend
 < {"ev": "msgs", "chat": "6005", "ids": ["805"]}
 < {"ev": "msgs", "chat": "6009", "ids": ["809"]}
 < {"ev": "msgs", "chat": "123456789012345", "ids": ["1145"]}
+< {"ev": "folders"}
 > {"@": "r1", "cmd": "contact.block"}
 < {"@": "r1", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
 > {"chat": "6001", "@": "r2", "cmd": "contact.block"}
@@ -772,47 +775,49 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 38 rows
-'-1000000006200' | 1 | 'Supergroup' | NULL | 6000 | 'Dora: last of Supergroup' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006201' | 1 | 'Admins only' | NULL | 6000 | 'Dora: last of Admins only' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006202' | 1 | 'Info error' | NULL | 6000 | 'Dora: last of Info error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006203' | 1 | 'Members error' | NULL | 6000 | 'Dora: last of Members error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006204' | 1 | 'Nobody clears' | NULL | 6000 | 'Dora: last of Nobody clears' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006205' | 1 | 'Delete me super' | NULL | 6000 | 'Dora: last of Delete me super' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006207' | 1 | 'Slow history' | NULL | 6000 | 'Dora: last of Slow history' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006300' | 3 | 'News/Wire: live' | '/files/cp6310.jpg' | 6000 | 'last of News/Wire: live' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006301' | 3 | 'Quiet' | NULL | 6000 | 'last of Quiet' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006302' | 3 | 'Orphan' | NULL | 6000 | 'last of Orphan' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006303' | 3 | 'Info broken' | NULL | 6000 | 'last of Info broken' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006304' | 3 | 'Leave me' | NULL | 6000 | 'last of Leave me' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006500' | 1 | 'Family public' | '/files/cp6320.jpg' | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006501' | 3 | 'Public channel' | NULL | 0 | NULL | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-1000000006600' | 1 | 'Joined by link' | NULL | 6000 | 'Dora: last of Joined by link' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-2000000006400' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | '' | NULL | 0
-'-2000000006401' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | '' | NULL | 0
-'-2000000006402' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0
-'-2000000006403' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0
-'-2000000006404' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0
-'-2000000006405' | 0 | 'Botty' | NULL | 6000 | 'last of Botty' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0
-'-6100' | 1 | 'Family' | '/files/cp6300.jpg' | 6000 | 'Dora: last of Family' | 0 | 0 | 0 | 0 | 4999 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-6101' | 1 | 'Broken basic' | NULL | 6000 | 'Dora: last of Broken basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-6103' | 1 | 'Delete me basic' | NULL | 6000 | 'Dora: last of Delete me basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-6104' | 1 | '' | NULL | 6000 | 'Dora: last of ' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-6900' | 1 | 'Trip' | NULL | 6000 | 'Dora: last of Trip' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-6901' | 1 | 'éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | NULL | 6000 | 'Dora: last of éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'-6902' | 1 | '😀 emoji' | NULL | 6000 | 'Dora: last of 😀 emoji' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'123456789012345' | 0 | 'Saved Messages' | NULL | 6000 | 'last of Saved Messages' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'6001' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 5000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'6002' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'6003' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'6005' | 0 | 'Zed' | NULL | 6000 | 'last of Zed' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'6009' | 0 | 'Gail' | NULL | 6000 | 'last of Gail' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 38 rows
+'-1000000006200' | 1 | 'Supergroup' | NULL | 6000 | 'Dora: last of Supergroup' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006201' | 1 | 'Admins only' | NULL | 6000 | 'Dora: last of Admins only' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006202' | 1 | 'Info error' | NULL | 6000 | 'Dora: last of Info error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006203' | 1 | 'Members error' | NULL | 6000 | 'Dora: last of Members error' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006204' | 1 | 'Nobody clears' | NULL | 6000 | 'Dora: last of Nobody clears' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006205' | 1 | 'Delete me super' | NULL | 6000 | 'Dora: last of Delete me super' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006207' | 1 | 'Slow history' | NULL | 6000 | 'Dora: last of Slow history' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006300' | 3 | 'News/Wire: live' | '/files/cp6310.jpg' | 6000 | 'last of News/Wire: live' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006301' | 3 | 'Quiet' | NULL | 6000 | 'last of Quiet' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006302' | 3 | 'Orphan' | NULL | 6000 | 'last of Orphan' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006303' | 3 | 'Info broken' | NULL | 6000 | 'last of Info broken' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006304' | 3 | 'Leave me' | NULL | 6000 | 'last of Leave me' | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006500' | 1 | 'Family public' | '/files/cp6320.jpg' | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006501' | 3 | 'Public channel' | NULL | 0 | NULL | 0 | 0 | 0 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-1000000006600' | 1 | 'Joined by link' | NULL | 6000 | 'Dora: last of Joined by link' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-2000000006400' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | '' | NULL | 0 | '6001'
+'-2000000006401' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | '' | NULL | 0 | '6002'
+'-2000000006402' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0 | '6003'
+'-2000000006403' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0 | '6001'
+'-2000000006404' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0 | '6001'
+'-2000000006405' | 0 | 'Botty' | NULL | 6000 | 'last of Botty' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0 | '6004'
+'-6100' | 1 | 'Family' | '/files/cp6300.jpg' | 6000 | 'Dora: last of Family' | 0 | 0 | 0 | 0 | 4999 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-6101' | 1 | 'Broken basic' | NULL | 6000 | 'Dora: last of Broken basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-6103' | 1 | 'Delete me basic' | NULL | 6000 | 'Dora: last of Delete me basic' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-6104' | 1 | '' | NULL | 6000 | 'Dora: last of ' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-6900' | 1 | 'Trip' | NULL | 6000 | 'Dora: last of Trip' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-6901' | 1 | 'éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | NULL | 6000 | 'Dora: last of éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'-6902' | 1 | '😀 emoji' | NULL | 6000 | 'Dora: last of 😀 emoji' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'123456789012345' | 0 | 'Saved Messages' | NULL | 6000 | 'last of Saved Messages' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '123456789012345'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'6001' | 0 | 'Dora Dunn' | NULL | 6000 | 'last of Dora Dunn' | 0 | 0 | 0 | 0 | 5000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '6001'
+'6002' | 0 | 'bob Bell' | NULL | 6000 | 'last of bob Bell' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '6002'
+'6003' | 0 | 'Cleo Cruz' | NULL | 6000 | 'last of Cleo Cruz' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '6003'
+'6005' | 0 | 'Zed' | NULL | 6000 | 'last of Zed' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '6005'
+'6009' | 0 | 'Gail' | NULL | 6000 | 'last of Gail' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '6009'
 ## engine_state (key, value) 1 rows
 'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 40 rows
 '-1000000006200' | '621' | 6000 | 0 | 0 | '6001' | 'Dora Dunn' | 0 | 'last of Supergroup' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '-1000000006200' | '7000' | 8000 | 1 | 0 | '99' | NULL | 11 | 'Lunch?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"options":["Pizza","Pasta"],"max":1,"votes":[0,0],"mine":[],"voted":0,"fixed":true}' | 0 | <sig> | 0 | NULL | NULL
@@ -854,24 +859,24 @@ hub: log backend
 '6004' | '7000' | 8000 | 1 | 0 | NULL | NULL | 11 | 'Lunch?' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"options":["Pizza","Pasta"],"max":1,"votes":[0,0],"mine":[],"voted":0,"fixed":true}' | 0 | <sig> | 0 | NULL | NULL
 '6005' | '805' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Zed' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '6009' | '809' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Gail' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
-## people (user, color, photo) 19 rows
-'11' | 0 | NULL
-'12' | 0 | NULL
-'123456789012345' | 0 | NULL
-'13' | 0 | NULL
-'6001' | 3 | NULL
-'6002' | 4 | NULL
-'6003' | 5 | NULL
-'6004' | 1 | NULL
-'6005' | 5 | NULL
-'6006' | 5 | NULL
-'6007' | 0 | NULL
-'6008' | 2 | NULL
-'6009' | 4 | NULL
-'6010' | 6 | NULL
-'6011' | 0 | NULL
-'6012' | 0 | NULL
-'6666' | 0 | NULL
-'6667' | 0 | NULL
-'6668' | 0 | NULL
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+## people (user, color, photo, contact) 19 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'123456789012345' | 0 | NULL | 1
+'13' | 0 | NULL | 0
+'6001' | 3 | NULL | 1
+'6002' | 4 | NULL | 1
+'6003' | 5 | NULL | 1
+'6004' | 1 | NULL | 0
+'6005' | 5 | NULL | 1
+'6006' | 5 | NULL | 1
+'6007' | 0 | NULL | 1
+'6008' | 2 | NULL | 0
+'6009' | 4 | NULL | 1
+'6010' | 6 | NULL | 1
+'6011' | 0 | NULL | 1
+'6012' | 0 | NULL | 1
+'6666' | 0 | NULL | 0
+'6667' | 0 | NULL | 0
+'6668' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows

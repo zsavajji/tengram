@@ -91,6 +91,14 @@ const std::string &user_name(std::int64_t user_id, bool full);  // first name, o
 // object that names the user, so both are right when a message or chat that names it comes.
 const std::string &user_username(std::int64_t user_id);
 bool user_is_bot(std::int64_t user_id);
+// Our own id has come: our own people row gets contact 1.
+void chats_me_known(std::int64_t me);
+// The kind a folder sorts the chat by (TDLib's DialogFilter::need_dialog): 0 contacts (a contact's, or our own, private or
+// secret chat), 1 non-contacts, 2 bots, 3 groups, 4 channels; -1 for a chat the engine has not been told of.
+int chat_folder_kind(std::int64_t chat_id);
+// {jid, name, kind} of a chat as the replies list chats: name is the title ("Saved Messages" for ours, "" unknown), kind
+// chats.kind (0 unknown). pin 0 or 1 adds `pin` as a bool; -1 leaves it out.
+std::string chat_ref_json(std::int64_t chat_id, int pin = -1);
 const std::string &chat_title(std::int64_t chat_id);            // "" when the chat is not mirrored
 // The small profile photo's path; "" when none or not downloaded yet.
 const std::string &user_photo(std::int64_t user_id);
@@ -211,6 +219,43 @@ void topics_fetch(std::int64_t chat, std::int32_t topic,
 // chats_read for a topic, then a refetch of its row. False when not a mirrored forum.
 bool topics_read(std::int64_t chat, std::int32_t topic, std::function<void(const td_api::error *)> done,
                  std::int64_t upto = 0);
+
+// topics_icons.cpp. topic_icon: the picture of a custom emoji when it is known (path "" for an emoji with none); else
+// false. topic_icon_want collects an id not asked for yet; topic_icons_ask asks for the collected ones in one call.
+bool topic_icon(const std::string &emoji, std::string &path, int &paint);
+void topic_icon_want(const std::string &emoji);
+void topic_icons_ask();
+void topic_icons_reset();
+// topics.cpp: the emoji's picture is here: the rows written with that icon get it.
+void topics_icon_here(const std::string &emoji, const std::string &path, int paint);
+// The sticker's picture (stickers.cpp): its thumbnail if a still image or a TGS, else its own file if a WebP or a TGS.
+const td_api::file *sticker_pic(const td_api::sticker &s);
+
+// The chat folders (folders.cpp: the mirror; folders_requests.cpp, folders_shared.cpp: folder.*).
+void folders_update(td_api::Object &update);  // updateChatFolders; anything else is ignored
+void folders_write();                         // flush(): the rows that differ from the tables, inside its transaction
+void folders_events();                        // flush(): the `folders` event, after the commit
+void folders_touch();  // what the folders' rule reads changed outside their tables: the event goes with the next flush
+void folders_reset();                         // a new client after a logout, db.wipe() done: forget everything
+void folders_close();                         // before db.close(): finalizes the prepared statements
+int folders_main_position();                  // the place of All chats among the folders, as TDLib last said
+void folders_conn_closed(std::uint64_t conn);  // a connection went away: its recommended folders with it
+// chatListFolder for a folder's id (1 or more), chatListMain for 0.
+td_api::object_ptr<td_api::ChatList> chat_list_of(std::int64_t folder);
+// folder.* (folders_requests.cpp, folders_shared.cpp).
+bool folders_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+bool folders_shared_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// A "folder" field: a whole number from 1 (a folder's id); `optional` leaves `folder` as it is when missing. False after
+// the bad_request reply.
+bool folder_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t &folder,
+                  bool optional = false);
+// An array of chat keys (strings) in the field `name`; missing is [] unless `required`. False after the bad_request reply.
+bool chat_keys_field(std::uint64_t conn, const std::string &id, td::JsonObject &req, const char *name, bool required,
+                     std::vector<std::int64_t> &out);
+// Answers the td error of a call on a folder: `not_found` when TDLib has no such folder, else `td`.
+void folder_failed(std::uint64_t conn, const std::string &id, const td_api::error &e);
+// {chats: [{jid, name, kind}, …]} for a Chats answer.
+std::string chat_refs_json(const std::vector<std::int64_t> &chats);
 
 bool profile_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 

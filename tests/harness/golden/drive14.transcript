@@ -180,316 +180,384 @@
 < {"@": "r81", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
 > {"chat": "1", "@": "r82", "cmd": "draft.set"}
 < {"@": "r82", "ok": false, "error": {"code": "bad_request", "message": "need the field text, a string ('' removes the draft)"}}
-> {"@": "r83", "cmd": "group.create"}
-< {"@": "r83", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
-> {"chat": "1", "@": "r84", "cmd": "group.create"}
-< {"@": "r84", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
-> {"@": "r85", "cmd": "group.info"}
+> {"@": "r83", "cmd": "folder.chat"}
+< {"@": "r83", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r84", "cmd": "folder.chat"}
+< {"@": "r84", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r85", "cmd": "folder.chat.options"}
 < {"@": "r85", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r86", "cmd": "group.info"}
-< {"@": "r86", "ok": false, "error": {"code": "bad_chat", "message": "not a group"}}
-> {"@": "r87", "cmd": "group.join"}
-< {"@": "r87", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r88", "cmd": "group.join"}
-< {"@": "r88", "ok": true, "result": {"jid": "1"}}
-> {"@": "r89", "cmd": "group.participants"}
-< {"@": "r89", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r90", "cmd": "group.participants"}
-< {"@": "r90", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
-> {"@": "r91", "cmd": "invite.accept"}
-< {"@": "r91", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
-> {"chat": "1", "@": "r92", "cmd": "invite.accept"}
-< {"@": "r92", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
-> {"@": "r93", "cmd": "invite.info"}
-< {"@": "r93", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
-> {"chat": "1", "@": "r94", "cmd": "invite.info"}
-< {"@": "r94", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
-> {"@": "r95", "cmd": "link.code"}
-< {"@": "r95", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
-> {"chat": "1", "@": "r96", "cmd": "link.code"}
-< {"@": "r96", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
-> {"@": "r97", "cmd": "link.email"}
-< {"@": "r97", "ok": false, "error": {"code": "bad_request", "message": "need a string field email"}}
-> {"chat": "1", "@": "r98", "cmd": "link.email"}
-< {"@": "r98", "ok": false, "error": {"code": "bad_request", "message": "need a string field email"}}
-> {"@": "r99", "cmd": "link.emailCode"}
-< {"@": "r99", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
-> {"chat": "1", "@": "r100", "cmd": "link.emailCode"}
-< {"@": "r100", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
-> {"@": "r101", "cmd": "link.open"}
-< {"@": "r101", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
-> {"chat": "1", "@": "r102", "cmd": "link.open"}
-< {"@": "r102", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
-> {"@": "r103", "cmd": "link.password"}
-< {"@": "r103", "ok": false, "error": {"code": "bad_request", "message": "need a string field password"}}
-> {"chat": "1", "@": "r104", "cmd": "link.password"}
-< {"@": "r104", "ok": false, "error": {"code": "bad_request", "message": "need a string field password"}}
-> {"@": "r105", "cmd": "link.phone"}
-< {"@": "r105", "ok": false, "error": {"code": "bad_request", "message": "need a string field phone"}}
-> {"chat": "1", "@": "r106", "cmd": "link.phone"}
-< {"@": "r106", "ok": false, "error": {"code": "bad_request", "message": "need a string field phone"}}
-> {"@": "r107", "cmd": "link.qr"}
-< {"@": "r107", "ok": false, "error": {"code": "linked", "message": "already linked"}}
-> {"chat": "1", "@": "r108", "cmd": "link.qr"}
-< {"@": "r108", "ok": false, "error": {"code": "linked", "message": "already linked"}}
-> {"@": "r109", "cmd": "link.register"}
-< {"@": "r109", "ok": false, "error": {"code": "bad_request", "message": "need a string field first"}}
-> {"chat": "1", "@": "r110", "cmd": "link.register"}
-< {"@": "r110", "ok": false, "error": {"code": "bad_request", "message": "need a string field first"}}
-> {"@": "r111", "cmd": "link.resend"}
-< {"@": "r111", "ok": false, "error": {"code": "bad_state", "message": "the link is ready"}}
-> {"chat": "1", "@": "r112", "cmd": "link.resend"}
-< {"@": "r112", "ok": false, "error": {"code": "bad_state", "message": "the link is ready"}}
-> {"@": "r113", "cmd": "location.active"}
-< {"@": "r113", "ok": true, "result": {"items": []}}
-> {"chat": "1", "@": "r114", "cmd": "location.active"}
-< {"@": "r114", "ok": true, "result": {"items": []}}
-> {"@": "r115", "cmd": "location.alert"}
-< {"@": "r115", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r116", "cmd": "location.alert"}
-< {"@": "r116", "ok": false, "error": {"code": "bad_request", "message": "radius is a whole number from 0 to 100000"}}
-> {"@": "r117", "cmd": "location.extend"}
-< {"@": "r117", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r118", "cmd": "location.extend"}
-< {"@": "r118", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r119", "cmd": "location.last"}
-< {"@": "r119", "ok": false, "error": {"code": "not_found", "message": "no position yet"}}
-> {"chat": "1", "@": "r120", "cmd": "location.last"}
-< {"@": "r120", "ok": false, "error": {"code": "not_found", "message": "no position yet"}}
-> {"@": "r121", "cmd": "location.live"}
+> {"chat": "1", "@": "r86", "cmd": "folder.chat.options"}
+< {"@": "r86", "ok": true, "result": {"add": []}}
+> {"@": "r87", "cmd": "folder.delete"}
+< {"@": "r87", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r88", "cmd": "folder.delete"}
+< {"@": "r88", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r89", "cmd": "folder.get"}
+< {"@": "r89", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r90", "cmd": "folder.get"}
+< {"@": "r90", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r91", "cmd": "folder.join"}
+< {"@": "r91", "ok": false, "error": {"code": "bad_request", "message": "need the field link, the addlist link link.open gave"}}
+> {"chat": "1", "@": "r92", "cmd": "folder.join"}
+< {"@": "r92", "ok": false, "error": {"code": "bad_request", "message": "need the field link, the addlist link link.open gave"}}
+> {"@": "r93", "cmd": "folder.leave.options"}
+< {"@": "r93", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r94", "cmd": "folder.leave.options"}
+< {"@": "r94", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r95", "cmd": "folder.link.delete"}
+< {"@": "r95", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r96", "cmd": "folder.link.delete"}
+< {"@": "r96", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r97", "cmd": "folder.link.options"}
+< {"@": "r97", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r98", "cmd": "folder.link.options"}
+< {"@": "r98", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r99", "cmd": "folder.link.save"}
+< {"@": "r99", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r100", "cmd": "folder.link.save"}
+< {"@": "r100", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r101", "cmd": "folder.links"}
+< {"@": "r101", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r102", "cmd": "folder.links"}
+< {"@": "r102", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r103", "cmd": "folder.news"}
+< {"@": "r103", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r104", "cmd": "folder.news"}
+< {"@": "r104", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r105", "cmd": "folder.news.done"}
+< {"@": "r105", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"chat": "1", "@": "r106", "cmd": "folder.news.done"}
+< {"@": "r106", "ok": false, "error": {"code": "bad_request", "message": "folder is a whole number from 1 to 2147483647"}}
+> {"@": "r107", "cmd": "folder.order"}
+< {"@": "r107", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of folder ids"}}
+> {"chat": "1", "@": "r108", "cmd": "folder.order"}
+< {"@": "r108", "ok": false, "error": {"code": "bad_request", "message": "need the field ids, an array of folder ids"}}
+> {"@": "r109", "cmd": "folder.recommended"}
+< {"@": "r109", "ok": true, "result": {"folders": [{"n": 0, "name": "Bots", "desc": "All Bots"}, {"n": 1, "name": "Unread", "desc": "All Unread"}]}}
+> {"chat": "1", "@": "r110", "cmd": "folder.recommended"}
+< {"@": "r110", "ok": true, "result": {"folders": [{"n": 0, "name": "Bots", "desc": "All Bots"}, {"n": 1, "name": "Unread", "desc": "All Unread"}]}}
+> {"@": "r111", "cmd": "folder.recommended.add"}
+< {"@": "r111", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
+> {"chat": "1", "@": "r112", "cmd": "folder.recommended.add"}
+< {"@": "r112", "ok": false, "error": {"code": "bad_request", "message": "n is a whole number from 0 to 1000"}}
+> {"@": "r113", "cmd": "folder.save"}
+< {"@": "r113", "ok": false, "error": {"code": "bad_request", "message": "need the field name, a string that is not empty"}}
+> {"chat": "1", "@": "r114", "cmd": "folder.save"}
+< {"@": "r114", "ok": false, "error": {"code": "bad_request", "message": "need the field name, a string that is not empty"}}
+> {"@": "r115", "cmd": "folder.tags"}
+< {"@": "r115", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"chat": "1", "@": "r116", "cmd": "folder.tags"}
+< {"@": "r116", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"@": "r117", "cmd": "group.create"}
+< {"@": "r117", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"chat": "1", "@": "r118", "cmd": "group.create"}
+< {"@": "r118", "ok": false, "error": {"code": "bad_request", "message": "need the fields name, a string, and participants, an array of user ids"}}
+> {"@": "r119", "cmd": "group.info"}
+< {"@": "r119", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r120", "cmd": "group.info"}
+< {"@": "r120", "ok": false, "error": {"code": "bad_chat", "message": "not a group"}}
+> {"@": "r121", "cmd": "group.join"}
 < {"@": "r121", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r122", "cmd": "location.live"}
-< {"@": "r122", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
-> {"@": "r123", "cmd": "location.search"}
-< {"@": "r123", "ok": false, "error": {"code": "bad_request", "message": "query is a text of 1 to 200 bytes"}}
-> {"chat": "1", "@": "r124", "cmd": "location.search"}
-< {"@": "r124", "ok": false, "error": {"code": "bad_request", "message": "query is a text of 1 to 200 bytes"}}
-> {"@": "r125", "cmd": "location.send"}
-< {"@": "r125", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r126", "cmd": "location.send"}
-< {"@": "r126", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
-> {"@": "r127", "cmd": "location.stop"}
-< {"@": "r127", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r128", "cmd": "location.stop"}
-< {"@": "r128", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r129", "cmd": "map.get"}
-< {"@": "r129", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
-> {"chat": "1", "@": "r130", "cmd": "map.get"}
-< {"@": "r130", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
-> {"@": "r131", "cmd": "media.album"}
-< {"@": "r131", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r132", "cmd": "media.album"}
-< {"@": "r132", "ok": false, "error": {"code": "bad_request", "message": "need the field items, an array of 2 to 10 objects with a path"}}
-> {"@": "r133", "cmd": "media.cancel"}
-< {"@": "r133", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r134", "cmd": "media.cancel"}
-< {"@": "r134", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r135", "cmd": "media.get"}
-< {"@": "r135", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r136", "cmd": "media.get"}
-< {"@": "r136", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r137", "cmd": "media.send"}
-< {"@": "r137", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r138", "cmd": "media.send"}
-< {"@": "r138", "ok": false, "error": {"code": "bad_request", "message": "need the field path, the absolute path of a file of at most 2000 MB"}}
-> {"@": "r139", "cmd": "msg.delete"}
-< {"@": "r139", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r140", "cmd": "msg.delete"}
-< {"@": "r140", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
-> {"@": "r141", "cmd": "msg.edit"}
-< {"@": "r141", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r142", "cmd": "msg.edit"}
-< {"@": "r142", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r143", "cmd": "msg.forward"}
-< {"@": "r143", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r144", "cmd": "msg.forward"}
-< {"@": "r144", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r145", "cmd": "msg.react"}
-< {"@": "r145", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r146", "cmd": "msg.react"}
-< {"@": "r146", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r147", "cmd": "msg.reactions"}
-< {"@": "r147", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r148", "cmd": "msg.reactions"}
-< {"@": "r148", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r149", "cmd": "msg.send"}
+> {"chat": "1", "@": "r122", "cmd": "group.join"}
+< {"@": "r122", "ok": true, "result": {"jid": "1"}}
+> {"@": "r123", "cmd": "group.participants"}
+< {"@": "r123", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r124", "cmd": "group.participants"}
+< {"@": "r124", "ok": false, "error": {"code": "bad_request", "message": "need the field jid, a string with a user id"}}
+> {"@": "r125", "cmd": "invite.accept"}
+< {"@": "r125", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
+> {"chat": "1", "@": "r126", "cmd": "invite.accept"}
+< {"@": "r126", "ok": false, "error": {"code": "bad_request", "message": "need the field code, the link invite.info gave"}}
+> {"@": "r127", "cmd": "invite.info"}
+< {"@": "r127", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
+> {"chat": "1", "@": "r128", "cmd": "invite.info"}
+< {"@": "r128", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a t.me invite link"}}
+> {"@": "r129", "cmd": "link.code"}
+< {"@": "r129", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
+> {"chat": "1", "@": "r130", "cmd": "link.code"}
+< {"@": "r130", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
+> {"@": "r131", "cmd": "link.email"}
+< {"@": "r131", "ok": false, "error": {"code": "bad_request", "message": "need a string field email"}}
+> {"chat": "1", "@": "r132", "cmd": "link.email"}
+< {"@": "r132", "ok": false, "error": {"code": "bad_request", "message": "need a string field email"}}
+> {"@": "r133", "cmd": "link.emailCode"}
+< {"@": "r133", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
+> {"chat": "1", "@": "r134", "cmd": "link.emailCode"}
+< {"@": "r134", "ok": false, "error": {"code": "bad_request", "message": "need a string field code"}}
+> {"@": "r135", "cmd": "link.open"}
+< {"@": "r135", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
+> {"chat": "1", "@": "r136", "cmd": "link.open"}
+< {"@": "r136", "ok": false, "error": {"code": "bad_request", "message": "need the field url, a Telegram link"}}
+> {"@": "r137", "cmd": "link.password"}
+< {"@": "r137", "ok": false, "error": {"code": "bad_request", "message": "need a string field password"}}
+> {"chat": "1", "@": "r138", "cmd": "link.password"}
+< {"@": "r138", "ok": false, "error": {"code": "bad_request", "message": "need a string field password"}}
+> {"@": "r139", "cmd": "link.phone"}
+< {"@": "r139", "ok": false, "error": {"code": "bad_request", "message": "need a string field phone"}}
+> {"chat": "1", "@": "r140", "cmd": "link.phone"}
+< {"@": "r140", "ok": false, "error": {"code": "bad_request", "message": "need a string field phone"}}
+> {"@": "r141", "cmd": "link.qr"}
+< {"@": "r141", "ok": false, "error": {"code": "linked", "message": "already linked"}}
+> {"chat": "1", "@": "r142", "cmd": "link.qr"}
+< {"@": "r142", "ok": false, "error": {"code": "linked", "message": "already linked"}}
+> {"@": "r143", "cmd": "link.register"}
+< {"@": "r143", "ok": false, "error": {"code": "bad_request", "message": "need a string field first"}}
+> {"chat": "1", "@": "r144", "cmd": "link.register"}
+< {"@": "r144", "ok": false, "error": {"code": "bad_request", "message": "need a string field first"}}
+> {"@": "r145", "cmd": "link.resend"}
+< {"@": "r145", "ok": false, "error": {"code": "bad_state", "message": "the link is ready"}}
+> {"chat": "1", "@": "r146", "cmd": "link.resend"}
+< {"@": "r146", "ok": false, "error": {"code": "bad_state", "message": "the link is ready"}}
+> {"@": "r147", "cmd": "location.active"}
+< {"@": "r147", "ok": true, "result": {"items": []}}
+> {"chat": "1", "@": "r148", "cmd": "location.active"}
+< {"@": "r148", "ok": true, "result": {"items": []}}
+> {"@": "r149", "cmd": "location.alert"}
 < {"@": "r149", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r150", "cmd": "msg.send"}
-< {"@": "r150", "ok": false, "error": {"code": "bad_request", "message": "need the field text, a string that is not empty"}}
-> {"@": "r151", "cmd": "msg.thread"}
+> {"chat": "1", "@": "r150", "cmd": "location.alert"}
+< {"@": "r150", "ok": false, "error": {"code": "bad_request", "message": "radius is a whole number from 0 to 100000"}}
+> {"@": "r151", "cmd": "location.extend"}
 < {"@": "r151", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r152", "cmd": "msg.thread"}
+> {"chat": "1", "@": "r152", "cmd": "location.extend"}
 < {"@": "r152", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r153", "cmd": "msg.translate"}
-< {"@": "r153", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r154", "cmd": "msg.translate"}
-< {"@": "r154", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
-> {"@": "r155", "cmd": "network.get"}
-< {"@": "r155", "ok": true, "result": {"since": 1700000000, "mobile": {"sent": 35, "received": 46}, "wifi": {"sent": 1300, "received": 2400}, "other": {"sent": 82, "received": 92}}}
-> {"chat": "1", "@": "r156", "cmd": "network.get"}
-< {"@": "r156", "ok": true, "result": {"since": 1700000000, "mobile": {"sent": 35, "received": 46}, "wifi": {"sent": 1300, "received": 2400}, "other": {"sent": 82, "received": 92}}}
-> {"@": "r157", "cmd": "network.reset"}
-< {"@": "r157", "ok": true}
-> {"chat": "1", "@": "r158", "cmd": "network.reset"}
-< {"@": "r158", "ok": true}
-> {"@": "r159", "cmd": "password.code"}
-< {"@": "r159", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
-> {"chat": "1", "@": "r160", "cmd": "password.code"}
-< {"@": "r160", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
-> {"@": "r161", "cmd": "password.email"}
-< {"@": "r161", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
-> {"chat": "1", "@": "r162", "cmd": "password.email"}
-< {"@": "r162", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
-> {"@": "r163", "cmd": "password.off"}
-< {"@": "r163", "ok": false, "error": {"code": "bad_request", "message": "need the field old, the password, a string"}}
-> {"chat": "1", "@": "r164", "cmd": "password.off"}
-< {"@": "r164", "ok": false, "error": {"code": "bad_request", "message": "need the field old, the password, a string"}}
-> {"@": "r165", "cmd": "password.resend"}
-< {"@": "r165", "ok": true, "result": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}}
-> {"chat": "1", "@": "r166", "cmd": "password.resend"}
-< {"@": "r166", "ok": true, "result": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}}
-> {"@": "r167", "cmd": "password.set"}
-< {"@": "r167", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
-> {"chat": "1", "@": "r168", "cmd": "password.set"}
-< {"@": "r168", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
-> {"@": "r169", "cmd": "payments.clear"}
-< {"@": "r169", "ok": true}
-> {"chat": "1", "@": "r170", "cmd": "payments.clear"}
-< {"@": "r170", "ok": true}
-> {"@": "r171", "cmd": "poll.create"}
+> {"@": "r153", "cmd": "location.last"}
+< {"@": "r153", "ok": false, "error": {"code": "not_found", "message": "no position yet"}}
+> {"chat": "1", "@": "r154", "cmd": "location.last"}
+< {"@": "r154", "ok": false, "error": {"code": "not_found", "message": "no position yet"}}
+> {"@": "r155", "cmd": "location.live"}
+< {"@": "r155", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r156", "cmd": "location.live"}
+< {"@": "r156", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
+> {"@": "r157", "cmd": "location.search"}
+< {"@": "r157", "ok": false, "error": {"code": "bad_request", "message": "query is a text of 1 to 200 bytes"}}
+> {"chat": "1", "@": "r158", "cmd": "location.search"}
+< {"@": "r158", "ok": false, "error": {"code": "bad_request", "message": "query is a text of 1 to 200 bytes"}}
+> {"@": "r159", "cmd": "location.send"}
+< {"@": "r159", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r160", "cmd": "location.send"}
+< {"@": "r160", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
+> {"@": "r161", "cmd": "location.stop"}
+< {"@": "r161", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r162", "cmd": "location.stop"}
+< {"@": "r162", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r163", "cmd": "map.get"}
+< {"@": "r163", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
+> {"chat": "1", "@": "r164", "cmd": "map.get"}
+< {"@": "r164", "ok": false, "error": {"code": "bad_request", "message": "lat is a number from -90 to 90"}}
+> {"@": "r165", "cmd": "media.album"}
+< {"@": "r165", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r166", "cmd": "media.album"}
+< {"@": "r166", "ok": false, "error": {"code": "bad_request", "message": "need the field items, an array of 2 to 10 objects with a path"}}
+> {"@": "r167", "cmd": "media.cancel"}
+< {"@": "r167", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r168", "cmd": "media.cancel"}
+< {"@": "r168", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r169", "cmd": "media.get"}
+< {"@": "r169", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r170", "cmd": "media.get"}
+< {"@": "r170", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r171", "cmd": "media.send"}
 < {"@": "r171", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r172", "cmd": "poll.create"}
-< {"@": "r172", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
-> {"@": "r173", "cmd": "poll.vote"}
+> {"chat": "1", "@": "r172", "cmd": "media.send"}
+< {"@": "r172", "ok": false, "error": {"code": "bad_request", "message": "need the field path, the absolute path of a file of at most 2000 MB"}}
+> {"@": "r173", "cmd": "msg.delete"}
 < {"@": "r173", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r174", "cmd": "poll.vote"}
-< {"@": "r174", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r175", "cmd": "prefs.set"}
-< {"@": "r175", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
-> {"chat": "1", "@": "r176", "cmd": "prefs.set"}
-< {"@": "r176", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
-> {"@": "r177", "cmd": "privacy.get"}
-< {"@": "r177", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 0}}
-> {"chat": "1", "@": "r178", "cmd": "privacy.get"}
-< {"@": "r178", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 0}}
-> {"@": "r179", "cmd": "privacy.set"}
-< {"@": "r179", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
-> {"chat": "1", "@": "r180", "cmd": "privacy.set"}
-< {"@": "r180", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
-> {"@": "r181", "cmd": "profile.get"}
-< {"@": "r181", "ok": true, "result": {"name": "Ann B", "about": "About me", "phone": "", "picture": ""}}
-> {"chat": "1", "@": "r182", "cmd": "profile.get"}
-< {"@": "r182", "ok": true, "result": {"name": "Ann B", "about": "About me", "phone": "", "picture": ""}}
-> {"@": "r183", "cmd": "profile.set"}
-< {"@": "r183", "ok": false, "error": {"code": "bad_request", "message": "at least one of name, about, picture"}}
-> {"chat": "1", "@": "r184", "cmd": "profile.set"}
-< {"@": "r184", "ok": false, "error": {"code": "bad_request", "message": "at least one of name, about, picture"}}
-> {"@": "r185", "cmd": "search.chats"}
-< {"@": "r185", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
-> {"chat": "1", "@": "r186", "cmd": "search.chats"}
-< {"@": "r186", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
-> {"@": "r187", "cmd": "search.messages"}
-< {"@": "r187", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
-> {"chat": "1", "@": "r188", "cmd": "search.messages"}
-< {"@": "r188", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
-> {"@": "r189", "cmd": "search.recentAdd"}
-< {"@": "r189", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r190", "cmd": "search.recentAdd"}
-< {"@": "r190", "ok": false, "error": {"code": "td", "message": "400 Chat not found"}}
-> {"@": "r191", "cmd": "search.recentClear"}
+> {"chat": "1", "@": "r174", "cmd": "msg.delete"}
+< {"@": "r174", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"@": "r175", "cmd": "msg.edit"}
+< {"@": "r175", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r176", "cmd": "msg.edit"}
+< {"@": "r176", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r177", "cmd": "msg.forward"}
+< {"@": "r177", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r178", "cmd": "msg.forward"}
+< {"@": "r178", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r179", "cmd": "msg.react"}
+< {"@": "r179", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r180", "cmd": "msg.react"}
+< {"@": "r180", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r181", "cmd": "msg.reactions"}
+< {"@": "r181", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r182", "cmd": "msg.reactions"}
+< {"@": "r182", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r183", "cmd": "msg.send"}
+< {"@": "r183", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r184", "cmd": "msg.send"}
+< {"@": "r184", "ok": false, "error": {"code": "bad_request", "message": "need the field text, a string that is not empty"}}
+> {"@": "r185", "cmd": "msg.thread"}
+< {"@": "r185", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r186", "cmd": "msg.thread"}
+< {"@": "r186", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r187", "cmd": "msg.translate"}
+< {"@": "r187", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r188", "cmd": "msg.translate"}
+< {"@": "r188", "ok": false, "error": {"code": "bad_request", "message": "msg.translate needs chat, 1 to 200 ids and to"}}
+> {"@": "r189", "cmd": "network.get"}
+< {"@": "r189", "ok": true, "result": {"since": 1700000000, "mobile": {"sent": 35, "received": 46}, "wifi": {"sent": 1300, "received": 2400}, "other": {"sent": 82, "received": 92}}}
+> {"chat": "1", "@": "r190", "cmd": "network.get"}
+< {"@": "r190", "ok": true, "result": {"since": 1700000000, "mobile": {"sent": 35, "received": 46}, "wifi": {"sent": 1300, "received": 2400}, "other": {"sent": 82, "received": 92}}}
+> {"@": "r191", "cmd": "network.reset"}
 < {"@": "r191", "ok": true}
-> {"chat": "1", "@": "r192", "cmd": "search.recentClear"}
+> {"chat": "1", "@": "r192", "cmd": "network.reset"}
 < {"@": "r192", "ok": true}
-> {"@": "r193", "cmd": "secret.start"}
-< {"@": "r193", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
-> {"chat": "1", "@": "r194", "cmd": "secret.start"}
+> {"@": "r193", "cmd": "password.code"}
+< {"@": "r193", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
+> {"chat": "1", "@": "r194", "cmd": "password.code"}
+< {"@": "r194", "ok": false, "error": {"code": "bad_request", "message": "need the field code, a string that is not empty"}}
+> {"@": "r195", "cmd": "password.email"}
+< {"@": "r195", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"chat": "1", "@": "r196", "cmd": "password.email"}
+< {"@": "r196", "ok": false, "error": {"code": "bad_request", "message": "need the fields password, a string, and email, a string that is not empty"}}
+> {"@": "r197", "cmd": "password.off"}
+< {"@": "r197", "ok": false, "error": {"code": "bad_request", "message": "need the field old, the password, a string"}}
+> {"chat": "1", "@": "r198", "cmd": "password.off"}
+< {"@": "r198", "ok": false, "error": {"code": "bad_request", "message": "need the field old, the password, a string"}}
+> {"@": "r199", "cmd": "password.resend"}
+< {"@": "r199", "ok": true, "result": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}}
+> {"chat": "1", "@": "r200", "cmd": "password.resend"}
+< {"@": "r200", "ok": true, "result": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}}
+> {"@": "r201", "cmd": "password.set"}
+< {"@": "r201", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"chat": "1", "@": "r202", "cmd": "password.set"}
+< {"@": "r202", "ok": false, "error": {"code": "bad_request", "message": "need the fields old, a string, and new, a string that is not empty; hint and email are strings"}}
+> {"@": "r203", "cmd": "payments.clear"}
+< {"@": "r203", "ok": true}
+> {"chat": "1", "@": "r204", "cmd": "payments.clear"}
+< {"@": "r204", "ok": true}
+> {"@": "r205", "cmd": "poll.create"}
+< {"@": "r205", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r206", "cmd": "poll.create"}
+< {"@": "r206", "ok": false, "error": {"code": "bad_request", "message": "need the fields question, a string that is not empty, options, an array of strings, and multiple, true or false"}}
+> {"@": "r207", "cmd": "poll.vote"}
+< {"@": "r207", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r208", "cmd": "poll.vote"}
+< {"@": "r208", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r209", "cmd": "prefs.set"}
+< {"@": "r209", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+> {"chat": "1", "@": "r210", "cmd": "prefs.set"}
+< {"@": "r210", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+> {"@": "r211", "cmd": "privacy.get"}
+< {"@": "r211", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 0}}
+> {"chat": "1", "@": "r212", "cmd": "privacy.get"}
+< {"@": "r212", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 0}}
+> {"@": "r213", "cmd": "privacy.set"}
+< {"@": "r213", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"chat": "1", "@": "r214", "cmd": "privacy.set"}
+< {"@": "r214", "ok": false, "error": {"code": "bad_request", "message": "need the fields key and value, strings"}}
+> {"@": "r215", "cmd": "profile.get"}
+< {"@": "r215", "ok": true, "result": {"name": "Ann B", "about": "About me", "phone": "", "picture": ""}}
+> {"chat": "1", "@": "r216", "cmd": "profile.get"}
+< {"@": "r216", "ok": true, "result": {"name": "Ann B", "about": "About me", "phone": "", "picture": ""}}
+> {"@": "r217", "cmd": "profile.set"}
+< {"@": "r217", "ok": false, "error": {"code": "bad_request", "message": "at least one of name, about, picture"}}
+> {"chat": "1", "@": "r218", "cmd": "profile.set"}
+< {"@": "r218", "ok": false, "error": {"code": "bad_request", "message": "at least one of name, about, picture"}}
+> {"@": "r219", "cmd": "search.chats"}
+< {"@": "r219", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"chat": "1", "@": "r220", "cmd": "search.chats"}
+< {"@": "r220", "ok": false, "error": {"code": "bad_request", "message": "need the fields query, a string, and tab: chats, channels or apps"}}
+> {"@": "r221", "cmd": "search.messages"}
+< {"@": "r221", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
+> {"chat": "1", "@": "r222", "cmd": "search.messages"}
+< {"@": "r222", "ok": false, "error": {"code": "bad_request", "message": "need the field query, a string that is not empty, and offset, a string, when given"}}
+> {"@": "r223", "cmd": "search.recentAdd"}
+< {"@": "r223", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r224", "cmd": "search.recentAdd"}
+< {"@": "r224", "ok": false, "error": {"code": "td", "message": "400 Chat not found"}}
+> {"@": "r225", "cmd": "search.recentClear"}
+< {"@": "r225", "ok": true}
+> {"chat": "1", "@": "r226", "cmd": "search.recentClear"}
+< {"@": "r226", "ok": true}
+> {"@": "r227", "cmd": "secret.start"}
+< {"@": "r227", "ok": false, "error": {"code": "bad_request", "message": "need the field user, a string with a user id, or chat, a chat with a person"}}
+> {"chat": "1", "@": "r228", "cmd": "secret.start"}
 < {"ev": "chats", "jids": ["-2000000006402"]}
 < {"ev": "msgs", "chat": "-2000000006402", "ids": ["660"]}
-< {"@": "r194", "ok": true, "result": {"jid": "-2000000006402"}}
-> {"@": "r195", "cmd": "senders.get"}
-< {"@": "r195", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r196", "cmd": "senders.get"}
-< {"@": "r196", "ok": false, "error": {"code": "bad_request", "message": "need users, an array of user ids"}}
-> {"@": "r197", "cmd": "sessions.confirmQr"}
-< {"@": "r197", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
-> {"chat": "1", "@": "r198", "cmd": "sessions.confirmQr"}
-< {"@": "r198", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
-> {"@": "r199", "cmd": "sessions.list"}
-< {"@": "r199", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}, {"id": "1004", "current": false, "app": "Unknown app", "version": "", "official": false, "device": "", "platform": "", "system": "", "ip": "8.8.8.8", "location": "", "active": 1700000900, "login": 1700000800, "unconfirmed": true, "passwordPending": true}, {"id": "1001", "current": false, "app": "Telegram Desktop", "version": "5.1", "official": true, "device": "PC 64bit", "platform": "Windows", "system": "10", "ip": "9.9.9.9", "location": "Paris, France", "active": 1700000500, "login": 1690000000, "unconfirmed": false, "passwordPending": false}, {"id": "1003", "current": false, "app": "Telegram Android", "version": "10.0", "official": true, "device": "Pixel 8", "platform": "Android", "system": "14", "ip": "", "location": "", "active": 1700000500, "login": 1691000000, "unconfirmed": false, "passwordPending": false}]}}
-> {"chat": "1", "@": "r200", "cmd": "sessions.list"}
-< {"@": "r200", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}, {"id": "1004", "current": false, "app": "Unknown app", "version": "", "official": false, "device": "", "platform": "", "system": "", "ip": "8.8.8.8", "location": "", "active": 1700000900, "login": 1700000800, "unconfirmed": true, "passwordPending": true}, {"id": "1001", "current": false, "app": "Telegram Desktop", "version": "5.1", "official": true, "device": "PC 64bit", "platform": "Windows", "system": "10", "ip": "9.9.9.9", "location": "Paris, France", "active": 1700000500, "login": 1690000000, "unconfirmed": false, "passwordPending": false}, {"id": "1003", "current": false, "app": "Telegram Android", "version": "10.0", "official": true, "device": "Pixel 8", "platform": "Android", "system": "14", "ip": "", "location": "", "active": 1700000500, "login": 1691000000, "unconfirmed": false, "passwordPending": false}]}}
-> {"@": "r201", "cmd": "sessions.terminate"}
-< {"@": "r201", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
-> {"chat": "1", "@": "r202", "cmd": "sessions.terminate"}
-< {"@": "r202", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
-> {"@": "r203", "cmd": "sessions.terminateOthers"}
-< {"@": "r203", "ok": true}
-> {"chat": "1", "@": "r204", "cmd": "sessions.terminateOthers"}
-< {"@": "r204", "ok": true}
-> {"@": "r205", "cmd": "sticker.fave"}
-< {"@": "r205", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
-> {"chat": "1", "@": "r206", "cmd": "sticker.fave"}
-< {"@": "r206", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
-> {"@": "r207", "cmd": "sticker.send"}
-< {"@": "r207", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r208", "cmd": "sticker.send"}
-< {"@": "r208", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
-> {"@": "r209", "cmd": "stickers.file"}
-< {"@": "r209", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
-> {"chat": "1", "@": "r210", "cmd": "stickers.file"}
-< {"@": "r210", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
-> {"@": "r211", "cmd": "stickers.get"}
-< {"@": "r211", "ok": false, "error": {"code": "bad_request", "message": "need the field set, a string: a set's id, \"recent\" or \"faves\""}}
-> {"chat": "1", "@": "r212", "cmd": "stickers.get"}
-< {"@": "r212", "ok": false, "error": {"code": "bad_request", "message": "need the field set, a string: a set's id, \"recent\" or \"faves\""}}
-> {"@": "r213", "cmd": "stickers.sets"}
-< {"@": "r213", "ok": true, "result": {"sets": [{"set": "9001", "title": "Cats", "count": 3, "cover": {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}}, {"set": "9002", "title": "Dogs", "count": 120, "cover": {"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}}, {"set": "9003", "title": "Birds", "count": 0}, {"set": "9004", "title": "Ghosts", "count": 5}, {"set": "9005", "title": "Clips", "count": 8, "cover": {"file": "9105", "emoji": "🎬", "format": "webm", "pic": "9115", "picPath": "/files/t9115"}}]}}
-> {"chat": "1", "@": "r214", "cmd": "stickers.sets"}
-< {"@": "r214", "ok": true, "result": {"sets": [{"set": "9001", "title": "Cats", "count": 3, "cover": {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}}, {"set": "9002", "title": "Dogs", "count": 120, "cover": {"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}}, {"set": "9003", "title": "Birds", "count": 0}, {"set": "9004", "title": "Ghosts", "count": 5}, {"set": "9005", "title": "Clips", "count": 8, "cover": {"file": "9105", "emoji": "🎬", "format": "webm", "pic": "9115", "picPath": "/files/t9115"}}]}}
-> {"@": "r215", "cmd": "storage.clear"}
-< {"@": "r215", "ok": true, "result": {"freed": 5242880}}
-> {"chat": "1", "@": "r216", "cmd": "storage.clear"}
-< {"@": "r216", "ok": true, "result": {"freed": 5242880}}
-> {"@": "r217", "cmd": "storage.get"}
-< {"@": "r217", "ok": true, "result": {"files": 7340032, "count": 42, "db": 1050624, "logs": 4096}}
-> {"chat": "1", "@": "r218", "cmd": "storage.get"}
-< {"@": "r218", "ok": true, "result": {"files": 7340032, "count": 42, "db": 1050624, "logs": 4096}}
-> {"@": "r219", "cmd": "topchats.set"}
-< {"@": "r219", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
-> {"chat": "1", "@": "r220", "cmd": "topchats.set"}
-< {"@": "r220", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
-> {"@": "r221", "cmd": "topics.list"}
-< {"@": "r221", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r222", "cmd": "topics.list"}
-< {"@": "r222", "ok": false, "error": {"code": "bad_chat", "message": "no such forum"}}
-> {"@": "r223", "cmd": "ui.state"}
-< {"@": "r223", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
-> {"chat": "1", "@": "r224", "cmd": "ui.state"}
-< {"@": "r224", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
-> {"@": "r225", "cmd": "voice.cancel"}
-< {"@": "r225", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
-> {"chat": "1", "@": "r226", "cmd": "voice.cancel"}
-< {"@": "r226", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
-> {"@": "r227", "cmd": "voice.play"}
-< {"@": "r227", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r228", "cmd": "voice.play"}
-< {"@": "r228", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"@": "r229", "cmd": "voice.send"}
+< {"@": "r228", "ok": true, "result": {"jid": "-2000000006402"}}
+> {"@": "r229", "cmd": "senders.get"}
 < {"@": "r229", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r230", "cmd": "voice.send"}
-< {"@": "r230", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
-> {"@": "r231", "cmd": "voice.start"}
-< {"@": "r231", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "1", "@": "r232", "cmd": "voice.start"}
-< {"@": "r232", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
-> {"@": "r233", "cmd": "websites.disconnect"}
-< {"@": "r233", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
-> {"chat": "1", "@": "r234", "cmd": "websites.disconnect"}
-< {"@": "r234", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
-> {"@": "r235", "cmd": "websites.list"}
-< {"@": "r235", "ok": true, "result": {"websites": [{"id": "5001", "domain": "example.org", "bot": "", "browser": "Chrome", "platform": "macOS", "ip": "1.2.3.4", "location": "Rome, Italy", "login": 1700000000, "active": 1700000100}, {"id": "90071992547409930", "domain": "other.net", "bot": "", "browser": "Firefox", "platform": "Linux", "ip": "::1", "location": "", "login": 1700000200, "active": 1700000300}, {"id": "5003", "domain": "third.io", "bot": "", "browser": "", "platform": "", "ip": "", "location": "", "login": 0, "active": 0}]}}
-> {"chat": "1", "@": "r236", "cmd": "websites.list"}
-< {"@": "r236", "ok": true, "result": {"websites": [{"id": "5001", "domain": "example.org", "bot": "", "browser": "Chrome", "platform": "macOS", "ip": "1.2.3.4", "location": "Rome, Italy", "login": 1700000000, "active": 1700000100}, {"id": "90071992547409930", "domain": "other.net", "bot": "", "browser": "Firefox", "platform": "Linux", "ip": "::1", "location": "", "login": 1700000200, "active": 1700000300}, {"id": "5003", "domain": "third.io", "bot": "", "browser": "", "platform": "", "ip": "", "location": "", "login": 0, "active": 0}]}}
+> {"chat": "1", "@": "r230", "cmd": "senders.get"}
+< {"@": "r230", "ok": false, "error": {"code": "bad_request", "message": "need users, an array of user ids"}}
+> {"@": "r231", "cmd": "sessions.confirmQr"}
+< {"@": "r231", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"chat": "1", "@": "r232", "cmd": "sessions.confirmQr"}
+< {"@": "r232", "ok": false, "error": {"code": "bad_request", "message": "need the field link, a tg://login?token= link"}}
+> {"@": "r233", "cmd": "sessions.list"}
+< {"@": "r233", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}, {"id": "1004", "current": false, "app": "Unknown app", "version": "", "official": false, "device": "", "platform": "", "system": "", "ip": "8.8.8.8", "location": "", "active": 1700000900, "login": 1700000800, "unconfirmed": true, "passwordPending": true}, {"id": "1001", "current": false, "app": "Telegram Desktop", "version": "5.1", "official": true, "device": "PC 64bit", "platform": "Windows", "system": "10", "ip": "9.9.9.9", "location": "Paris, France", "active": 1700000500, "login": 1690000000, "unconfirmed": false, "passwordPending": false}, {"id": "1003", "current": false, "app": "Telegram Android", "version": "10.0", "official": true, "device": "Pixel 8", "platform": "Android", "system": "14", "ip": "", "location": "", "active": 1700000500, "login": 1691000000, "unconfirmed": false, "passwordPending": false}]}}
+> {"chat": "1", "@": "r234", "cmd": "sessions.list"}
+< {"@": "r234", "ok": true, "result": {"sessions": [{"id": "1002", "current": true, "app": "Tengram", "version": "1.0.6", "official": false, "device": "BlackBerry Classic", "platform": "BlackBerry 10", "system": "10.3.3", "ip": "1.1.1.1", "location": "Milan, Italy", "active": 1700000100, "login": 1680000000, "unconfirmed": false, "passwordPending": false}, {"id": "1004", "current": false, "app": "Unknown app", "version": "", "official": false, "device": "", "platform": "", "system": "", "ip": "8.8.8.8", "location": "", "active": 1700000900, "login": 1700000800, "unconfirmed": true, "passwordPending": true}, {"id": "1001", "current": false, "app": "Telegram Desktop", "version": "5.1", "official": true, "device": "PC 64bit", "platform": "Windows", "system": "10", "ip": "9.9.9.9", "location": "Paris, France", "active": 1700000500, "login": 1690000000, "unconfirmed": false, "passwordPending": false}, {"id": "1003", "current": false, "app": "Telegram Android", "version": "10.0", "official": true, "device": "Pixel 8", "platform": "Android", "system": "14", "ip": "", "location": "", "active": 1700000500, "login": 1691000000, "unconfirmed": false, "passwordPending": false}]}}
+> {"@": "r235", "cmd": "sessions.terminate"}
+< {"@": "r235", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
+> {"chat": "1", "@": "r236", "cmd": "sessions.terminate"}
+< {"@": "r236", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a session id"}}
+> {"@": "r237", "cmd": "sessions.terminateOthers"}
+< {"@": "r237", "ok": true}
+> {"chat": "1", "@": "r238", "cmd": "sessions.terminateOthers"}
+< {"@": "r238", "ok": true}
+> {"@": "r239", "cmd": "sticker.fave"}
+< {"@": "r239", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"chat": "1", "@": "r240", "cmd": "sticker.fave"}
+< {"@": "r240", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"@": "r241", "cmd": "sticker.send"}
+< {"@": "r241", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r242", "cmd": "sticker.send"}
+< {"@": "r242", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"@": "r243", "cmd": "stickers.file"}
+< {"@": "r243", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"chat": "1", "@": "r244", "cmd": "stickers.file"}
+< {"@": "r244", "ok": false, "error": {"code": "bad_request", "message": "need the field file, a string with a file id"}}
+> {"@": "r245", "cmd": "stickers.get"}
+< {"@": "r245", "ok": false, "error": {"code": "bad_request", "message": "need the field set, a string: a set's id, \"recent\" or \"faves\""}}
+> {"chat": "1", "@": "r246", "cmd": "stickers.get"}
+< {"@": "r246", "ok": false, "error": {"code": "bad_request", "message": "need the field set, a string: a set's id, \"recent\" or \"faves\""}}
+> {"@": "r247", "cmd": "stickers.sets"}
+< {"@": "r247", "ok": true, "result": {"sets": [{"set": "9001", "title": "Cats", "count": 3, "cover": {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}}, {"set": "9002", "title": "Dogs", "count": 120, "cover": {"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}}, {"set": "9003", "title": "Birds", "count": 0}, {"set": "9004", "title": "Ghosts", "count": 5}, {"set": "9005", "title": "Clips", "count": 8, "cover": {"file": "9105", "emoji": "🎬", "format": "webm", "pic": "9115", "picPath": "/files/t9115"}}]}}
+> {"chat": "1", "@": "r248", "cmd": "stickers.sets"}
+< {"@": "r248", "ok": true, "result": {"sets": [{"set": "9001", "title": "Cats", "count": 3, "cover": {"file": "9101", "emoji": "😀", "format": "webp", "pic": "9111"}}, {"set": "9002", "title": "Dogs", "count": 120, "cover": {"file": "9102", "emoji": "🐱", "format": "tgs", "pic": "9112", "picPath": "/files/t9112"}}, {"set": "9003", "title": "Birds", "count": 0}, {"set": "9004", "title": "Ghosts", "count": 5}, {"set": "9005", "title": "Clips", "count": 8, "cover": {"file": "9105", "emoji": "🎬", "format": "webm", "pic": "9115", "picPath": "/files/t9115"}}]}}
+> {"@": "r249", "cmd": "storage.clear"}
+< {"@": "r249", "ok": true, "result": {"freed": 5242880}}
+> {"chat": "1", "@": "r250", "cmd": "storage.clear"}
+< {"@": "r250", "ok": true, "result": {"freed": 5242880}}
+> {"@": "r251", "cmd": "storage.get"}
+< {"@": "r251", "ok": true, "result": {"files": 7340032, "count": 42, "db": 1050624, "logs": 4096}}
+> {"chat": "1", "@": "r252", "cmd": "storage.get"}
+< {"@": "r252", "ok": true, "result": {"files": 7340032, "count": 42, "db": 1050624, "logs": 4096}}
+> {"@": "r253", "cmd": "topchats.set"}
+< {"@": "r253", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"chat": "1", "@": "r254", "cmd": "topchats.set"}
+< {"@": "r254", "ok": false, "error": {"code": "bad_request", "message": "need the field on, true or false"}}
+> {"@": "r255", "cmd": "topics.list"}
+< {"@": "r255", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r256", "cmd": "topics.list"}
+< {"@": "r256", "ok": false, "error": {"code": "bad_chat", "message": "no such forum"}}
+> {"@": "r257", "cmd": "ui.state"}
+< {"@": "r257", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
+> {"chat": "1", "@": "r258", "cmd": "ui.state"}
+< {"@": "r258", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
+> {"@": "r259", "cmd": "voice.cancel"}
+< {"@": "r259", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"chat": "1", "@": "r260", "cmd": "voice.cancel"}
+< {"@": "r260", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"@": "r261", "cmd": "voice.play"}
+< {"@": "r261", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r262", "cmd": "voice.play"}
+< {"@": "r262", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"@": "r263", "cmd": "voice.send"}
+< {"@": "r263", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r264", "cmd": "voice.send"}
+< {"@": "r264", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"@": "r265", "cmd": "voice.start"}
+< {"@": "r265", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "1", "@": "r266", "cmd": "voice.start"}
+< {"@": "r266", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
+> {"@": "r267", "cmd": "websites.disconnect"}
+< {"@": "r267", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+> {"chat": "1", "@": "r268", "cmd": "websites.disconnect"}
+< {"@": "r268", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a website's id, or all: true"}}
+> {"@": "r269", "cmd": "websites.list"}
+< {"@": "r269", "ok": true, "result": {"websites": [{"id": "5001", "domain": "example.org", "bot": "", "browser": "Chrome", "platform": "macOS", "ip": "1.2.3.4", "location": "Rome, Italy", "login": 1700000000, "active": 1700000100}, {"id": "90071992547409930", "domain": "other.net", "bot": "", "browser": "Firefox", "platform": "Linux", "ip": "::1", "location": "", "login": 1700000200, "active": 1700000300}, {"id": "5003", "domain": "third.io", "bot": "", "browser": "", "platform": "", "ip": "", "location": "", "login": 0, "active": 0}]}}
+> {"chat": "1", "@": "r270", "cmd": "websites.list"}
+< {"@": "r270", "ok": true, "result": {"websites": [{"id": "5001", "domain": "example.org", "bot": "", "browser": "Chrome", "platform": "macOS", "ip": "1.2.3.4", "location": "Rome, Italy", "login": 1700000000, "active": 1700000100}, {"id": "90071992547409930", "domain": "other.net", "bot": "", "browser": "Firefox", "platform": "Linux", "ip": "::1", "location": "", "login": 1700000200, "active": 1700000300}, {"id": "5003", "domain": "third.io", "bot": "", "browser": "", "platform": "", "ip": "", "location": "", "login": 0, "active": 0}]}}
 # engine exit 0
 -- td
 getOption { name = "version" }
@@ -536,6 +604,9 @@ clearImportedContacts { }
 getContacts { }
 getContacts { }
 getChat { chat_id = 1 }
+getChatListsToAddChat { chat_id = 1 }
+getRecommendedChatFolders { }
+getRecommendedChatFolders { }
 createPrivateChat { user_id = 1 force = true }
 joinChat { chat_id = 1 }
 getNetworkStatistics { only_current = false }
@@ -607,22 +678,24 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 5 rows
-'-2000000006402' | 0 | 'Secret 1' | NULL | 6000 | 'last of Secret 1' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0
-'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 5 rows
+'-2000000006402' | 0 | 'Secret 1' | NULL | 6000 | 'last of Secret 1' | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
 ## engine_state (key, value) 1 rows
 'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 5 rows
 '-2000000006402' | '660' | 6000 | 0 | 0 | NULL | NULL | 0 | 'last of Secret 1' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
-## people (user, color, photo) 3 rows
-'11' | 0 | NULL
-'12' | 0 | NULL
-'13' | 0 | NULL
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows

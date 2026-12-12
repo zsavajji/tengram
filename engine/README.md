@@ -16,7 +16,8 @@ for the UI and answers the UI over a loopback socket. The contract is `docs/prot
 | `request_fields.cpp` | the request fields every chat request reads: chat, message ids, quote, topic, thread, files |
 | `manage.cpp` | `contact.block`, `group.*`, `poll.create`, `secret.start`, `chat.ttl`, `chat.pinOrder`, `chat.readAll` |
 | `search.cpp`, `invites.cpp`, `export.cpp` | `search.*`; `invite.*`, `link.open`, `group.join`; `chat.export` |
-| `topics.cpp` | the `topics` table (forum topics): `topics.list`, and the rows kept current |
+| `topics.cpp`, `topics_icons.cpp` | the `topics` table (forum topics): `topics.list`, and the rows kept current; the pictures of the topics' custom emoji icons |
+| `folders.cpp`, `folders_requests.cpp`, `folders_shared.cpp` | chat folders: the `folders` and `folder_chats` tables kept current from `updateChatFolders`; `folder.*`; the shared folders' requests |
 | `voice.cpp`, `opus_ogg.cpp` | `voice.*`: the recording's requests; the WAV / OGG Opus codec (no TDLib in it) |
 | `data.cpp` | `storage.*`, `network.*`; automatic download, the gallery copy, the cap on downloaded media |
 | `mode.cpp` | delivery mode (instant, batched, auto), `ui.state`, `prefs.set` |

@@ -359,19 +359,21 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 10 rows
-'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5000' | 1 | 'Forum5000' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5001' | 1 | 'Forum5001' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5002' | 1 | 'Forum5002' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5003' | 1 | 'Forum5003' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5004' | 1 | 'Forum5004' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5005' | 1 | 'Plain' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 10 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5000' | 1 | 'Forum5000' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5001' | 1 | 'Forum5001' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5002' | 1 | 'Forum5002' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5003' | 1 | 'Forum5003' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5004' | 1 | 'Forum5004' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5005' | 1 | 'Plain' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
 ## engine_state (key, value) 1 rows
 'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 23 rows
 '1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
@@ -396,39 +398,39 @@ hub: log backend
 '5000' | '9001' | 8001 | 1 | 0 | '123456789012345' | NULL | 0 | 'no topic' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 1 | NULL | NULL
 '5000' | '9002' | 8002 | 1 | 0 | '123456789012345' | NULL | 1 | 'a picture' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 80 | 60 | 5000 | '<RUN>/pic.jpg' | NULL | 0 | <sig> | 3 | NULL | NULL
 '5004' | '8001' | 9001 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'nobody lists this forum' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 2 | NULL | NULL
-## people (user, color, photo) 3 rows
-'11' | 0 | NULL
-'12' | 0 | NULL
-'13' | 0 | NULL
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 28 rows
-'5000' | 1 | 'General' | 7322096 | 1 | 0 | 0 | 0 | '7000000000000000001' | 3 | 0 | 1010 | '7002' | 8002 | 'Bob: into general' | 0 | 0 | 0 | NULL
-'5000' | 2 | 'Design 2.0' | 13338331 | 0 | 1 | 0 | 0 | '8000000000000000002' | 2 | 1 | 2070 | '7020' | 8020 | 'Bob: third' | 0 | 1099511627776 | 2 | NULL
-'5000' | 3 | 'Bugs and more' | 16766590 | 0 | 0 | 1 | 0 | '300000000003' | 0 | 0 | 3030 | '3030' | 4030 | 'You: t3 m3030' | 1 | <time> | 1 | NULL
-'5000' | 5 | 'Release' | 0 | 0 | 0 | 0 | 0 | '100000000005' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5000' | 6 | 'Ideas' | 9367192 | 0 | 0 | 0 | 0 | '50000000006' | 3 | 0 | 6010 | '7011' | 8011 | 'Bob: second' | 0 | 0 | 4 | NULL
-'5000' | 7 | 'Fresh topic' | 5007 | 0 | 0 | 0 | 0 | '400000000007' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 101 | 'T5001-101' | 1101 | 0 | 0 | 0 | 0 | '8999999999999999899' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 102 | 'T5001-102' | 1102 | 0 | 0 | 0 | 0 | '8999999999999999898' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 103 | 'T5001-103' | 1103 | 0 | 0 | 0 | 0 | '8999999999999999897' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 104 | 'T5001-104' | 1104 | 0 | 0 | 0 | 0 | '8999999999999999896' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 105 | 'T5001-105' | 1105 | 0 | 0 | 0 | 0 | '8999999999999999895' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 106 | 'T5001-106' | 1106 | 0 | 0 | 0 | 0 | '8999999999999999894' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 107 | 'T5001-107' | 1107 | 0 | 0 | 0 | 0 | '8999999999999999893' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 108 | 'T5001-108' | 1108 | 0 | 0 | 0 | 0 | '8999999999999999892' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 109 | 'T5001-109' | 1109 | 0 | 0 | 0 | 0 | '8999999999999999891' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 110 | 'T5001-110' | 1110 | 0 | 0 | 0 | 0 | '8999999999999999890' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 111 | 'T5001-111' | 1111 | 0 | 0 | 0 | 0 | '8999999999999999889' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 112 | 'T5001-112' | 1112 | 0 | 0 | 0 | 0 | '8999999999999999888' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 113 | 'T5001-113' | 1113 | 0 | 0 | 0 | 0 | '8999999999999999887' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 114 | 'T5001-114' | 1114 | 0 | 0 | 0 | 0 | '8999999999999999886' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 115 | 'T5001-115' | 1115 | 0 | 0 | 0 | 0 | '8999999999999999885' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 116 | 'T5001-116' | 1116 | 0 | 0 | 0 | 0 | '8999999999999999884' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 117 | 'T5001-117' | 1117 | 0 | 0 | 0 | 0 | '8999999999999999883' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 118 | 'T5001-118' | 1118 | 0 | 0 | 0 | 0 | '8999999999999999882' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 119 | 'T5001-119' | 1119 | 0 | 0 | 0 | 0 | '8999999999999999881' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5001' | 120 | 'T5001-120' | 1120 | 0 | 0 | 0 | 0 | '8999999999999999880' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5003' | 31 | 'T5003-31' | 1031 | 0 | 0 | 0 | 0 | '8999999999999999969' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
-'5003' | 32 | 'T5003-32' | 1032 | 0 | 0 | 0 | 0 | '8999999999999999968' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 28 rows
+'5000' | 1 | 'General' | 7322096 | 1 | 0 | 0 | 0 | '7000000000000000001' | 3 | 0 | 1010 | '7002' | 8002 | 'Bob: into general' | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5000' | 2 | 'Design 2.0' | 13338331 | 0 | 1 | 0 | 0 | '8000000000000000002' | 2 | 1 | 2070 | '7020' | 8020 | 'Bob: third' | 0 | 1099511627776 | 2 | NULL | NULL | NULL | 0
+'5000' | 3 | 'Bugs and more' | 16766590 | 0 | 0 | 1 | 0 | '300000000003' | 0 | 0 | 3030 | '3030' | 4030 | 'You: t3 m3030' | 1 | <time> | 1 | NULL | NULL | NULL | 0
+'5000' | 5 | 'Release' | 0 | 0 | 0 | 0 | 0 | '100000000005' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5000' | 6 | 'Ideas' | 9367192 | 0 | 0 | 0 | 0 | '50000000006' | 3 | 0 | 6010 | '7011' | 8011 | 'Bob: second' | 0 | 0 | 4 | NULL | NULL | NULL | 0
+'5000' | 7 | 'Fresh topic' | 5007 | 0 | 0 | 0 | 0 | '400000000007' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 101 | 'T5001-101' | 1101 | 0 | 0 | 0 | 0 | '8999999999999999899' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 102 | 'T5001-102' | 1102 | 0 | 0 | 0 | 0 | '8999999999999999898' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 103 | 'T5001-103' | 1103 | 0 | 0 | 0 | 0 | '8999999999999999897' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 104 | 'T5001-104' | 1104 | 0 | 0 | 0 | 0 | '8999999999999999896' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 105 | 'T5001-105' | 1105 | 0 | 0 | 0 | 0 | '8999999999999999895' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 106 | 'T5001-106' | 1106 | 0 | 0 | 0 | 0 | '8999999999999999894' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 107 | 'T5001-107' | 1107 | 0 | 0 | 0 | 0 | '8999999999999999893' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 108 | 'T5001-108' | 1108 | 0 | 0 | 0 | 0 | '8999999999999999892' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 109 | 'T5001-109' | 1109 | 0 | 0 | 0 | 0 | '8999999999999999891' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 110 | 'T5001-110' | 1110 | 0 | 0 | 0 | 0 | '8999999999999999890' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 111 | 'T5001-111' | 1111 | 0 | 0 | 0 | 0 | '8999999999999999889' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 112 | 'T5001-112' | 1112 | 0 | 0 | 0 | 0 | '8999999999999999888' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 113 | 'T5001-113' | 1113 | 0 | 0 | 0 | 0 | '8999999999999999887' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 114 | 'T5001-114' | 1114 | 0 | 0 | 0 | 0 | '8999999999999999886' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 115 | 'T5001-115' | 1115 | 0 | 0 | 0 | 0 | '8999999999999999885' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 116 | 'T5001-116' | 1116 | 0 | 0 | 0 | 0 | '8999999999999999884' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 117 | 'T5001-117' | 1117 | 0 | 0 | 0 | 0 | '8999999999999999883' | 1 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 118 | 'T5001-118' | 1118 | 0 | 0 | 0 | 0 | '8999999999999999882' | 2 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 119 | 'T5001-119' | 1119 | 0 | 0 | 0 | 0 | '8999999999999999881' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5001' | 120 | 'T5001-120' | 1120 | 0 | 0 | 0 | 0 | '8999999999999999880' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5003' | 31 | 'T5003-31' | 1031 | 0 | 0 | 0 | 0 | '8999999999999999969' | 3 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
+'5003' | 32 | 'T5003-32' | 1032 | 0 | 0 | 0 | 0 | '8999999999999999968' | 0 | 0 | 0 | NULL | 0 | NULL | 0 | 0 | 0 | NULL | NULL | NULL | 0
 === engine 15b: tengramd_host ready
 -- client
 > {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
@@ -496,22 +498,24 @@ close { }
 -- hub
 hub: log backend
 -- chats.db
-## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot) 6 rows
-'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5000' | 1 | 'Forum5000' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
-'5004' | 1 | 'Forum5004' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 6 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5000' | 1 | 'Forum5000' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5004' | 1 | 'Forum5004' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
 ## engine_state (key, value) 1 rows
 'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
 ## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 4 rows
 '1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
-## people (user, color, photo) 3 rows
-'11' | 0 | NULL
-'12' | 0 | NULL
-'13' | 0 | NULL
-## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft) 0 rows
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows

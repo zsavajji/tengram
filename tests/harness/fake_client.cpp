@@ -336,7 +336,7 @@ static object_ptr<notification> mknotif(int64_t chatid, int date, bool silent, b
 static bool group_first(int32_t id) {
   static const std::set<int32_t> ids = {td_api::getChat::ID, td_api::getMessage::ID, td_api::viewMessages::ID, td_api::downloadFile::ID,
                                         td_api::sendMessage::ID, td_api::createPrivateChat::ID, td_api::getChatHistory::ID,
-                                        td_api::getMe::ID, td_api::setTdlibParameters::ID, td_api::setAuthenticationPhoneNumber::ID, td_api::checkAuthenticationCode::ID};
+                                        td_api::getMe::ID, td_api::toggleChatIsPinned::ID, td_api::addChatToList::ID, td_api::setTdlibParameters::ID, td_api::setAuthenticationPhoneNumber::ID, td_api::checkAuthenticationCode::ID};
   return ids.count(id) != 0;
 }
 

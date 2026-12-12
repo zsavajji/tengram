@@ -191,6 +191,34 @@ void link_open(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
                                             })));
                           });
       }
+      case td_api::internalLinkTypeChatFolderInvite::ID: {
+        const std::string link = static_cast<const td_api::internalLinkTypeChatFolderInvite &>(*o).invite_link_;
+        return tdlib.send(make_object<td_api::checkChatFolderInviteLink>(link), [conn, id, link](Obj found) {
+          if (auto e = as_error(found)) {
+            return link_failed(conn, id, *e);
+          }
+          const auto &info = static_cast<const td_api::chatFolderInviteLinkInfo &>(*found);
+          const auto &f = info.chat_folder_info_;
+          const auto refs = [](const std::vector<std::int64_t> &chats) {
+            std::vector<std::string> out;
+            for (std::int64_t chat : chats) {
+              out.push_back(chat_ref_json(chat));
+            }
+            return out;
+          };
+          const auto missing = refs(info.missing_chat_ids_), added = refs(info.added_chat_ids_);
+          const auto raw = [](const std::string &s) { return td::JsonRaw(s); };
+          server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
+                            r("addlist", td::json_object([&](auto &a) {
+                                a("link", link);
+                                a("folder", f ? f->id_ : 0);
+                                a("name", f && f->name_ && f->name_->text_ ? f->name_->text_->text_ : std::string());
+                                a("missing", td::json_array(missing, raw));
+                                a("added", td::json_array(added, raw));
+                              }));
+                          })));
+        });
+      }
       default:  // a sticker set, a proxy, a bot's start in a group: nothing the app opens
         return link_browser(conn, id);
     }

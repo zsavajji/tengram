@@ -35,6 +35,7 @@ class Db {
   bool migrate_9_to_10();
   bool migrate_10_to_11();
   bool migrate_11_to_12();
+  bool migrate_12_to_13();
 
   td::SqliteDb db_;
   std::string path_;

@@ -306,7 +306,15 @@ class Eng(Conn):
         s.db = dump_db(self.data)
 
 
-SCHEMA = 12  # chats.db's user_version as a fresh engine makes it
+SCHEMA = 13  # chats.db's user_version as a fresh engine makes it
+
+# What version 13 added, taken off a file the engine has just made, for a test that sets an older user_version: the view first (it
+# names chats), the folders' tables, and people and topics as version 12 had them. chats.peer is the test's own table.
+STRIP13 = ["drop view folder_members", "drop table folders", "drop table folder_chats",
+           "create table people_v12 as select user, color, photo from people", "drop table people", "alter table people_v12 rename to people",
+           "create table topics_v12 as select chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, "
+           "last_id, last_ts, last_preview, last_out, muted_until, reactions, draft from topics", "drop table topics",
+           "alter table topics_v12 rename to topics"]
 
 
 def idle_timeout(ms):

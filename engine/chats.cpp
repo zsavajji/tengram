@@ -37,6 +37,7 @@ struct Row {
   int reactions = 0;     // unread reactions to our messages
   std::string draft;     // the draft's text, "" is NULL (none)
   int bot = 0;           // 1 for a bot's private chat
+  std::string peer;      // the other person's user id in a private or secret chat, "" is NULL
 };
 
 // muted_until is when the mute was learned plus what was left of it: the same mute learned again can differ by a
@@ -49,7 +50,7 @@ bool same(const Row &a, const Row &b) {
          a.last_state == b.last_state && a.unread == b.unread && a.pinned == b.pinned && a.archived == b.archived &&
          a.read_inbox == b.read_inbox && a.forum == b.forum && a.secret == b.secret &&
          a.mentions == b.mentions && a.mentions_off == b.mentions_off &&
-         a.reactions == b.reactions && a.draft == b.draft && a.bot == b.bot &&
+         a.reactions == b.reactions && a.draft == b.draft && a.bot == b.bot && a.peer == b.peer &&
          (timed ? gap <= 2 : a.muted_until == b.muted_until);
 }
 
@@ -98,6 +99,7 @@ struct UserNames {
   int accent = 0;      // accent_color_id_: 0 to 6 are the built-in colours, a higher one is a server colour (accent_colors)
   std::string username;  // the first active one, "" for none
   bool bot = false;
+  bool contact = false;  // is_contact_
 };
 
 std::unordered_map<std::int64_t, Chat> chats;
@@ -122,11 +124,13 @@ Clock::time_point load_start;
 struct Person {
   int color = 0;
   std::string photo;
+  int contact = 0;  // in our contacts, or ourselves
 };
 
 std::unordered_map<std::int64_t, Person> people_written;  // what the table holds, or will once the queued rows are written
 std::unordered_map<std::int64_t, Person> people_todo;     // the users whose row is to be written at the next flush
 bool people_loaded = false;                               // people_written has what the table held when the engine started
+std::vector<std::int64_t> people_unsure;                  // noted as no contact before our own id was known
 
 td::SqliteStatement insert_row, delete_row, select_row, insert_person;
 
@@ -361,7 +365,7 @@ void people_load() {
     return;
   }
   people_loaded = true;
-  auto s = db.prepare("SELECT user, color, photo FROM people");
+  auto s = db.prepare("SELECT user, color, photo, contact FROM people");
   if (s.empty()) {
     return;
   }
@@ -372,6 +376,7 @@ void people_load() {
       Person &p = people_written[id];
       p.color = s.view_int32(1);
       p.photo = s.view_datatype(2) == td::SqliteStatement::Datatype::Null ? "" : s.view_string(2).str();
+      p.contact = s.view_int32(3);
     }
     status = s.step();
   }
@@ -388,10 +393,20 @@ void people_note(std::int64_t id) {
     return;
   }
   p.photo = user_photo(id);
+  p.contact = users[id].contact || id == link_me_id() ? 1 : 0;
   people_load();
   const auto written = people_written.find(id);
-  if (written != people_written.end() && written->second.color == p.color && written->second.photo == p.photo) {
+  if (!p.contact && !link_me_id()) {
+    // This may be ourselves, whose update comes before our id: the table's word stands until chats_me_known asks again.
+    p.contact = written == people_written.end() ? 0 : written->second.contact;
+    people_unsure.push_back(id);
+  }
+  if (written != people_written.end() && written->second.color == p.color && written->second.photo == p.photo &&
+      written->second.contact == p.contact) {
     return;
+  }
+  if ((written == people_written.end() ? 0 : written->second.contact) != p.contact) {
+    folders_touch();  // a folder that sorts by contacts holds other chats now
   }
   people_written[id] = p;
   people_todo[id] = p;
@@ -405,6 +420,7 @@ td::Status write_person(std::int64_t id, const Person &p) {
   TRY_STATUS(s.bind_string(1, user));
   TRY_STATUS(s.bind_int32(2, p.color));
   TRY_STATUS(p.photo.empty() ? s.bind_null(3) : s.bind_string(3, p.photo));
+  TRY_STATUS(s.bind_int32(4, p.contact));
   auto status = s.step();
   s.reset();
   return status;
@@ -417,7 +433,7 @@ void people_write() {
     return;
   }
   if (insert_person.empty()) {
-    insert_person = db.prepare("INSERT OR REPLACE INTO people(user, color, photo) VALUES(?1, ?2, ?3)");
+    insert_person = db.prepare("INSERT OR REPLACE INTO people(user, color, photo, contact) VALUES(?1, ?2, ?3, ?4)");
   }
   auto todo = std::move(people_todo);
   people_todo.clear();
@@ -440,6 +456,7 @@ void set_user(const td_api::user &u) {
   n.accent = u.accent_color_id_;
   n.username = u.usernames_ && !u.usernames_->active_usernames_.empty() ? u.usernames_->active_usernames_[0] : "";
   n.bot = u.type_ && u.type_->get_id() == td_api::userTypeBot::ID;
+  n.contact = u.is_contact_;
 }
 
 // updateAccentColors: TDLib lists only the server colours, the built-in 0 to 6 always exist and are not in it.
@@ -521,6 +538,7 @@ Row row_of(const Chat &c) {
   r.draft = c.draft;  // whole: the composer takes it back
   r.last_ts = std::max(r.last_ts, c.draft_date);  // a newer draft lifts the chat, as Telegram's list
   r.bot = c.peer != 0 && c.secret_chat == 0 && user_is_bot(c.peer) ? 1 : 0;
+  r.peer = c.peer != 0 ? std::to_string(c.peer) : "";
   return r;
 }
 
@@ -528,8 +546,8 @@ bool prepare() {
   if (insert_row.empty()) {
     insert_row = db.prepare(
         "INSERT OR REPLACE INTO chats(jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, "
-        "muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, bot, translate) "
-        "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, "
+        "muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, bot, peer, translate) "
+        "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, "
         "COALESCE((SELECT translate FROM chats WHERE jid = ?1), ''))");
   }
   if (delete_row.empty()) {
@@ -538,7 +556,7 @@ bool prepare() {
   if (select_row.empty()) {
     select_row = db.prepare(
         "SELECT kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, "
-        "archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, bot FROM chats WHERE jid = ?1");
+        "archived, read_inbox, forum, secret, mentions, mentions_off, reactions, draft, bot, peer FROM chats WHERE jid = ?1");
   }
   return !insert_row.empty() && !delete_row.empty() && !select_row.empty();
 }
@@ -574,6 +592,7 @@ td::Status load_row(Chat &c) {
     r.reactions = s.view_int32(16);
     r.draft = s.view_datatype(17) == td::SqliteStatement::Datatype::Null ? "" : s.view_string(17).str();
     r.bot = s.view_int32(18);
+    r.peer = s.view_datatype(19) == td::SqliteStatement::Datatype::Null ? "" : s.view_string(19).str();
     c.stored = Chat::Stored::Present;
   }
   select_row.reset();
@@ -604,6 +623,7 @@ td::Status write_row(const Chat &c, const Row &r) {
   TRY_STATUS(s.bind_int32(18, r.reactions));
   TRY_STATUS(r.draft.empty() ? s.bind_null(19) : s.bind_string(19, r.draft));
   TRY_STATUS(s.bind_int32(20, r.bot));
+  TRY_STATUS(r.peer.empty() ? s.bind_null(21) : s.bind_string(21, r.peer));
   auto status = s.step();
   s.reset();
   return status;
@@ -750,6 +770,46 @@ const std::string &chat_title(std::int64_t chat_id) {
   static const std::string none;
   auto it = chats.find(chat_id);
   return it == chats.end() ? none : it->second.title;
+}
+
+int chat_folder_kind(std::int64_t chat_id) {
+  auto it = chats.find(chat_id);
+  if (it == chats.end()) {
+    return -1;
+  }
+  const Chat &c = it->second;
+  if (c.kind == 3) {
+    return 4;
+  }
+  if (c.kind == 1) {
+    return 3;
+  }
+  if (user_is_bot(c.peer)) {
+    return 2;
+  }
+  const auto user = users.find(c.peer);
+  return c.peer == link_me_id() || (user != users.end() && user->second.contact) ? 0 : 1;
+}
+
+std::string chat_ref_json(std::int64_t chat_id, int pin) {
+  auto it = chats.find(chat_id);
+  const std::string name = it == chats.end() ? "" : chat_id == link_me_id() ? "Saved Messages" : it->second.title;
+  const int kind = it == chats.end() ? 0 : it->second.kind;
+  return td::json_encode<std::string>(td::json_object([&](auto &o) {
+    o("jid", std::to_string(chat_id));
+    o("name", name);
+    o("kind", kind);
+    if (pin >= 0) {
+      o("pin", td::JsonBool(pin != 0));
+    }
+  }));
+}
+
+void chats_me_known(std::int64_t me) {
+  for (std::int64_t id : std::exchange(people_unsure, {})) {
+    people_note(id);
+  }
+  people_note(me);
 }
 
 const std::string &user_photo(std::int64_t user_id) {
@@ -1023,7 +1083,10 @@ void chats_update(td_api::Object &update) {
 
 void chats_start() {
   auto flag = db.prepare("SELECT value FROM engine_state WHERE key = 'chatlist_complete'");
-  if (!flag.empty() && flag.step().is_ok() && flag.has_row()) {
+  const bool complete = !flag.empty() && flag.step().is_ok() && flag.has_row();
+  auto any = db.prepare("SELECT 1 FROM chats LIMIT 1");
+  const bool rows = !any.empty() && any.step().is_ok() && any.has_row();
+  if (complete) {
     // The whole list was loaded before: the first page is enough. Not holding the whole list saves TDLib most of its
     // memory, and chats further down still send updates.
     tdlib.send(td_api::make_object<td_api::loadChats>(td_api::make_object<td_api::chatListMain>(), 20), [](Obj o) {
@@ -1035,8 +1098,10 @@ void chats_start() {
     });
     return;
   }
-  say("chat list: loading all of it");
-  link_syncing(true);  // until the flush that writes chatlist_complete has committed
+  say(rows ? "chat list: loading all of it again" : "chat list: loading all of it");
+  if (!rows) {
+    link_syncing(true);  // until the flush that writes chatlist_complete has committed
+  }
   load_start = Clock::now();
   load_list(true);
 }
@@ -1166,6 +1231,7 @@ void chats_reset() {
   users.clear();
   people_written.clear();  // db.wipe() has emptied the table
   people_todo.clear();
+  people_unsure.clear();
   people_loaded = false;
   forums.clear();
   secret_states.clear();

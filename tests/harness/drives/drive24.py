@@ -199,8 +199,8 @@ V11 = ("create table chats_v11(jid TEXT PRIMARY KEY, kind INTEGER NOT NULL, name
        "forum INTEGER NOT NULL DEFAULT 0, secret INTEGER NOT NULL DEFAULT 0, mentions INTEGER NOT NULL DEFAULT 0, "
        "mentions_off INTEGER NOT NULL DEFAULT 0, reactions INTEGER NOT NULL DEFAULT 0, translate TEXT NOT NULL DEFAULT '', draft TEXT)")
 COLS = "jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft"
-for sql in (V11, "insert into chats_v11 select %s from chats" % COLS, "drop table chats", "alter table chats_v11 rename to chats",
-            "pragma user_version=11"):
+for sql in STRIP13 + [V11, "insert into chats_v11 select %s from chats" % COLS, "drop table chats", "alter table chats_v11 rename to chats",
+            "pragma user_version=11"]:
     query(DATA, sql)
 e = Eng("2", DATA, ready=True)
 try:

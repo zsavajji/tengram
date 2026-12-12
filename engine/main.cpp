@@ -76,10 +76,12 @@ void flush() {
   chats_write();
   messages_write();
   topics_write();
+  folders_write();
   db.commit();
   chats_events();
   messages_events();
   topics_events();
+  folders_events();
   messages_replies();
 }
 
@@ -152,6 +154,7 @@ void handle_update(Obj update) {
       chats_update(*update);
       messages_update(*update);
       topics_update(*update);
+      folders_update(*update);
       mode_update(*update);
       notifier_update(*update);
       live_update(*update);
@@ -170,7 +173,8 @@ void handle_request(std::uint64_t conn, const std::string &id, const std::string
       profile_handle(conn, id, cmd, req) || sessions_handle(conn, id, cmd, req) || pages_handle(conn, id, cmd, req) ||
       manage_handle(conn, id, cmd, req) || search_handle(conn, id, cmd, req) || invites_handle(conn, id, cmd, req) ||
       export_handle(conn, id, cmd, req) || account_handle(conn, id, cmd, req) || data_handle(conn, id, cmd, req) ||
-      topics_handle(conn, id, cmd, req) || stickers_handle(conn, id, cmd, req) || calls_handle(conn, id, cmd, req) ||
+      topics_handle(conn, id, cmd, req) || folders_handle(conn, id, cmd, req) || folders_shared_handle(conn, id, cmd, req) ||
+      stickers_handle(conn, id, cmd, req) || calls_handle(conn, id, cmd, req) ||
       translate_handle(conn, id, cmd, req) || location_handle(conn, id, cmd, req) || bots_handle(conn, id, cmd, req) ||
       bots_inline_handle(conn, id, cmd, req) || mode_request(conn, id, cmd, req)) {
     return;
@@ -428,6 +432,7 @@ int main(int argc, char **argv) {
   chats_close();
   messages_close();
   topics_close();
+  folders_close();
   db.commit();
   db.close();
   server.stop();

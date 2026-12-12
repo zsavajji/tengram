@@ -179,6 +179,13 @@ void chat_set(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
   if (has_pin + has_archive + has_unread + has_mute + has_translate == 0) {
     return bad_request(conn, id, "at least one of pin, mute, archive, unread, translate");
   }
+  std::int64_t folder = 0;  // the folder's own pin
+  if (!folder_field(conn, id, req, folder, true)) {
+    return;
+  }
+  if (folder && !has_pin) {
+    return bad_request(conn, id, "folder goes with pin");
+  }
   if (has_translate) {
     chats_set_translate(chat, lang);  // local: no TDLib call
   }
@@ -194,8 +201,7 @@ void chat_set(std::uint64_t conn, const std::string &id, td::JsonObject &req, st
     part_done(several, as_error(o), false);
   };
   if (has_pin) {
-    tdlib.send(make_object<td_api::toggleChatIsPinned>(make_object<td_api::chatListMain>(), chat,
-                                                      pin.get_boolean()),
+    tdlib.send(make_object<td_api::toggleChatIsPinned>(chat_list_of(folder), chat, pin.get_boolean()),
                part);
   }
   if (has_archive) {

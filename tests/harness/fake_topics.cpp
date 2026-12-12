@@ -10,6 +10,7 @@
 #include <mutex>
 #include <set>
 #include <sstream>
+#include <thread>
 #include <tuple>
 
 namespace {
@@ -32,6 +33,7 @@ struct Topic {
   bool last_out = false;
   std::string last_text;
   int mute = -1;  // -1: no notification settings, 0: the defaults, else mute_for in seconds
+  int64_t emoji = 0;  // the custom emoji that is the icon, 0: none
 };
 
 struct Stored {
@@ -146,7 +148,7 @@ object_ptr<forumTopicInfo> info_of(int64_t chat, const Topic &t) {
   i->chat_id_ = chat;
   i->forum_topic_id_ = t.id;
   i->name_ = t.name;
-  if (t.color) i->icon_ = make_object<forumTopicIcon>(t.color, 0);
+  if (t.color || t.emoji) i->icon_ = make_object<forumTopicIcon>(t.color, t.emoji);
   i->creation_date_ = 1700000000 + t.id;
   i->creator_id_ = make_object<messageSenderUser>(12);
   i->is_general_ = t.general;
@@ -318,9 +320,45 @@ int topic_of_message(int64_t chat, int64_t id) {
   return it != stored.end() ? (it->second.topic ? it->second.topic : 1) : static_cast<int>(id / 1000);
 }
 
+// The custom emoji of the topics' icons: 7770001 a WebP with a thumbnail (file 9201), 7770002 a TGS to paint (9202), 7770003 a WebM
+// with no still picture (9203; their files' downloads are answered by fake_folders.cpp's group, which is asked first). Any other id is one Telegram does not know: it is left out of the answer.
+int64_t emoji_delay_ms = 0;  // `edelay`: getCustomEmojiStickers is answered this long after it is asked
+
+object_ptr<sticker> emoji_sticker(int64_t id) {
+  if (id < 7770001 || id > 7770003) return nullptr;
+  auto s = make_object<sticker>();
+  s->id_ = id;
+  s->emoji_ = "\xF0\x9F\x98\x80";
+  s->full_type_ = make_object<stickerFullTypeCustomEmoji>(id, id == 7770002);
+  s->sticker_ = fake::file(static_cast<int>(9200 + id - 7770000), 20000, false);
+  if (id == 7770001) {
+    s->format_ = make_object<stickerFormatWebp>();
+    s->thumbnail_ = make_object<thumbnail>(make_object<thumbnailFormatWebp>(), 100, 100, fake::file(9201, 5000, false));
+  } else {
+    s->format_ = id == 7770002 ? object_ptr<StickerFormat>(make_object<stickerFormatTgs>()) : object_ptr<StickerFormat>(make_object<stickerFormatWebm>());
+  }
+  return s;
+}
+
 bool request(td_api::Function &f, Ctx &ctx) {
   std::lock_guard<std::mutex> l(mu);
   switch (f.get_id()) {
+    case getCustomEmojiStickers::ID: {
+      std::vector<object_ptr<sticker>> v;
+      for (int64_t id : static_cast<getCustomEmojiStickers &>(f).custom_emoji_ids_) {
+        if (auto s = emoji_sticker(id)) v.push_back(std::move(s));
+      }
+      auto answer = make_object<stickers>(std::move(v));
+      if (emoji_delay_ms <= 0) return ctx.reply(std::move(answer)), true;
+      // In the order they were asked, at least 100 ms apart, so that what the engine does after each is in a fixed order.
+      static auto last = std::chrono::steady_clock::now();
+      last = std::max(std::chrono::steady_clock::now() + std::chrono::milliseconds(emoji_delay_ms), last + std::chrono::milliseconds(100));
+      std::thread([ctx, due = last, a = std::move(answer)]() mutable {
+        std::this_thread::sleep_until(due);
+        ctx.reply(std::move(a));
+      }).detach();
+      return true;
+    }
     case getForumTopic::ID: {
       auto &p = static_cast<getForumTopic &>(f);
       const std::pair<int64_t, int> key{p.chat_id_, p.forum_topic_id_};
@@ -383,10 +421,27 @@ bool request(td_api::Function &f, Ctx &ctx) {
 // The commands: every one starts with the forum chat and mostly the topic.
 bool command(const std::string &cmd, std::istringstream &in, Ctx &ctx) {
   static const std::set<std::string> ours = {"forum", "tadd", "tren", "tclose", "tpin", "tcount", "tmute", "tdraft", "tgone", "tfail", "hfail",
-                                             "tnew", "tedit", "thold", "trelease", "tnull", "tdel"};
+                                             "tnew", "tedit", "thold", "trelease", "tnull", "tdel", "ticon", "edelay"};
   if (!ours.count(cmd)) return false;
+  if (cmd == "edelay") {  // edelay <ms>
+    std::lock_guard<std::mutex> l(mu);
+    in >> emoji_delay_ms;
+    fprintf(stderr, "FAKE topics ack edelay\n");
+    return true;
+  }
   int64_t chat = 0;
   in >> chat;
+  if (cmd == "ticon") {  // ticon <chat> <topic> <emoji id>: the topic's icon is that custom emoji (0: none)
+    int topic = 0;
+    int64_t emoji = 0;
+    in >> topic >> emoji;
+    {
+      std::lock_guard<std::mutex> l(mu);
+      if (store.count(topic)) store[topic].emoji = emoji;
+    }
+    fprintf(stderr, "FAKE topics ack ticon\n");
+    return true;
+  }
   if (cmd == "tdel") {  // tdel <chat> <ids...>: messages Telegram deleted
     std::vector<int64_t> ids;
     for (int64_t id; in >> id;) ids.push_back(id);
