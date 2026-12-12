@@ -16,6 +16,9 @@ void ChatController::initBots()
     m_inline = new bb::cascades::ArrayDataModel(this);
     m_inlineSoon.setSingleShot(true);
     m_inlineSoon.setInterval(400);
+    m_thumbSoon.setSingleShot(true);
+    m_thumbSoon.setInterval(100);
+    connect(&m_thumbSoon, SIGNAL(timeout()), this, SLOT(applyThumbs()));
     connect(&m_inlineSoon, SIGNAL(timeout()), this, SLOT(askInline()));
 }
 
@@ -304,6 +307,8 @@ void ChatController::shareOptions(int row, int col, const QString &text)
 
 void ChatController::onBotReplied(const QString &id, const QString &cmd, const QVariant &result)
 {
+    if (takePreviewAnswer(id, result))
+        return;
     if (cmd == "bot.recent" && id == m_recentAsk) {
         m_recentAsk.clear();
         m_recentBots = result.toList();
@@ -373,6 +378,12 @@ void ChatController::onBotReplied(const QString &id, const QString &cmd, const Q
 
 void ChatController::onBotFailed(const QString &id, const QString &cmd, const QString &code)
 {
+    if (!id.isEmpty() && id == m_previewAsk) {
+        m_previewAsk.clear();
+        m_inlinePreview["failed"] = true; // no box, but the tile stays marked: the next tap sends it
+        emit inlinePreviewChanged();
+        return;
+    }
     if (cmd == "bot.inline" && id == m_inlineAsk) {
         m_inlineAsk.clear();
         m_inlinePage = false;

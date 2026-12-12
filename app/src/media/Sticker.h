@@ -19,6 +19,10 @@ const int kStickerPx = 180;
 QString picture(const QString &id, const QString &path);
 // Never made until the app restarts.
 bool pictureFailed(const QString &path);
+// For a caller that must not touch the disk on the UI thread: asks PreviewMaker at once (its worker finds the file made already) and
+// answers "" now; pictureFile() names the file once ready() has said so.
+void pictureSoon(const QString &id, const QString &path);
+QString pictureFile(const QString &path);
 
 // At most side square. Null on failure. Worker-safe (QImage, QFile, libwebp, rlottie only).
 QImage still(const QString &path, int side);

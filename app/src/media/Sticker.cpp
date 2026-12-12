@@ -139,6 +139,16 @@ QString Sticker::picture(const QString &id, const QString &path)
     return QString();
 }
 
+void Sticker::pictureSoon(const QString &id, const QString &path)
+{
+    PreviewMaker::instance()->want(id, PreviewMaker::StickerPicture, path, stillFile(path, kStickerPx));
+}
+
+QString Sticker::pictureFile(const QString &path)
+{
+    return stillFile(path, kStickerPx);
+}
+
 bool Sticker::pictureFailed(const QString &path)
 {
     return PreviewMaker::instance()->failed(stillFile(path, kStickerPx));

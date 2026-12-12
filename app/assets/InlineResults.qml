@@ -1,9 +1,12 @@
 import bb.cascades 1.4
+import bb.multimedia 1.4
 
 // Inline mode's results above the composer (MentionBar's place), for `@bot query` (ChatController.inlineText): tiles when every
 // result is a picture (photo, GIF, sticker), else rows of thumbnail, title and description (a video search's results). The end of the list asks the
 // next page; a tap sends the result. On top, the bot's button (opens its chat with Start armed, by its start link) and, while the
 // query is empty, its placeholder (Cascades' field shows a hint only when empty, so it can't follow "@bot ").
+// A GIF with a file of its own takes two taps: the first plays it in a box above the grid (MediaPlayer into a ForeignWindowControl, as
+// VideoViewer plays one), the second, on the tile or the box, sends it. Any other result sends on one tap.
 Container {
     id: results
     property variant chatCtl
@@ -11,12 +14,44 @@ Container {
     property bool grid: !!info.grid
     property int count: info.count || 0
     property int columns: screenWidth >= 1440 ? 6 : 5
+    property variant preview: chatCtl ? chatCtl.inlinePreview : ({})
+    property string previewKey: preview.key || ""
+    property string previewPath: preview.path || ""
+    property bool previewShown: previewKey != "" && !preview.failed
+    // The video's own shape once the player read it, else the result's.
+    property real dimsRatio: 0
+    property real shape: dimsRatio > 0 ? dimsRatio : preview.ratio || 0.75
+    // The player stops when another page comes over the chat or this goes away.
+    property variant navTop: nav.top
     signal sending()
     signal sent()
     signal failed()
     visible: !!info.bot && (count > 0 || !!(info.button && info.button.text))
+    onVisibleChanged: {
+        if (!visible) {
+            results.stopPreview()
+        }
+    }
+    onNavTopChanged: results.stopPreview()
+    onPreviewKeyChanged: dimsRatio = 0
+    onPreviewPathChanged: {
+        if (previewPath != "") {
+            player.sourceUrl = "file://" + previewPath
+            if (player.play() != 0) {
+                console.log("inline preview: play refused")
+            }
+        } else {
+            player.stop()
+        }
+    }
     horizontalAlignment: HorizontalAlignment.Fill
     background: ui.palette.plain
+    function stopPreview() {
+        player.stop()
+        if (chatCtl && previewKey != "") {
+            chatCtl.endPreview()
+        }
+    }
     function send(indexPath) {
         results.sending()
         if (results.chatCtl.sendInline(indexPath[0])) {
@@ -41,15 +76,58 @@ Container {
         textStyle.fontSizeValue: nav.smallSize
         textStyle.color: ui.palette.secondaryTextOnPlain
     }
+    Container {
+        visible: results.previewShown
+        horizontalAlignment: HorizontalAlignment.Fill
+        preferredHeight: Math.min(screenWidth * results.shape, screenHeight / 3)
+        background: Color.Black
+        layout: DockLayout {}
+        attachedObjects: LayoutUpdateHandler {
+            id: area
+        }
+        ForeignWindowControl {
+            id: surface
+            windowId: "inlinePreview"
+            horizontalAlignment: HorizontalAlignment.Center
+            verticalAlignment: VerticalAlignment.Center
+            property real fit: Math.min(area.layoutFrame.width, area.layoutFrame.height / results.shape)
+            preferredWidth: fit
+            preferredHeight: fit * results.shape
+            visible: boundToWindow
+            updatedProperties: WindowProperty.Size | WindowProperty.Position | WindowProperty.Visible
+        }
+        ActivityIndicator {
+            visible: results.previewPath == ""
+            running: results.previewPath == ""
+            horizontalAlignment: HorizontalAlignment.Center
+            verticalAlignment: VerticalAlignment.Center
+        }
+        // A tap sends it.
+        Container {
+            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Fill
+            gestureHandlers: TapHandler {
+                onTapped: results.send([results.preview.index])
+            }
+        }
+    }
     ListView {
         visible: results.grid
+        property string previewKey: results.previewKey
         dataModel: results.grid && results.chatCtl ? results.chatCtl.inlineResults : null
         preferredHeight: Math.min(Math.ceil(results.count / results.columns), 2) * screenWidth / results.columns
         layout: GridListLayout {
             columnCount: results.columns
             cellAspectRatio: 1
         }
-        onTriggered: results.send(indexPath)
+        onTriggered: {
+            var d = dataModel.data(indexPath)
+            if (d.kind == "gif" && d.file && results.previewKey != d.q + ":" + d.id) {
+                results.chatCtl.previewInline(indexPath[0])
+            } else {
+                results.send(indexPath)
+            }
+        }
         attachedObjects: ListScrollStateHandler {
             onAtEndChanged: {
                 if (atEnd) {
@@ -64,7 +142,7 @@ Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 verticalAlignment: VerticalAlignment.Fill
                 layout: DockLayout {}
-                background: tile.ListItem.active ? ui.palette.primary : Color.Transparent
+                background: tile.ListItem.active || tile.ListItem.view.previewKey == ListItemData.q + ":" + ListItemData.id ? ui.palette.primary : Color.Transparent
                 leftPadding: ui.px(2)
                 rightPadding: ui.px(2)
                 topPadding: ui.px(2)
@@ -78,6 +156,20 @@ Container {
                 }
             }
         }
+    }
+    attachedObjects: MediaPlayer {
+        id: player
+        videoOutput: VideoOutput.PrimaryDisplay
+        windowId: surface.windowId
+        windowGroupId: surface.windowGroup
+        repeatMode: RepeatMode.Track
+        // mm-renderer stretches the picture to the window: use the video's own shape once read.
+        onVideoDimensionsChanged: {
+            if (videoDimensions.width > 0 && videoDimensions.height > 0) {
+                results.dimsRatio = videoDimensions.height / videoDimensions.width
+            }
+        }
+        onError: console.log("inline preview: error " + mediaError)
     }
     ListView {
         visible: !results.grid

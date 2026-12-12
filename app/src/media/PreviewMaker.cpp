@@ -30,6 +30,9 @@ static QString make(int job, const QString &source, const QString &target)
         if (QFile::exists(to))
             return to;
     }
+    // A sticker's still made before (an inline result's, asked without a look at the disk): nothing to do.
+    if (job == PreviewMaker::StickerPicture && QFile::exists(to))
+        return to;
     const QImage image = job == PreviewMaker::PhotoPreview   ? MediaData::previewImage(source)
                          : job == PreviewMaker::RoundPicture ? roundImage(source, 160)
                                                              : Sticker::still(source, Sticker::kStickerPx);

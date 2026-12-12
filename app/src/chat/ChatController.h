@@ -56,6 +56,9 @@ class ChatController : public QObject
     // query} (bot "" when the composer holds no inline query).
     Q_PROPERTY(bb::cascades::DataModel *inlineResults READ inlineResults CONSTANT)
     Q_PROPERTY(QVariantMap inlineInfo READ inlineInfo NOTIFY inlineChanged)
+    // The GIF result being previewed, {key ("<q>:<id>"), index (in inlineResults), path ("" while fetched), ratio (height over width)};
+    // empty for none.
+    Q_PROPERTY(QVariantMap inlinePreview READ inlinePreview NOTIFY inlinePreviewChanged)
     // The recent inline bots, [{name, title}] (bot.recent): MentionBar lists them for a bare "@prefix".
     Q_PROPERTY(QVariantList recentBots READ recentBots NOTIFY recentBotsChanged)
 public:
@@ -132,6 +135,7 @@ public:
     QString pressing() const { return m_pressing; }
     bb::cascades::DataModel *inlineResults() const;
     QVariantMap inlineInfo() const { return m_inlineInfo; }
+    QVariantMap inlinePreview() const { return m_inlinePreview; }
     QVariantList recentBots() const { return m_recentBots; }
     // An inline button of message id (KeyboardBubble): bot.press; password for kind pw, else "". botAnswered or botFailed follows.
     Q_INVOKABLE void pressButton(const QString &id, int row, int col, const QString &text, const QString &password);
@@ -170,6 +174,9 @@ public:
     Q_INVOKABLE void inlineText(const QString &text);
     // The next page of results, when there is one and none is awaited.
     Q_INVOKABLE void inlineMore();
+    // A GIF result's own file, fetched for a moving preview (inlinePreview); the next tap sends it. Other results: nothing.
+    Q_INVOKABLE void previewInline(int index);
+    Q_INVOKABLE void endPreview();
     // Sends result `index` of inlineResults (bot.inline.send) with the reply bar's message; false when not connected.
     Q_INVOKABLE bool sendInline(int index);
     // The answer to inlineLocationWanted: allowed, the position is asked and the query goes again with it.
@@ -203,6 +210,7 @@ signals:
     void keyboardChanged();
     void pressingChanged();
     void inlineChanged();
+    void inlinePreviewChanged();
     // A bot.press or bot.login reply, as the engine gave it (see docs/next/bots-plan.md).
     void botAnswered(const QVariantMap &answer);
     // A bot request failed: cmd and the engine's code (changed: the bot redrew the keyboard). location.get's own codes too.
@@ -245,6 +253,7 @@ private slots:
     void askInline();
     void onInlineThumb(const QString &query, const QString &id, const QString &path);
     void onInlinePictures(const QStringList &ids);
+    void applyThumbs();
     void finishKeyboard();
 
 private:
@@ -264,6 +273,7 @@ private:
     void takeInline(const QString &id, const QVariantMap &reply);
     void endInline();
     void setInlineInfo();
+    bool takePreviewAnswer(const QString &id, const QVariant &result);
     QVariantMap pictured(QVariantMap result, const QString &key) const;
 
     QPointer<EngineLink> m_engine;
@@ -339,6 +349,12 @@ private:
     bool m_inlinePage = false; // it asks the next page
     QString m_inlineNext; // their next offset, "" for none
     QTimer m_inlineSoon;
+    QVariantMap m_inlinePreview;
+    QString m_previewAsk; // the stickers.file request awaited
+    // Where each result is, by "<q>:<id>", and the thumbnails that came since the last pass over the model (one pass a 100 ms).
+    QHash<QString, int> m_inlineAt;
+    QHash<QString, QString> m_thumbs;
+    QTimer m_thumbSoon;
     QSet<QString> m_notInline; // usernames that are no inline bot
     QSet<QString> m_locationAsked; // bots whose location question was asked in this page
     QHash<QString, QVariantMap> m_inlineGeo; // our position given to a bot: {lat, lon}

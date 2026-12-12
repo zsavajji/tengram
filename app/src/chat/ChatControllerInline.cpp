@@ -10,7 +10,8 @@
 // Inline mode: `@bot query` in the composer asks the bot (bot.inline) 400 ms after the last change; results fill inlineResults,
 // a page at a time, and a tap sends one (bot.inline.send). Each result carries `q`, the inline query id of its page (bot.inline.send
 // and inline.thumb name it), and `pic`, the picture to show: a JPEG or PNG thumbnail as it is, a WebP one as the PNG PreviewMaker
-// makes of it on a worker ("" until then).
+// makes of it on a worker ("" until then). The thumbnails' events are gathered and applied in one pass a 100 ms (m_inlineAt says where
+// a result is); nothing here reads a file.
 
 static const char *const kPicturePrefix = "inline:";
 
@@ -84,7 +85,7 @@ QVariantMap ChatController::pictured(QVariantMap result, const QString &key) con
     const QString thumb = result.value("thumb").toString();
     QString pic;
     if (thumb.endsWith(".webp", Qt::CaseInsensitive))
-        pic = Sticker::picture(QString::fromLatin1(kPicturePrefix) + key, thumb);
+        Sticker::pictureSoon(QString::fromLatin1(kPicturePrefix) + key, thumb); // onInlinePictures fills it
     else if (!thumb.isEmpty())
         pic = thumb;
     result["pic"] = pic.isEmpty() ? QString() : "file://" + pic;
@@ -98,11 +99,18 @@ void ChatController::takeInline(const QString &, const QVariantMap &reply)
     m_inlinePage = false;
     const QString query = reply.value("query").toString();
     m_inlineNext = reply.value("next").toString();
+    if (!page) {
+        endPreview();
+        m_inlineAt.clear();
+        m_thumbs.clear();
+    }
     QVariantList results;
     foreach (const QVariant &v, reply.value("results").toList()) {
         QVariantMap r = v.toMap();
         r["q"] = query;
-        results << pictured(r, query + ':' + r.value("id").toString());
+        const QString key = query + ':' + r.value("id").toString();
+        m_inlineAt.insert(key, m_inline->size() * (page ? 1 : 0) + results.size());
+        results << pictured(r, key);
     }
     if (!page) {
         m_inline->clear();
@@ -135,6 +143,10 @@ void ChatController::setInlineInfo()
 
 void ChatController::endInline()
 {
+    endPreview();
+    m_inlineAt.clear();
+    m_thumbs.clear();
+    m_thumbSoon.stop();
     m_inlineSoon.stop();
     m_inlineAsk.clear();
     m_inlinePage = false;
@@ -181,32 +193,91 @@ bool ChatController::sendInline(int index)
     return true;
 }
 
+// Gathered: fifty thumbnails coming one by one are one pass over the model, not fifty.
 void ChatController::onInlineThumb(const QString &query, const QString &id, const QString &path)
 {
-    for (int i = 0; i < m_inline->size(); ++i) {
+    m_thumbs.insert(query + ':' + id, path);
+    if (!m_thumbSoon.isActive())
+        m_thumbSoon.start();
+}
+
+void ChatController::applyThumbs()
+{
+    const QHash<QString, QString> thumbs = m_thumbs;
+    m_thumbs.clear();
+    for (QHash<QString, QString>::const_iterator it = thumbs.constBegin(); it != thumbs.constEnd(); ++it) {
+        const int i = m_inlineAt.value(it.key(), -1);
+        if (i < 0 || i >= m_inline->size())
+            continue;
         QVariantMap r = m_inline->value(i).toMap();
-        if (r.value("q").toString() == query && r.value("id").toString() == id) {
-            r["thumb"] = path;
-            m_inline->replace(i, pictured(r, query + ':' + id));
-            return;
-        }
+        r["thumb"] = it.value();
+        m_inline->replace(i, pictured(r, it.key()));
     }
 }
 
 // PreviewMaker made some WebP thumbnails' PNGs: those results show them.
 void ChatController::onInlinePictures(const QStringList &ids)
 {
-    QSet<QString> made;
     foreach (const QString &id, ids) {
-        if (id.startsWith(QLatin1String(kPicturePrefix)))
-            made.insert(id.mid(int(qstrlen(kPicturePrefix))));
+        if (!id.startsWith(QLatin1String(kPicturePrefix)))
+            continue;
+        const QString key = id.mid(int(qstrlen(kPicturePrefix)));
+        const int i = m_inlineAt.value(key, -1);
+        if (i < 0 || i >= m_inline->size())
+            continue;
+        QVariantMap r = m_inline->value(i).toMap();
+        const QString thumb = r.value("thumb").toString();
+        if (thumb.endsWith(".webp", Qt::CaseInsensitive) && !Sticker::pictureFailed(thumb)) {
+            r["pic"] = "file://" + Sticker::pictureFile(thumb);
+            m_inline->replace(i, r);
+        }
     }
-    if (made.isEmpty())
+}
+
+// A GIF result's file is fetched (stickers.file) and played above the grid; a tap on it again sends it.
+void ChatController::previewInline(int index)
+{
+    if (!m_engine || index < 0 || index >= m_inline->size())
         return;
-    for (int i = 0; i < m_inline->size(); ++i) {
-        const QVariantMap r = m_inline->value(i).toMap();
-        const QString key = r.value("q").toString() + ':' + r.value("id").toString();
-        if (made.contains(key) && r.value("pic").toString().isEmpty())
-            m_inline->replace(i, pictured(r, key));
-    }
+    const QVariantMap r = m_inline->value(index).toMap();
+    const QString file = r.value("file").toString();
+    if (r.value("kind").toString() != "gif" || file.isEmpty())
+        return;
+    QVariantMap args;
+    args["file"] = file;
+    const QString ask = m_engine->requestQuiet("stickers.file", args);
+    if (ask.isEmpty())
+        return;
+    m_previewAsk = ask;
+    const double w = r.value("w").toDouble(), h = r.value("h").toDouble();
+    m_inlinePreview.clear();
+    m_inlinePreview["key"] = r.value("q").toString() + ':' + r.value("id").toString();
+    m_inlinePreview["index"] = index;
+    m_inlinePreview["path"] = QString();
+    m_inlinePreview["ratio"] = w > 0 && h > 0 ? h / w : 0.75;
+    emit inlinePreviewChanged();
+}
+
+void ChatController::endPreview()
+{
+    m_previewAsk.clear();
+    if (m_inlinePreview.isEmpty())
+        return;
+    m_inlinePreview.clear();
+    emit inlinePreviewChanged();
+}
+
+// The answer to previewInline's request; one for an earlier preview was dropped when its id was replaced.
+bool ChatController::takePreviewAnswer(const QString &id, const QVariant &result)
+{
+    if (id.isEmpty() || id != m_previewAsk)
+        return false;
+    m_previewAsk.clear();
+    const QString path = result.toMap().value("path").toString();
+    if (path.isEmpty())
+        m_inlinePreview["failed"] = true;
+    else
+        m_inlinePreview["path"] = path;
+    emit inlinePreviewChanged();
+    return true;
 }
