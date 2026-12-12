@@ -1,6 +1,7 @@
 import bb.cascades 1.4
 import bb.system 1.2
 import tengram 1.0
+import "warm.js" as Warm
 
 Page {
     id: page
@@ -26,11 +27,7 @@ Page {
     property bool spareLater: false
     // Compiling ChatPage.qml and its parts takes 2 s the first time in a run, on the UI thread. Each part is compiled on its
     // own timer tick (Qt keeps a compiled file by URL), so a tap waits for one file at most; leaves first, the page last.
-    property variant warmParts: ["TapArea", "Composer", "MentionBar", "CommandBar", "InlineResults", "ReplyKeyboard", "Recorder",
-        "RecordingBar", "ReplyBar", "RoundFill", "StagedBar", "TrackpadScroll", "ChatInput", "Tile", "ChatTitleBar", "EmptyNote",
-        "InfoAction", "JumpButton", "LiveActions", "BotActions", "LiveBar", "LocationAction", "KeyboardScroll", "MessageList",
-        "PinnedAction", "PollAction", "ReactBar", "RevokeDialog", "SearchBar", "TimerAction", "Busy", "TranslateDialog",
-        "TranslatePicker", "VoicePlayer", "ChatPage"]
+    property variant warmParts: Warm.parts
     property int warmed: 0
     // The list's rearrange mode: Done on the bar is the way out whatever a long press does there. The bar's other actions leave it
     // meanwhile, so Done is not pushed into the overflow, and come back in their order (the page keeps what it removed).

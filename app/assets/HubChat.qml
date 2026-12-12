@@ -1,4 +1,6 @@
 import bb.cascades 1.4
+import tengram 1.0
+import "warm.js" as Warm
 
 // The Hub card's root, loaded by main.cpp instead of main.qml when the system starts the UI as a card: one chat in a pane that
 // answers what its pages ask of nav. The Hub is under it; the first page's back arrow closes it (ChatPane.backFrom). A closed
@@ -8,6 +10,14 @@ ChatPane {
     inHub: true
     // The chat the card shows; Open in Tengram opens it in the app.
     property string chatJid: ""
+    // The chat page's parts (warm.js) compiled so far in this process. A cold card shows a light page and compiles them a tick at a
+    // time before it builds the chat page, which would otherwise block the UI for a second and more.
+    property int warmed: 0
+    property int warmedNow: 0
+    property real warmFrom: 0
+    // The light page and the row it waits for, while it does.
+    property variant light
+    property variant waiting
     onTopChanged: nav.topMoved()
     onPopTransitionEnded: {
         if (page) {
@@ -20,6 +30,44 @@ ChatPane {
             page.destroy()
         }
     }
+    attachedObjects: [
+        Timer {
+            id: warmTimer
+            singleShot: true
+            onTimeout: nav.warmStep()
+        },
+        ComponentDefinition {
+            id: warmDef
+        },
+        // Shown at once while the parts compile: the chat's name and a spinner; Back closes the card.
+        ComponentDefinition {
+            id: lightDef
+            Page {
+                id: lightPage
+                property string title
+                paneProperties: NavigationPaneProperties {
+                    backButton: ActionItem {
+                        onTriggered: nav.backFrom(lightPage)
+                    }
+                }
+                titleBar: PageBar {
+                    title: lightPage.title
+                }
+                Container {
+                    background: Color.create(nav.pageColor)
+                    layout: DockLayout {
+                    }
+                    ActivityIndicator {
+                        running: true
+                        horizontalAlignment: HorizontalAlignment.Center
+                        verticalAlignment: VerticalAlignment.Center
+                        preferredWidth: ui.du(12)
+                        preferredHeight: ui.du(12)
+                    }
+                }
+            }
+        }
+    ]
     onCreationCompleted: {
         // Not a Connections: Cascades' QML has none.
         openRequests.openChat.connect(nav.open)
@@ -38,7 +86,51 @@ ChatPane {
             hubCard.done()
             return
         }
-        openRow(row)
+        if (warmed >= Warm.parts.length) {
+            openRow(row)
+            return
+        }
+        light = lightDef.createObject()
+        light.title = row.name || ""
+        chatJid = row.jid
+        // Inserted, as the real page is: no slide over the card's own.
+        insert(0, light)
+        waiting = row
+        warmedNow = 0
+        warmFrom = new Date().getTime()
+        // As short as a timer goes: the user is waiting. A tick between two parts is only for the spinner's frames.
+        warmTimer.interval = 1
+        warmTimer.start()
+    }
+
+    // One part a tick (Qt keeps a compiled file by URL); a forum's topics page does not wait for them. Then the real page goes in on
+    // top of the light one, which is removed after it: no frame shows an empty pane.
+    function warmStep() {
+        if (!light || !waiting) {
+            return
+        }
+        if (!waiting.forum && warmed < Warm.parts.length) {
+            warmDef.source = "asset:///" + Warm.parts[warmed] + ".qml"
+            warmDef.load()
+            warmed = warmed + 1
+            warmedNow = warmedNow + 1
+            warmTimer.start()
+            return
+        }
+        var row = waiting
+        var old = light
+        waiting = null
+        light = null
+        var page = nav.chatPage(row)
+        insert(count(), page)
+        remove(old)
+        old.destroy()
+        if (page.focusComposer) {
+            page.focusComposer()
+        }
+        if (warmedNow > 0) {
+            console.log("warmed " + warmedNow + " parts in " + (new Date().getTime() - warmFrom) + " ms")
+        }
     }
 
     // row's chat as the card's only page, as the app opens one from its list (a forum shows its topics). Returns the page.
@@ -56,6 +148,9 @@ ChatPane {
     }
 
     function clear() {
+        warmTimer.stop()
+        waiting = null
+        light = null
         while (count() > 0) {
             var old = at(count() - 1)
             remove(old)
