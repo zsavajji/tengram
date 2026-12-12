@@ -34,8 +34,41 @@ QString EngineLink::post(const QString &cmd, const QVariantMap &args)
     map["@"] = id;
     map["cmd"] = cmd;
     m_pending.insert(id, cmd);
+    m_sent.insert(id, map);
     send(map);
     return id;
+}
+
+// The engine says `linking` at every start until TDLib has logged in, and answers what needs the account `unlinked` meanwhile: a page
+// opened in those seconds showed its failure and never asked again (the user, 2026-12-12: a forum opened 2 s after the start,
+// "Couldn't load the topics"). Such a request waits and goes again when the link is ready. True when it was held.
+bool EngineLink::holdUntilLinked(const QString &id, const QVariantMap &error)
+{
+    if (error["code"].toString() != "unlinked" || m_link["state"].toString() != "linking" || !m_sent.contains(id))
+        return false;
+    m_held << id;
+    qDebug() << "engine:" << m_pending.value(id) << "waits for the login";
+    return true;
+}
+
+// The link's state changed: held requests go again once it is ready, and fail as they came if it asks for a login.
+void EngineLink::releaseHeld(const QString &state)
+{
+    if (m_held.isEmpty() || state == "linking")
+        return;
+    const QStringList held = m_held;
+    m_held.clear();
+    foreach (const QString &id, held) {
+        if (state == "ready" && m_pending.contains(id)) {
+            send(m_sent.value(id));
+            continue;
+        }
+        const QString cmd = m_pending.take(id);
+        m_sent.remove(id);
+        emit failed(id, cmd, "unlinked");
+        if (!m_quiet.remove(id))
+            fail(cmd, "unlinked", "not logged in"); // the engine's words, as when it answers so
+    }
 }
 
 // QML numbers are doubles, which JsonDataAccess doesn't write as integers; the engine's integer fields refuse them.

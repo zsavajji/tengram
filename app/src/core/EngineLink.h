@@ -131,6 +131,8 @@ private:
     void toFront(const QString &chat);
     void startEngine();
     QString post(const QString &cmd, const QVariantMap &args);
+    bool holdUntilLinked(const QString &id, const QVariantMap &error);
+    void releaseHeld(const QString &state);
     void send(const QVariantMap &map);
     void setLink(const QVariantMap &link);
     void setConn(const QString &conn);
@@ -152,6 +154,10 @@ private:
     QString m_helloId;
     QHash<QString, QString> m_pending;
     QSet<QString> m_quiet;
+    // The requests out, whole, until their reply; and those the engine answered `unlinked` while it was still signing in, to send
+    // again when it is in (holdUntilLinked, releaseHeld).
+    QHash<QString, QVariantMap> m_sent;
+    QStringList m_held;
     bool m_connected;
     QVariantMap m_link;
     QString m_conn;

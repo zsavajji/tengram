@@ -321,6 +321,9 @@ void EngineLink::readLines()
                     return;
                 }
             } else {
+                if (!ok && holdUntilLinked(id, error))
+                    continue;
+                m_sent.remove(id);
                 const QString cmd = m_pending.take(id);
                 const bool quiet = m_quiet.remove(id);
                 if (!ok)
@@ -386,6 +389,7 @@ void EngineLink::readLines()
 void EngineLink::setLink(const QVariantMap &link)
 {
     m_link = link;
+    releaseHeld(link["state"].toString());
     // "linking" keeps what was known: the engine says it at every start. Only a state that asks for a login unlinks.
     const QString state = link["state"].toString();
     const bool linked = state == "ready" || (state == "linking" && m_linked);
@@ -431,6 +435,8 @@ void EngineLink::lost()
     }
     const QHash<QString, QString> pending = m_pending;
     m_pending.clear();
+    m_sent.clear();
+    m_held.clear();
     for (QHash<QString, QString>::const_iterator it = pending.begin(); it != pending.end(); ++it) {
         emit failed(it.key(), it.value(), "no_engine");
         if (!m_quiet.contains(it.key()))
