@@ -118,13 +118,13 @@ void ChatController::takeInline(const QString &, const QVariantMap &reply)
     }
 }
 
-// grid: every result a picture (photo, GIF, sticker or video), drawn as tiles.
+// grid: every result a picture with no words (photo, GIF or sticker), drawn as tiles; a video has a title and goes in rows.
 void ChatController::setInlineInfo()
 {
     bool grid = m_inline->size() > 0;
     for (int i = 0; i < m_inline->size() && grid; ++i) {
         const QString kind = m_inline->value(i).toMap().value("kind").toString();
-        grid = kind == "photo" || kind == "gif" || kind == "sticker" || kind == "video";
+        grid = kind == "photo" || kind == "gif" || kind == "sticker";
     }
     m_inlineInfo["bot"] = m_inlineBot;
     m_inlineInfo["query"] = m_inlineQuery;

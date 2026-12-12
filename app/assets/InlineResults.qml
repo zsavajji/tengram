@@ -1,7 +1,7 @@
 import bb.cascades 1.4
 
 // Inline mode's results above the composer (MentionBar's place), for `@bot query` (ChatController.inlineText): tiles when every
-// result is a picture (photo, GIF, sticker, video), else rows of thumbnail, title and description. The end of the list asks the
+// result is a picture (photo, GIF, sticker), else rows of thumbnail, title and description (a video search's results). The end of the list asks the
 // next page; a tap sends the result. On top, the bot's button (opens its chat with Start armed, by its start link) and, while the
 // query is empty, its placeholder (Cascades' field shows a hint only when empty, so it can't follow "@bot ").
 Container {
