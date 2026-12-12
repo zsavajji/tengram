@@ -97,7 +97,6 @@ private:
     qlonglong m_newest;
     QTimer m_headTimer;
     QSet<QString> m_held;
-    QSet<QString> m_asked;
     bool m_done;
     bool m_failed;
     bool m_wasEmpty;

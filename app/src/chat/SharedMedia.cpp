@@ -7,7 +7,6 @@
 #include "core/EngineLink.h"
 #include "media/MediaData.h"
 #include "media/PreviewMaker.h"
-#include "media/Sticker.h"
 
 #include <bb/cascades/Image>
 #include <bb/system/Clipboard>
@@ -86,7 +85,6 @@ void SharedMedia::open(const QString &chat, const QString &tab)
     m_tab = tab;
     m_next.clear();
     m_held.clear();
-    m_asked.clear();
     m_headId.clear();
     m_fresh.clear();
     m_headTimer.stop();
@@ -350,9 +348,8 @@ QVariantList SharedMedia::items(const QString &id)
     QString previewPath = extra.value("preview").toString();
     if (!previewPath.isEmpty() && !QFile::exists(previewPath))
         previewPath.clear();
-    // Only the grid shows a picture: a photo not downloaded and a video get a display-size one, asked once.
-    if (m_tab == "media" && ((kind == 1 && mediaState != 2) || kind == 2) && previewPath.isEmpty())
-        Sticker::fetch(m_engine, m_chat, id, m_asked, true);
+    // Nothing is fetched for the grid (the user, 2026-12-12: asking a display-size picture for every tile made it slow to scroll): a
+    // tile shows the picture that is already here, else Telegram's tiny inline thumbnail until a tap fetches the file.
 
     QVariantMap item;
     const QLocale locale = m_region.locale();

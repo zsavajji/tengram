@@ -272,6 +272,31 @@ Page {
             running: shared.loading && shared.empty
             text: qsTranslate("GroupInfoPage", "Loading…")
         }
+        // An older page on its way: a spinner over the list's end, on a dark disc (a square in Square mode) so it shows on a photo.
+        Container {
+            visible: shared.loading && !shared.empty
+            horizontalAlignment: HorizontalAlignment.Center
+            verticalAlignment: VerticalAlignment.Bottom
+            bottomPadding: ui.du(2)
+            Container {
+                preferredWidth: ui.du(9)
+                preferredHeight: ui.du(9)
+                layout: DockLayout {
+                }
+                background: settings.round ? Color.Transparent : Color.create("#99000000")
+                RoundFill {
+                    filterColor: Color.Black
+                    opacity: 0.6
+                }
+                ActivityIndicator {
+                    running: shared.loading && !shared.empty
+                    horizontalAlignment: HorizontalAlignment.Center
+                    verticalAlignment: VerticalAlignment.Center
+                    preferredWidth: ui.du(6)
+                    preferredHeight: ui.du(6)
+                }
+            }
+        }
         Label {
             visible: !shared.loading && shared.empty
             horizontalAlignment: HorizontalAlignment.Center

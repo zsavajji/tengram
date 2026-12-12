@@ -8,8 +8,10 @@ Container {
     property variant counts: ({})
     property string selected: ""
     signal picked(string tab)
+    // Taller, with larger words, on the Passport (1440 px): at the other phones' sizes the strip was small under its title bar.
+    property bool big: screenWidth >= 1440
     horizontalAlignment: HorizontalAlignment.Fill
-    preferredHeight: ui.du(6.5 * settings.textScale)
+    preferredHeight: ui.du((big ? 9 : 6.5) * settings.textScale)
     background: Color.create(nav.headerColor)
     onCountsChanged: fill()
     onCreationCompleted: fill()
@@ -62,6 +64,8 @@ Container {
         FolderTab {
             id: tab
             on: !!tab.info && strip.selected == tab.info.key
+            bodySize: Math.round(nav.bodySize * (strip.big ? 1.3 : 1))
+            smallSize: Math.round(nav.smallSize * (strip.big ? 1.3 : 1))
             onClicked: strip.picked(tab.info.key)
         }
     }
