@@ -395,7 +395,7 @@ picPath}`:
 
 File ids are TDLib's and last only while the engine process runs: after the engine restarts the UI asks `stickers.sets` or
 `stickers.get` again. `stickers.file` downloads at a low priority (4, under `media.get`'s) and answers when the file is
-complete; a sticker that is already here answers at once. `sticker.send` is `msg.send` for a sticker: the same `quote` and
+complete; a sticker that is already here answers at once. It takes any TDLib file id, so it also fetches the animation of an inline `gif` result (`bot.inline`'s `file`). `sticker.send` is `msg.send` for a sticker: the same `quote` and
 `topic`, the same row (*sending*, state 0, under a temporary id) and `{id}`; TDLib puts a sent sticker first in Recent itself.
 `stickers.get` with `"recent"` is the stickers recently sent, `"faves"` the favourites.
 
@@ -1049,7 +1049,7 @@ chat in the chat list; any other chat costs `getChat` and its full info (TDLib a
 - `location`: true when the bot wants the user's position and the request had no `lat` and `lon`. The bot is asked anyway,
   without a position, and its results are in the reply (as Telegram's apps: a user who won't share it still gets results); the UI
   offers to share it once, and on yes sends `bot.inline` again with `lat` and `lon`.
-- `results`: `[{id, kind, title, desc, thumb?, w?, h?}]` in the bot's order, kinds `article`, `photo`, `gif`, `sticker`, `video`,
+- `results`: `[{id, kind, title, desc, thumb?, file?, w?, h?}]` in the bot's order, kinds `article`, `photo`, `gif`, `sticker`, `video`,
   `audio`, `voice`, `doc`, `location`, `venue` and `contact` (a game is left out). `title` and `desc` are "" when the result has
   none (an audio file's are its title and performer, a venue's its name and address, a contact's the name and phone number). `w`,
   `h` are a photo's, GIF's, sticker's or video's size. `thumb` is the thumbnail's absolute path when it is here already; one that
@@ -1057,7 +1057,11 @@ chat in the chat list; any other chat costs `getChat` and its full info (TDLib a
   (`cancelDownloadFile`) the downloads of the previous one still under way that it doesn't need itself: those send no event, and
   one both need comes once, for the newer `query`. Only a JPEG, PNG or WebP thumbnail is given; a photo's is, of its sizes in
   TDLib's order (smallest first), the first with a shorter side of 150 px or more, else the largest that has dimensions, else (a
-  web result's sizes are 0 x 0) the first, never the largest. Any other kind of thumbnail is left out.
+  web result's sizes are 0 x 0) the first, never the largest. Any other kind of thumbnail (an animated one: GIF, MPEG4, TGS,
+  WebM) is left out; a `gif`, `video`, `doc` or `audio` result then has the content's minithumbnail (a tiny JPEG) as `thumb`,
+  written once to `cache/inline/<unique id of the content's file>.jpg` in the engine's data folder (no download, no `inline.thumb`
+  event), and no `thumb` when it has none either. A `gif` result also has `file`: the TDLib file id of the animation itself (a
+  decimal string), which the UI gives to `stickers.file` to play it before sending it.
 - `button`: `{text, start}` when the bot shows a button above its results that opens its chat with Start armed for `start`.
 
 **`bot.inline.send`** sends the result `result` of the inline query `query` (`sendInlineQueryResultMessage`), as a new message of

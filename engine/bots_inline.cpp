@@ -4,6 +4,8 @@
 
 #include "engine.h"
 
+#include <sys/stat.h>
+
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -38,6 +40,10 @@ struct Shown {
   std::string title, desc;
   const td_api::file *thumb = nullptr;
   std::int32_t w = 0, h = 0;
+  // The content's own file (for a gif: the animation, which the UI fetches with stickers.file) and its minithumbnail, the
+  // still of a tile whose thumbnail is no picture (an animated one).
+  const td_api::file *own = nullptr;
+  const td_api::minithumbnail *mini = nullptr;
 };
 
 // A photo result's tile, from its sizes in TDLib's order (smallest first): the first whose shorter side is at least
@@ -94,6 +100,8 @@ bool shown(const td_api::InlineQueryResult &r, Shown &s) {
         s.thumb = picture(g->thumbnail_.get());
         s.w = g->width_;
         s.h = g->height_;
+        s.own = g->animation_.get();
+        s.mini = g->minithumbnail_.get();
       }
       return true;
     }
@@ -114,6 +122,8 @@ bool shown(const td_api::InlineQueryResult &r, Shown &s) {
         s.thumb = picture(v->thumbnail_.get());
         s.w = v->width_;
         s.h = v->height_;
+        s.own = v->video_.get();
+        s.mini = v->minithumbnail_.get();
       }
       return true;
     }
@@ -124,6 +134,8 @@ bool shown(const td_api::InlineQueryResult &r, Shown &s) {
         s.title = t->title_;
         s.desc = t->performer_;
         s.thumb = picture(t->album_cover_thumbnail_.get());
+        s.own = t->audio_.get();
+        s.mini = t->album_cover_minithumbnail_.get();
       }
       return true;
     }
@@ -135,6 +147,10 @@ bool shown(const td_api::InlineQueryResult &r, Shown &s) {
     case td_api::inlineQueryResultDocument::ID: {
       const auto &a = static_cast<const td_api::inlineQueryResultDocument &>(r);
       s = {a.id_, "doc", a.title_, a.description_, a.document_ ? picture(a.document_->thumbnail_.get()) : nullptr};
+      if (a.document_) {
+        s.own = a.document_->document_.get();
+        s.mini = a.document_->minithumbnail_.get();
+      }
       return true;
     }
     case td_api::inlineQueryResultLocation::ID: {
@@ -165,6 +181,21 @@ bool here(const td_api::file *f) {
   return f && f->local_ && f->local_->is_downloading_completed_;
 }
 
+// The minithumbnail (a tiny JPEG) as a file under cache/inline, named after the content's file, for a tile that has no
+// picture to download; "" when it can't be written.
+std::string mini_path(const td_api::minithumbnail &m, const td_api::file &own) {
+  const std::string cache = data_dir + "/cache", dir = cache + "/inline";
+  mkdir(cache.c_str(), 0700);
+  mkdir(dir.c_str(), 0700);
+  const std::string name = own.remote_ && !own.remote_->unique_id_.empty() ? own.remote_->unique_id_ : std::to_string(own.id_);
+  const std::string path = dir + "/" + name + ".jpg";
+  struct stat st;
+  if (stat(path.c_str(), &st) != 0 && !write_file(path, m.data_)) {
+    return "";
+  }
+  return path;
+}
+
 // The reply; then each thumbnail not here yet is downloaded and comes as an `inline.thumb` event. location: the bot
 // wants the user's position and has none.
 void inline_reply(std::uint64_t conn, const std::string &id, const td_api::inlineQueryResults &res,
@@ -193,6 +224,14 @@ void inline_reply(std::uint64_t conn, const std::string &id, const td_api::inlin
                             one("desc", s.desc);
                             if (here(s.thumb)) {
                               one("thumb", s.thumb->local_->path_);
+                            } else if (!s.thumb && s.own && s.mini && !s.mini->data_.empty()) {
+                              const std::string still = mini_path(*s.mini, *s.own);
+                              if (!still.empty()) {
+                                one("thumb", still);
+                              }
+                            }
+                            if (s.own && std::string(s.kind) == "gif") {
+                              one("file", std::to_string(s.own->id_));
                             }
                             if (s.w > 0 && s.h > 0) {
                               one("w", s.w);

@@ -49,8 +49,23 @@ P<T::inlineQueryResults> gif_results(bool second) {
   auto anim = mk<T::animation>();
   anim->width_ = 320;
   anim->height_ = 240;
-  anim->thumbnail_ = thumb(mk<T::thumbnailFormatMpeg4>(), 7755, false);  // not a picture: no thumb
+  anim->thumbnail_ = thumb(mk<T::thumbnailFormatMpeg4>(), 7755, false);  // not a picture: the minithumbnail is the still
+  anim->minithumbnail_ = mk<T::minithumbnail>(40, 30, std::string("\xff\xd8mini-g1\xff\xd9"));
+  anim->animation_ = fake::file(7770, 50000, false);
+  anim->animation_->remote_ = mk<T::remoteFile>("rid", "uq7770", false, false, 0);
   v.push_back(mk<T::inlineQueryResultAnimation>("g1", std::move(anim), "Funny"));
+  auto jpeg = mk<T::animation>();  // a JPEG thumbnail (here): that is the still
+  jpeg->width_ = 200;
+  jpeg->height_ = 100;
+  jpeg->thumbnail_ = thumb(mk<T::thumbnailFormatJpeg>(), 7771, true);
+  jpeg->minithumbnail_ = mk<T::minithumbnail>(40, 30, std::string("unused"));
+  jpeg->animation_ = fake::file(7772, 60000, false);
+  v.push_back(mk<T::inlineQueryResultAnimation>("g2", std::move(jpeg), "Jpeg"));
+  auto bare = mk<T::animation>();  // neither a picture nor a minithumbnail
+  bare->width_ = 100;
+  bare->height_ = 100;
+  bare->animation_ = fake::file(7773, 70000, false);
+  v.push_back(mk<T::inlineQueryResultAnimation>("g3", std::move(bare), "Bare"));
   auto sticker = mk<T::sticker>();
   sticker->width_ = 512;
   sticker->height_ = 512;

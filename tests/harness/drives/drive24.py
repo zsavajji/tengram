@@ -110,14 +110,18 @@ try:
         r, evs = e.req("bot.inline", chat="7701", **f)
         return r, only(evs + e.events(0.3), "inline.thumb")
     Q = "1234567890123456789"
+    GIFSTILL = os.path.join(os.path.realpath(DATA), "cache", "inline", "uq7770.jpg")
     r, thumbs = inline(bot="gif", query="cats")
     res = r["result"]
+    assert open(GIFSTILL, "rb").read() == b"\xff\xd8mini-g1\xff\xd9"  # written once, no inline.thumb for it
     assert (res["query"], res["next"], res["placeholder"], res["location"]) == (Q, "p2", "Search GIFs", False), res
     assert res["button"] == {"text": "Open Gif", "start": "inline"}, res
     assert res["results"] == [
         {"id": "a1", "kind": "article", "title": "Cats", "desc": "All about cats", "thumb": "/files/t7751.jpg"},
         {"id": "p1", "kind": "photo", "title": "", "desc": "", "w": 800, "h": 600},
-        {"id": "g1", "kind": "gif", "title": "Funny", "desc": "", "w": 320, "h": 240},  # an MPEG4 thumbnail: none
+        {"id": "g1", "kind": "gif", "title": "Funny", "desc": "", "thumb": GIFSTILL, "file": "7770", "w": 320, "h": 240},  # an MPEG4 thumbnail: the minithumbnail
+        {"id": "g2", "kind": "gif", "title": "Jpeg", "desc": "", "thumb": "/files/t7771.jpg", "file": "7772", "w": 200, "h": 100},
+        {"id": "g3", "kind": "gif", "title": "Bare", "desc": "", "file": "7773", "w": 100, "h": 100},  # neither: no thumb
         {"id": "s1", "kind": "sticker", "title": "", "desc": "", "thumb": "/files/t7756.jpg", "w": 512, "h": 512},
         {"id": "v1", "kind": "video", "title": "Clip", "desc": "A clip", "w": 640, "h": 480},
         {"id": "au1", "kind": "audio", "title": "Song", "desc": "Singer"},
@@ -134,7 +138,9 @@ try:
     assert r["result"] == {"query": "1234567890123456790", "next": "", "placeholder": "Search GIFs", "location": False,
                            "results": [{"id": "a2", "kind": "article", "title": "Last", "desc": ""}]}, r
     r, thumbs = inline(bot="gif", query="cats")
-    assert [x.get("thumb") for x in r["result"]["results"][:5]] == ["/files/t7751.jpg", "/files/t7753.jpg", None, "/files/t7756.jpg", "/files/t7757.jpg"]
+    assert {x["id"]: x.get("thumb") for x in r["result"]["results"][:7] if x["id"] != "g3"} == {
+        "a1": "/files/t7751.jpg", "p1": "/files/t7753.jpg", "g1": GIFSTILL, "g2": "/files/t7771.jpg", "s1": "/files/t7756.jpg", "v1": "/files/t7757.jpg"}
+    assert "thumb" not in r["result"]["results"][4]  # g3
     assert thumbs == []
     bad(inline(bot="gif", query="boom")[0], "td", "BOT_RESPONSE_TIMEOUT")
     # a newer reply cancels the previous one's thumbnails still downloading, but those it needs too; a cancelled one
