@@ -8,17 +8,17 @@ Page {
     property variant ctl
     property variant info: ctl ? ctl.groupInfo : {}
     property bool loaded: info.participants !== undefined
-    // All the group's members (the engine lists at most 200 of them), else the ones listed.
-    property int total: !loaded ? 0 : info.count !== undefined ? info.count : info.participants.length
     property bool failed: !loaded && engine.failure.cmd == "group.info"
-    // The full-size picture fetched with the info.
-    property bool hasPicture: !!info.picture
+    // The shared media tabs' counts, for the list's rows.
+    property variant mediaCounts: sharedSec.counts
+    onMediaCountsChanged: fill()
     // We are one of the group's admins; set by fill().
     property bool amAdmin: false
     property bool canAdd: amAdmin || !!info.membersAdd
     property variant target
     onInfoChanged: fill()
     onCtlChanged: fill()
+    onChatChanged: fill()
     // ActionItem has no visible: Add participant is on the bar only for those who may add.
     onCanAddChanged: {
         if (canAdd) {
@@ -134,26 +134,65 @@ Page {
                                   "initials": p.initials, "color": p.color}
         nav.push(c)
     }
-    // Same people in the same places: only the changed rows are replaced, so the list keeps its scroll.
+    // The lines above the members, as rows of the same list (`part` names the row's kind; a member has none): the picture and name,
+    // the description, a row for each shared media tab that has something, as the contact's page has them, and the count. One list,
+    // so the whole page scrolls and the members get the screen (the user, 2026-12-12: "otherwise i have no space left for group
+    // members").
+    function topRows() {
+        var rows = [{"part": "head", "key": "#head", "photo": info.picture || "", "tint": chat ? chat.color : "",
+                     "initials": chat ? chat.initials : "", "name": info.subject || (chat ? chat.name : "")}]
+        if (info.description) {
+            rows.push({"part": "desc", "key": "#desc", "name": info.description})
+        }
+        var tabs = [["media", qsTranslate("SharedTabs", "Media")], ["files", qsTranslate("SharedTabs", "Files")],
+                    ["links", qsTranslate("SharedTabs", "Links")], ["music", qsTranslate("SharedTabs", "Music")],
+                    ["voice", qsTranslate("SharedTabs", "Voice")]]
+        var any = false
+        for (var i = 0; i < tabs.length; i++) {
+            var n = mediaCounts ? mediaCounts[tabs[i][0]] : 0
+            if (!n) {
+                continue
+            }
+            if (!any) {
+                rows.push({"part": "label", "key": "#shared", "name": qsTranslate("SharedSection", "Shared media")})
+                any = true
+            }
+            rows.push({"part": "media", "key": "#" + tabs[i][0], "tab": tabs[i][0], "name": tabs[i][1], "sub": n > 0 ? String(n) : ""})
+        }
+        if (info.participants !== undefined) {
+            // All the group's members (the engine lists at most 200 of them), else the ones listed.
+            var count = info.count !== undefined ? info.count : info.participants.length
+            rows.push({"part": "label", "key": "#count",
+                       "name": count == 1 ? qsTr("1 participant") : qsTr("%1 participants").arg(count)})
+        }
+        return rows
+    }
+    function rowKey(row) {
+        return row.key || row.jid
+    }
+    // Same rows in the same places: only the changed ones are replaced, so the list keeps its scroll.
     function fill() {
-        var ps = info && info.participants ? info.participants : []
-        var same = people.size() == ps.length
+        if (!info) {
+            return
+        }
+        var ps = info.participants ? info.participants : []
+        var all = topRows().concat(ps)
+        var same = people.size() == all.length
         var i
-        for (i = 0; same && i < ps.length; i++) {
-            same = people.value(i).jid == ps[i].jid
+        for (i = 0; same && i < all.length; i++) {
+            same = rowKey(people.value(i)) == rowKey(all[i])
         }
         if (same) {
-            for (i = 0; i < ps.length; i++) {
+            for (i = 0; i < all.length; i++) {
                 var old = people.value(i)
-                if ((old.photo || "") != (ps[i].photo || "") || old.admin != ps[i].admin || old.name != ps[i].name) {
-                    people.replace(i, ps[i])
+                if ((old.photo || "") != (all[i].photo || "") || old.admin != all[i].admin || old.name != all[i].name
+                        || old.sub != all[i].sub) {
+                    people.replace(i, all[i])
                 }
             }
         } else {
             people.clear()
-            if (ps.length > 0) {
-                people.append(ps)
-            }
+            people.append(all)
         }
         var admin = false
         for (i = 0; i < ps.length; i++) {
@@ -170,84 +209,11 @@ Page {
             visible: page.loaded || !page.failed
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: ui.du(1.5)
-                rightPadding: ui.du(1.5)
-                topPadding: ui.du(1.5)
-                bottomPadding: ui.du(1.5)
-                layout: StackLayout {
-                    orientation: LayoutOrientation.LeftToRight
-                }
-                // Opens full size on a tap or the trackpad: focusable only when there is one.
-                Tile {
-                    id: groupPhoto
-                    verticalAlignment: VerticalAlignment.Center
-                    preferredWidth: ui.du(7)
-                    preferredHeight: ui.du(7)
-                    focusPolicy: page.hasPicture ? FocusPolicy.KeyAndTouch : FocusPolicy.None
-                    opacity: groupPhoto.focused ? 0.6 : 1
-                    tint: page.chat ? page.chat.color : ""
-                    initials: page.chat ? page.chat.initials : ""
-                    photo: page.hasPicture ? page.info.picture : ""
-                    emojiStyle: nav.emojiStyle
-                    gestureHandlers: TapHandler {
-                        onTapped: {
-                            if (page.hasPicture) {
-                                nav.showPhoto(page.info.picture)
-                            }
-                        }
-                    }
-                    keyListeners: KeyListener {
-                        onKeyReleased: {
-                            if (event.key == 13 || event.key == 10) { // Enter: the trackpad's click
-                                nav.showPhoto(page.info.picture)
-                            }
-                        }
-                    }
-                }
-                Label {
-                    verticalAlignment: VerticalAlignment.Center
-                    leftMargin: ui.du(1.5)
-                    topMargin: 0
-                    bottomMargin: 0
-                    layoutProperties: StackLayoutProperties {
-                        spaceQuota: 1
-                    }
-                    multiline: true
-                    text: page.info.subject || (page.chat ? page.chat.name : "")
-                    textFormat: TextFormat.Plain
-                    textStyle.base: nav.emojiStyle
-                    textStyle.fontSize: FontSize.PercentageValue
-                    textStyle.fontSizeValue: nav.bodySize
-                }
-            }
-            // Padding, not margins: margins never space from the container's edge.
-            Container {
-                visible: !!page.info.description
-                horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: ui.du(1.5)
-                rightPadding: ui.du(1.5)
-                bottomPadding: ui.du(1.5)
-                Label {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    multiline: true
-                    text: page.info.description || ""
-                    textFormat: TextFormat.Plain
-                    textStyle.base: nav.emojiStyle
-                    textStyle.fontSize: FontSize.PercentageValue
-                    textStyle.fontSizeValue: nav.smallSize
-                    textStyle.color: ui.palette.secondaryTextOnPlain
-                }
-            }
+            // Not shown: it asks the counts for the list's rows and opens the shared media page.
             SharedSection {
+                id: sharedSec
                 chat: page.chat
-                compact: true
-            }
-            // From info, not people.size(): a method call in a binding isn't re-read when the model fills.
-            Header {
-                visible: page.loaded
-                title: !page.loaded ? "" : page.total == 1 ? qsTr("1 participant") : qsTr("%1 participants").arg(page.total)
+                visible: false
             }
             ListView {
                 property variant emojiStyle: nav.emojiStyle
@@ -264,8 +230,99 @@ Page {
                     page.askRemove(p)
                 }
                 dataModel: people
-                onTriggered: page.openPerson(people.data(indexPath))
-                listItemComponents: ListItemComponent {
+                function itemType(data, indexPath) {
+                    return data.part || ""
+                }
+                onTriggered: {
+                    var d = people.data(indexPath)
+                    if (d.part == "media") {
+                        sharedSec.open(d.tab)
+                    } else if (d.part == "head") {
+                        if (d.photo) {
+                            nav.showPhoto(d.photo) // the full-size picture fetched with the info
+                        }
+                    } else if (!d.part) {
+                        page.openPerson(d)
+                    }
+                }
+                listItemComponents: [
+                ListItemComponent {
+                    type: "head"
+                    Container {
+                        id: head
+                        leftPadding: ui.du(1.5)
+                        rightPadding: ui.du(1.5)
+                        topPadding: ui.du(1.5)
+                        bottomPadding: ui.du(1.5)
+                        layout: StackLayout {
+                            orientation: LayoutOrientation.LeftToRight
+                        }
+                        Tile {
+                            verticalAlignment: VerticalAlignment.Center
+                            preferredWidth: ui.du(7)
+                            preferredHeight: ui.du(7)
+                            look: head.ListItem.view.look
+                            tint: ListItemData.tint
+                            initials: ListItemData.initials
+                            photo: ListItemData.photo
+                            emojiStyle: head.ListItem.view.emojiStyle
+                        }
+                        Label {
+                            verticalAlignment: VerticalAlignment.Center
+                            leftMargin: ui.du(1.5)
+                            topMargin: 0
+                            bottomMargin: 0
+                            layoutProperties: StackLayoutProperties {
+                                spaceQuota: 1
+                            }
+                            multiline: true
+                            text: ListItemData.name
+                            textFormat: TextFormat.Plain
+                            textStyle.base: head.ListItem.view.emojiStyle
+                            textStyle.fontSize: FontSize.PercentageValue
+                            textStyle.fontSizeValue: head.ListItem.view.bodySize
+                        }
+                    }
+                },
+                ListItemComponent {
+                    type: "desc"
+                    Container {
+                        id: desc
+                        leftPadding: ui.du(1.5)
+                        rightPadding: ui.du(1.5)
+                        bottomPadding: ui.du(1.5)
+                        layout: StackLayout {
+                            orientation: LayoutOrientation.LeftToRight
+                        }
+                        Label {
+                            layoutProperties: StackLayoutProperties {
+                                spaceQuota: 1
+                            }
+                            multiline: true
+                            text: ListItemData.name
+                            textFormat: TextFormat.Plain
+                            textStyle.base: desc.ListItem.view.emojiStyle
+                            textStyle.fontSize: FontSize.PercentageValue
+                            textStyle.fontSizeValue: desc.ListItem.view.smallSize
+                            textStyle.color: ui.palette.secondaryTextOnPlain
+                        }
+                    }
+                },
+                ListItemComponent {
+                    type: "label"
+                    Header {
+                        title: ListItemData.name
+                    }
+                },
+                // As a line of Settings.
+                ListItemComponent {
+                    type: "media"
+                    StandardListItem {
+                        title: ListItemData.name
+                        description: ListItemData.sub
+                    }
+                },
+                ListItemComponent {
                     type: ""
                     Container {
                         id: row
@@ -345,6 +402,7 @@ Page {
                         }
                     }
                 }
+                ]
             }
         }
         Busy {

@@ -6,6 +6,8 @@ TapArea {
     id: row
     property string title
     property string subtitle
+    // The letters and the inset of a line of Settings (a StandardListItem): the title a size up, the line under it the body's.
+    property bool large: false
     property bool pressed: false
     signal tapped
     horizontalAlignment: HorizontalAlignment.Fill
@@ -18,14 +20,15 @@ TapArea {
         horizontalAlignment: HorizontalAlignment.Fill
         topPadding: ui.du(1.2)
         bottomPadding: ui.du(1.2)
-        leftPadding: ui.du(1.5)
-        rightPadding: ui.du(1.5)
+        leftPadding: ui.du(row.large ? 2 : 1.5)
+        rightPadding: ui.du(row.large ? 2 : 1.5)
         Label {
             text: row.title
             textFormat: TextFormat.Plain
             multiline: true
             topMargin: 0
             bottomMargin: 0
+            textStyle.base: row.large ? SystemDefaults.TextStyles.TitleText : SystemDefaults.TextStyles.BodyText
         }
         Label {
             visible: row.subtitle != ""
@@ -34,7 +37,7 @@ TapArea {
             multiline: true
             topMargin: 0
             bottomMargin: 0
-            textStyle.base: SystemDefaults.TextStyles.SubtitleText
+            textStyle.base: row.large ? SystemDefaults.TextStyles.BodyText : SystemDefaults.TextStyles.SubtitleText
             textStyle.color: ui.palette.secondaryTextOnPlain
         }
     }
