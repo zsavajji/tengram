@@ -222,10 +222,13 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-12): bots, chat folders, topic icons and shared media are installed (1.1.0.237) and wait for the user's test round
+### Now (2026-12-12): 1.1.0.238 is on the Passport; what the user said of it is committed and waits for the next package
 
-**State.** `master` is clean, nothing pushed; the live shared media list is committed after the package and waits for the
-next one. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
+**State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
+blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
+**1.1.0.238** (the user: "install please") was built from `deff11a` plus the tree of `07f90e5` and installed on
+2026-12-12; everything in "After 1.1.0.238" is not in a package yet. Build and install only on the user's word, each
+time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
 user: "install when done. so we can test all the open features"); the phone on USB was a **Passport** (SQW100-1, OS
 10.3.3.3216), which had 1.1.0.233. Read back from `/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF`. In it, and not yet
 seen by the user on a phone:
@@ -288,14 +291,14 @@ against the fake):
 4. A long press on a tab: Mark as read, Edit folder, Delete folder.
 5. A chat's long press > Folders…: the tick list (`SystemListDialog`, multiple selection), ticks kept, add and remove;
    Pin, Unpin and Move inside a folder change that folder's pins only.
-6. Settings > Chat folders (and the chat list's menu): Move up and down (All chats moves only with Premium), New
-   folder, Show folder tags, the recommended folders.
-7. The edit page: name, kinds, included and excluded chats (`PickChatsPage`), the colour, Delete (added with
+6. Settings > Chat folders (and the chat list's menu): Move up and down (now also drag, see the first round's block; All chats does not move), New
+   folder, the recommended folders.
+7. The edit page: name, kinds, included and excluded chats (`PickChatsPage`), Delete (added with
    `page.addAction`).
 8. Shared folders: create a link, copy, change, delete; deleting a shared folder offers its chats to leave
    (`FolderDelete`, a Container kept in `attachedObjects`); a `t.me/addlist/…` link opens the join page; a shared
    folder's tab shows the line when chats were added to it.
-9. Tags: up to two names in their colours, then "+N", in Round and in Square; the swatches in both shapes.
+9. (Tags and swatches: removed, Premium only.)
 10. Share and forward pickers list every chat whatever tab is shown.
 11. Topics: an emoji icon as a still picture in the tile's place, tinted in the text's colour where Telegram asks
     (`ImageView` filter colour, reset on a recycled row); a topic without one is a disc with its letter in Round, a
@@ -335,6 +338,55 @@ against the fake):
       sent to the chat changes nothing in the Media tab; back on the info page the numbers are the new ones.
   16. The trackpad: the tabs, a grid cell, a row, the long-press menu.
   17. The chat page still toasts once for its own failed download and once for a voice note that won't play.
+
+**The first round on the Passport (2026-12-12, 1.1.0.237), what the user said and what was done.** The logs were read
+from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `/accounts/1000/shared/camera`.
+- Seen working: the update (the list loaded once more: 492 chats in 72 s, during which a `shared.list` and a
+  `chat.history` waited 20 s: one-time), the shared media page (the grid 4 across, the tabs, a voice note played: the
+  log's `MediaPlayerPrivate::attachInput: Failed … type="playlist"` is the player's first try and is harmless), Go to
+  message, inline `@pic`.
+- **"do not offer premium features, we don't implement those"** (after "Show folder tags" answered `400 Method not
+  available`): the switch, the tags on chat rows, a folder's colour and moving All chats are out of the UI; the engine
+  has no `folder.tags` and `folder.save` takes no `color` (`fd1f25c`, `27c8365`). The rule is in the memory folder
+  (`no-premium-features.md`): check a Telegram feature for Premium-only parts before building it.
+- The folder edit page did not load (`maxLength` is no TextField property): fixed, and the 24 QML files written since
+  1.1.0.233 were checked name by name against phone-proven QML or the Cascades reference (`27c8365`). **A wrong property
+  name fails the whole page only on the phone**: the lupdate parse check does not see it.
+- The tab strips (shared media, folders) are taller with larger words **on the Passport only** (`8967a75`, `27c8365`).
+- Shared media: a spinner over the list's end while an older page loads; the grid fetches nothing (a tile shows what
+  is on the phone, else Telegram's tiny thumbnail, until a tap) (`8967a75`); the list is live (`4883cac`).
+- Chat folders page: one list, spaced as the settings pages, taller rows; **drag to reorder** with Cascades' rearrange
+  mode (`ListView.rearrangeHandler`), started by "Reorder folders" in a folder's long-press menu; the same for the
+  pinned chats of the chat list ("Reorder pinned chats"); "Done reordering" in the menus and Done on the action bar end
+  it (`27c8365`). **Nothing is known of the mode on a phone**: whether grips show, whether a long press still opens the
+  menu in it, whether it works on the chat list's C++ rows and two-level model. `ui.log` has a `reorder:` line for every
+  step: read it after the first try.
+- The composer's "/" key: an icon (a slash in a rounded square, `scripts/gen-slash-icon.py`), smaller, and only in a
+  bot's own chat (`27c8365`).
+- Inline bots: `@vid`'s results are rows, not tiles (`deff11a`). The "@" list was empty because `bot.recent` was only
+  TDLib's local list of bots used from this phone (asked of the phone's engine: `[]`); it now adds the account's top
+  inline bots (`getTopChats`), see the commit after `deff11a`.
+- To test in the next package: the folder edit page opens (New folder, a tap on a folder); no tags switch, no colour;
+  the strips' size; the "/" key in a bot's chat and its absence in a group; Reorder folders and Reorder pinned chats
+  (drag, drop, Done; then the order on another device); `@` alone lists the bots; `@vid` rows; the shared media's
+  spinner, its scrolling, and 15b above.
+
+**After 1.1.0.238 (2026-12-12), what the user said and what is committed, not yet in a package.**
+- The tab strips at 130 % were "WAY too big": what was wanted is room to tap. Now, on the Passport only: 8 du high, more
+  padding in and around the tabs, words and counts a tenth smaller (`e38f449`). The user also asked for the count to be
+  "like the unread count on the chat list rows, but 1.5x": not pinned down in exact sizes (no chat list screenshot to
+  measure): ask after the next install. Memory: `bigger-means-tap-room.md`.
+- Menu icons where the system has none: folder, Move up, Move down, Reorder (`scripts/gen-menu-icons.py`, `e38f449`).
+- An inline result's title is regular, not bold (`e38f449`).
+- The emoji picker's ReferenceError per cell and a 3.7 s stall: HyperBerry's `6f8c966` ported as it is (`5006296`).
+  **For a bug in UI code shared with HyperBerry, look at `../hyperberry`'s log first** (memory:
+  `hyperberry-fixes-first.md`).
+- Inline GIFs: a first tap plays the GIF in a box above the results (a MediaPlayer into a ForeignWindowControl inside
+  the chat page: new, untried), a second sends; blank tiles get Telegram's tiny still; thumbnails no longer touch a file
+  on the UI thread and are applied in batches (`6b3d8d6` engine, `8b833af` UI).
+- The Hub card (the user: "look with an opus subagent also about the Hub sheet part, and port that too here"):
+  HyperBerry's `57057e2` and `cb39ba1`, being ported in a worktree; see the commits after `8b833af` when it is merged.
+- Nothing has been said yet of the reorder modes (drag) or of the "@" list in 1.1.0.238.
 
 **Left out, told to the user, no answer yet** (ask before doing any): swiping between tabs; an "unsaved changes"
 prompt on the edit page; sharing a folder link to another app (it is copy only); a custom emoji in a folder's name
