@@ -222,13 +222,14 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-12): 1.1.0.238 is on the Passport; what the user said of it is committed and waits for the next package
+### Now (2026-12-12): what the user said of 1.1.0.238 and the Hub card are committed; see the State line for the package
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.238** (the user: "install please") was built from `deff11a` plus the tree of `07f90e5` and installed on
-2026-12-12; everything in "After 1.1.0.238" is not in a package yet. Build and install only on the user's word, each
-time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
+**1.1.0.239** (the user: "build and install when done with the card") was built from `b1b7db4` and installed on the
+Passport on 2026-12-12 (read back from its manifest): it has everything in both blocks, the Hub card included, and
+nothing of "After 1.1.0.238" has been seen by the user yet. 1.1.0.238 ("install please") was `deff11a` plus the tree of
+`07f90e5`. Build and install only on the user's word, each time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
 user: "install when done. so we can test all the open features"); the phone on USB was a **Passport** (SQW100-1, OS
 10.3.3.3216), which had 1.1.0.233. Read back from `/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF`. In it, and not yet
 seen by the user on a phone:
@@ -371,7 +372,7 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
   (drag, drop, Done; then the order on another device); `@` alone lists the bots; `@vid` rows; the shared media's
   spinner, its scrolling, and 15b above.
 
-**After 1.1.0.238 (2026-12-12), what the user said and what is committed, not yet in a package.**
+**After 1.1.0.238 (2026-12-12), what the user said and what is committed; all of it is in 1.1.0.239.**
 - The tab strips at 130 % were "WAY too big": what was wanted is room to tap. Now, on the Passport only: 8 du high, more
   padding in and around the tabs, words and counts a tenth smaller (`e38f449`). The user also asked for the count to be
   "like the unread count on the chat list rows, but 1.5x": not pinned down in exact sizes (no chat list screenshot to
@@ -384,9 +385,36 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
 - Inline GIFs: a first tap plays the GIF in a box above the results (a MediaPlayer into a ForeignWindowControl inside
   the chat page: new, untried), a second sends; blank tiles get Telegram's tiny still; thumbnails no longer touch a file
   on the UI thread and are applied in batches (`6b3d8d6` engine, `8b833af` UI).
-- The Hub card (the user: "look with an opus subagent also about the Hub sheet part, and port that too here"):
-  HyperBerry's `57057e2` and `cb39ba1`, being ported in a worktree; see the commits after `8b833af` when it is merged.
+- **The Hub card** (the user: "look with an opus subagent also about the Hub sheet part, and port that too here"):
+  HyperBerry's `57057e2` and `cb39ba1`, ported as `e8fd108` (engine) and `454bd63` (UI), with `90a622a` after review.
+  A tap on a chat's item in the Hub opens the chat as a card inside the Hub, a second process of the UI
+  (`startupMode() == InvokeCard`: `main.cpp` loads `HubChat.qml`, not `main.qml`; no calls, no address book, no menu).
+  - The bar: a `card.previewer` target `com.zsavajji.tengram.card` takes VIEW/OPEN of the chat MIME; the app target no
+    longer does (it takes the new call MIME, which a ringing call's item has, and two private bound actions,
+    `com.zsavajji.tengram.CHAT` and `.LINK`, by which the card opens the app on a chat or hands it a Telegram link).
+    **No account re-add: `kGlyph` is untouched**, the Hub's items stay.
+  - `ChatPane.qml` is the pane both roots are (what pages ask of `nav`); `main.qml` (430 lines) and `HubChat.qml` each add
+    their own. In the card: a forum shows its topics (a back arrow in the title, card only), comments and a forward stay
+    inside, the viewers too; the title, a mention, an info page, a link and an invite's Join open the app ("Open in
+    Tengram"); no call button.
+  - Engine: each connection holds at most one of TDLib's opens of a chat (`live.cpp`), from the request on, so the
+    card's close never closes the chat under the app, and a second `chat.open` of a held chat sends no `openChat`.
+    `ui.state` was already kept per connection.
+  - **Nothing of it has run on a phone.** To see first: the tap opens a card (not the app) for an old item and a new one;
+    a chat's page shows and sends; Back closes the card; the next tap reuses the pooled card with the new chat; a call
+    item opens the app; Open in Tengram, a t.me link and Join reach the app; the app beside the card keeps its own chat
+    open; `ui.log` lines of the card start with `card: `.
+  - Unknown, from the port's own list: whether `main.qml`'s `attachedObjects` add to `ChatPane`'s (if not, the app's
+    chat pages fail at once); the bound CHAT and LINK invokes; the Classic's Back key and a peek on the card's first
+    page; the video window in a card; whether fullscreen signals reach a card; `QSettings::sync()` across the two
+    processes (`Settings::reload`); the topics title bar's new layout (in the app too); Open in Tengram from a topic or
+    a thread opens the chat, not the topic; the card builds its chat page each time (no spare) and also makes the
+    archive's and the folders' models; a draft may be saved twice when the card is pooled.
 - Nothing has been said yet of the reorder modes (drag) or of the "@" list in 1.1.0.238.
+- The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
+  waits, two drives on real 60 s timers) and takes 7 minutes; the UI cross-build is 3 to 4 minutes (the NDK image is
+  32-bit x86, emulated on this Mac); a package 10. Offered, not asked for yet: run the drives several at a time (each
+  has its own data folder and engine), and give each agent its own `HARNESS_OUT`.
 
 **Left out, told to the user, no answer yet** (ask before doing any): swiping between tabs; an "unsaved changes"
 prompt on the edit page; sharing a folder link to another app (it is copy only); a custom emoji in a folder's name
