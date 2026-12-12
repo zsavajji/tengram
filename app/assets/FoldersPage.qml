@@ -285,22 +285,32 @@ Page {
                             bottomPadding: ui.du(1.2)
                             leftPadding: ui.du(2)
                             rightPadding: ui.du(2)
-                            Label {
-                                text: ListItemData.title
-                                textFormat: TextFormat.Plain
-                                multiline: true
-                                topMargin: 0
-                                bottomMargin: 0
+                            layout: StackLayout {
+                                orientation: LayoutOrientation.LeftToRight
                             }
-                            Label {
-                                visible: ListItemData.desc != ""
-                                text: ListItemData.desc
-                                textFormat: TextFormat.Plain
-                                multiline: true
-                                topMargin: 0
-                                bottomMargin: 0
-                                textStyle.base: SystemDefaults.TextStyles.SubtitleText
-                                textStyle.color: ui.palette.secondaryTextOnPlain
+                            // Takes the row's width: a list item is otherwise as wide as its words, and so are its press and
+                            // the trackpad's highlight.
+                            Container {
+                                layoutProperties: StackLayoutProperties {
+                                    spaceQuota: 1
+                                }
+                                Label {
+                                    text: ListItemData.title
+                                    textFormat: TextFormat.Plain
+                                    multiline: true
+                                    topMargin: 0
+                                    bottomMargin: 0
+                                }
+                                Label {
+                                    visible: ListItemData.desc != ""
+                                    text: ListItemData.desc
+                                    textFormat: TextFormat.Plain
+                                    multiline: true
+                                    topMargin: 0
+                                    bottomMargin: 0
+                                    textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                                    textStyle.color: ui.palette.secondaryTextOnPlain
+                                }
                             }
                         }
                         Container {

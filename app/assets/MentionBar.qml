@@ -123,7 +123,7 @@ Container {
                         verticalAlignment: VerticalAlignment.Center
                         rightMargin: 0
                         layoutProperties: StackLayoutProperties {
-                            spaceQuota: ListItemData.user != "" ? -1 : 1
+                            spaceQuota: ListItemData.user != "" && ListItemData.name != "" ? -1 : 1 // one of the two takes the row
                         }
                         text: ListItemData.user != "" ? "@" + ListItemData.user : ListItemData.name
                         textFormat: TextFormat.Plain
