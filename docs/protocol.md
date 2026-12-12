@@ -101,7 +101,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `sessions.terminate` | `id` (a session's id) | — | |
 | `sessions.terminateOthers` | — | — | |
 | `sessions.confirmQr` | `link` (the `tg://login?token=` link of a QR code) | the new session, as a `sessions.list` entry | |
-| `contact.info` | `chat` (a person: a private or a secret chat) | `{phone, about, groups: [{jid, name}], blocked, bot?, picture}`; `bot: true` when the user is a bot, absent otherwise | `bad_chat` |
+| `contact.info` | `chat` (a person: a private or a secret chat) | `{phone, username, about, groups: [{jid, name}], blocked, bot?, picture}`; `bot: true` when the user is a bot, absent otherwise | `bad_chat` |
 | `channel.info` | `chat` (a channel) | `{followers, description, picture}` | `bad_chat` |
 | `channel.discuss` | `chat` (a channel) | `{jid, name}`: its discussion group, "" for both when none | `bad_chat` |
 | `group.info` | `chat` (a basic group, or a supergroup that is not a channel) | `{subject, description, participants: [{jid, name, admin, me, user, photo}], count, picture, membersAdd}`; `user` (the first active username) is absent when there is none, `photo` when not downloaded yet | `bad_chat` |
@@ -534,7 +534,7 @@ TDLib refusal that is not listed below is the `td` error.
   otherwise).
 
 **`contact.info`:** a person's page. `chat` is a private or a secret chat, any other is `bad_chat`. `phone` is the
-number with a "+" in front, "" when the user hides it or Telegram has none; `about` the bio; `blocked` whether the
+number with a "+" in front, "" when the user hides it or Telegram has none; `username` the user's first active username without "@", "" when there is none; `about` the bio, for a bot (which has none) its short description (`botInfo.short_description`, what its profile shows) and, when that is empty, its description (the text of its empty chat); `blocked` whether the
 user is on our block list; `groups` the groups we both are in (at most 100, in TDLib's order), each with `jid` (the
 chat id) and `name` (its title); `[]` for our own chat, Saved Messages, since TDLib has no groups in common with
 ourselves; `bot: true` when the user is a bot, left out otherwise; `picture` the absolute path of the user's big profile photo, downloaded first when it is not here ("" when

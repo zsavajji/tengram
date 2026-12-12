@@ -91,6 +91,7 @@ P<T::userFullInfo> full_info(const Bot &b) {
     x->bot_info_->commands_.push_back(command("start", "Start it"));
     x->bot_info_->commands_.push_back(command("help", "Help me"));
   } else if (b.id == 7702) {
+    x->bot_info_->short_description_ = "Short gif text";  // the only one with a short description: contact.info says it, not the description
     x->bot_info_->commands_.push_back(command("gif", "Find a GIF"));
   }
   if (b.blocked) x->block_list_ = mk<T::blockListMain>();

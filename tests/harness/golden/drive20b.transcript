@@ -122,11 +122,11 @@ hub: log backend
 > {"chat": "6001", "block": true, "@": "r7", "cmd": "contact.block"}
 < {"@": "r7", "ok": true}
 > {"chat": "6001", "@": "r8", "cmd": "contact.info"}
-< {"@": "r8", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": true, "picture": "/files/dl6201"}}
+< {"@": "r8", "ok": true, "result": {"phone": "+391110001", "username": "dora_d", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": true, "picture": "/files/dl6201"}}
 > {"chat": "6001", "block": false, "@": "r9", "cmd": "contact.block"}
 < {"@": "r9", "ok": true}
 > {"chat": "6001", "@": "r10", "cmd": "contact.info"}
-< {"@": "r10", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
+< {"@": "r10", "ok": true, "result": {"phone": "+391110001", "username": "dora_d", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
 > {"chat": "-2000000006400", "block": true, "@": "r11", "cmd": "contact.block"}
 < {"@": "r11", "ok": true}
 # pfail setMessageSenderBlockList 1 400 BLOCK_FAILED

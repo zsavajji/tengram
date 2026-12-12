@@ -49,6 +49,12 @@ try:
     r, _ = e.req("bot.recent"); assert OK(r), r
     assert r["result"] == [{"name": "gif", "title": "Gif"}, {"name": "kb_bot", "title": "Kbot"}], r
 
+    # contact.info of a bot: its username, and as `about` the short description, else the description (a bot has no bio)
+    r, _ = e.req("contact.info", chat="7702"); assert OK(r), r
+    assert (r["result"]["username"], r["result"]["about"], r["result"]["bot"]) == ("gif", "Short gif text", True), r
+    r, _ = e.req("contact.info", chat="7701"); assert OK(r), r
+    assert (r["result"]["username"], r["result"]["about"], r["result"]["bot"]) == ("kb_bot", "I press buttons", True), r
+
     # bot.share.options: only_check on every candidate; the fake accepts an odd user id, any chat but the supergroup
     def options(row_, col, text, chat="7701", id="12"):
         return e.req("bot.share.options", chat=chat, id=id, row=row_, col=col, text=text)[0]

@@ -348,7 +348,13 @@ bool request(T::Function &f, Ctx &ctx) {
       const U *u = user_of(id);
       if (!u || id == 6667) return ctx.error(400, "USER_FULL_INFO_FAILED"), true;
       auto x = mk<T::userFullInfo>();
-      if (*u->bio) x->bio_ = fake::text(u->bio);
+      if (u->bot) {  // as TDLib: a bot has no bio, its short description and description are in bot_info
+        x->bot_info_ = mk<T::botInfo>();
+        x->bot_info_->short_description_ = u->bio;
+        x->bot_info_->description_ = "Botty long description";
+      } else if (*u->bio) {
+        x->bio_ = fake::text(u->bio);
+      }
       {
         std::lock_guard<std::mutex> l(mu);
         if (blocked.count(id)) x->block_list_ = mk<T::blockListMain>();

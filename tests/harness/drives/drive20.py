@@ -44,13 +44,13 @@ try:
         bad(e.req(cmd, chat="999999", **({"users": ["6001"]} if cmd == "senders.get" else {}))[0], "bad_chat", "no such chat")
 
     r, _ = e.req("contact.info", chat="6001")
-    assert OK(r) and r["result"] == {"phone": "+391110001", "about": "Dora's bio", "blocked": False, "picture": "/files/dl6201",
+    assert OK(r) and r["result"] == {"phone": "+391110001", "username": "dora_d", "about": "Dora's bio", "blocked": False, "picture": "/files/dl6201",
                                      "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}]}, r
     r, _ = e.req("contact.info", chat="6001")  # the picture is here now
     assert r["result"]["picture"] == "/files/dl6201", r
     r, _ = e.req("contact.info", chat="6002"); assert r["result"]["blocked"] is True and r["result"]["picture"] == "" and r["result"]["groups"], r
     r, _ = e.req("contact.info", chat="6009"); assert r["result"]["phone"] == "" and r["result"]["about"] == "Hidden number", r
-    r, _ = e.req("contact.info", chat="6004"); assert r["result"]["about"] == "I am a bot", r
+    r, _ = e.req("contact.info", chat="6004"); assert (r["result"]["about"], r["result"]["username"]) == ("I am a bot", "botty_bot"), r  # the short description
     r, _ = e.req("contact.info", chat="6003"); assert r["result"]["groups"] == [] and r["result"]["about"] == "cleo", r
     r, _ = e.req("contact.info", chat="123456789012345")  # Saved Messages: no groups in common asked
     assert OK(r) and r["result"]["groups"] == [] and r["result"]["about"] == "About me" and r["result"]["phone"] == "+390000000", r

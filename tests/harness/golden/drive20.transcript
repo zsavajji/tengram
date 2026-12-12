@@ -106,27 +106,27 @@
 > {"chat": "999999", "@": "r32", "cmd": "channel.unfollow"}
 < {"@": "r32", "ok": false, "error": {"code": "bad_chat", "message": "no such chat"}}
 > {"chat": "6001", "@": "r33", "cmd": "contact.info"}
-< {"@": "r33", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
+< {"@": "r33", "ok": true, "result": {"phone": "+391110001", "username": "dora_d", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
 > {"chat": "6001", "@": "r34", "cmd": "contact.info"}
-< {"@": "r34", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
+< {"@": "r34", "ok": true, "result": {"phone": "+391110001", "username": "dora_d", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
 > {"chat": "6002", "@": "r35", "cmd": "contact.info"}
-< {"@": "r35", "ok": true, "result": {"phone": "+391110002", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": true, "picture": ""}}
+< {"@": "r35", "ok": true, "result": {"phone": "+391110002", "username": "", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": true, "picture": ""}}
 > {"chat": "6009", "@": "r36", "cmd": "contact.info"}
-< {"@": "r36", "ok": true, "result": {"phone": "", "about": "Hidden number", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": ""}}
+< {"@": "r36", "ok": true, "result": {"phone": "", "username": "", "about": "Hidden number", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": ""}}
 > {"chat": "6004", "@": "r37", "cmd": "contact.info"}
-< {"@": "r37", "ok": true, "result": {"phone": "", "about": "I am a bot", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "bot": true, "picture": ""}}
+< {"@": "r37", "ok": true, "result": {"phone": "", "username": "botty_bot", "about": "I am a bot", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "bot": true, "picture": ""}}
 > {"chat": "6003", "@": "r38", "cmd": "contact.info"}
-< {"@": "r38", "ok": true, "result": {"phone": "+391110003", "about": "cleo", "groups": [], "blocked": false, "picture": ""}}
+< {"@": "r38", "ok": true, "result": {"phone": "+391110003", "username": "", "about": "cleo", "groups": [], "blocked": false, "picture": ""}}
 > {"chat": "123456789012345", "@": "r39", "cmd": "contact.info"}
-< {"@": "r39", "ok": true, "result": {"phone": "+390000000", "about": "About me", "groups": [], "blocked": false, "picture": ""}}
+< {"@": "r39", "ok": true, "result": {"phone": "+390000000", "username": "", "about": "About me", "groups": [], "blocked": false, "picture": ""}}
 > {"chat": "6010", "@": "r40", "cmd": "contact.info"}
-< {"@": "r40", "ok": true, "result": {"phone": "+391110010", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": ""}}
+< {"@": "r40", "ok": true, "result": {"phone": "+391110010", "username": "", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": ""}}
 > {"chat": "6012", "@": "r41", "cmd": "contact.info"}
-< {"@": "r41", "ok": true, "result": {"phone": "+391110012", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": ""}}
+< {"@": "r41", "ok": true, "result": {"phone": "+391110012", "username": "", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": ""}}
 > {"chat": "6011", "@": "r42", "cmd": "contact.info"}
-< {"@": "r42", "ok": true, "result": {"phone": "+391110011", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/big6211.jpg"}}
+< {"@": "r42", "ok": true, "result": {"phone": "+391110011", "username": "", "about": "", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/big6211.jpg"}}
 > {"chat": "-2000000006400", "@": "r43", "cmd": "contact.info"}
-< {"@": "r43", "ok": true, "result": {"phone": "+391110001", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
+< {"@": "r43", "ok": true, "result": {"phone": "+391110001", "username": "dora_d", "about": "Dora's bio", "groups": [{"jid": "-6100", "name": "Family"}, {"jid": "-1000000006200", "name": "Supergroup"}], "blocked": false, "picture": "/files/dl6201"}}
 > {"chat": "6666", "@": "r44", "cmd": "contact.info"}
 < {"@": "r44", "ok": false, "error": {"code": "td", "message": "400 User not found"}}
 > {"chat": "6667", "@": "r45", "cmd": "contact.info"}

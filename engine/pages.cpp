@@ -91,7 +91,7 @@ void ask_photos(const std::vector<std::int64_t> &users, int cap) {
 }
 
 struct Contact {
-  std::string phone, about, picture;
+  std::string phone, username, about, picture;
   bool blocked = false, bot = false;
   std::vector<std::int64_t> groups;
 };
@@ -99,6 +99,7 @@ struct Contact {
 void contact_reply(std::uint64_t conn, const std::string &id, const Contact &c) {
   server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &o) {
                     o("phone", c.phone);
+                    o("username", c.username);
                     o("about", c.about);
                     o("groups", td::json_array([&](auto &list) {
                       for (std::int64_t group : c.groups) {
@@ -122,7 +123,13 @@ void contact_full(std::uint64_t conn, const std::string &id, std::int64_t user, 
       return td_failed(conn, id, *e);
     }
     const auto &full = static_cast<const td_api::userFullInfo &>(*o);
-    c->about = full.bio_ ? full.bio_->text_ : "";
+    // A bot has no bio: TDLib puts Telegram's short description of it (what its profile shows) in bot_info, and the text of
+    // the empty chat in the description.
+    if (c->bot && full.bot_info_) {
+      c->about = !full.bot_info_->short_description_.empty() ? full.bot_info_->short_description_ : full.bot_info_->description_;
+    } else {
+      c->about = full.bio_ ? full.bio_->text_ : "";
+    }
     c->blocked = full.block_list_ != nullptr;
     if (user == link_me_id()) {  // Saved Messages: TDLib has no groups in common with ourselves
       return contact_reply(conn, id, *c);
@@ -151,6 +158,7 @@ void contact_info(std::uint64_t conn, const std::string &id, std::int64_t chat) 
       auto contact = std::make_shared<Contact>();
       contact->phone = u.phone_number_.empty() ? "" : "+" + u.phone_number_;
       contact->bot = user_is_bot(user);
+      contact->username = user_username(user);
       download_path(u.profile_photo_ ? u.profile_photo_->big_.get() : nullptr, "contact.info: the picture",
                     [conn, id, user, contact](const std::string &path) {
                       contact->picture = path;

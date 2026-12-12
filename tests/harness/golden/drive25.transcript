@@ -52,26 +52,30 @@ hub: log backend
 # pfail getTopChats 1 400 Top chat computation is disabled
 > {"@": "r2", "cmd": "bot.recent"}
 < {"@": "r2", "ok": true, "result": [{"name": "gif", "title": "Gif"}, {"name": "kb_bot", "title": "Kbot"}]}
-> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "@": "r3", "cmd": "bot.share.options"}
-< {"@": "r3", "ok": true, "result": {"chats": ["-1000000007730", "-7710", "2", "3"]}}
-> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "@": "r4", "cmd": "bot.share.options"}
-< {"@": "r4", "ok": true, "result": {"people": [{"jid": "1", "name": ""}, {"jid": "6001", "name": ""}, {"jid": "6003", "name": ""}, {"jid": "6005", "name": ""}, {"jid": "6007", "name": ""}, {"jid": "7701", "name": "Kbot"}]}}
-> {"chat": "7701", "id": "12", "row": 2, "col": 2, "text": "A channel", "@": "r5", "cmd": "bot.share.options"}
-< {"@": "r5", "ok": true, "result": {"chats": []}}
-> {"chat": "7701", "id": "12", "row": 2, "col": 3, "text": "Anyone", "@": "r6", "cmd": "bot.share.options"}
-< {"@": "r6", "ok": true, "result": {"people": []}}
-> {"chat": "7701", "id": "12", "row": 0, "col": 0, "text": "Hello", "@": "r7", "cmd": "bot.share.options"}
-< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
-> {"chat": "7701", "id": "12", "row": 0, "col": 1, "text": "Send phone", "@": "r8", "cmd": "bot.share.options"}
-< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
-> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friend", "@": "r9", "cmd": "bot.share.options"}
-< {"@": "r9", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
-> {"chat": "7701", "id": "13", "row": 2, "col": 0, "text": "Friends", "@": "r10", "cmd": "bot.share.options"}
-< {"@": "r10", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
-> {"chat": "7701", "id": "12", "row": 2, "col": 0, "@": "r11", "cmd": "bot.share.options"}
-< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "need the field text, the button's text"}}
-> {"chat": "7701", "row": 2, "col": 0, "text": "Friends", "@": "r12", "cmd": "bot.share.options"}
-< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "7702", "@": "r3", "cmd": "contact.info"}
+< {"@": "r3", "ok": true, "result": {"phone": "", "username": "gif", "about": "Short gif text", "groups": [{"jid": "-6100", "name": ""}, {"jid": "-1000000006200", "name": ""}], "blocked": false, "bot": true, "picture": ""}}
+> {"chat": "7701", "@": "r4", "cmd": "contact.info"}
+< {"@": "r4", "ok": true, "result": {"phone": "", "username": "kb_bot", "about": "I press buttons", "groups": [{"jid": "-6100", "name": ""}, {"jid": "-1000000006200", "name": ""}], "blocked": false, "bot": true, "picture": ""}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 1, "text": "A group", "@": "r5", "cmd": "bot.share.options"}
+< {"@": "r5", "ok": true, "result": {"chats": ["-1000000007730", "-7710", "2", "3"]}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friends", "@": "r6", "cmd": "bot.share.options"}
+< {"@": "r6", "ok": true, "result": {"people": [{"jid": "1", "name": ""}, {"jid": "6001", "name": ""}, {"jid": "6003", "name": ""}, {"jid": "6005", "name": ""}, {"jid": "6007", "name": ""}, {"jid": "7701", "name": "Kbot"}]}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 2, "text": "A channel", "@": "r7", "cmd": "bot.share.options"}
+< {"@": "r7", "ok": true, "result": {"chats": []}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 3, "text": "Anyone", "@": "r8", "cmd": "bot.share.options"}
+< {"@": "r8", "ok": true, "result": {"people": []}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 0, "text": "Hello", "@": "r9", "cmd": "bot.share.options"}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
+> {"chat": "7701", "id": "12", "row": 0, "col": 1, "text": "Send phone", "@": "r10", "cmd": "bot.share.options"}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "not a share button"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "text": "Friend", "@": "r11", "cmd": "bot.share.options"}
+< {"@": "r11", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "id": "13", "row": 2, "col": 0, "text": "Friends", "@": "r12", "cmd": "bot.share.options"}
+< {"@": "r12", "ok": false, "error": {"code": "changed", "message": "the keyboard has changed: no such button there now"}}
+> {"chat": "7701", "id": "12", "row": 2, "col": 0, "@": "r13", "cmd": "bot.share.options"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "need the field text, the button's text"}}
+> {"chat": "7701", "row": 2, "col": 0, "text": "Friends", "@": "r14", "cmd": "bot.share.options"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
 # bsvc 7701 30 7701 users1
 < {"ev": "chats", "jids": ["7701"]}
 < {"ev": "msgs", "chat": "7701", "ids": ["30"]}
@@ -90,14 +94,14 @@ hub: log backend
 # bsvc 7701 35 7701 write
 < {"ev": "chats", "jids": ["7701"]}
 < {"ev": "msgs", "chat": "7701", "ids": ["35"]}
-> {"chat": "7701", "@": "r13", "cmd": "chat.open"}
+> {"chat": "7701", "@": "r15", "cmd": "chat.open"}
 < {"ev": "keyboard", "chat": "7701", "id": "12", "rows": [[["Hello", "t"], ["Send phone", "ph"], ["Where", "loc"]], [["Quiz", "poll", "quiz"], ["Poll", "poll"], ["Regular", "poll", "regular"]], [["Friends", "users", 3], ["A group", "chat", "group"], ["A channel", "chat", "channel"], ["Anyone", "users", 1]]], "resize": true, "once": true, "personal": false, "placeholder": "Pick one"}
 < {"ev": "bot", "chat": "7701", "bot": true, "desc": "I press buttons", "commands": [{"c": "start", "d": "Start it"}, {"c": "help", "d": "Help me"}], "empty": false, "blocked": false}
-< {"@": "r13", "ok": true, "result": {"oldest": "12", "newest": "35", "count": 8, "more": false}}
+< {"@": "r15", "ok": true, "result": {"oldest": "12", "newest": "35", "count": 8, "more": false}}
 # bclear 7701
 < {"ev": "bot", "chat": "7701", "bot": true, "desc": "I press buttons", "commands": [{"c": "start", "d": "Start it"}, {"c": "help", "d": "Help me"}], "empty": true, "blocked": false}
-> {"chat": "7701", "@": "r14", "cmd": "chat.close"}
-< {"@": "r14", "ok": true}
+> {"chat": "7701", "@": "r16", "cmd": "chat.close"}
+< {"@": "r16", "ok": true}
 # bmsg 7701 40 7701 - 0 Again
 < {"ev": "chats", "jids": ["7701"]}
 < {"ev": "msgs", "chat": "7701", "ids": ["40"]}
@@ -120,6 +124,14 @@ getRecentInlineBots { }
 getTopChats { category = topChatCategoryInlineBots { } limit = 20 }
 getRecentInlineBots { }
 getTopChats { category = topChatCategoryInlineBots { } limit = 20 }
+createPrivateChat { user_id = 7702 force = true }
+getUser { user_id = 7702 }
+getUserFullInfo { user_id = 7702 }
+getGroupsInCommon { user_id = 7702 offset_chat_id = 0 limit = 100 }
+createPrivateChat { user_id = 7701 force = true }
+getUser { user_id = 7701 }
+getUserFullInfo { user_id = 7701 }
+getGroupsInCommon { user_id = 7701 offset_chat_id = 0 limit = 100 }
 getMessage { chat_id = 7701 message_id = 12 }
 shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = -1000000007730 only_check = true }
 shareChatWithBot { source = keyboardButtonSourceMessage { chat_id = 7701 message_id = 12 } button_id = 22 shared_chat_id = -1000000007720 only_check = true }
