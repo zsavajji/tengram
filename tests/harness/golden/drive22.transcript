@@ -763,9 +763,9 @@
 > {"chat": "5020", "id": "111", "@": "r313", "cmd": "media.get"}
 < {"@": "r313", "ok": false, "error": {"code": "download_failed", "message": "the download did not finish"}}
 > {"chat": "5020", "id": "105", "save": true, "@": "r314", "cmd": "media.get"}
-< {"@": "r314", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved to Downloads"}}
+< {"@": "r314", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved"}}
 > {"chat": "5020", "id": "102", "save": true, "@": "r315", "cmd": "media.get"}
-< {"@": "r315", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved to Downloads"}}
+< {"@": "r315", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved"}}
 > {"chat": "5020", "id": "108", "@": "r316", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "108", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["108"]}

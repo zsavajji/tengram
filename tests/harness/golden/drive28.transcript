@@ -1,0 +1,135 @@
+=== engine 28: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# chatnew 5020 1 Sandbox
+# chatnew 5021 1 Quiet
+< {"ev": "chats", "jids": ["5020", "5021"]}
+> {"chat": "5020", "@": "r1", "cmd": "shared.counts"}
+< {"@": "r1", "ok": true, "result": {"media": 5, "files": 2, "links": 1, "music": 3, "voice": 4}}
+> {"chat": "5021", "@": "r2", "cmd": "shared.counts"}
+< {"@": "r2", "ok": true, "result": {"media": -1, "files": -1, "links": -1, "music": -1, "voice": -1}}
+> {"chat": "5099", "@": "r3", "cmd": "shared.counts"}
+< {"@": "r3", "ok": false, "error": {"code": "td", "message": "400 CHAT_NOT_FOUND"}}
+> {"@": "r4", "cmd": "shared.counts"}
+< {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "5020", "tab": "media", "@": "r5", "cmd": "shared.list"}
+< {"ev": "msgs", "chat": "5020", "ids": ["8150", "8160"]}
+< {"@": "r5", "ok": true, "result": {"ids": ["8160", "8150"], "next": "8150"}}
+> {"chat": "5020", "tab": "media", "before": "8150", "@": "r6", "cmd": "shared.list"}
+< {"ev": "msgs", "chat": "5020", "ids": ["8140"]}
+< {"@": "r6", "ok": true, "result": {"ids": ["8150", "8140"], "next": ""}}
+> {"chat": "5020", "tab": "files", "@": "r7", "cmd": "shared.list"}
+< {"ev": "msgs", "chat": "5020", "ids": ["8240", "8250"]}
+< {"@": "r7", "ok": true, "result": {"ids": ["8250", "8240"], "next": ""}}
+> {"chat": "5020", "tab": "links", "@": "r8", "cmd": "shared.list"}
+< {"ev": "msgs", "chat": "5020", "ids": ["8550"]}
+< {"@": "r8", "ok": true, "result": {"ids": ["8550"], "next": ""}}
+> {"chat": "5020", "tab": "music", "@": "r9", "cmd": "shared.list"}
+< {"ev": "msgs", "chat": "5020", "ids": ["8350"]}
+< {"@": "r9", "ok": true, "result": {"ids": ["8350"], "next": ""}}
+> {"chat": "5020", "tab": "voice", "@": "r10", "cmd": "shared.list"}
+< {"ev": "msgs", "chat": "5020", "ids": ["8450", "8460"]}
+< {"@": "r10", "ok": true, "result": {"ids": ["8460", "8450"], "next": ""}}
+> {"chat": "5021", "tab": "media", "@": "r11", "cmd": "shared.list"}
+< {"@": "r11", "ok": true, "result": {"ids": [], "next": ""}}
+> {"chat": "5020", "@": "r12", "cmd": "shared.list"}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
+> {"chat": "5020", "tab": "other", "@": "r13", "cmd": "shared.list"}
+< {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
+> {"chat": "5020", "tab": 3, "@": "r14", "cmd": "shared.list"}
+< {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
+> {"chat": "5020", "tab": "media", "before": 5, "@": "r15", "cmd": "shared.list"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
+> {"chat": "5020", "tab": "media", "before": "0", "@": "r16", "cmd": "shared.list"}
+< {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
+> {"chat": "5020", "tab": "media", "before": "x", "@": "r17", "cmd": "shared.list"}
+< {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
+> {"tab": "media", "@": "r18", "cmd": "shared.list"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "5099", "tab": "media", "@": "r19", "cmd": "shared.list"}
+< {"@": "r19", "ok": false, "error": {"code": "td", "message": "400 CHAT_NOT_FOUND"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getChatMessageCount { chat_id = 5020 topic_id = null filter = searchMessagesFilterPhotoAndVideo { } return_local = false }
+getChatMessageCount { chat_id = 5020 topic_id = null filter = searchMessagesFilterDocument { } return_local = false }
+getChatMessageCount { chat_id = 5020 topic_id = null filter = searchMessagesFilterUrl { } return_local = false }
+getChatMessageCount { chat_id = 5020 topic_id = null filter = searchMessagesFilterAudio { } return_local = false }
+getChatMessageCount { chat_id = 5020 topic_id = null filter = searchMessagesFilterVoiceAndVideoNote { } return_local = false }
+getChatMessageCount { chat_id = 5021 topic_id = null filter = searchMessagesFilterPhotoAndVideo { } return_local = false }
+getChatMessageCount { chat_id = 5021 topic_id = null filter = searchMessagesFilterDocument { } return_local = false }
+getChatMessageCount { chat_id = 5021 topic_id = null filter = searchMessagesFilterUrl { } return_local = false }
+getChatMessageCount { chat_id = 5021 topic_id = null filter = searchMessagesFilterAudio { } return_local = false }
+getChatMessageCount { chat_id = 5021 topic_id = null filter = searchMessagesFilterVoiceAndVideoNote { } return_local = false }
+getChatMessageCount { chat_id = 5099 topic_id = null filter = searchMessagesFilterPhotoAndVideo { } return_local = false }
+getChatMessageCount { chat_id = 5099 topic_id = null filter = searchMessagesFilterDocument { } return_local = false }
+getChatMessageCount { chat_id = 5099 topic_id = null filter = searchMessagesFilterUrl { } return_local = false }
+getChatMessageCount { chat_id = 5099 topic_id = null filter = searchMessagesFilterAudio { } return_local = false }
+getChatMessageCount { chat_id = 5099 topic_id = null filter = searchMessagesFilterVoiceAndVideoNote { } return_local = false }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterPhotoAndVideo { } }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 8150 offset = 0 limit = 50 filter = searchMessagesFilterPhotoAndVideo { } }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterDocument { } }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 8260 offset = 0 limit = 50 filter = searchMessagesFilterDocument { } }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterUrl { } }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterAudio { } }
+searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterVoiceAndVideoNote { } }
+searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterPhotoAndVideo { } }
+searchChatMessages { chat_id = 5099 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterPhotoAndVideo { } }
+close { }
+-- hub
+hub: log backend
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 6 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5020' | 1 | 'Sandbox' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'5021' | 1 | 'Quiet' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 13 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8140' | 11140 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 800 | 600 | 55555 | '/files/p302.jpg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8150' | 11150 | 0 | 0 | '12' | 'Bob Brown' | 2 | 'vcap' | NULL | NULL | 0 | 0 | 12 | NULL | NULL | 1 | 0 | X'FFD86D696E69' | 640 | 480 | 9999 | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8160' | 11160 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | X'FFD86D696E69' | 800 | 600 | 55555 | '/files/p302.jpg' | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8240' | 11240 | 0 | 0 | '12' | 'Bob Brown' | 4 | 'report.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 1 | 0 | X'FFD86D696E69' | NULL | NULL | 123456 | NULL | '{"caption":"doc cap"}' | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8250' | 11250 | 0 | 0 | '12' | 'Bob Brown' | 4 | 'report.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 1 | 0 | X'FFD86D696E69' | NULL | NULL | 123456 | NULL | '{"caption":"doc cap"}' | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8350' | 11350 | 0 | 0 | '12' | 'Bob Brown' | 8 | NULL | NULL | NULL | 0 | 0 | 200 | NULL | NULL | 1 | 0 | NULL | NULL | NULL | 3000000 | NULL | '{"title":"Song","performer":"Perf"}' | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8450' | 11450 | 0 | 0 | '12' | 'Bob Brown' | 2 | NULL | NULL | NULL | 0 | 0 | 7 | NULL | NULL | 1 | 1 | X'FFD86D696E69' | 240 | 240 | 4242 | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8460' | 11460 | 0 | 0 | '12' | 'Bob Brown' | 3 | NULL | NULL | NULL | 0 | 0 | 9 | X'23265D3D5333233D2616500020303A30193D23160320604D465313575D26295D1053535719403A10002623433D1D13260603192D332D10205009332D10130353' | NULL | 2 | 0 | NULL | NULL | NULL | 500 | '/files/v321.oga' | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '8550' | 11550 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'see this' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"title":"Site title","desc":"Site desc","url":"http://example.org/"}' | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows

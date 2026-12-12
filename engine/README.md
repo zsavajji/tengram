@@ -15,6 +15,7 @@ for the UI and answers the UI over a loopback socket. The contract is `docs/prot
 | `media.cpp` | `media.get`, `media.cancel`, the `media.progress` events of downloads and uploads |
 | `request_fields.cpp` | the request fields every chat request reads: chat, message ids, quote, topic, thread, files |
 | `manage.cpp` | `contact.block`, `group.*`, `poll.create`, `secret.start`, `chat.ttl`, `chat.pinOrder`, `chat.readAll` |
+| `shared.cpp` | `shared.*`: a chat's shared media by tab, and the tabs' counts |
 | `search.cpp`, `invites.cpp`, `export.cpp` | `search.*`; `invite.*`, `link.open`, `group.join`; `chat.export` |
 | `topics.cpp`, `topics_icons.cpp` | the `topics` table (forum topics): `topics.list`, and the rows kept current; the pictures of the topics' custom emoji icons |
 | `folders.cpp`, `folders_requests.cpp`, `folders_shared.cpp` | chat folders: the `folders` and `folder_chats` tables kept current from `updateChatFolders`; `folder.*`; the shared folders' requests |

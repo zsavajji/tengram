@@ -11,6 +11,7 @@
 #include <cerrno>
 #include <climits>
 #include <cstring>
+#include <ctime>
 #include <unordered_map>
 
 namespace {
@@ -336,21 +337,48 @@ void gallery_save(const td_api::message &m, const std::string &path) {
 }
 
 // Another app opens a file only from where it can read, and File Manager shows only the shared folders: the engine's files
-// are neither, so the menu's Download copies it. Ours too: in Saved Messages what the user sent from another device is
-// outgoing. "" when it can't be saved.
-std::string downloads_copy(const td_api::message &m, const std::string &path) {
+// are neither, so the menu's Download copies it: a document, audio file or voice note to Downloads, a photo to Pictures
+// and a video, GIF or round video to Videos (the Tengram folder, under gallery_save's names). Ours too: in Saved Messages
+// what the user sent from another device is outgoing. "" when it can't be saved.
+std::string save_copy(const td_api::message &m, const std::string &path) {
   if (!m.content_ || !m.can_be_saved_ || m.self_destruct_type_) {
     return "";
   }
-  std::string name;
-  if (m.content_->get_id() == td_api::messageDocument::ID) {
-    const auto &d = static_cast<const td_api::messageDocument &>(*m.content_).document_;
-    name = d ? d->file_name_ : "";
-  } else if (m.content_->get_id() == td_api::messageAudio::ID) {
-    const auto &a = static_cast<const td_api::messageAudio &>(*m.content_).audio_;
-    name = a ? a->file_name_ : "";
-  } else {
-    return "";
+  std::string name, dir = "/accounts/1000/shared/downloads";
+  const std::string numbered = std::to_string(m.chat_id_) + "_" + std::to_string(m.id_) + extension(path);
+  switch (m.content_->get_id()) {
+    case td_api::messageDocument::ID: {
+      const auto &d = static_cast<const td_api::messageDocument &>(*m.content_).document_;
+      name = d ? d->file_name_ : "";
+      break;
+    }
+    case td_api::messageAudio::ID: {
+      const auto &a = static_cast<const td_api::messageAudio &>(*m.content_).audio_;
+      name = a ? a->file_name_ : "";
+      break;
+    }
+    case td_api::messageVoiceNote::ID: {
+      char stamp[32] = "";
+      const std::time_t t = m.date_;
+      struct tm local;
+      if (localtime_r(&t, &local)) {
+        strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", &local);
+      }
+      name = std::string("voice-") + stamp + extension(path);
+      break;
+    }
+    case td_api::messagePhoto::ID:
+      dir = "/accounts/1000/shared/photos/Tengram";
+      name = numbered;
+      break;
+    case td_api::messageVideo::ID:
+    case td_api::messageAnimation::ID:
+    case td_api::messageVideoNote::ID:
+      dir = "/accounts/1000/shared/videos/Tengram";
+      name = numbered;
+      break;
+    default:
+      return "";
   }
   ChatBrief chat = {};
   if (!chat_brief(m.chat_id_, chat) || chat.secret) {  // a secret chat's files stay inside Tengram
@@ -364,7 +392,6 @@ std::string downloads_copy(const td_api::message &m, const std::string &path) {
   if (name.empty() || name[0] == '.') {
     name = std::to_string(m.id_) + extension(path);
   }
-  const std::string dir = "/accounts/1000/shared/downloads";
   struct stat from;
   if (!make_folder(dir) || stat(path.c_str(), &from) != 0) {
     return "";
@@ -376,10 +403,10 @@ std::string downloads_copy(const td_api::message &m, const std::string &path) {
     struct stat st;
     if (stat(to.c_str(), &st) != 0) {
       if (!copy_file(path, to)) {
-        say("downloads: could not copy to %s", to.c_str());
+        say("save: could not copy to %s", to.c_str());
         return "";
       }
-      say("downloads: %s", to.c_str());
+      say("save: %s", to.c_str());
       return to;
     }
     if (st.st_size == from.st_size) {

@@ -74,7 +74,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `msg.reactions` | `chat`, `id` (a message id) | `{top, all}`: emoji strings, see below | |
 | `msg.thread` | `chat` (a channel), `id` (a post's message id) | `{chat, thread, name, count}`: the discussion group, the thread's root id there, the group's title, the comments' count; see *Comments* | |
 | `poll.vote` | `chat`, `id` (a poll's message id), `options` (an array of option numbers, 0-based as `extra.options`; missing, null or `[]` takes our vote back) | — | |
-| `media.get` | `chat`, `id` (a message with a file); optional `preview` (bool), `save` (bool) | `{path}`, the absolute path of the file (of the preview picture with `preview`, of the copy in Downloads with `save`) | `not_found`, `download_failed`, `cancelled`, `not_saved` |
+| `media.get` | `chat`, `id` (a message with a file); optional `preview` (bool), `save` (bool) | `{path}`, the absolute path of the file (of the preview picture with `preview`, of the copy in the phone's shared folders with `save`) | `not_found`, `download_failed`, `cancelled`, `not_saved` |
 | `media.cancel` | `chat`, `id` (a message with a file) | — | `not_found` |
 | `stickers.sets` | — (no `chat`) | `{sets: [{set, title, count, cover}]}`: the installed regular sticker sets in the order TDLib gives them; `set` the set's id (a decimal string), `count` its size, `cover` a sticker object (see *Stickers*), left out when TDLib has no cover for the set | `unlinked` |
 | `stickers.get` | `set` (a set's id as a decimal string, or `"recent"` or `"faves"`; no `chat`) | `{stickers: [sticker objects]}` in TDLib's order | `unlinked`, `bad_request` (`set` is none of those) |
@@ -153,6 +153,8 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `search.messages` | `query` (a string, not empty); optional `offset` (a string: the previous page's `next`; absent or "" for the first) | `{messages: [{chat, id, name, photo, sender, text, ts, out}], next}`: Telegram's search of the messages of every chat, 30 a page, in the order it found them; `chat` and `id` are keys (strings), `name` the chat's title, `photo` the chat's small picture path when it is here (absent otherwise), `sender` the author's name in a group ("" in any other chat), `text` as the chat list's preview words it, `ts` the date in seconds, `out` true for our own; a message whose chat TDLib does not give is left out; `next` is the offset of the next page, "" when there is none. The rows are not written to chats.db | `unlinked`, `bad_request`, `td` |
 | `search.recentAdd` | `chat` (a chat key) | — | `unlinked`, `bad_request`, `td` |
 | `search.recentClear` | — | — | `unlinked` |
+| `shared.list` | `chat`, `tab` (`media`, `files`, `links`, `music` or `voice`); optional `before` (a message id, a string: the previous page's `next`) | `{ids: [message ids], next}`, newest message first; `next` is the `before` of the next page, "" when there is none | `bad_request`, `td` |
+| `shared.counts` | `chat` | `{media, files, links, music, voice}`, numbers | `bad_request`, `td` |
 | `bot.press` | `chat`, `id` (a message with `extra.kb`), `row`, `col` (the button's place in `kb`, whole numbers from 0), `text` (the button's text as `kb` has it); `password` (the account's password) for a `pw` button | by the button's kind (see *Bots*): `{text, alert}` plus `url` and `now` for a callback; `{url}`; `{url, now}` or `{login: {domain, bot, write}}`; `{person}`; `{copy}`; `{inline: {bot, query}}` with `here`, `chat` or `pick` | `changed`, `bad_request`, `td` |
 | `bot.login` | as `bot.press` for a login button (kind `l`), and `write` (bool: the bot may write to us) | `{url}`, the URL to open, logged in | `changed`, `bad_request`, `td` |
 | `bot.start` | `chat` (a bot's private chat); optional `param` (a start link's parameter) | `{id}`, as `msg.send` | `bad_chat` (not a bot's chat), `td` |
@@ -240,6 +242,18 @@ an unpin leaves no message, so the list is asked for every time (`searchChatMess
 following `next_from_message_id` until a call brings nothing, at most 5 calls). Every message's row is written first, so the
 UI can read its preview and jump to it. The reply `{ids}`, the message ids newest message first (id descending; a pin's own
 date is not kept), comes after that commit; no pins is an empty list. TDLib's errors are the `td` error.
+
+**`shared.list`, `shared.counts`:** a chat's shared media, the tabs of its info page: `media` (photos and videos:
+`searchMessagesFilterPhotoAndVideo`), `files` (documents), `links` (messages with a link), `music` (audio files) and `voice`
+(voice notes and round videos, as Telegram's Voice tab). `shared.list` asks `searchChatMessages` with the tab's filter, 50 a
+call, newest message first, and writes every message's row to `messages`, as `chat.pins` does for a pinned one, so that
+`media.get`, `extra.preview` and the `msgs` events work on it; the reply `{ids, next}` comes after that commit. `next` is
+the `before` of the next page, "" at the end. A page may repeat the message the page before ended with (an id is told once
+in a reply). A call that brings no message with a way on is asked again from there, in all up to 5 calls for one request. The
+list is asked for every time: nothing is kept or pushed, and a new message does not come as an event. `shared.counts` asks
+`getChatMessageCount` for the five filters and answers when all have; -1 is TDLib's word for a chat it has no count for (a
+secret chat). TDLib's errors are the `td` error; `shared.list` needs `tab` and, when given, a `before` that is a string with a
+message id.
 
 **`chat.read`:** marks the chat read up to its newest message, or with `upto` up to that message
 (an id above the chat's newest counts as the newest; anything but a message id is `bad_request`).
@@ -349,11 +363,15 @@ follows) and the answer is `{path}` of that picture. Without `preview` nothing c
 
 For a location, venue or live location message (a row of kind 9), `preview: true` fetches Telegram's map picture of its point, as *Locations* tells.
 
-With `save: true` (ignored with `preview`) a document or audio file is also copied to the phone's Downloads
-(`/accounts/1000/shared/downloads`, where File Manager shows it) under its own name, made file-system safe (`name (2).ext`
-beside a different file of that name; one of the same size is taken for this file's earlier copy), and the answer is
-`{path}` of that copy. `not_saved` when there is no copy: a secret, protected or self-destructing chat's message, a
-message that isn't a document or audio file, or the copy failed. Without `save` the file stays where TDLib keeps it.
+With `save: true` (ignored with `preview`) the file is also copied to one of the phone's shared folders, where File
+Manager shows it, and the answer is `{path}` of that copy: a document or an audio file to Downloads
+(`/accounts/1000/shared/downloads`) under its own name, a voice note there as `voice-YYYYMMDD-HHMMSS.ext` (the message's
+date in local time), a photo to Pictures (`/accounts/1000/shared/photos/Tengram`) and a video, GIF or round video to
+Videos (`/accounts/1000/shared/videos/Tengram`), both as `<chat>_<message>.ext`, the name of the automatic copy of the
+*Data and storage* settings, so that one is found and not made twice. A name is made file-system safe (`name (2).ext`
+beside a different file of that name; one of the same size is taken for this file's earlier copy). `not_saved` when there
+is no copy: a secret, protected or self-destructing chat's message, a message that has no file to save (a sticker, say),
+or the copy failed. Without `save` the file stays where TDLib keeps it.
 
 While a `media.get` without `preview` downloads, the engine sends `media.progress` events (see Events). A preview is
 never watched. The same event comes while a message of ours with a file (a photo, video or document sent by `msg.send`,

@@ -15,7 +15,7 @@ location.extend location.last location.live location.search location.send locati
 media.cancel media.get media.send msg.delete msg.edit msg.forward msg.react msg.reactions msg.send msg.thread
 msg.translate network.get network.reset password.code password.email password.off password.resend password.set payments.clear
 poll.create poll.vote prefs.set privacy.get privacy.set profile.get profile.set search.chats search.messages search.recentAdd
-search.recentClear secret.start senders.get sessions.confirmQr sessions.list sessions.terminate sessions.terminateOthers
+search.recentClear secret.start senders.get sessions.confirmQr sessions.list sessions.terminate sessions.terminateOthers shared.counts shared.list
 sticker.fave sticker.send stickers.file stickers.get stickers.sets storage.clear storage.get topchats.set topics.list ui.state
 voice.cancel voice.play voice.send voice.start websites.disconnect websites.list""".split()
 

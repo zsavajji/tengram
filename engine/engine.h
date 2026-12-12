@@ -279,6 +279,8 @@ void with_chat(std::uint64_t conn, const std::string &id, std::int64_t chat,
 bool manage_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // search.chats, search.messages, search.recentAdd, search.recentClear (search.cpp).
 bool search_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// shared.list, shared.counts (shared.cpp).
+bool shared_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // invite.info, invite.accept, link.open, group.join (invites.cpp).
 bool invites_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // chat.export (export.cpp).
@@ -311,9 +313,10 @@ bool data_deadline(std::chrono::steady_clock::time_point &due);  // while media 
 void data_tick();                                                // that time has come
 // Only an incoming photo or video whose chat kind is switched on, and not copied yet.
 void gallery_save(const td_api::message &m, const std::string &path);
-// The copy in Downloads (new or existing); "" for anything but a document or audio file, a secret, protected or
-// self-destructing message, or a failed copy.
-std::string downloads_copy(const td_api::message &m, const std::string &path);
+// The copy in the phone's shared folders (new or existing): Downloads for a document, audio file or voice note, Pictures
+// or Videos under Tengram for a photo or video; "" for a sticker and the like, a secret, protected or self-destructing
+// message, or a failed copy.
+std::string save_copy(const td_api::message &m, const std::string &path);
 
 void mode_init();                                                    // read prefs.json
 bool mode_request(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
