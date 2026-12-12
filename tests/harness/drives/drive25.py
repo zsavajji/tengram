@@ -40,7 +40,12 @@ try:
         bc(e, line)
         e.events(0.3)
 
-    # bot.recent: TDLib's order, a bot with no username left out
+    # bot.recent: TDLib's recent ones in its order, then the top inline bots not listed yet; a bot with no username left out
+    r, _ = e.req("bot.recent"); assert OK(r), r
+    assert r["result"] == [{"name": "gif", "title": "Gif"}, {"name": "kb_bot", "title": "Kbot"}, {"name": "near_bot", "title": "Near"}], r
+    assert len(td_lines(e, "getTopChats")) == 1 and "topChatCategoryInlineBots" in td_lines(e, "getTopChats")[0], td_lines(e, "getTopChats")
+    # getTopChats refused (top chats turned off): the recent ones alone
+    e.cmd("pfail getTopChats 1 400 Top chat computation is disabled"); e.events(0.3)
     r, _ = e.req("bot.recent"); assert OK(r), r
     assert r["result"] == [{"name": "gif", "title": "Gif"}, {"name": "kb_bot", "title": "Kbot"}], r
 

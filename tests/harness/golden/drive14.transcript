@@ -579,7 +579,9 @@ downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = fal
 getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 50 }
 getBlockedMessageSenders { block_list = blockListMain { } offset = 0 limit = 50 }
 getRecentInlineBots { }
+getTopChats { category = topChatCategoryInlineBots { } limit = 20 }
 getRecentInlineBots { }
+getTopChats { category = topChatCategoryInlineBots { } limit = 20 }
 createPrivateChat { user_id = 1 force = true }
 createPrivateChat { user_id = 1 force = true }
 createPrivateChat { user_id = 1 force = true }

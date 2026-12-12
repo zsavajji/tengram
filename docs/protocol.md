@@ -162,7 +162,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `bot.phone` | `chat`, `id`, `row`, `col`, `text`, as `bot.press` for a reply-keyboard button of kind `ph` | `{id}`, as `msg.send`: our own contact | `changed`, `bad_request`, `td` |
 | `bot.share` | `chat`, `id`, `row`, `col`, `text`, as `bot.press` for a reply-keyboard button of kind `users` or `chat`; `users` (user ids, strings, at least one) for `users`, `to` (a chat key) for `chat` | — | `changed`, `bad_request`, `td` |
 | `bot.share.options` | `chat`, `id`, `row`, `col`, `text`, as `bot.share` | for a `chat` button `{chats: [chat key, …]}`, for a `users` one `{people: [{jid, name, photo?}, …]}`: those TDLib accepts for the button | `changed`, `bad_request`, `td` |
-| `bot.recent` | — | `[{name, title}, …]`: the inline bots the user used lately (`name` the username, no `@`; `title` the full name), in TDLib's order | `unlinked`, `td` |
+| `bot.recent` | — | `[{name, title}, …]`: the inline bots for the list after "@" (`name` the username, no `@`; `title` the full name): those used lately from this TDLib, in its order, then the user's most used inline bots by Telegram's top chats that are not listed yet | `unlinked`, `td` |
 | `bot.inline` | `chat` (where the user types), `bot` (an inline bot's username, no `@`), `query` (a string, "" too); optional `offset` (the previous reply's `next`), `lat` and `lon` (degrees, both or neither) | `{query, next, placeholder, location, results, button?}`, see *Bots* | `not_inline`, `bad_request`, `td` |
 | `bot.inline.send` | `chat`, `query` (`bot.inline`'s `query`), `result` (a result's `id`); optional `quote` (a message id), `topic` or `thread` | `{id}`, as `msg.send` | `bad_request`, `td` |
 | `folder.get` | `folder` (a folder's id, a number, as in every request below) | `{name, color, shareable, contacts, nonContacts, bots, groups, channels, noMuted, noRead, noArchived, included, excluded}`, see *Chat folders* | `unlinked`, `not_found`, `td` |
@@ -1019,7 +1019,11 @@ A text button sends its text (`msg.send`, with `quote` the keyboard's message ou
   from its cache, no network) and the accepted ones are the answer, in one reply after the last answer: `{chats: ["<key>", …]}`
   in key order, or `{people: [{jid, name, photo?}, …]}` as `contacts.list` gives its rows (by name, `photo` as there, asked in
   the background for those that lack it). Nothing accepted, or no candidate, is the empty list. Any other button is `bad_request`.
-- **`bot.recent`**: `getRecentInlineBots`, for the list of bots offered after "@" in a composer; a bot with no username is left out.
+- **`bot.recent`**: for the list of bots offered after "@" in a composer: `getRecentInlineBots` (TDLib keeps them locally and
+  fills them only when an inline result is sent from this TDLib, so an account that used inline bots on other devices has
+  none), then `getTopChats` of the inline bots category (20; Telegram's frequently used ones), each bot once and the recent ones
+  first. A bot with no username is left out. A `getTopChats` error (top chats are turned off in the privacy settings) gives the
+  recent ones alone; an error of `getRecentInlineBots` is the `td` error.
 
 **The `bot` event.** Once after `chat.open`, and again at `updateUserFullInfo`, `updateBasicGroupFullInfo` or
 `updateSupergroupFullInfo` of that chat's bot or group until `chat.close`:

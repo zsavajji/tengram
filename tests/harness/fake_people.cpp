@@ -254,6 +254,8 @@ P<T::ChatMemberStatus> admin() { return mk<T::chatMemberStatusAdministrator>(fal
 Ids top_of(const T::TopChatCategory &c) {
   if (c.get_id() == T::topChatCategoryChannels::ID) return {S(6300), S(6306)};
   if (c.get_id() == T::topChatCategoryBots::ID) return {6004};
+  // The inline bots of fake_bots.cpp: Near (7703) is new, Gif (7702) is in getRecentInlineBots too, Nameless (7704) has no username.
+  if (c.get_id() == T::topChatCategoryInlineBots::ID) return {7703, 7702, 7704};
   return {6001, 6004, 6003, 6666, SEC(6400)};
 }
 

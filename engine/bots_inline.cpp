@@ -342,22 +342,36 @@ void inline_send(std::uint64_t conn, const std::string &id, td::JsonObject &req,
              [conn, id](Obj o) { reply_sent(conn, id, o); });
 }
 
-// The bots the user used lately, in TDLib's order, for the composer's "@" list. A bot with no username can't be typed.
+// The bots for the composer's "@" list: those used lately from this TDLib, in its order (it keeps them locally, so an
+// account that used inline bots elsewhere has none), then the ones Telegram says the user uses most (top chats; an error,
+// as when they are turned off in the privacy settings, gives none). Each once; a bot with no username can't be typed.
+// A top chat of a bot has its user's id, and TDLib sent that user's updateUser before it answered.
 void bot_recent(std::uint64_t conn, const std::string &id) {
   tdlib.send(make_object<td_api::getRecentInlineBots>(), [conn, id](Obj o) {
     if (auto e = as_error(o)) {
       return manage_td_failed(conn, id, *e);
     }
-    server.reply_ok(conn, id, td::json_encode<std::string>(td::json_array([&](auto &list) {
-                      for (std::int64_t bot : static_cast<const td_api::users &>(*o).user_ids_) {
-                        if (!user_username(bot).empty()) {
-                          list(td::json_object([&](auto &one) {
-                            one("name", user_username(bot));
-                            one("title", user_name(bot, true));
-                          }));
-                        }
-                      }
-                    })));
+    auto bots = std::make_shared<std::vector<std::int64_t>>(static_cast<const td_api::users &>(*o).user_ids_);
+    tdlib.send(make_object<td_api::getTopChats>(make_object<td_api::topChatCategoryInlineBots>(), 20),
+               [conn, id, bots](Obj top) {
+                 if (!as_error(top)) {
+                   for (std::int64_t chat : static_cast<const td_api::chats &>(*top).chat_ids_) {
+                     if (chat > 0 && std::find(bots->begin(), bots->end(), chat) == bots->end()) {
+                       bots->push_back(chat);
+                     }
+                   }
+                 }
+                 server.reply_ok(conn, id, td::json_encode<std::string>(td::json_array([&](auto &list) {
+                                   for (std::int64_t bot : *bots) {
+                                     if (!user_username(bot).empty()) {
+                                       list(td::json_object([&](auto &one) {
+                                         one("name", user_username(bot));
+                                         one("title", user_name(bot, true));
+                                       }));
+                                     }
+                                   }
+                                 })));
+               });
   });
 }
 
