@@ -2,7 +2,6 @@
 
 #include "engine.h"
 
-#include <algorithm>
 #include <memory>
 
 namespace {
@@ -51,10 +50,7 @@ void fetch_page(const std::shared_ptr<Page> &p, std::int64_t from) {
                  if (m) {
                    any = true;
                    messages_queue(*m);
-                   const std::string key = std::to_string(m->id_);
-                   if (std::find(p->ids.begin(), p->ids.end(), key) == p->ids.end()) {
-                     p->ids.push_back(key);
-                   }
+                   p->ids.push_back(std::to_string(m->id_));
                  }
                }
                if (!any && r.next_from_message_id_ != 0 && ++p->calls < 5) {

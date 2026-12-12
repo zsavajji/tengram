@@ -45,22 +45,24 @@
 < {"@": "r10", "ok": true, "result": {"ids": ["8460", "8450"], "next": ""}}
 > {"chat": "5021", "tab": "media", "@": "r11", "cmd": "shared.list"}
 < {"@": "r11", "ok": true, "result": {"ids": [], "next": ""}}
-> {"chat": "5020", "@": "r12", "cmd": "shared.list"}
-< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
-> {"chat": "5020", "tab": "other", "@": "r13", "cmd": "shared.list"}
+> {"chat": "5021", "tab": "links", "@": "r12", "cmd": "shared.list"}
+< {"@": "r12", "ok": true, "result": {"ids": [], "next": "8995"}}
+> {"chat": "5020", "@": "r13", "cmd": "shared.list"}
 < {"@": "r13", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
-> {"chat": "5020", "tab": 3, "@": "r14", "cmd": "shared.list"}
+> {"chat": "5020", "tab": "other", "@": "r14", "cmd": "shared.list"}
 < {"@": "r14", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
-> {"chat": "5020", "tab": "media", "before": 5, "@": "r15", "cmd": "shared.list"}
-< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
-> {"chat": "5020", "tab": "media", "before": "0", "@": "r16", "cmd": "shared.list"}
+> {"chat": "5020", "tab": 3, "@": "r15", "cmd": "shared.list"}
+< {"@": "r15", "ok": false, "error": {"code": "bad_request", "message": "need the field tab: media, files, links, music or voice"}}
+> {"chat": "5020", "tab": "media", "before": 5, "@": "r16", "cmd": "shared.list"}
 < {"@": "r16", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
-> {"chat": "5020", "tab": "media", "before": "x", "@": "r17", "cmd": "shared.list"}
+> {"chat": "5020", "tab": "media", "before": "0", "@": "r17", "cmd": "shared.list"}
 < {"@": "r17", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
-> {"tab": "media", "@": "r18", "cmd": "shared.list"}
-< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
-> {"chat": "5099", "tab": "media", "@": "r19", "cmd": "shared.list"}
-< {"@": "r19", "ok": false, "error": {"code": "td", "message": "400 CHAT_NOT_FOUND"}}
+> {"chat": "5020", "tab": "media", "before": "x", "@": "r18", "cmd": "shared.list"}
+< {"@": "r18", "ok": false, "error": {"code": "bad_request", "message": "before is a string with a message id"}}
+> {"tab": "media", "@": "r19", "cmd": "shared.list"}
+< {"@": "r19", "ok": false, "error": {"code": "bad_request", "message": "need the field chat, a string with a number"}}
+> {"chat": "5099", "tab": "media", "@": "r20", "cmd": "shared.list"}
+< {"@": "r20", "ok": false, "error": {"code": "td", "message": "400 CHAT_NOT_FOUND"}}
 # engine exit 0
 -- td
 getOption { name = "version" }
@@ -98,6 +100,11 @@ searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null 
 searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterAudio { } }
 searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterVoiceAndVideoNote { } }
 searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterPhotoAndVideo { } }
+searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterUrl { } }
+searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 8999 offset = 0 limit = 50 filter = searchMessagesFilterUrl { } }
+searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 8998 offset = 0 limit = 50 filter = searchMessagesFilterUrl { } }
+searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 8997 offset = 0 limit = 50 filter = searchMessagesFilterUrl { } }
+searchChatMessages { chat_id = 5021 topic_id = null query = "" sender_id = null from_message_id = 8996 offset = 0 limit = 50 filter = searchMessagesFilterUrl { } }
 searchChatMessages { chat_id = 5099 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 50 filter = searchMessagesFilterPhotoAndVideo { } }
 close { }
 -- hub

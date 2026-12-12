@@ -292,6 +292,8 @@ void answer_search(const searchChatMessages &p, Ctx &ctx) {
     if (p.chat_id_ == 5000 && topic == 2) ids = {2040};
   } else if (p.chat_id_ == kSandbox && p.query_.empty() && !p.topic_id_) {
     shared_page(kind, p.from_message_id_, ids, next);
+  } else if (p.chat_id_ == 5021 && kind == searchMessagesFilterUrl::ID) {  // empty pages with a way on, without end
+    next = (p.from_message_id_ ? p.from_message_id_ : 9000) - 1;
   } else if (p.query_ == "page") {  // a search that never ends
     const int64_t from = p.from_message_id_ ? p.from_message_id_ : 301;
     ids = {from - 1, from - 2};

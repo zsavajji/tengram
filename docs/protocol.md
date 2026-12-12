@@ -248,8 +248,7 @@ date is not kept), comes after that commit; no pins is an empty list. TDLib's er
 (voice notes and round videos, as Telegram's Voice tab). `shared.list` asks `searchChatMessages` with the tab's filter, 50 a
 call, newest message first, and writes every message's row to `messages`, as `chat.pins` does for a pinned one, so that
 `media.get`, `extra.preview` and the `msgs` events work on it; the reply `{ids, next}` comes after that commit. `next` is
-the `before` of the next page, "" at the end. A page may repeat the message the page before ended with (an id is told once
-in a reply). A call that brings no message with a way on is asked again from there, in all up to 5 calls for one request. The
+the `before` of the next page, "" at the end. A page may repeat the message the page before ended with. A call that brings no message with a way on is asked again from there, in all up to 5 calls for one request. The
 list is asked for every time: nothing is kept or pushed, and a new message does not come as an event. `shared.counts` asks
 `getChatMessageCount` for the five filters and answers when all have; -1 is TDLib's word for a chat it has no count for (a
 secret chat). TDLib's errors are the `td` error; `shared.list` needs `tab` and, when given, a `before` that is a string with a

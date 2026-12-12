@@ -60,6 +60,9 @@ try:
     assert lst(e, "5020", "voice") == {"ids": ["8460", "8450"], "next": ""}
     assert kinds(e, ["8460", "8450"]) == ["3", "2"]  # a voice note and a round video
     assert lst(e, "5021", "media") == {"ids": [], "next": ""}
+    # empty pages without end: the fifth call is the last, and its way on is the reply's
+    assert lst(e, "5021", "links") == {"ids": [], "next": "8995"}
+    assert len([l for l in td(e, "searchChatMessages") if "searchMessagesFilterUrl" in l]) == 1 + 5
 
     bad(e, "shared.list", chat="5020")
     bad(e, "shared.list", chat="5020", tab="other")
