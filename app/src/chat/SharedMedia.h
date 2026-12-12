@@ -94,6 +94,9 @@ private:
     bool m_reading;
     qint64 m_readMs;
     int m_readRows;
+    qint64 m_listMs;
+    int m_turns;
+    qint64 m_stageNs[5]; // a page's rows: query, JSON, file checks, fill, tile (items())
     QString m_countId;
     QString m_countChat;
     // The first page asked again for new messages, and the ids it was asked for.
