@@ -58,7 +58,7 @@ Page {
         contact.secretStarted.connect(page.secretStarted)
     }
     titleBar: PageBar {
-        title: qsTr("Contact info")
+        title: page.isBot ? qsTr("Bot info") : qsTr("Contact info")
     }
     actions: [
         ActionItem {
@@ -334,6 +334,26 @@ Page {
                         textStyle.fontSize: FontSize.PercentageValue
                         textStyle.fontSizeValue: nav.bodySize * 1.3
                     }
+                    // A bot is marked as one, and has its username in place of a number.
+                    Label {
+                        visible: page.isBot
+                        horizontalAlignment: HorizontalAlignment.Center
+                        text: qsTr("bot")
+                        textStyle.base: nav.emojiStyle
+                        textStyle.fontSize: FontSize.PercentageValue
+                        textStyle.fontSizeValue: nav.bodySize
+                        textStyle.color: ui.palette.secondaryTextOnPlain
+                    }
+                    Label {
+                        visible: page.isBot && !!page.info.username
+                        horizontalAlignment: HorizontalAlignment.Center
+                        text: "@" + (page.info.username || "")
+                        textFormat: TextFormat.Plain
+                        textStyle.base: nav.emojiStyle
+                        textStyle.fontSize: FontSize.PercentageValue
+                        textStyle.fontSizeValue: nav.bodySize
+                        textStyle.color: ui.palette.secondaryTextOnPlain
+                    }
                     // A link in the primary colour: tap, or Enter on the trackpad, saves the number to contacts.
                     Label {
                         id: phoneLink
@@ -375,7 +395,7 @@ Page {
                 }
                 Header {
                     visible: page.loaded && !!page.info.about
-                    title: qsTr("About")
+                    title: page.isBot ? qsTranslate("EmptyNote", "What can this bot do?") : qsTr("About")
                 }
                 // Padding, not margins: margins never space from the container's edge.
                 Container {

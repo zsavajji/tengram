@@ -110,7 +110,7 @@ Page {
         InfoAction {
             id: infoAction
             title: nav.inHub ? qsTr("Open in Tengram")
-                 : !page.chat ? "" : page.chat.kind == 0 ? qsTr("Contact info") : page.chat.kind == 3 ? qsTr("Channel info") : qsTr("Group info")
+                 : !page.chat ? "" : page.chat.kind == 0 ? (page.chat.bot ? qsTranslate("ContactInfoPage", "Bot info") : qsTr("Contact info")) : page.chat.kind == 3 ? qsTr("Channel info") : qsTr("Group info")
             chat: page.chat
             chatCtl: ctl
         },

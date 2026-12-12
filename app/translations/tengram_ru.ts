@@ -1467,6 +1467,14 @@
 <context>
     <name>ContactInfoPage</name>
     <message>
+        <source>Bot info</source>
+        <translation>О боте</translation>
+    </message>
+    <message>
+        <source>bot</source>
+        <translation>бот</translation>
+    </message>
+    <message>
         <location filename="../assets/ContactInfoPage.qml" line="41"/>
         <source>Contact info</source>
         <translation>Данные контакта</translation>
