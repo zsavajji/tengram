@@ -209,10 +209,12 @@ Page {
             visible: page.loaded || !page.failed
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            // Not shown: it asks the counts for the list's rows and opens the shared media page.
+            // Not shown: it asks the counts for the list's rows and opens the shared media page. It has the chat, and asks, once the
+            // group's info is here: asked together, the counts came first and the info, the picture and the members after them (the
+            // user, 2026-12-12: "can you load group info first then media counters?").
             SharedSection {
                 id: sharedSec
-                chat: page.chat
+                chat: page.loaded ? page.chat : null
                 visible: false
             }
             ListView {
