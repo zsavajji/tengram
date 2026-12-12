@@ -133,7 +133,6 @@ Container {
                             textStyle.base: row.ListItem.view.emojiStyle
                             textStyle.fontSize: FontSize.PercentageValue
                             textStyle.fontSizeValue: row.ListItem.view.bodySize
-                            textStyle.fontWeight: FontWeight.Bold
                         }
                         Label {
                             visible: !!ListItemData.desc

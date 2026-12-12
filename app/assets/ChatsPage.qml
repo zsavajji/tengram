@@ -158,6 +158,7 @@ Page {
         },
         ActionItem {
             title: qsTr("Chat folders")
+            imageSource: "asset:///images/folder_action.png"
             ActionBar.placement: ActionBarPlacement.InOverflow
             onTriggered: page.openFolders()
         },

@@ -7,15 +7,16 @@ Container {
     id: strip
     // The id of the tab shown, 0 for All chats.
     property int selected: 0
+    // On the Passport (1440 px) more room around the tabs and inside them, to tap, with the words a little smaller (the user: larger words were "way too big").
     property bool big: screenWidth >= 1440
-    property int bodySize: Math.round(nav.bodySize * (big ? 1.3 : 1))
-    property int smallSize: Math.round(nav.smallSize * (big ? 1.3 : 1))
+    property int bodySize: Math.round(nav.bodySize * (big ? 0.9 : 1))
+    property int smallSize: Math.round(nav.smallSize * (big ? 0.9 : 1))
     property variant tabs: folders.tabs
     signal picked(int id)
     signal editFolder(int id)
     signal openFolders()
     horizontalAlignment: HorizontalAlignment.Fill
-    preferredHeight: ui.du((big ? 9 : 6.5) * settings.textScale)
+    preferredHeight: ui.du((big ? 8 : 6.5) * settings.textScale)
     background: Color.create(nav.headerColor)
     onTabsChanged: fill()
     onCreationCompleted: fill()
@@ -54,10 +55,10 @@ Container {
         Container {
             id: row
             verticalAlignment: VerticalAlignment.Fill
-            leftPadding: ui.du(0.5)
-            rightPadding: ui.du(0.5)
-            topPadding: ui.du(0.4)
-            bottomPadding: ui.du(0.4)
+            leftPadding: ui.du(strip.big ? 1 : 0.5)
+            rightPadding: ui.du(strip.big ? 1 : 0.5)
+            topPadding: ui.du(strip.big ? 1 : 0.4)
+            bottomPadding: ui.du(strip.big ? 1 : 0.4)
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
@@ -82,6 +83,7 @@ Container {
                         }
                         ActionItem {
                             title: qsTr("Edit folders")
+                            imageSource: "asset:///images/folder_action.png"
                             onTriggered: strip.openFolders()
                         }
                     }
@@ -106,6 +108,7 @@ Container {
                         }
                         ActionItem {
                             title: qsTr("Edit folder")
+                            imageSource: "file:///usr/share/icons/ic_edit.png"
                             onTriggered: strip.editFolder(folderTab.info.id)
                         }
                         DeleteActionItem {

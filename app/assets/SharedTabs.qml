@@ -8,10 +8,10 @@ Container {
     property variant counts: ({})
     property string selected: ""
     signal picked(string tab)
-    // Taller, with larger words, on the Passport (1440 px): at the other phones' sizes the strip was small under its title bar.
+    // On the Passport (1440 px) more room around the tabs and inside them, to tap, with the words a little smaller (the user: larger words were "way too big").
     property bool big: screenWidth >= 1440
     horizontalAlignment: HorizontalAlignment.Fill
-    preferredHeight: ui.du((big ? 9 : 6.5) * settings.textScale)
+    preferredHeight: ui.du((big ? 8 : 6.5) * settings.textScale)
     background: Color.create(nav.headerColor)
     onCountsChanged: fill()
     onCreationCompleted: fill()
@@ -50,10 +50,10 @@ Container {
         Container {
             id: row
             verticalAlignment: VerticalAlignment.Fill
-            leftPadding: ui.du(0.5)
-            rightPadding: ui.du(0.5)
-            topPadding: ui.du(0.4)
-            bottomPadding: ui.du(0.4)
+            leftPadding: ui.du(strip.big ? 1 : 0.5)
+            rightPadding: ui.du(strip.big ? 1 : 0.5)
+            topPadding: ui.du(strip.big ? 1 : 0.4)
+            bottomPadding: ui.du(strip.big ? 1 : 0.4)
             layout: StackLayout {
                 orientation: LayoutOrientation.LeftToRight
             }
@@ -64,8 +64,8 @@ Container {
         FolderTab {
             id: tab
             on: !!tab.info && strip.selected == tab.info.key
-            bodySize: Math.round(nav.bodySize * (strip.big ? 1.3 : 1))
-            smallSize: Math.round(nav.smallSize * (strip.big ? 1.3 : 1))
+            bodySize: Math.round(nav.bodySize * (strip.big ? 0.9 : 1))
+            smallSize: Math.round(nav.smallSize * (strip.big ? 0.9 : 1))
             onClicked: strip.picked(tab.info.key)
         }
     }

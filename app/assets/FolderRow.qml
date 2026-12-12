@@ -20,15 +20,18 @@ Container {
             title: row.item.name
             ActionItem {
                 title: row.ListItem.view.reordering ? qsTr("Done reordering") : qsTr("Reorder folders")
+                imageSource: row.ListItem.view.reordering ? "asset:///images/tick_action.png" : "asset:///images/reorder_action.png"
                 onTriggered: row.ListItem.view.toggleReorder()
             }
             ActionItem {
                 title: qsTr("Move up")
+                imageSource: "asset:///images/up_action.png"
                 enabled: !row.item.first && !row.ListItem.view.reordering
                 onTriggered: row.ListItem.view.moveFolder(row.item, -1)
             }
             ActionItem {
                 title: qsTr("Move down")
+                imageSource: "asset:///images/down_action.png"
                 enabled: !row.item.last && !row.ListItem.view.reordering
                 onTriggered: row.ListItem.view.moveFolder(row.item, 1)
             }

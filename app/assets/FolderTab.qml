@@ -9,6 +9,9 @@ TapArea {
     property bool pressed: false
     property int bodySize: nav.bodySize
     property int smallSize: nav.smallSize
+    // The Passport (1440 px): more room around the words and between the tabs, to tap.
+    property bool big: screenWidth >= 1440
+    leftMargin: ui.du(big ? 0.8 : 0)
     verticalAlignment: VerticalAlignment.Fill
     layout: DockLayout {}
     focusPolicy: FocusPolicy.KeyAndTouch
@@ -24,8 +27,8 @@ TapArea {
     }
     Container {
         verticalAlignment: VerticalAlignment.Center
-        leftPadding: ui.du(1.6)
-        rightPadding: ui.du(1.6)
+        leftPadding: ui.du(tab.big ? 2.4 : 1.6)
+        rightPadding: ui.du(tab.big ? 2.4 : 1.6)
         layout: StackLayout {
             orientation: LayoutOrientation.LeftToRight
         }
