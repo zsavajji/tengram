@@ -219,49 +219,9 @@ void answer_thread_history(const getMessageThreadHistory &p, Ctx &ctx) {
 }
 
 
-// The sandbox's shared media (the info page's tabs): message id -> the fake's content kind. 8140 to 8160 media in two pages,
-// 8240 and 8250 files (the first call empty), 8350 music, 8450 and 8460 voice, 8550 a link.
-const std::map<int64_t, std::string> shared = {{8160, "photo"}, {8150, "video"}, {8140, "photo"}, {8250, "docfull"}, {8240, "docfull"},
-                                               {8350, "audiofull"}, {8460, "wave"}, {8450, "vnote"}, {8550, "textlink"}};
-
-void shared_page(int filter, int64_t from, std::vector<int64_t> &ids, int64_t &next) {
-  if (filter == searchMessagesFilterPhotoAndVideo::ID) {  // the second page starts with the first one's last message
-    ids = from == 0 ? std::vector<int64_t>{8160, 8150} : std::vector<int64_t>{8150, 8140};
-    next = from == 0 ? 8150 : 0;
-  } else if (filter == searchMessagesFilterDocument::ID) {  // the first answer is empty, with a way on
-    if (from == 0) next = 8260;
-    else ids = {8250, 8240};
-  } else if (filter == searchMessagesFilterUrl::ID) {
-    ids = {8550};
-  } else if (filter == searchMessagesFilterAudio::ID) {
-    ids = {8350};
-  } else if (filter == searchMessagesFilterVoiceAndVideoNote::ID) {
-    ids = {8460, 8450};
-  }
-}
-
-// The counts of the tabs in the sandbox; 5021 gives -1, as TDLib does for a secret chat; any other chat has none.
-void answer_count(const getChatMessageCount &p, Ctx &ctx) {
-  if (p.chat_id_ == 5099) return ctx.error(400, "CHAT_NOT_FOUND");
-  const int f = p.filter_ ? p.filter_->get_id() : 0;
-  int n = 0;
-  if (p.chat_id_ == 5021) n = -1;
-  else if (p.chat_id_ == kSandbox)
-    n = f == searchMessagesFilterPhotoAndVideo::ID ? 5 : f == searchMessagesFilterDocument::ID ? 2 : f == searchMessagesFilterUrl::ID ? 1
-        : f == searchMessagesFilterAudio::ID ? 3 : f == searchMessagesFilterVoiceAndVideoNote::ID ? 4 : 0;
-  ctx.reply(make_object<count>(n));
-}
-
 object_ptr<message> found_message(int64_t chat, int64_t id, const MessageTopic *topic) {
   if (chat == kSandbox) {
     if (auto m = sandbox_message(id)) return m;
-    auto it = shared.find(id);
-    if (it != shared.end()) {
-      auto m = fake::message(chat, id, 12, false, it->second);
-      m->date_ = 3000 + static_cast<int32_t>(id);
-      m->can_be_saved_ = true;
-      return m;
-    }
   }
   const int forum_topic = topic && topic->get_id() == messageTopicForum::ID ? static_cast<const messageTopicForum &>(*topic).forum_topic_id_ : 0;
   return topic_message(chat, id, forum_topic, 12, false, "found " + std::to_string(id));
@@ -290,10 +250,6 @@ void answer_search(const searchChatMessages &p, Ctx &ctx) {
   } else if (kind == searchMessagesFilterUnreadReaction::ID) {
     if (p.chat_id_ == kSandbox) ids = {106, 102};
     if (p.chat_id_ == 5000 && topic == 2) ids = {2040};
-  } else if (p.chat_id_ == kSandbox && p.query_.empty() && !p.topic_id_) {
-    shared_page(kind, p.from_message_id_, ids, next);
-  } else if (p.chat_id_ == 5021 && kind == searchMessagesFilterUrl::ID) {  // empty pages with a way on, without end
-    next = (p.from_message_id_ ? p.from_message_id_ : 9000) - 1;
   } else if (p.query_ == "page") {  // a search that never ends
     const int64_t from = p.from_message_id_ ? p.from_message_id_ : 301;
     ids = {from - 1, from - 2};
@@ -523,9 +479,6 @@ bool request(td_api::Function &f, Ctx &ctx) {
       return true;
     case searchChatMessages::ID:
       answer_search(static_cast<searchChatMessages &>(f), ctx);
-      return true;
-    case getChatMessageCount::ID:
-      answer_count(static_cast<getChatMessageCount &>(f), ctx);
       return true;
     case sendMessage::ID:
       if (!mine(static_cast<sendMessage &>(f).chat_id_)) return false;
