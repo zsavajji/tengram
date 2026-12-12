@@ -119,9 +119,9 @@ again); the editor's red C++ errors are noise (no SDK on the Mac). `../bb10-cxx2
   `tests/engine_smoke.py`, `tests/engine_client.py <cmd> '<json>' --listen 10`. It needs its own login. **Don't
   run it beside the app on the same session.**
 - **The engine's regression harness** (`tests/harness/run.sh`, on the Mac, no phone): builds the engine against a
-  scripted fake of TDLib's `ClientManager` and runs 32 drives over the socket; each asserts and leaves a transcript
+  scripted fake of TDLib's `ClientManager` and runs 32 drives over the socket, `HARNESS_JOBS` (6) at a time; each asserts and leaves a transcript
   (requests, replies, events, the TDLib requests sent, Hub calls, every `chats.db` table) compared with
-  `tests/harness/golden/`. `calls.cpp`, `bb10.cpp`, `hub_qnx.cpp` and `https.cpp` are stubbed. About seven minutes.
+  `tests/harness/golden/`. `calls.cpp`, `bb10.cpp`, `hub_qnx.cpp` and `https.cpp` are stubbed. About two minutes (it was seven with the drives one after another).
   `tests/harness/README.md` says how to record and how to build TDLib's host libraries.
 - **The UI's host tests** (`tests/ui/run.sh`, a Qt 5 container): 19 tests of the headers and classes that need no
   Cascades (`Markup.h`, `BigEmoji.h`, `Albums`, `Polls`, `Pins`, `colors.h`, `sizes.h`, …).
@@ -248,9 +248,13 @@ seen by the user on a phone:
 through a pipe; check `$?` and that the new `Package-Version` is above 237). A build is not an install: ask before
 installing, unless the user has said to.
 
-**Checks that passed on the Mac at `af611da`, to run again after any change:** `tests/harness/run.sh` (32 drives; drive26 is
-folders, drive27 topic icons, drive28 shared media), `tests/ui/run.sh` (19; `foldertabs_test` and `sharedrows_test` are the
-newest), `python3 tests/layers.py`, `scripts/build-ui.sh`.
+**The checks, and when to run which** (the user, 2026-12-12: "do not run each and every check for every rebuild, please
+do just the things that actually change the behavior"): `tests/harness/run.sh` (32 drives, run 6 at a time since that
+day: about 2 minutes; `run.sh driveN …` for some) for an engine change: the drives that cover what changed, the whole
+run when shared engine code changed and once before a package with engine changes; `scripts/build-ui.sh` for UI C++ (a
+package build runs it anyway); `tests/ui/run.sh` (20) when a file a host test uses changed; `python3 tests/layers.py`
+when includes changed. Nothing of the engine's for a UI-only change, and no second run of what a sub-agent ran on the
+same tree.
 
 **The first start after the update** migrates `chats.db` to schema 13. The step deletes `chatlist_complete`, so the
 engine loads the whole chat list once more, quietly (no `syncing`, no "Getting your chats" screen). Until that ends,
@@ -413,8 +417,9 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
 - Nothing has been said yet of the reorder modes (drag) or of the "@" list in 1.1.0.238.
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
   waits, two drives on real 60 s timers) and takes 7 minutes; the UI cross-build is 3 to 4 minutes (the NDK image is
-  32-bit x86, emulated on this Mac); a package 10. Offered, not asked for yet: run the drives several at a time (each
-  has its own data folder and engine), and give each agent its own `HARNESS_OUT`.
+  32-bit x86, emulated on this Mac); a package 10. Done at the user's word ("we don't need 32 drives of the same run
+  run one after another"): the drives run 6 at a time, 132 s for the whole run. Not done: each agent its own
+  `HARNESS_OUT`.
 
 **Left out, told to the user, no answer yet** (ask before doing any): swiping between tabs; an "unsaved changes"
 prompt on the edit page; sharing a folder link to another app (it is copy only); a custom emoji in a folder's name
