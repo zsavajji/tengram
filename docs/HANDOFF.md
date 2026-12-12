@@ -226,9 +226,9 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.
-**1.1.0.239** (the user: "build and install when done with the card") was built from `b1b7db4` and installed on the
-Passport on 2026-12-12 (read back from its manifest): it has everything in both blocks, the Hub card included, and
-nothing of "After 1.1.0.238" has been seen by the user yet. 1.1.0.238 ("install please") was `deff11a` plus the tree of
+**1.1.0.240** (the user: "build and install after it's done") was built from `7c67913` and installed on the Passport
+on 2026-12-12 (read back from its manifest): it has everything in the blocks below. 1.1.0.239 ("build and install when
+done with the card") was `b1b7db4`, the first with the Hub card. 1.1.0.238 ("install please") was `deff11a` plus the tree of
 `07f90e5`. Build and install only on the user's word, each time. **1.1.0.237** was built from `65c33fa` and installed on 2026-12-12 at 12:31 (the
 user: "install when done. so we can test all the open features"); the phone on USB was a **Passport** (SQW100-1, OS
 10.3.3.3216), which had 1.1.0.233. Read back from `/apps/com.zsavajji.tengram.*/META-INF/MANIFEST.MF`. In it, and not yet
@@ -415,6 +415,17 @@ from the phone (`ui.log`, `tengramd.log`, `slog2info`); the screenshots are in `
     a thread opens the chat, not the topic; the card builds its chat page each time (no spare) and also makes the
     archive's and the folders' models; a draft may be saved twice when the card is pooled.
 - Nothing has been said yet of the reorder modes (drag) or of the "@" list in 1.1.0.238.
+- **Seen in 1.1.0.238/239 (the user and the logs):** the "@" list has the bots ("ok"); the rearrange mode drags and sends
+  (`reorder: chats 0,1 to 0,0 accepted`), with the system's grip on every item and over the row's right end; the GIF
+  preview plays inside the chat page above the keyboard; the app opens chats as before with `main.qml` as a `ChatPane`.
+  The Hub card has not been tried (no `card:` line in `ui.log` yet).
+- **In 1.1.0.240, after what the user said of 1.1.0.239** (`061c04a`, `4e0440a`, `4f49b96`, `7c67913`): while reordering
+  the chat list holds only the pinned chats, rows leave 9 du and a line for the grip, Done is alone on the bar; the tab
+  buttons have a height of their own (6 du in the 8 du strip) and wider sides, Passport only; "Preview - tap again to
+  send" over a previewed GIF, which Enter and Send send; the bot's placeholder is padded; a bot's chat has a robot's
+  head before its name in the list; a bot's page is "Bot info" with "bot", @username and the bot's own text
+  (`contact.info` has `username`, and a bot's `about` from `bot_info`).
+- After 1.1.0.240, committed, in no package: `FoldersPage.fill()` waits for its first values (a TypeError in the log).
 - The user asked why testing is slow. Measured: a harness run is 640 s of drives run one after another (about 350 timed
   waits, two drives on real 60 s timers) and takes 7 minutes; the UI cross-build is 3 to 4 minutes (the NDK image is
   32-bit x86, emulated on this Mac); a package 10. Done at the user's word ("we don't need 32 drives of the same run

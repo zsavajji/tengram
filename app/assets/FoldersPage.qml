@@ -96,6 +96,10 @@ Page {
         return s.join(",")
     }
     function fill() {
+        // A handler can run before the page's bindings have their first values (a TypeError on tabs in the log, 1.1.0.239).
+        if (!tabs || !recs) {
+            return
+        }
         if (reordering && shape != "") {
             return // a drag is on: the tabs are read again when it ends
         }
