@@ -245,7 +245,15 @@ Page {
                         rightPadding: ui.du(2)
                         topPadding: ui.du(2)
                         bottomPadding: ui.du(1)
+                        layout: StackLayout {
+                            orientation: LayoutOrientation.LeftToRight
+                        }
                         Label {
+                            // Takes the row's width: a list item is otherwise as wide as its text, and so is the
+                            // trackpad's highlight on it (the Classic).
+                            layoutProperties: StackLayoutProperties {
+                                spaceQuota: 1
+                            }
                             multiline: true
                             text: qsTr("Create folders for different groups of chats and switch between them quickly.")
                             textStyle.base: SystemDefaults.TextStyles.SubtitleText
