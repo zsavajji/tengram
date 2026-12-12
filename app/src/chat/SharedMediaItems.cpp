@@ -86,6 +86,8 @@ QVariantList SharedMedia::items(const QString &id)
         if (!small.isEmpty()) {
             item["thumb"] = QVariant::fromValue(bb::cascades::Image(QUrl::fromLocalFile(small)));
             item["hasThumb"] = true;
+        } else if (!source.isEmpty() && !spoiler) {
+            item["tileFile"] = MediaData::tileFile(source); // being made: setTile() puts it in
         }
         m_stageNs[4] += stage.nsecsElapsed();
     }

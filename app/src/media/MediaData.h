@@ -20,6 +20,7 @@ QImage previewImage(const QString &path);
 // the Passport's 1440. tile() is the cached file in cache/previews/, "" until PreviewMaker has made it for row `id` (it says
 // ready then); tileImage() makes it on the worker.
 QString tile(const QString &id, const QString &source);
+QString tileFile(const QString &source); // where tile() keeps it, there or not
 QImage tileImage(const QString &path);
 
 // Sets the media keys from the row's columns (kind is messages.kind, 0 deleted); returns whether it is media.

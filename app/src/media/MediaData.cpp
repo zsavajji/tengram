@@ -77,9 +77,14 @@ QImage MediaData::tileImage(const QString &path)
     return scaled(path, tileSide());
 }
 
+QString MediaData::tileFile(const QString &source)
+{
+    return previewFile(source, QString("-t%1.jpg").arg(tileSide()));
+}
+
 QString MediaData::tile(const QString &id, const QString &source)
 {
-    const QString file = previewFile(source, QString("-t%1.jpg").arg(tileSide()));
+    const QString file = tileFile(source);
     if (QFile::exists(file))
         return file;
     PreviewMaker::instance()->want(id, PreviewMaker::TilePicture, source, file);

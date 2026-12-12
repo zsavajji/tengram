@@ -72,6 +72,7 @@ private slots:
 private:
     void ask();
     void refresh(const QString &id);
+    bool setTile(const QString &id);
     void checkEmpty();
     void hold(const QString &id);
     void recount();

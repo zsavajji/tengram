@@ -4,10 +4,13 @@
 #include "core/EngineLink.h"
 #include "media/PreviewMaker.h"
 
+#include <bb/cascades/Image>
 #include <bb/system/Clipboard>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QHash>
 #include <QTimer>
+#include <QUrl>
 
 static const int kTurnMs = 12; // a page's read gives the event loop a turn after about this long
 
@@ -302,11 +305,31 @@ void SharedMedia::onPreviews(const QStringList &ids)
     took.start();
     int held = 0;
     foreach (const QString &id, ids) {
-        held += m_held.contains(id) ? 1 : 0;
-        refresh(id);
+        if (!m_held.contains(id))
+            continue;
+        held++;
+        if (!setTile(id))
+            refresh(id);
     }
     if (took.elapsed() > 30)
         qDebug("shared: %d of %d tiles redrawn in %lld ms", held, ids.size(), took.elapsed());
+}
+
+// A grid tile's small picture is made: only its picture changes. Reading the row again for it cost 15 ms a tile on the Classic, three
+// a batch, while the page was being scrolled. False when it is not that: the row is read again.
+bool SharedMedia::setTile(const QString &id)
+{
+    int first, n;
+    if (!run(id, first, n) || n != 1)
+        return false;
+    QVariantMap item = m_model->value(first).toMap();
+    const QString file = item.take("tileFile").toString();
+    if (file.isEmpty() || !QFile::exists(file))
+        return false;
+    item["thumb"] = QVariant::fromValue(bb::cascades::Image(QUrl::fromLocalFile(file)));
+    item["hasThumb"] = true;
+    m_model->replace(first, item);
+    return true;
 }
 
 void SharedMedia::refresh(const QString &id)
