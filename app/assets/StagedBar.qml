@@ -1,6 +1,7 @@
 import bb.cascades 1.4
 
-// The file picked to send, above the composer, in the reply bar's style. info is MediaOpener.fileInfo; what is typed in the composer is the caption.
+// The file picked to send, above the composer, in the reply bar's style. info is MediaOpener.prepare's item.info (only its name while
+// the file is being made ready); what is typed in the composer is the caption.
 Container {
     id: bar
     property variant info

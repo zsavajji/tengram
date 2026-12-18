@@ -861,6 +861,10 @@ Row row_of(const td_api::message &m) {
   }
 
   content(r, m);
+  // Telegram clears a mention only when viewMessages names this very message.
+  if (m.contains_unread_mention_) {
+    append_extra(r, "\"unreadMention\":true");
+  }
   add_keyboard(r, m);
   // extra.via: the inline bot the message was sent through, by its username; left out when unknown.
   if (m.via_bot_user_id_ != 0 && !user_username(m.via_bot_user_id_).empty()) {

@@ -132,15 +132,19 @@ try:
     assert len(item_lines(e, 1)) == n1 + 2
 
     hj = DATA + "/hub.json"
-    # hub.json also holds glyph, lang and read (the chats whose item shows read)
-    assert json.load(open(hj)) == {"account": True, "glyph": 5, "lang": "", "chats": ["1", "2", "3"], "read": ["2"]}
+    # mknotif numbers messages from 1101. Only the id of the latest preview per chat survives.
+    state = {"account": True, "glyph": 5, "lang": "", "chats": ["1", "2", "3"], "read": ["2"],
+             "messages": {"1": "1115", "2": "1108", "3": "1105"}}
+    assert json.load(open(hj)) == state
     assert oct(os.stat(hj).st_mode & 0o777) == "0o600" and not os.path.exists(hj + ".tmp")
     e.cmd("action read 2"); wait_for(e, "FAKE viewMessages chat=2 ids=1 first=20 force=1", 1.5)
     e.cmd("action unread 2"); wait_for(e, "FAKE toggleChatIsMarkedAsUnread chat=2 1", 1.5)
     k = len(lines(e))
     e.cmd("action delete 3"); wait_for(e, "hub: remove 3", 1.5, k)
     time.sleep(0.2)
-    assert json.load(open(hj)) == {"account": True, "glyph": 5, "lang": "", "chats": ["1", "2"], "read": ["2"]}
+    state["chats"].remove("3")
+    del state["messages"]["3"]
+    assert json.load(open(hj)) == state
     # two UIs, the app and the Hub card: a state for each connection. The card in front on 2 keeps 2 quiet, also when the app
     # says again that it is not in front (its ui.state at a reconnect); with the card off screen 2 alerts. Read again at the
     # end, as the restart below expects.
@@ -173,6 +177,24 @@ try:
     assert count(e, "hub: account add") == 0
     assert len(item_lines(e, 2)) == 0
     assert "FAKE setOption notification_group_count_max=20" in e.logtext()
+    # A read preview from the previous run and a restored active notification. Cache eviction, an
+    # older message in the same chat and the same id in a different chat all leave them alone.
+    assert json.load(open(hj))["messages"] == {"1": "1101", "2": "1119"}
+    e.cmd("delete 2 0 1119")
+    e.cmd("delete 2 1 1118 1101")
+    e.cmd("delete 1 1 1119")
+    e.events(0.3)
+    assert count(e, "hub: remove") == 0
+    e.cmd("delete 2 1 1117 1119")
+    wait_for(e, "hub: remove 2")
+    e.cmd("delete 1 1 1101")
+    wait_for(e, "hub: remove 1")
+    e.cmd("notifclear 1 m 0")
+    e.events(0.3)
+    assert json.load(open(hj))["chats"] == []
+    k = len(lines(e))
+    e.cmd("notif 1 m 1 5 0 6200 1 text next")
+    expect_item(e, 1, "unread=1 alert=1 new=1", k)
     # logout removes the account, and the next login adds it again
     e.events(0.5)  # harness: wait for quiet, the start-up's chats events (photo, rows) must not mix with the logout's
     k = len(lines(e))

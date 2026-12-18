@@ -3,6 +3,7 @@
 
 #include <bb/cascades/CustomControl>
 #include <bb/cascades/ListItemProvider>
+#include <QHash>
 #include <QList>
 #include <QPointer>
 #include <QString>
@@ -15,6 +16,7 @@ class ActivityIndicator;
 class Container;
 class ImageView;
 class Label;
+class LayoutUpdateHandler;
 class ListView;
 }
 }
@@ -36,8 +38,18 @@ public:
     // The new message's slide (ChatPage's added): a card already showing row id reports its height now, since a reused card that keeps
     // its size and place is never laid out again.
     Q_INVOKABLE void slideRow(const QString &id);
+    Q_INVOKABLE void checkMentions(const QVariantList &first, float height, bool atEnd);
+
+signals:
+    void rowsChanged();
+    void mentionVisible(const QString &id);
 
 private:
+    struct Row {
+        QPointer<bb::cascades::LayoutUpdateHandler> measurement;
+        QString key; // tracks the row across insertions and recycling
+    };
+    QHash<bb::cascades::VisualNode *, Row> m_rows;
     QPointer<bb::cascades::ListView> m_list; // the list whose text size change is wired
     QList<QPointer<MessageCard> > m_cards;  // the message cards made, for slideRow
 };

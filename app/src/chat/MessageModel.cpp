@@ -22,13 +22,11 @@
 using namespace bb::cascades;
 using namespace bb::utility::i18n;
 
-static const int kPage = 50;
-static const int kPageMin = 20;
+static const int kPage = MessagePage::kRows;
+static const int kPageMin = MessagePage::kDayCut;
 // About a screen of entries.
 static const int kNearTop = 8;
 static const int kNearBottom = 20;
-// Lets the page's push reach the system before the first page takes the UI thread.
-static const int kFirstLoadMs = 50;
 static const int kRestMs = 700;
 static const int kHistoryMs = 15000;
 // Floor of an empty chat: nothing is old enough to show.
@@ -52,7 +50,6 @@ MessageModel::MessageModel(EngineLink *engine, const QString &chat, bool group, 
     , m_secret(secret)
     , m_topic(topic)
     , m_thread(thread.toLongLong())
-    , m_translate(readTranslate())
     , m_retries(0)
     , m_floor(0)
     , m_floorKnown(false)
@@ -75,6 +72,19 @@ MessageModel::MessageModel(EngineLink *engine, const QString &chat, bool group, 
     , m_now(0)
     , m_titlesDay(0)
     , m_localCount(0)
+    , m_reading(false)
+    , m_serial(0)
+    , m_gen(0)
+    , m_scanGen(0)
+    , m_built(0)
+    , m_retryMs(0)
+    , m_metaKnown(false)
+    , m_unreadCount(0)
+    , m_mentions(0)
+    , m_reactions(0)
+    , m_unreadLeft(0)
+    , m_firstAtNewest(false)
+    , m_pageForce(false)
 {
     connect(engine, SIGNAL(msgsChanged(QString, QStringList)), this,
             SLOT(onMsgs(QString, QStringList)));
@@ -94,6 +104,7 @@ MessageModel::MessageModel(EngineLink *engine, const QString &chat, bool group, 
     m_checkSoon.setInterval(0);
     connect(&m_checkSoon, SIGNAL(timeout()), this, SLOT(checkFiles()));
     connect(PreviewMaker::instance(), SIGNAL(ready(QStringList)), this, SLOT(onPreviews(QStringList)));
+    connect(PreviewMaker::instance(), SIGNAL(made(QStringList, QStringList)), this, SLOT(onMade(QStringList, QStringList)));
     m_historyAt.invalidate();
     m_bridgeAt.invalidate();
     m_newerAt.invalidate();
@@ -116,39 +127,9 @@ MessageModel::MessageModel(EngineLink *engine, const QString &chat, bool group, 
     connect(engine, SIGNAL(fullscreenChanged()), this, SLOT(onFullscreen()));
     m_localExpiry.setInterval(1000);
     connect(&m_localExpiry, SIGNAL(timeout()), this, SLOT(tickLocal()));
-    findUnread();
-    QTimer::singleShot(kFirstLoadMs, this, SLOT(loadFirst()));
-}
-
-// The page moves first, with a spinner: building cards holds the UI thread.
-void MessageModel::loadFirst()
-{
-    if (m_window) {
-        askWindow();
-        m_windowGiveUp.start();
-        return;
-    }
-    QElapsedTimer took;
-    took.start();
-    m_holdOlder = !m_unreadId.isEmpty(); // rebuild stops at the divider until the page releases the rest
-    const bool atNewest = m_unreadId.isEmpty();
-    loadPage(atNewest ? kBudget : 0);
-    for (int more = 0; more < 4 && !m_unreadId.isEmpty() && entryOf(m_unreadId) < 0 && !m_starved; ++more)
-        loadPage();
-    if (!m_unreadId.isEmpty() && entryOf(m_unreadId) < 0) {
-        m_unreadId.clear();
-        m_holdOlder = false;
-    }
-    if (atNewest && !m_all.isEmpty() && !m_starved) {
-        m_restPending = true;
-        m_restTimer.start();
-    }
-    m_loading = false;
-    emit loadingChanged();
-    m_edgeSync.start();
-    askOlder();
-    qDebug() << "chat: first page," << m_all.size() << "messages in" << took.elapsed() << "ms"
-             << (m_unreadId.isEmpty() ? "" : "(opens at the first unread)");
+    m_handoffTimer.setSingleShot(true);
+    connect(&m_handoffTimer, SIGNAL(timeout()), this, SLOT(checkHandoffs()));
+    startReading();
 }
 
 void MessageModel::loadRest()
@@ -195,6 +176,13 @@ QVariant MessageModel::data(const QVariantList &indexPath)
         return QVariant();
     if (e.msg < 0)
         return e.title;
+    // The picture files the entry shows are asked for when the list first draws it, not when a page is read.
+    if (e.members.isEmpty()) {
+        askNeed(m_all[e.msg]);
+    } else {
+        foreach (int member, e.members)
+            askNeed(m_all[member]);
+    }
     QVariantMap d = e.members.isEmpty() ? m_all[e.msg].data : albumData(e);
     if (!m_translate.isEmpty()) {
         wantTranslation(m_all[e.msg]);
@@ -370,49 +358,7 @@ int MessageModel::unreadEntry() const
 
 int MessageModel::entryOf(const QString &id) const
 {
-    for (int i = 0; i < m_entries.size(); ++i) {
-        if (m_entries[i].key == id)
-            return i;
-        foreach (int j, m_entries[i].members) {
-            if (m_all[j].id == id)
-                return i;
-        }
-    }
-    return -1;
-}
-
-void MessageModel::loadPage(int budget)
-{
-    QString where;
-    QVariantList args;
-    olderWhere(where, args);
-    const QList<Msg> rows = select(where, args, kPage, false, budget, kPageMin);
-    m_starved = rows.isEmpty();
-    merge(QStringList(), rows, true);
-    askOlder();
-}
-
-void MessageModel::askOlder()
-{
-    if (!m_floorKnown || !m_more || !m_engine || m_loading)
-        return;
-    if (!m_historyId.isEmpty() && m_historyAt.isValid() && m_historyAt.elapsed() < kHistoryMs)
-        return;
-    QString where;
-    QVariantList args;
-    olderWhere(where, args);
-    if (pageTimes(where, args, kPage).size() >= kPage)
-        return;
-    QVariantMap ask;
-    ask["chat"] = m_chat;
-    if (m_topic)
-        ask["topic"] = m_topic;
-    if (m_thread)
-        ask["thread"] = QString::number(m_thread); // a string: ids exceed 2^53
-    ask["before"] = QString::number(m_floor);
-    ask["limit"] = kPage;
-    setAsked(m_historyId, m_engine->requestQuiet("chat.history", ask));
-    m_historyAt.start();
+    return m_entryOf.value(id, -1);
 }
 
 bool MessageModel::edgeWaiting() const
@@ -521,49 +467,6 @@ void MessageModel::takeNewer(const QVariantMap &r)
         loadNewer();
 }
 
-void MessageModel::takeWindow(const QVariantMap &r)
-{
-    const QString oldest = r["oldest"].toString();
-    if (oldest.isEmpty()) {
-        leaveWindow();
-        return;
-    }
-    const qint64 floor = oldest.toLongLong();
-    const qint64 top = r["newest"].toString().toLongLong();
-    const QList<Msg> rows = select("AND CAST(id AS INTEGER) BETWEEN ? AND ?", QVariantList() << floor << top,
-                                   kPage * 2);
-    if (rows.isEmpty()) { // the engine said it wrote them: not showing anything would be worse than the newest
-        leaveWindow();
-        return;
-    }
-    m_floorKnown = true;
-    edgeChanged();
-    m_floor = floor;
-    m_top = top;
-    m_newerMore = r["more"].toBool();
-    m_more = true;
-    if (m_jumpWindow.isEmpty()) {
-        foreach (const Msg &m, rows) {
-            if (!m.data["out"].toBool()) {
-                m_unreadId = m.id;
-                break;
-            }
-        }
-    }
-    m_windowGiveUp.stop();
-    m_holdOlder = !m_unreadId.isEmpty();
-    merge(QStringList(), rows, true);
-    m_loading = false;
-    emit loadingChanged();
-    askOlder();
-    if (m_newerMore)
-        askNewer();
-    else
-        joinLive();
-    qDebug() << "chat: window of" << m_all.size() << "messages after" << m_readInbox
-             << (m_jumpWindow.isEmpty() ? "" : "(a jump)") << (m_window ? "(more to come)" : "(reaches the newest)");
-}
-
 void MessageModel::askNewer()
 {
     if (!m_window || !m_floorKnown || !m_engine)
@@ -580,33 +483,6 @@ void MessageModel::askNewer()
     ask["limit"] = kPage;
     setAsked(m_newerId, m_engine->requestQuiet("chat.newer", ask));
     m_newerAt.start();
-}
-
-// Appended at index 0 like a live message: an end-append never moves the rows on screen.
-void MessageModel::loadNewer()
-{
-    if (!m_window || m_all.isEmpty())
-        return;
-    const Msg n = m_all.last();
-    const QList<Msg> rows = select("AND (ts > ? OR (ts = ? AND CAST(id AS INTEGER) > ?)) AND CAST(id AS INTEGER) <= ?",
-                                   QVariantList() << n.ts << n.ts << n.rowid << m_top, kPage, true);
-    merge(QStringList(), rows, true);
-    if (rows.size() < kPage || rows.last().rowid >= m_top) {
-        if (m_newerMore)
-            askNewer();
-        else
-            joinLive();
-    }
-}
-
-// The window reaches the newest message: the live rows merge skipped are loaded now.
-// ponytail: all at once; a page at a time if a window can collect hundreds of rows.
-void MessageModel::joinLive()
-{
-    m_window = false;
-    setAsked(m_newerId, QString());
-    emit windowChanged();
-    merge(QStringList(), select("AND CAST(id AS INTEGER) > ?", QVariantList() << m_top, -1), true);
 }
 
 void MessageModel::giveUp()

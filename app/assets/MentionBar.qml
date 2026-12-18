@@ -1,4 +1,5 @@
 import bb.cascades 1.4
+import "mentions.js" as Index
 
 // The "@" picker above the reply bar: typing "@" at the end of the composer's text lists the members whose name or username starts with what follows;
 // a tap writes "@username " ("@name " with no username) and remembers who, and ChatPage's send hands the engine the people the text still names (take). people: the group's participants (jid, name, me, ...),
@@ -13,6 +14,12 @@ Container {
     // The {jid, name} picked so far; a variant array doesn't notify on a push, so it is replaced.
     property variant mentioned: []
     property int count: 0
+    onPeopleChanged: Index.setPeople(people)
+    onBotsChanged: Index.setBots(bots)
+    onCreationCompleted: {
+        Index.setPeople(people)
+        Index.setBots(bots)
+    }
     visible: count > 0
     horizontalAlignment: HorizontalAlignment.Fill
     background: ui.palette.plain
@@ -21,43 +28,45 @@ Container {
             id: matches
         }
     ]
-    // Rows {jid, name, user, bot}: user "" when the member has no username. When the whole text is "@prefix", the recent inline
-    // bots whose username starts with it come first (a member with the same username is left out); then the members not us with
-    // a word of the name, or the username, starting with what follows the "@", any case; all for a bare "@".
+    // The rows for an "@" at the end of the text (mentions.js: rows). Typing without one changes nothing; the same query, or other
+    // keys giving the same rows, leave the list alone.
     function find(text) {
-        var m = /(^|\s)@([^\s@]*)$/.exec(text)
-        matches.clear()
-        if (m) {
-            var start = m[2].toLowerCase()
-            var listed = {}
-            if (bots && /^@[^\s@]*$/.test(text)) {
-                for (var j = 0; j < bots.length; j++) {
-                    var u = String(bots[j].name || "")
-                    if (u != "" && u.toLowerCase().indexOf(start) == 0) {
-                        listed[u.toLowerCase()] = true
-                        matches.append({"jid": "", "name": bots[j].title || "", "user": u, "bot": true})
-                    }
-                }
-            }
-            for (var i = 0; people && i < people.length; i++) {
-                var p = people[i]
-                if (p.me || !p.name || (p.user && listed[String(p.user).toLowerCase()])) {
-                    continue
-                }
-                var words = p.name.split(" ")
-                words.push(p.user || "")
-                for (var k = 0; k < words.length; k++) {
-                    if (words[k] != "" && words[k].toLowerCase().indexOf(start) == 0 || start == "") {
-                        matches.append({"jid": p.jid, "name": p.name, "user": p.user || "", "bot": false})
-                        break
-                    }
-                }
-            }
-        }
-        count = matches.size()
         // Nothing typed any more (sent, or cleared): forget who was picked. Not in take: a failed send keeps its text and its mentions.
-        if (text == "") {
+        if (text == "" && mentioned.length > 0) {
             mentioned = []
+        }
+        var m = /(^|\s)@([^\s@]*)$/.exec(text)
+        if (!m) {
+            if (Index.shownKey !== null) {
+                hide()
+            }
+            return
+        }
+        var whole = /^@[^\s@]*$/.test(text)
+        var start = m[2].toLowerCase()
+        var key = (whole ? "w" : "p") + start
+        if (key === Index.shownKey) {
+            return
+        }
+        Index.shownKey = key
+        var rows = Index.rows(start, whole)
+        var sig = Index.signature(rows)
+        if (sig == Index.shownRows) {
+            return
+        }
+        Index.shownRows = sig
+        matches.clear()
+        if (rows.length > 0) {
+            matches.append(rows)
+        }
+        count = rows.length
+    }
+    function hide() {
+        Index.shownKey = null
+        Index.shownRows = ""
+        if (count > 0) {
+            matches.clear()
+            count = 0
         }
     }
     // A member is written by username when there is one (the engine finds "@" + name in the text); a bot is not remembered, so
@@ -74,8 +83,7 @@ Container {
         field.text = field.text.replace(/@[^\s@]*$/, function () {
             return "@" + written + " "
         })
-        matches.clear()
-        count = 0
+        hide()
         field.requestFocus()
         field.editor.cursorPosition = field.text.length
     }

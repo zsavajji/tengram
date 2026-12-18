@@ -1,6 +1,7 @@
 #include "chat/MessageModel.h"
 
 #include "chat/Albums.h"
+#include "chat/VisibleMentions.h"
 #include "core/EngineLink.h"
 #include "core/Moves.h"
 #include "media/PreviewMaker.h"
@@ -8,6 +9,7 @@
 #include "core/colors.h"
 #include "core/dates.h"
 
+#include <bb/cascades/Image>
 #include <bb/utility/i18n/Formatting>
 #include <QDateTime>
 #include <QDebug>
@@ -15,6 +17,7 @@
 #include <QFile>
 #include <QTimer>
 #include <QtConcurrentRun>
+#include <QUrl>
 #include <QHash>
 #include <QLocale>
 #include <QSet>
@@ -42,6 +45,13 @@ void MessageModel::dropLoaded()
     m_starved = false;
     setAsked(m_historyId, QString()); // requests of the window's floor: their replies must not set the new one
     m_bridgeId.clear();
+    // The reads queued for the rows dropped lose their meaning (stale); a reread's ids stay (their rows are filtered as they come).
+    ++m_gen;
+    ++m_scanGen;
+    m_unreadLeft = 0;
+    m_pageForce = false;
+    m_scan = Scan();
+    m_sought.clear();
     m_all.clear();
     rebuild();
     if (had)
@@ -54,10 +64,13 @@ void MessageModel::leaveWindow()
     m_window = false;
     emit windowChanged();
     dropLoaded();
-    loadPage();
+    // Loading (a window that never came): the spinner stays until the newest page is in (finishFirst).
     if (wasLoading) {
-        m_loading = false;
-        emit loadingChanged();
+        m_firstAt.start();
+        m_firstAtNewest = true;
+        loadPage(PFirst, MessagePage::kBudget);
+    } else {
+        loadPage();
     }
     emit wantOpen();
 }
@@ -99,6 +112,11 @@ void MessageModel::toLiveEnd()
         leaveWindow();
 }
 
+QStringList MessageModel::visibleMentions(int first, float height, bool atEnd, const QHash<QString, float> &heights) const
+{
+    return VisibleMentions::find(m_entries, m_all, first, height, atEnd, heights);
+}
+
 // Headers and the divider walk up, an album gives its newest member, a local row is walked past. "" when none.
 QString MessageModel::shownUpTo(int first) const
 {
@@ -111,39 +129,6 @@ QString MessageModel::shownUpTo(int first) const
             return id;
     }
     return QString();
-}
-
-// -1 when the message isn't shown. One in the cache above the floor loads every message back to its day; any other opens a
-// window at it (openWindowAt) and returns -1 until it is in (ChatPage.loaded).
-// ponytail: a match far back loads every message in between, one itemAdded each; a window around the match if that is slow.
-int MessageModel::reveal(const QString &id)
-{
-    releaseOlder();
-    const int at = entryOf(id);
-    if (at >= 0)
-        return at;
-    if (id == m_jumpWindow)
-        return -1;
-    if (m_window) {
-        openWindowAt(id);
-        return -1;
-    }
-    if (atStart() || m_all.isEmpty())
-        return at;
-    if (m_floorKnown) {
-        const QList<Msg> target = select("AND id = ?", QVariantList() << id, 1);
-        if (!target.isEmpty() && target.first().rowid >= m_floor) {
-            const Msg o = m_all.first();
-            const uint midnight =
-                QDateTime(QDateTime::fromTime_t(target.first().ts).date(), QTime(0, 0)).toTime_t();
-            merge(QStringList(), select("AND ts >= ? AND (ts < ? OR (ts = ? AND CAST(id AS INTEGER) < ?))"
-                                        " AND CAST(id AS INTEGER) >= ?",
-                                        QVariantList() << midnight << o.ts << o.ts << o.rowid << m_floor, -1), true);
-            return entryOf(id);
-        }
-    }
-    openWindowAt(id);
-    return -1;
 }
 
 void MessageModel::unspoil(const QString &id)
@@ -171,23 +156,76 @@ void MessageModel::onPreviews(const QStringList &ids)
             }
         }
     }
-    const QSet<QString> made = QSet<QString>::fromList(ids);
-    QStringList mine;
-    foreach (const Msg &m, m_all) {
-        if (made.contains(m.id))
-            mine << m.id;
-    }
-    if (!mine.isEmpty())
-        reread(mine);
 }
 
+void MessageModel::askNeed(Msg &m)
+{
+    const MediaData::Need &n = m.need;
+    if (n.job < 0 || m_waiting.value(n.target).contains(m.id))
+        return;
+    m_waiting[n.target].insert(m.id);
+    if (n.job == PreviewMaker::BlurPicture)
+        PreviewMaker::instance()->wantBlur(m.id, n.source, n.bytes, n.target);
+    else
+        PreviewMaker::instance()->want(m.id, PreviewMaker::Job(n.job), n.source, n.target);
+}
+
+// A picture file is made (or can't be): only the rows that wait for that very file take it, in place, and their entries are redrawn
+// once; no row is read again. A row read again since (another file, revealed, gone) is passed by.
+void MessageModel::onMade(const QStringList &targets, const QStringList &failed)
+{
+    PreviewMaker *maker = PreviewMaker::instance();
+    QSet<int> touched;
+    for (int f = 0; f < 2; ++f) {
+        const QStringList &list = f == 0 ? targets : failed;
+        foreach (const QString &target, list) {
+            if (!m_waiting.contains(target))
+                continue;
+            foreach (const QString &id, m_waiting.take(target)) {
+                const int i = m_rowOf.value(id, -1);
+                if (i < 0 || m_all[i].need.target != target)
+                    continue;
+                Msg &m = m_all[i];
+                const int job = m.need.job;
+                m.need = MediaData::Need();
+                if (f == 0) {
+                    m.data["thumb"] = QVariant::fromValue(Image(QUrl::fromLocalFile(target)));
+                    m.data["hasThumb"] = true;
+                    const QVariantMap info = maker->info(target);
+                    if (job == PreviewMaker::StickerPicture)
+                        m.data["tgs"] = info.value("tgs").toBool();
+                    const int w = info.value("width").toInt(), h = info.value("height").toInt();
+                    if (job == PreviewMaker::PhotoPreview && w > 0 && h > 0 && m.data.value("ratio").toDouble() == 0.75)
+                        m.data["ratio"] = double(h) / w;
+                } else if (job == PreviewMaker::StickerPicture) {
+                    m.data["stickerFailed"] = true;
+                } else {
+                    continue; // a photo keeps its inline thumbnail, a covered one its plain box
+                }
+                touched.insert(m_entryOf.value(id, -1));
+            }
+        }
+    }
+    touched.remove(-1);
+    foreach (int at, touched)
+        emit itemUpdated(QVariantList() << at);
+}
+
+// While loading (a first page read a turn at a time, a window on its way) the ids wait for loaded().
 void MessageModel::onMsgs(const QString &chat, const QStringList &ids)
 {
-    if (chat != m_chat || m_loading)
+    if (chat != m_chat)
         return;
     foreach (const QString &id, ids) {
         foreach (const QString &path, m_goneOf.take(id))
             m_there.remove(path);
+    }
+    if (m_loading) {
+        foreach (const QString &id, ids) {
+            if (!m_heldIds.contains(id))
+                m_heldIds << id;
+        }
+        return;
     }
     reread(ids);
 }
@@ -249,45 +287,6 @@ void MessageModel::onFilesChecked()
         reread(again);
 }
 
-void MessageModel::reread(const QStringList &ids)
-{
-    QStringList want = ids;
-    if (m_window) {
-        want.clear();
-        const qint64 reach = m_all.isEmpty() ? m_top : m_all.last().rowid;
-        foreach (const QString &id, ids) {
-            if (id.toLongLong() <= reach)
-                want << id;
-        }
-    }
-    // A row older than the loaded oldest is not this list's, and merge() drops it. The shared media page's rows come as events too, and
-    // reading one asks for its preview picture (MessageRows): the chat under that page fetched 176 while it scrolled, each answer an
-    // event again and a tile redrawn (the user, 2026-12-12, 1.1.0.244 on the Classic: "superslow", "images continue to be refreshed").
-    if (!m_all.isEmpty() && !isLocal(m_all.first().id) && !atStart()) {
-        const qint64 oldest = m_all.first().rowid;
-        QStringList ours;
-        foreach (const QString &id, want) {
-            if (isLocal(id) || id.toLongLong() >= oldest)
-                ours << id;
-        }
-        want = ours;
-    }
-    if (want.isEmpty())
-        return;
-    QList<Msg> fresh;
-    for (int from = 0; from < want.size(); from += 500) {
-        const QStringList part = want.mid(from, 500);
-        QVariantList args;
-        QStringList marks;
-        foreach (const QString &id, part) {
-            args << id;
-            marks << "?";
-        }
-        fresh += select(QString("AND id IN (%1)").arg(marks.join(",")), args, part.size(), false, 0, 0, true);
-    }
-    merge(want, fresh, false);
-}
-
 // Events sent while the link was down are lost: read everything from the oldest loaded message on, not the newest N, which
 // would push loaded ones out.
 void MessageModel::onConnected()
@@ -329,29 +328,18 @@ void MessageModel::onConnected()
     }
 }
 
-void MessageModel::onChats(const QStringList &jids)
-{
-    if (m_loading || !jids.contains(m_chat))
-        return;
-    const QString now = readTranslate();
-    if (now == m_translate)
-        return;
-    m_translate = now;
-    emit translateChanged();
-    m_askedTr.clear();
-    m_toTranslate.clear();
-    // Requests still with Telegram are for the language just left: not translating, and a late failure isn't this language's.
-    if (!m_translating.isEmpty()) {
-        m_translating.clear();
-        emit translatingChanged();
-    }
-    m_retries = 0;
-    m_retry.stop();
-    reload();
-}
-
 void MessageModel::onFailed(const QString &id, const QString &cmd, const QString &code)
 {
+    // The window's first chat.newer failed: opening at the newest now beats the spinner until giveUp. Not for no_engine:
+    // onConnected asks again.
+    if (!m_newerId.isEmpty() && id == m_newerId) {
+        setAsked(m_newerId, QString());
+        if (m_window && !m_floorKnown && code != "no_engine") {
+            qDebug() << "chat: the window's chat.newer failed (" << code << "), opening at the newest";
+            leaveWindow();
+        }
+        return;
+    }
     if (m_stickerAsks.contains(id)) {
         const QString msg = m_stickerAsks.take(id);
         if (code != "no_engine") {
@@ -378,31 +366,6 @@ void MessageModel::retryTranslate()
         return;
     ++m_retries;
     reload();
-}
-
-void MessageModel::reload()
-{
-    if (m_all.isEmpty()) {
-        loadPage();
-        return;
-    }
-    const Msg o = m_all.first();
-    QStringList asked;
-    foreach (const Msg &m, m_all) {
-        if (!isLocal(m.id)) // a local row waits for the engine's own; it is not read again here
-            asked << m.id;
-    }
-    QString where = "AND (ts > ? OR (ts = ? AND CAST(id AS INTEGER) >= ?))";
-    QVariantList args;
-    args << o.ts << o.ts << o.rowid;
-    if (m_window) {
-        where += " AND CAST(id AS INTEGER) <= ?";
-        args << m_all.last().rowid;
-    }
-    const QList<Msg> fresh = select(where, args, -1);
-    foreach (const Msg &m, fresh)
-        asked << m.id;
-    merge(asked, fresh, false);
 }
 
 QVariantMap MessageModel::rowOf(const QString &id)

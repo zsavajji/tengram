@@ -473,6 +473,7 @@ void Settings::playLogo(QObject *view, int px)
 void Settings::forgetRound()
 {
     roundClear();
+    PreviewMaker::instance()->forget();
 }
 
 QString Settings::roundPhoto(const QString &path)

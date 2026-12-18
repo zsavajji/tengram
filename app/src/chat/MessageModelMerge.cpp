@@ -24,6 +24,8 @@ using namespace bb::utility::i18n;
 
 // Longer than this without the engine's row is a lost request: the local row goes.
 static const qint64 kLocalMs = 15000;
+// A sent message's temporary row gone from chats.db stays this long for its final row (extra.was), which may come in a later read.
+static const int kHandoffMs = 3000;
 
 // An Image can't be compared, so a row with a picture is never the same; empty Images are skipped, a voice note's wave is
 // told by waveData.
@@ -62,9 +64,57 @@ void MessageModel::placed(Msg &m) const
     }
 }
 
-// asked: the ids read again; fresh: the rows that came back (an asked id not in fresh is gone).
+// What places a row among the others and shapes its entry: equal, a new version can replace it where it is.
+static bool samePlace(const QVariantMap &a, const QVariantMap &b)
+{
+    static const char *const keys[] = { "albumId", "deleted", "spoiler", "media", "senderId", "out", "local" };
+    for (unsigned k = 0; k < sizeof keys / sizeof *keys; ++k) {
+        if (a.value(keys[k]) != b.value(keys[k]))
+            return false;
+    }
+    return a.value("linkTitle").toString().isEmpty() == b.value("linkTitle").toString().isEmpty();
+}
+
+// New versions of loaded rows only (a receipt, an edit, a reaction, a translation), none gone, none moved, no album, day, run or
+// card type changed: each takes its place in m_all and its entry is redrawn once. No sort, no regrouping. False: merge's full way.
+bool MessageModel::updateInPlace(const QStringList &asked, const QList<Msg> &fresh)
+{
+    if (fresh.isEmpty() || asked.size() != fresh.size())
+        return false;
+    QList<int> at;
+    for (int k = 0; k < fresh.size(); ++k) {
+        const Msg &m = fresh[k];
+        const int i = m_rowOf.value(m.id, -1);
+        if (i < 0 || !asked.contains(m.id))
+            return false;
+        const Msg &o = m_all[i];
+        if (o.ts != m.ts || o.day != m.day || o.kind != m.kind || o.service != m.service || o.who != m.who
+            || !samePlace(o.data, m.data))
+            return false;
+        at << i;
+    }
+    QSet<int> touched;
+    for (int k = 0; k < fresh.size(); ++k) {
+        Msg &o = m_all[at[k]];
+        const bool same = sameCard(fresh[k].data, o.data);
+        m_handoffs.remove(o.id);
+        o = fresh[k];
+        if (!same)
+            touched.insert(m_entryOf.value(o.id, -1));
+    }
+    touched.remove(-1);
+    foreach (int e, touched)
+        emit itemUpdated(QVariantList() << e);
+    askSenders();
+    return true;
+}
+
+// asked: the ids read again; fresh: the rows that came back (an asked id not in fresh is gone). A sent message's temporary row that
+// is gone waits kHandoffMs for its final row, which names it (extra.was), in this read or a later one.
 void MessageModel::merge(const QStringList &asked, const QList<Msg> &fresh, bool older)
 {
+    if (!older && updateInPlace(asked, fresh))
+        return;
     QHash<QString, Msg> back;
     foreach (const Msg &m, fresh)
         back.insert(m.id, m);
@@ -78,6 +128,7 @@ void MessageModel::merge(const QStringList &asked, const QList<Msg> &fresh, bool
         if (!was.contains(m.id))
             all.append(m);
         else if (back.contains(m.id)) {
+            m_handoffs.remove(m.id);
             Msg again = back.value(m.id);
             placed(again);
             all.append(again);
@@ -100,6 +151,22 @@ void MessageModel::merge(const QStringList &asked, const QList<Msg> &fresh, bool
         // names the pair (extra.was, extra.local); the in-order pairings below are for rows without names.
         if (!older && m.data["out"].toBool()) {
             const QString was = m.data.value("wasId").toString();
+            if (!was.isEmpty() && m_handoffs.contains(was) && !sending.contains(was)) {
+                // Its temporary row went in an earlier read and waited: it is taken in place.
+                m_handoffs.remove(was);
+                for (int j = 0; j < all.size(); ++j) {
+                    if (all[j].id == was) {
+                        Msg done = m;
+                        keepPlace(done, all[j]);
+                        all[j] = done;
+                        renameEntry(was, m.id);
+                        updated.insert(m.id);
+                        break;
+                    }
+                }
+                if (updated.contains(m.id))
+                    continue;
+            }
             if (!was.isEmpty() && sending.contains(was)) {
                 sending.removeOne(was);
                 Msg done = m;
@@ -138,6 +205,26 @@ void MessageModel::merge(const QStringList &asked, const QList<Msg> &fresh, bool
             }
         }
     }
+    // Temporary rows gone and not taken: they wait for their final row, unless they waited long enough already.
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    foreach (const QString &id, sending) {
+        if (isLocal(id))
+            continue;
+        if (m_handoffs.contains(id) && now - m_handoffs.value(id) >= kHandoffMs) {
+            m_handoffs.remove(id);
+            continue;
+        }
+        if (!m_handoffs.contains(id))
+            m_handoffs.insert(id, now);
+        foreach (const Msg &old, m_all) {
+            if (old.id == id) {
+                all.append(old);
+                break;
+            }
+        }
+        if (!m_handoffTimer.isActive())
+            m_handoffTimer.start(kHandoffMs);
+    }
     qStableSort(all.begin(), all.end(), lessThan);
 
     const QStringList old = keys();
@@ -146,6 +233,21 @@ void MessageModel::merge(const QStringList &asked, const QList<Msg> &fresh, bool
     askSenders();
     if (incoming)
         emit this->incoming();
+}
+
+// The temporary rows that waited kHandoffMs are read again: still gone, they go (merge).
+void MessageModel::checkHandoffs()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QStringList due;
+    for (QHash<QString, qint64>::const_iterator it = m_handoffs.constBegin(); it != m_handoffs.constEnd(); ++it) {
+        if (now - it.value() >= kHandoffMs)
+            due << it.key();
+    }
+    if (!due.isEmpty())
+        reread(due);
+    if (due.size() < m_handoffs.size())
+        m_handoffTimer.start(kHandoffMs);
 }
 
 void MessageModel::renameEntry(const QString &from, const QString &to)
@@ -373,6 +475,10 @@ void MessageModel::rebuild()
 {
     const bool wasEmpty = m_entries.isEmpty();
     m_entries.clear();
+    m_rowOf.clear();
+    m_entryOf.clear();
+    for (int i = 0; i < m_all.size(); ++i)
+        m_rowOf.insert(m_all[i].id, i);
     // A day's header follows its messages, none for a day of hidden ones.
     std::vector<Albums::Row> rows;
     QList<int> shown;
@@ -412,6 +518,12 @@ void MessageModel::rebuild()
     for (int u = units.size() - 1; u >= 0; --u) {
         const Msg &m = m_all[units[u].msg];
         m_entries.append(units[u]);
+        if (units[u].members.isEmpty()) {
+            m_entryOf.insert(m.id, m_entries.size() - 1);
+        } else {
+            foreach (int j, units[u].members)
+                m_entryOf.insert(m_all[j].id, m_entries.size() - 1);
+        }
         if (!m_unreadId.isEmpty()) {
             bool first = units[u].key == m_unreadId;
             foreach (int j, units[u].members) {

@@ -59,6 +59,7 @@ getCountryCode { }
 setAuthenticationPhoneNumber { phone_number = "391" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
 checkAuthenticationCode { code = "12345" }
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -129,12 +130,19 @@ hub: item 2 unread=0 alert=0 new=0 body=14 bytes
 < {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
 # go
 # active 1:m:2:6100
+# delete 2 0 1119
+# delete 2 1 1118 1101
+# delete 1 1 1119
 < {"ev": "conn", "state": "offline"}
 < {"ev": "conn", "state": "connecting"}
 < {"ev": "conn", "state": "ready"}
 < {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
 < {"ev": "chats", "jids": ["1"]}
 < {"ev": "chats", "jids": ["1"]}
+# delete 2 1 1117 1119
+# delete 1 1 1101
+# notifclear 1 m 0
+# notif 1 m 1 5 0 6200 1 text next
 > {"@": "r1", "cmd": "link.logout"}
 < {"@": "r1", "ok": true}
 < {"ev": "link", "state": "linking", "conn": "ready", "memMB": 0}
@@ -156,6 +164,7 @@ hub: item 2 unread=0 alert=0 new=0 body=14 bytes
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -166,6 +175,7 @@ logOut { }
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -180,6 +190,9 @@ hub: log backend
 hub: account known, 2 items from the last run
 hub: item 1 unread=0 alert=0 new=0 body=13 bytes
 hub: item 1 unread=2 alert=0 new=0 body=3 bytes
+hub: remove 2
+hub: remove 1
+hub: item 1 unread=1 alert=1 new=1 body=4 bytes
 hub: account remove
 hub: account add
 hub: item 2 unread=1 alert=1 new=1 body=10 bytes
@@ -231,6 +244,7 @@ getCountryCode { }
 setAuthenticationPhoneNumber { phone_number = "391" settings = phoneNumberAuthenticationSettings { allow_flash_call = false allow_missed_call = true is_current_phone_number = true has_unknown_phone_number = false allow_sms_retriever_api = false firebase_authentication_settings = null authentication_tokens = vector[0] { } } }
 checkAuthenticationCode { code = "12345" }
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 getMe { }
 loadChats { chat_list = chatListMain { } limit = 100 }
 setOption { name = "online" value = optionValueBoolean { value = false } }

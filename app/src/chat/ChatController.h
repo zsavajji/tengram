@@ -110,6 +110,7 @@ public:
     // Asks for the oldest unread mention, which the engine marks read (chat.mention); unreadFound comes with its id. Nothing while an
     // answer is awaited, so a double tap doesn't skip one.
     Q_INVOKABLE void nextMention();
+    Q_INVOKABLE void viewMention(const QString &id);
     Q_INVOKABLE void nextReaction();
     // The card hides at once; the request goes with commitDelete (Undo toast closed, or the page going away).
     Q_INVOKABLE void deleteForMe(const QString &id);
@@ -237,6 +238,8 @@ private slots:
     void onChats(const QStringList &jids);
     void onTopics(const QString &chat);
     void readMentions();
+    void onCounts();
+    void onMeta();
     void askUnread(const QString &cmd);
     void onTranslateReplied(const QString &id, const QString &cmd, const QVariant &result);
     void onTranslateFailure();
@@ -302,6 +305,7 @@ private:
     QString m_draftText; // the draft Telegram has, as found or last saved: saveDraft sends only a change
     QString m_draftQuote; // and the message it replies to, "" for none
     int m_mentions;
+    QSet<QString> m_viewedMentions;
     int m_reactions;
     QString m_participants; // "N participants", the status line of a group
     QStringList m_pending;

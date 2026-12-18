@@ -525,7 +525,12 @@ Row row_of(const Chat &c) {
       r.last_state = c.last_sending == 1 ? 0 : c.last_sending == 2 ? 4 : c.last_id <= c.read_outbox ? 3 : 1;
     }
   }
-  r.unread = c.unread == 0 && c.marked_unread ? -1 : c.unread;
+  // A forum's own count doesn't follow its topics (TDLib's said 7 with 2 unread in one topic, 2026-12-18): theirs, when mirrored.
+  int unread = c.unread;
+  if (c.forum) {
+    topics_unread(c.id, unread);
+  }
+  r.unread = unread == 0 && c.marked_unread ? -1 : unread;
   r.muted_until = muted_until(c);
   r.pinned = c.pinned;
   r.archived = c.in_archive && !c.in_main;

@@ -3,7 +3,6 @@
 #include <bb/cascades/Image>
 
 #include "stickers/BigEmoji.h"
-#include "core/ChatsDb.h"
 #include "core/EngineLink.h"
 #include "media/MediaData.h"
 #include "chat/Markup.h"
@@ -20,31 +19,22 @@
 #include <QDir>
 #include <QFile>
 #include <QLocale>
-#include <QSqlDatabase>
 #include <QSqlError>
 
 using namespace bb::utility::i18n;
 
 
-static const char *const kDb = "chats";
-
-// QUOTED(col): the quoted message's column by primary key. The select's last columns: the sender's colour and picture, the
-// quoted sender's colour, the translation and its language, the quoted message's kind.
-#define QUOTED(col) "(SELECT " col " FROM messages q WHERE q.chat = messages.chat AND q.id = messages.quote_id)"
-static const char *const kColumns = "CAST(id AS INTEGER), id, ts, out, state, sender, sender_name, kind, "
-                                    "text, quote_preview, edited, deleted, "
-                                    QUOTED("out") ", " QUOTED("sender") ", " QUOTED("sender_name") ", duration, waveform, media_state, played, "
-                                    "thumb, width, height, size, path, extra, starred, quote_id, people.color, people.photo, "
-                                    "(SELECT color FROM people WHERE people.user = " QUOTED("sender") "), "
-                                    "messages.tr, messages.tr_lang, " QUOTED("kind");
-#undef QUOTED
-
-MessageModel::Msg MessageModel::read(QSqlQuery &q)
+MessageModel::Msg MessageModel::read(const QVariantList &q)
 {
     Msg m;
     m.rowid = q.value(0).toLongLong();
     m.id = q.value(1).toString();
     m.ts = q.value(2).toLongLong();
+    m.dbTs = m.ts;
+    // As a local row quoting this one shows it: its text's first 150 characters on one line.
+    QString line = q.value(8).toString().left(150);
+    line.replace(QLatin1Char('\n'), QLatin1Char(' ')).replace(QLatin1Char('\t'), QLatin1Char(' '));
+    m.asQuote << q.value(3) << q.value(5) << q.value(6) << q.value(7) << line << q.value(27);
     const QDateTime when = QDateTime::fromTime_t(m.ts);
     m.day = when.date().toJulianDay();
     const bool out = q.value(3).toInt() != 0;
@@ -59,6 +49,7 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
     const QString time = locale.toString(when.time(), m_clock);
     QString label, shown = text;
     const QVariantMap extra = MessageKinds::parse(q.value(24).toString());
+    m.unreadMention = !deleted && extra.value("unreadMention").toBool();
     // The media cap and "Clear media" delete TDLib's files without rewriting the row: a missing file is not downloaded, so the row
     // is read as on the server and the next tap asks media.get. The file is taken as there until a worker looks (fileThere).
     bool gone = false;
@@ -124,14 +115,14 @@ MessageModel::Msg MessageModel::read(QSqlQuery &q)
         // A live location's row has no map until the engine has the new point's: the card keeps the last map and pin.
         if (!previewPath.isEmpty())
             m_lastMap.insert(m.id, previewPath);
-        else if (m_lastMap.contains(m.id) && QFile::exists(m_lastMap.value(m.id)))
+        else if (m_lastMap.contains(m.id) && fileThere(m_lastMap.value(m.id), m.id))
             previewPath = m_lastMap.value(m.id);
     }
     const bool covered = m.data["spoiler"].toBool() && !deleted && !m_revealed.contains(m.id);
     m.data["spoiler"] = covered;
     const bool filled = MediaData::fill(m.data, m.id, deleted ? 0 : kind, text, q.value(19).toByteArray(),
                         q.value(20).toInt(), q.value(21).toInt(), q.value(22).toLongLong(),
-                        q.value(15).toInt(), mediaState, path, previewPath, locale, covered);
+                        q.value(15).toInt(), mediaState, path, previewPath, locale, covered, &m.need);
     // A document's text is its name, which the bubble shows; the card's text is its caption (extra.caption), as an audio file's.
     if (filled && kind == 4)
         shown = extra.value("caption").toString();
@@ -336,141 +327,22 @@ QString MessageModel::longDay(const QDate &date, const QLocale &locale)
     return label;
 }
 
-// The read-only connection, opened on first use: the engine hasn't made chats.db before the first link.
-static QSqlDatabase database()
-{
-    return ChatsDb::open(kDb);
-}
-
-void MessageModel::bindChat(QSqlQuery &q) const
-{
-    q.addBindValue(m_chat);
-    if (m_topic)
-        q.addBindValue(m_topic);
-    else if (m_thread)
-        q.addBindValue(qlonglong(m_thread));
-}
-
-QList<qint64> MessageModel::pageTimes(const QString &where, const QVariantList &args, int limit)
-{
-    QList<qint64> times;
-    QSqlDatabase db = database();
-    if (!db.isOpen())
-        return times;
-    QSqlQuery q(db);
-    q.prepare(QString("SELECT ts FROM messages WHERE chat = ?%3 %1 ORDER BY ts DESC, CAST(id AS INTEGER) DESC LIMIT %2")
-                  .arg(where).arg(limit).arg(topicSql()));
-    bindChat(q);
-    foreach (const QVariant &a, args)
-        q.addBindValue(a);
-    if (q.exec()) {
-        while (q.next())
-            times << q.value(0).toLongLong();
-    }
-    return times;
-}
-
-// "where" adds conditions on top of chat = ?, args are bound after it. Newest first, then reversed to the list's order.
-// oldestFirst takes the oldest `limit` rows instead.
-// budget (not 0, newest first only): stops once the rows kept cost `budget` (kCost*), never inside an album; the row that ends
-// the page is not read (read() asks the engine for senders and previews): the next page starts with it.
-// dayCut (not 0, newest first only): past that many rows, the first row of another day ends the page.
-// byId: `where` names rows by id, so they are looked up by primary key: left alone SQLite walks the chat's time index.
-// sqlite_autoindex_messages_1 is the PRIMARY KEY(chat, id)'s name.
-QList<MessageModel::Msg> MessageModel::select(const QString &where, const QVariantList &args,
-                                              int limit, bool oldestFirst, int budget, int dayCut, bool byId)
-{
-    QList<Msg> rows;
-    QSqlDatabase db = database();
-    if (!db.isOpen())
-        return rows;
-    m_locale = m_region.locale();
-    m_clock = timeFormat(m_locale, DateFormat::Short);
-    m_now = QDateTime::currentDateTime().toTime_t();
-    QSqlQuery q(db);
-    q.prepare(QString("SELECT %1 FROM messages%6 LEFT JOIN people ON people.user = messages.sender "
-                      "WHERE chat = ?%5 %2 ORDER BY ts %3, CAST(id AS INTEGER) %3 "
-                      "LIMIT %4").arg(kColumns, where, oldestFirst ? "ASC" : "DESC").arg(limit).arg(topicSql())
-                  .arg(byId ? " INDEXED BY sqlite_autoindex_messages_1" : ""));
-    bindChat(q);
-    foreach (const QVariant &a, args)
-        q.addBindValue(a);
-    if (!q.exec()) {
-        qWarning() << "messages:" << q.lastError().text();
-        return rows;
-    }
-    int spent = 0;
-    QString lastAlbum; // the album of the last row kept, "" for none
-    int stepped = 0;   // the rows stepped over, kept or not (the day cut counts them all, as albums' members)
-    int lastDay = 0;   // the julian day of the row before
-    for (;;) {
-        const bool more = q.next();
-        if (!more)
-            break;
-        if (dayCut > 0 && !oldestFirst) {
-            const int day = QDateTime::fromTime_t(q.value(2).toLongLong()).date().toJulianDay();
-            if (stepped >= dayCut && day != lastDay)
-                break;
-            lastDay = day;
-        }
-        ++stepped;
-        // Spent: the page is over unless this row is a further member of the last one's album, known from extra's text without read(),
-        // which has side effects.
-        if (budget > 0 && !oldestFirst && spent >= budget
-            && (lastAlbum.isEmpty() || !q.value(24).toString().contains("\"album\":\"" + lastAlbum + "\"")))
-            break;
-        const Msg row = read(q);
-        if (budget > 0 && !oldestFirst) {
-            const QString album = row.data.value("albumId").toString();
-            if (album.isEmpty() || album != lastAlbum)
-                spent += (row.kind == 1 || row.kind == 2 || row.kind == 9) ? kCostPicture
-                         : row.kind == 5 ? kCostSticker : kCostText;
-            lastAlbum = album;
-        }
-        if (oldestFirst)
-            rows.append(row);
-        else
-            rows.prepend(row);
-    }
-    for (int i = 0; i < rows.size(); ++i)
-        placed(rows[i]);
-    return rows;
-}
-
-// A local row (addLocal), a text of ours with no row yet: read() of a one-row table with messages' columns, so its map has exactly
-// a real row's keys. Ours, sending (out 1, state 0), kind 0; with sticker: kind 5, no text, media_state 1. rowid is the caller's
-// to set. An empty Msg (no id) when chats.db isn't open or the query fails.
+// A local row (addLocal), a text of ours with no row yet: read() of the columns the engine's row will have, so its map has exactly
+// a real row's keys. Ours, sending (out 1, state 0), kind 0; with sticker: kind 5, no text, media_state 1. The quote's columns come
+// from the quoted row when it is loaded (Msg::asQuote); else only its id, as a quote of a message not in chats.db. rowid is the
+// caller's to set. No read: nothing waits on chats.db when Send is pressed.
 MessageModel::Msg MessageModel::localRow(const QString &id, const QString &text, const QString &quoteId, qint64 ts, bool sticker)
 {
-    Msg none;
-    QSqlDatabase db = database();
-    if (!db.isOpen())
-        return none;
     m_locale = m_region.locale();
     m_clock = timeFormat(m_locale, DateFormat::Short);
     m_now = QDateTime::currentDateTime().toTime_t();
-    QSqlQuery q(db);
-    q.prepare(QString("SELECT %1 FROM (SELECT ? AS chat, ? AS id, ? AS ts, 1 AS out, 0 AS state, NULL AS sender, "
-                      "NULL AS sender_name, ? AS kind, ? AS text, "
-                      "(SELECT replace(replace(substr(p.text, 1, 150), ?, ' '), ?, ' ') FROM messages p "
-                      "WHERE p.chat = ? AND p.id = ?) AS quote_preview, "
-                      "0 AS edited, 0 AS deleted, 0 AS duration, NULL AS waveform, ? AS media_state, 0 AS played, "
-                      "NULL AS thumb, 0 AS width, 0 AS height, 0 AS size, NULL AS path, NULL AS extra, 0 AS starred, "
-                      "? AS quote_id, NULL AS tr, NULL AS tr_lang) messages LEFT JOIN people ON people.user = messages.sender").arg(kColumns));
-    q.addBindValue(m_chat);
-    q.addBindValue(id);
-    q.addBindValue(ts);
-    q.addBindValue(sticker ? 5 : 0);
-    q.addBindValue(sticker ? QVariant(QVariant::String) : QVariant(text)); // a sticker's text is NULL, as the engine writes it
-    q.addBindValue(QString("\n")); // bound, not char(10): the quote's line is one line
-    q.addBindValue(QString("\t"));
-    q.addBindValue(m_chat);
-    q.addBindValue(quoteId);
-    q.addBindValue(sticker ? 1 : 0);
-    q.addBindValue(quoteId);
-    if (!q.exec() || !q.next()) {
-        qWarning() << "messages: local row:" << q.lastError().text();
-        return none;
-    }
-    return read(q);
+    const int quoted = quoteId.isEmpty() ? -1 : m_rowOf.value(quoteId, -1);
+    const QVariantList qt = quoted >= 0 ? m_all[quoted].asQuote : QVariantList();
+    const QVariant none;
+    QVariantList c;
+    c << 0 << id << ts << 1 << 0 << none << none << (sticker ? 5 : 0)
+      << (sticker ? QVariant(QVariant::String) : QVariant(text)) // a sticker's text is NULL, as the engine writes it
+      << qt.value(4) << 0 << 0 << qt.value(0) << qt.value(1) << qt.value(2) << 0 << none << (sticker ? 1 : 0) << 0
+      << none << 0 << 0 << 0 << none << none << 0 << quoteId << none << none << qt.value(5) << none << none << qt.value(3);
+    return read(c);
 }

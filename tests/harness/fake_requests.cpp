@@ -262,7 +262,11 @@ void answer_search(const searchChatMessages &p, Ctx &ctx) {
     ids = {kRoot + 4};
   }
   std::vector<object_ptr<message>> out;
-  for (int64_t id : ids) out.push_back(found_message(p.chat_id_, id, p.topic_id_.get()));
+  for (int64_t id : ids) {
+    auto m = found_message(p.chat_id_, id, p.topic_id_.get());
+    m->contains_unread_mention_ = kind == searchMessagesFilterUnreadMention::ID;
+    out.push_back(std::move(m));
+  }
   const int n = static_cast<int>(out.size());
   ctx.reply(make_object<foundChatMessages>(n, std::move(out), next));
 }

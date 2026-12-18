@@ -18,13 +18,11 @@
 #include <QTimer>
 #include <QVariantMap>
 
-class EngineLink;
+#include "chat/MessagePage.h"
+#include "chat/MessageRead.h"
+#include "media/MediaData.h"
 
-// First page's cost budget (loadFirst, select's `budget`): two screens, at 15 a picture, 5 a sticker, 1 a text.
-static const int kBudget = 30;
-static const int kCostPicture = 15; // kind 1 photo, 2 video, 9 location
-static const int kCostSticker = 5;  // kind 5
-static const int kCostText = 1;     // any other row
+class EngineLink;
 
 // One chat's messages from chats.db, read-only. Flat and newest first; the list is bottom to top, so index 0 is the bottom and an
 // older page appended at the end doesn't move the rows on screen.
@@ -38,6 +36,9 @@ static const int kCostText = 1;     // any other row
 // near the bottom (loadNewer, askNewer) until joinLive. In window mode live rows beyond the loaded newest are dropped (merge) and
 // chat.open replies ignored (takeOpen); toLiveEnd or a window that never answers leaves it (leaveWindow); a jump to a message
 // out of reach opens one (openWindowAt), with no divider.
+// Reads are bounded (MessagePage) and off the UI thread (MessageReader): a job a time per model, at most a page of rows each, built
+// into rows a few ms a turn (MessageLoading.cpp). The chat's metadata (where it opens, translation, counts) comes first (metaReady).
+// A failed read is tried again later, never taken for the end of history or a deletion.
 // addLocal puts a LOCAL row (id "local-<n>", state 0) in m_all at once; the engine's row for that text replaces it (itemUpdated).
 // A local row nobody took goes after kLocalMs, on msg.send failure (dropLocals) or on reconnect. Never in window mode.
 class MessageModel : public bb::cascades::DataModel
@@ -73,6 +74,7 @@ public:
     // Puts the rows older than the unread divider (held back by m_holdOlder) above it, once the page's scroll has settled.
     Q_INVOKABLE void releaseOlder();
 
+    // The entry showing message id; -1 when it isn't shown, -2 while chats.db is asked (revealed(id) follows).
     Q_INVOKABLE int reveal(const QString &id);
     Q_INVOKABLE int unreadEntry() const;
     // The "id" data(entry) carries, without building its map; "" for a header, the divider or out of range.
@@ -90,17 +92,27 @@ public:
     QString translate() const { return m_translate; }
     bool translating() const { return !m_translating.isEmpty(); }
     QString shownUpTo(int first) const;
+    QString entryKey(int index) const { return m_entries.value(index).key; }
+    QStringList visibleMentions(int first, float height, bool atEnd, const QHash<QString, float> &heights) const;
     QString newestLoaded() const { return m_all.isEmpty() ? QString() : m_all.last().id; }
 
     void expectOpen(const QString &requestId);
 
-    // A text of ours as a row at the bottom now (see the class comment). Returns its id, "" when none was added (window mode,
-    // loading, blank text, chats.db closed). sticker: one emoji, which TDLib sends as an animated sticker.
+    // A text of ours as a row at the bottom now (see the class comment), built in memory: no read. Returns its id, "" when none was
+    // added (window mode, loading, blank text). sticker: one emoji, which TDLib sends as an animated sticker.
     QString addLocal(const QString &text, const QString &quoteId, bool sticker);
     void dropLocal(const QString &id);
     void dropLocals();
 
-    int unread() const;
+    // From the metadata (metaReady): the chat's (or topic's) unread count, -1 marked unread, 0 for a thread; the unread mentions and
+    // reactions (countsRead).
+    bool metaKnown() const { return m_metaKnown; }
+    int unread() const { return m_unreadCount; }
+    int mentions() const { return m_mentions; }
+    int reactions() const { return m_reactions; }
+    void askCounts();
+    // pinsRead() follows: [{id, preview}], preview "" for one not in chats.db.
+    void askPins(const QStringList &ids);
 
     // "500 m" under a kilometre, else "1.5 km", in the locale's digits.
     static QString distance(int metres, const QLocale &locale);
@@ -127,14 +139,27 @@ signals:
     void incoming();
     // A new row is about to go in at the bottom (index 0), before itemAdded: the page pins the list there so the row slides in.
     void newestComing();
+    // Where the chat opens is known (the controller sends chat.open then), or the wait for it ran out.
+    void metaReady();
+    void countsRead();
+    void pinsRead(const QVariantList &pins);
+    // A reveal() that answered -2 is done: reveal(id) again says where.
+    void revealed(const QString &id);
+    void readWanted(const MessageRequest &request);
 
 private slots:
     void checkFiles();
     void onFilesChecked();
     void loadFirst();
     void loadRest();
+    void onRead(const MessageRead &result);
+    void applyRows();
+    void dispatch();
+    void metaFallback();
+    void checkHandoffs();
     void onMsgs(const QString &chat, const QStringList &ids);
     void onPreviews(const QStringList &ids);
+    void onMade(const QStringList &targets, const QStringList &failed);
     void onConnected();
     void onChats(const QStringList &jids);
     void onFailed(const QString &id, const QString &cmd, const QString &code);
@@ -158,14 +183,37 @@ private:
     void setAsked(QString &slot, const QString &id);
     struct Msg
     {
-        qint64 ts;
+        qint64 ts;     // as sorted: placed() may keep a sent message's first ts
+        qint64 dbTs;   // as in chats.db: the cursors' (MessagePage::Cursor)
         qint64 rowid;  // the message id as a number (messages.id is text): the tie-breaker of ts
         int day;       // ts's day in local time, a julian day: read once, when the row is
         QString id;
         int kind;
         QString who;   // messages.sender (else its name): the sender Albums compares
         bool service;
+        bool unreadMention;
         QVariantMap data;
+        MediaData::Need need; // the picture file it waits for: asked when data() first gives it, put in by onMade
+        // What a local row quoting this one shows (localRow): out, sender, sender_name, kind, its text's first line, colour.
+        QVariantList asQuote;
+        MessagePage::Cursor cursor() const { return MessagePage::Cursor(dbTs, rowid); }
+    };
+    // A read waiting its turn (MessageLoading.cpp); request() makes it a MessageRequest, finish() applies the answer.
+    enum Job { JMeta, JTranslate, JCounts, JPins, JPage, JCount, JWindow, JNewer, JJoin, JLookup, JNear, JCached, JReread,
+               JScan, JVerify, JCatch };
+    enum Purpose { PPlain, PFirst, PUnread };
+    struct Work
+    {
+        int job;
+        int gen;
+        int purpose;
+        int budget;
+        bool more;
+        qint64 a, b, c;
+        QString id;
+        QStringList ids;
+        MessagePage::Cursor cursor;
+        Work() : job(JMeta), gen(0), purpose(PPlain), budget(0), more(false), a(0), b(0), c(0) {}
     };
     struct Entry
     {
@@ -201,19 +249,35 @@ private:
     static bool isLocal(const QString &id) { return id.startsWith("local-"); }
     // A text as compared: white space runs are one space and the ends are cut, so what TDLib tidies still reads as typed.
     static QString words(const QString &text) { return text.simplified(); }
-    // " AND topic = ?" in a topic's or thread's model, "" otherwise.
-    const char *topicSql() const { return m_topic || m_thread ? " AND topic = ?" : ""; }
-    void bindChat(QSqlQuery &q) const;
-    Msg read(QSqlQuery &q);
-    // A local row as a Msg: read() of a one-row table with messages' columns. id "" in the result: no chats.db.
+    // The row's map from its columns (MessageReader::columns()); the UI's half of a read.
+    Msg read(const QVariantList &q);
+    // A local row as a Msg: read() of the columns a real row of ours would have, in memory.
     Msg localRow(const QString &id, const QString &text, const QString &quoteId, qint64 ts, bool sticker);
-    // oldestFirst: the oldest `limit` rows that match instead of the newest (still returned oldest first).
-    QList<Msg> select(const QString &where, const QVariantList &args, int limit, bool oldestFirst = false, int budget = 0,
-                      int dayCut = 0, bool byId = false);
-    QList<qint64> pageTimes(const QString &where, const QVariantList &args, int limit);
-    void findUnread();
-    // budget: the first page's early stop (select); 0 reads the whole page.
-    void loadPage(int budget = 0);
+    // The loaded rows at either end of chats.db's order, local rows passed by; 0 when none.
+    const Msg *oldestRow() const;
+    const Msg *newestRow() const;
+    void startReading();
+    void queue(const Work &w);
+    bool waiting(int job) const;
+    bool queued(int job) const;
+    bool stale(const Work &w) const;
+    bool request(Work &w, MessageRequest &r);
+    bool wanted(const QVariantList &columns) const;
+    void retry(const Work &w);
+    void finish(const Work &w, const MessageRead &r, const QList<Msg> &rows);
+    void takeMeta(const MessageRead &r, bool late);
+    void finishFirst(bool atNewest);
+    // The model's loading ends: the spinner goes and the ids onMsgs held meanwhile are read.
+    void loaded();
+    void loadPage(int purpose = PPlain, int budget = 0, bool force = false);
+    void takePage(const Work &w, const MessageRead &r, const QList<Msg> &rows);
+    void askHistory();
+    void takeWindowRows(const Work &w, const MessageRead &r, const QList<Msg> &rows);
+    void takeLookup(const Work &w, const MessageRead &r);
+    void revealDone(const QString &id);
+    void cachedWindow(const Work &w, const MessageRead &r, const QList<Msg> &rows);
+    void takeScan(const Work &w, const MessageRead &r, const QList<Msg> &rows);
+    void translateNow(const QString &language);
     void olderWhere(QString &where, QVariantList &args) const;
     void askOlder();
     void takeOpen(const QVariantMap &r);
@@ -232,12 +296,13 @@ private:
     void dropBelowFloor();
     bool atStart() const;
     void merge(const QStringList &asked, const QList<Msg> &fresh, bool older);
+    bool updateInPlace(const QStringList &asked, const QList<Msg> &fresh);
     // Row m takes the place of the oldest local row with the same words; false when none waits for it.
     bool takeLocal(const Msg &m, QList<Msg> &all);
     // The entry keyed `from` (or the album keyed after it) is keyed `to` from now on: itemUpdated, not moved.
     void renameEntry(const QString &from, const QString &to);
     void removeLocals(const QStringList &ids);
-    // Reads these rows again and merges them (no loading check).
+    // Reads these rows again and merges them (no loading check), with the others waiting.
     void reread(const QStringList &ids);
     void rebuild();
     void fillShort();
@@ -258,7 +323,6 @@ private:
     // A live location's label as of now: ended, or last update, time left and proximity alert distance.
     static QString liveLabel(const QVariantMap &d, const QLocale &locale);
     QString dayTitle(const Msg &m);
-    QString readTranslate() const;
     // Every loaded row read again, or the first page when none is loaded.
     void reload();
     void wantTranslation(const Msg &m);
@@ -336,6 +400,12 @@ private:
     QSet<QString> m_sendersWanted;
     QHash<QString, QStringList> m_senderAsks;
     QList<Entry> m_entries;
+    // By message id, made with m_entries (rebuild): its index in m_all, and the entry that shows it (an album's for a member).
+    QHash<QString, int> m_rowOf;
+    QHash<QString, int> m_entryOf;
+    // The picture files asked for (Msg::need, data()), with the ids of the rows waiting for each.
+    QHash<QString, QSet<QString> > m_waiting;
+    void askNeed(Msg &m);
     bb::system::LocaleHandler m_region;
     QLocale m_locale;
     QString m_clock;
@@ -349,6 +419,47 @@ private:
     // Ours sent while the chat is open keep the ts and day they first sorted by, by id, through their local, temporary and final
     // rows and every later read.
     QHash<QString, QPair<qint64, int> > m_place;
+
+    // The reads (MessageLoading.cpp).
+    QList<Work> m_jobs;
+    Work m_current;          // the job being read or built
+    bool m_reading;
+    qint64 m_serial;
+    int m_gen;               // the loaded rows' generation: dropLoaded raises it
+    int m_scanGen;
+    MessageRead m_result;
+    QList<Msg> m_prepared;
+    int m_built;
+    QTimer m_backoff;
+    int m_retryMs;
+    QTimer m_metaWait;
+    QElapsedTimer m_born;
+    QElapsedTimer m_firstAt;
+    bool m_metaKnown;
+    int m_unreadCount;
+    int m_mentions;
+    int m_reactions;
+    QStringList m_heldIds;  // onMsgs while loading: read when loaded()
+    QSet<QString> m_dirty;  // ids waiting to be read again (reread)
+    QStringList m_dirtyIds;
+    int m_unreadLeft;      // pages still to read back to the first unread (the spinner stays)
+    bool m_firstAtNewest;  // the first page opened at the newest message (loadRest follows)
+    bool m_pageForce;      // a page asked with force while one was on its way
+    QHash<QString, qint64> m_handoffs; // temporary rows gone from chats.db waiting for their final row (merge), since when
+    QTimer m_handoffTimer;
+    QString m_seek;        // the message reveal() is looking for in chats.db
+    QString m_sought;      // the last one it looked for and didn't find to show
+    // reload's scan (takeScan).
+    struct Scan
+    {
+        bool on;
+        bool started;
+        MessagePage::Cursor from;
+        MessagePage::Cursor to;
+        QSet<QString> unseen;
+        QStringList verify;
+        Scan() : on(false), started(false) {}
+    } m_scan;
     void keepPlace(Msg &m, const Msg &old);
     void placed(Msg &m) const;
 };

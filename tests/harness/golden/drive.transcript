@@ -134,6 +134,7 @@ checkAuthenticationCode { code = "99999" }
 checkAuthenticationPassword { password = "bad" }
 checkAuthenticationPassword { password = "pw" }
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }

@@ -199,6 +199,14 @@ void save_prefs() {
     o("galleryChannels", td::JsonBool(prefs.data.gallery_channels));
     o("keepMB", prefs.data.keep_mb);
   }));
+  {  // the UI re-sends every pref at each connect: leave the flash alone when nothing changed
+    std::ifstream in(prefs_path());
+    std::stringstream cur;
+    cur << in.rdbuf();
+    if (in && cur.str() == json) {
+      return;
+    }
+  }
   const std::string tmp = prefs_path() + ".tmp";
   if (!write_file(tmp, json) || rename(tmp.c_str(), prefs_path().c_str()) < 0) {
     say("cannot write %s", prefs_path().c_str());

@@ -3,6 +3,7 @@
 
 #include "engine.h"
 #include "hub.h"
+#include "notification.h"
 
 #include <algorithm>
 #include <chrono>
@@ -19,6 +20,7 @@ namespace {
 struct ChatState {
   int total[2] = {0, 0};  // its Messages group and its Mentions group
   bool has_item = false;  // the Hub has an item for the chat
+  std::int64_t message_id = 0;  // the message behind its preview, even after it was read
   int unread = 0;         // what that item says, with its title, body and time (hub.json: only whether it is 0)
   std::string title, body;
   std::int64_t ts_ms = 0;
@@ -47,9 +49,13 @@ void save() {
   static const std::map<std::int64_t, ChatState> none;
   const bool lost = hub_lost();
   std::vector<std::int64_t> with_item, read;
+  std::vector<std::pair<std::int64_t, std::int64_t>> messages;
   for (const auto &entry : lost ? none : chats) {  // two lvalues: no copy
     if (entry.second.has_item) {
       with_item.push_back(entry.first);
+      if (entry.second.message_id) {
+        messages.emplace_back(entry.first, entry.second.message_id);
+      }
       if (entry.second.unread == 0) {
         read.push_back(entry.first);
       }
@@ -61,6 +67,13 @@ void save() {
     o("lang", lang);
     o("chats", td::json_array(with_item, [](std::int64_t id) { return std::to_string(id); }));
     o("read", td::json_array(read, [](std::int64_t id) { return std::to_string(id); }));  // their items show read
+    if (!messages.empty()) {
+      o("messages", td::json_object([&](auto &ids) {
+        for (auto [chat, id] : messages) {
+          ids(std::to_string(chat), std::to_string(id));
+        }
+      }));
+    }
   }));
   const std::string tmp = path() + ".tmp";
   if (!write_file(tmp, json) || rename(tmp.c_str(), path().c_str()) < 0) {
@@ -107,6 +120,14 @@ void load() {
       }
     }
   }
+  if (optional_field(obj, "messages", td::JsonValue::Type::Object, list) == 1) {
+    list.get_object().foreach([](td::Slice key, const td::JsonValue &value) {
+      auto it = chats.find(std::strtoll(key.str().c_str(), nullptr, 10));
+      if (it != chats.end() && value.type() == td::JsonValue::Type::String) {
+        it->second.message_id = std::strtoll(value.get_string().str().c_str(), nullptr, 10);
+      }
+    });
+  }
   say("hub: account %s, %zu items from the last run", account ? "known" : "not added", chats.size());
 }
 
@@ -124,17 +145,6 @@ int group_index(const td_api::NotificationGroupType *type) {
     say("hub: notification groups of type %s are ignored", type ? type_name(*type).c_str() : "none");
   }
   return -1;
-}
-
-// The newest of some notifications, nullptr for none.
-const td_api::notification *newest(const std::vector<td_api::object_ptr<td_api::notification>> &list) {
-  const td_api::notification *best = nullptr;
-  for (const auto &n : list) {
-    if (n && (!best || n->date_ >= best->date_)) {
-      best = n.get();
-    }
-  }
-  return best;
 }
 
 // A column of the chat's row in chats.db, "" when there is none. The mirror in memory is empty for the first seconds
@@ -189,11 +199,11 @@ std::string last_body(std::int64_t chat, const ChatState &s) {
   return body.empty() || !mode_notify_preview() || secret_chat(chat) ? "New message" : body;
 }
 
-// Adds or updates the chat's item. The account goes in before the first item; hub.json is written when that, the set of
-// chats with an item, or whether an item shows read changes.
+// Only a new notification replaces the message behind an item. Read and unread changes keep its id.
 void put_item(std::int64_t chat, ChatState &s, const std::string &title, const std::string &body, int unread,
-              std::int64_t ts_ms, bool alert) {
-  bool changed = false;
+              std::int64_t ts_ms, bool alert, const td_api::notification *notification = nullptr) {
+  const auto id = notification ? notification::message_id(notification) : s.message_id;
+  bool changed = id != s.message_id;
   if (!account) {
     hub_account(true);
     account = changed = true;
@@ -204,11 +214,25 @@ void put_item(std::int64_t chat, ChatState &s, const std::string &title, const s
   changed = changed || (s.unread == 0) != (unread == 0);
   hub_item(HubItem{chat, title, body, unread, ts_ms, alert}, is_new);
   s.has_item = true;
+  s.message_id = id;
   s.unread = unread;
   s.title = title;
   s.body = body;
   s.ts_ms = ts_ms;
   if (is_new || changed) {
+    save();
+  }
+}
+
+// Take only the Hub item away. A Telegram deletion must never trigger the Hub's Delete chat preference.
+void remove_item(std::int64_t chat) {
+  hub_remove(chat);
+  auto it = chats.find(chat);
+  if (it != chats.end() && it->second.has_item) {
+    ChatState &s = it->second;
+    s.has_item = false;
+    s.message_id = 0;
+    s.body.clear();
     save();
   }
 }
@@ -242,13 +266,13 @@ void group_update(const td_api::updateNotificationGroup &u) {
   ChatState &s = chats[u.chat_id_];
   s.total[type] = u.total_count_;
   const int sum = s.total[0] + s.total[1];
-  if (const td_api::notification *n = newest(u.added_notifications_)) {
+  if (const td_api::notification *n = notification::newest(u.added_notifications_)) {
     bool audible = false;
     for (const auto &added : u.added_notifications_) {
       audible = audible || (added && !added->is_silent_);
     }
     const bool alert = u.notification_sound_id_ != 0 && audible && !mode_ui_shows(u.chat_id_);
-    put_item(u.chat_id_, s, title_of(u.chat_id_), body_of(n), std::max(1, sum), std::int64_t{n->date_} * 1000, alert);
+    put_item(u.chat_id_, s, title_of(u.chat_id_), body_of(n), std::max(1, sum), std::int64_t{n->date_} * 1000, alert, n);
   } else if (s.has_item && shown_count(u.chat_id_, s) != s.unread) {
     // Read (sum 0) or partly read somewhere else: the item says so, with what it showed before. A chat still marked
     // as unread stays unread.
@@ -267,7 +291,7 @@ void active_update(const td_api::updateActiveNotifications &u) {
     }
     chats[g->chat_id_].total[type] = g->total_count_;
     with_group.insert(g->chat_id_);
-    const td_api::notification *n = newest(g->notifications_);
+    const td_api::notification *n = notification::newest(g->notifications_);
     if (!shown.count(g->chat_id_) || (n && (!shown[g->chat_id_] || n->date_ >= shown[g->chat_id_]->date_))) {
       shown[g->chat_id_] = n;
     }
@@ -278,7 +302,7 @@ void active_update(const td_api::updateActiveNotifications &u) {
     const int sum = s.total[0] + s.total[1];
     if (sum > 0) {
       put_item(entry.first, s, title_of(entry.first), body_of(entry.second), sum,
-               entry.second ? std::int64_t{entry.second->date_} * 1000 : now_ms, false);
+               entry.second ? std::int64_t{entry.second->date_} * 1000 : now_ms, false, entry.second);
     }
   }
   // Items the last run left unread in the Hub, for chats with nothing to show any more, are read now (each is a slow
@@ -340,6 +364,13 @@ void notifier_update(td_api::Object &update) {
     group_update(static_cast<td_api::updateNotificationGroup &>(update));
   } else if (update.get_id() == td_api::updateActiveNotifications::ID) {
     active_update(static_cast<td_api::updateActiveNotifications &>(update));
+  } else if (update.get_id() == td_api::updateDeleteMessages::ID) {
+    const auto &u = static_cast<const td_api::updateDeleteMessages &>(update);
+    const auto it = chats.find(u.chat_id_);
+    if (u.is_permanent_ && it != chats.end() && it->second.has_item && it->second.message_id &&
+        std::find(u.message_ids_.begin(), u.message_ids_.end(), it->second.message_id) != u.message_ids_.end()) {
+      remove_item(u.chat_id_);
+    }
   } else if (update.get_id() == td_api::updateChatIsMarkedAsUnread::ID) {
     flag_update(static_cast<td_api::updateChatIsMarkedAsUnread &>(update).chat_id_);
   } else if (update.get_id() == td_api::updateNewChat::ID) {
@@ -454,12 +485,7 @@ void notifier_action(const std::string &action, std::int64_t chat) {
   } else if (action == "unread") {
     tdlib.send(td_api::make_object<td_api::toggleChatIsMarkedAsUnread>(chat, true));
   } else if (action == "delete") {
-    hub_remove(chat);
-    auto it = chats.find(chat);
-    if (it != chats.end() && it->second.has_item) {
-      it->second.has_item = false;
-      save();
-    }
+    remove_item(chat);
     if (mode_hub_delete_chat()) {  // connection ids start at 1: the answer to 0 goes nowhere
       say("hub: delete chat %lld too", static_cast<long long>(chat));
       chat_delete(0, "", chat);

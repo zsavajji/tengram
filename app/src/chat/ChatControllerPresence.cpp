@@ -61,8 +61,11 @@ void ChatController::setComposing(bool on)
         m_engine->request("chat.typing", args);
 }
 
+// Not before the model's metadata: its openLimit says how far chat.open verifies (onMeta sends it then).
 void ChatController::sendOpen()
 {
+    if (!m_messages || !m_messages->metaKnown())
+        return;
     QVariantMap args;
     args["chat"] = m_jid;
     addTopic(args);
@@ -82,6 +85,7 @@ void ChatController::onWantOpen()
 // An engine restart loses the presence subscription, and at a cold start the first chat.open failed with no_engine.
 void ChatController::onConnected()
 {
+    m_viewedMentions.clear();
     if (m_engine && m_engine->connected()) {
         sendOpen();
         askGroupInfo();

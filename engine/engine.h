@@ -213,6 +213,9 @@ void topics_close();                         // before db.close(): finalizes the
 // The topic's row is fetched again (topic 0 or less: none).
 void topics_note(std::int64_t chat, std::int32_t topic);
 void topics_watch(std::int64_t chat);  // keep the chat's topics current
+// A mirrored forum's unread count: the sum of its topics' in chats.db; false when the table has none of them (a forum the UI
+// never opened: TDLib's chat count stands). The first ask of a run lists the forum's topics again, to start from Telegram's.
+bool topics_unread(std::int64_t chat, int &sum);
 // done gets the topic's newest message id (0 none) or the error. One fetch per topic at a time; a later ask follows it.
 void topics_fetch(std::int64_t chat, std::int32_t topic,
                   std::function<void(const td_api::error *, std::int64_t)> done);

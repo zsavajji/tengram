@@ -141,6 +141,7 @@
 > {"chat": "5099", "query": "x", "@": "r45", "cmd": "chat.find"}
 < {"@": "r45", "ok": false, "error": {"code": "td", "message": "400 CHAT_NOT_FOUND"}}
 > {"chat": "5020", "@": "r46", "cmd": "chat.mention"}
+< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
 < {"@": "r46", "ok": true, "result": {"id": "101"}}
 > {"chat": "5020", "@": "r47", "cmd": "chat.reaction"}
 < {"@": "r47", "ok": true, "result": {"id": "102"}}
@@ -812,6 +813,7 @@
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -834,17 +836,21 @@ getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 110
 getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 1101 offset = 0 limit = 11 }
 getMessageThread { chat_id = 5011 message_id = 1100 }
 getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 1105 offset = 0 limit = 3 }
+createPrivateChat { user_id = 5011 force = true }
 getMessageThread { chat_id = 5011 message_id = 1100 }
 getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 1103 offset = -11 limit = 11 }
 getMessageThreadHistory { chat_id = 5011 message_id = 1100 from_message_id = 1106 offset = -8 limit = 8 }
+createPrivateChat { user_id = 5011 force = true }
 getMessageThread { chat_id = 5011 message_id = 1100 }
 createPrivateChat { user_id = 5011 force = true }
 getMessageThreadHistory { chat_id = 5011 message_id = 1200 from_message_id = 0 offset = 0 limit = 50 }
 getMessageThread { chat_id = 5011 message_id = 1200 }
 createPrivateChat { user_id = 5011 force = true }
 getMessageThreadHistory { chat_id = 5011 message_id = 999 from_message_id = 0 offset = 0 limit = 50 }
+createPrivateChat { user_id = 5011 force = true }
 getMessageThread { chat_id = 5011 message_id = 999 }
 getMessageThreadHistory { chat_id = 5011 message_id = 999 from_message_id = 5 offset = 0 limit = 50 }
+createPrivateChat { user_id = 999 force = true }
 closeChat { chat_id = 5011 }
 searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 0 offset = 0 limit = 100 filter = searchMessagesFilterPinned { } }
 searchChatMessages { chat_id = 5020 topic_id = null query = "" sender_id = null from_message_id = 105 offset = 0 limit = 100 filter = searchMessagesFilterPinned { } }
@@ -1111,7 +1117,7 @@ hub: log backend
 '4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '4' | '4001' | 6000 | 1 | 1 | NULL | NULL | 0 | 'ours in chat 4' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '5000' | '2040' | 3040 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'found 2040' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 2 | NULL | NULL
-'5000' | '2050' | 3050 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'found 2050' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 2 | NULL | NULL
+'5000' | '2050' | 3050 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'found 2050' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"unreadMention":true}' | 0 | <sig> | 2 | NULL | NULL
 '5000' | '2060' | 3060 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'found 2060' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 2 | NULL | NULL
 '5000' | '9023' | 8023 | 1 | 0 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 5000 | '<RUN>/a.jpg' | NULL | 0 | <sig> | 2 | NULL | NULL
 '5000' | '9210' | 8210 | 1 | 0 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 5000 | '<RUN>/a.jpg' | '{"album":"777004"}' | 0 | <sig> | 3 | NULL | NULL

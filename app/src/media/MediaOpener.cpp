@@ -9,7 +9,12 @@
 #include <bb/system/InvokeReplyError>
 #include <bb/system/InvokeRequest>
 #include <bb/system/InvokeTargetReply>
+#include <QAtomicInt>
 #include <QBuffer>
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QFutureWatcher>
+#include <QtConcurrentRun>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
@@ -28,6 +33,7 @@ MediaOpener::MediaOpener(QObject *parent)
     , m_saving(false)
     , m_editing(false)
     , m_region(bb::system::LocaleType::Region)
+    , m_tickets(0)
 {
     connect(&m_invoker, SIGNAL(childCardDone(bb::system::CardDoneMessage)), this,
             SLOT(onCardDone(bb::system::CardDoneMessage)));
@@ -263,9 +269,26 @@ QString MediaOpener::saveToPictures(const QString &path)
     return QString();
 }
 
+// Written under a name of its own and renamed into place: a reader never gets half a file. "" on failure.
+static QAtomicInt s_parts(0);
+
+static QString saveJpeg(const QImage &image, const QString &out, int quality)
+{
+    const QString part = out + QString::fromLatin1(".%1-%2.part").arg(QCoreApplication::applicationPid())
+                                   .arg(s_parts.fetchAndAddOrdered(1));
+    QFile::remove(out);
+    if (!QDir().mkpath(QFileInfo(out).path()) || !image.save(part, "JPEG", quality) || !QFile::rename(part, out)) {
+        QFile::remove(part);
+        return QString();
+    }
+    return out;
+}
+
+// The rest are a worker's: QImageReader, QImage, QPainter on a QImage, QFile.
+
 // ponytail: EXIF orientation isn't applied (Qt 4.8's reader ignores it): a portrait photo's thumbnail may lie on its side.
-// Decoded on the UI thread at reduced size.
-QVariantMap MediaOpener::photoInfo(const QString &path)
+// Decoded at reduced size.
+static QVariantMap photoInfo(const QString &path)
 {
     QVariantMap info;
     const QString ext = QFileInfo(path).suffix().toLower();
@@ -297,14 +320,10 @@ QVariantMap MediaOpener::photoInfo(const QString &path)
     return info;
 }
 
-QString MediaOpener::asJpeg(const QString &path)
+// Named by the PNG's path: two PNGs of one name in two folders don't share a JPEG.
+static QString asJpeg(const QString &path)
 {
     const QFileInfo file(path);
-    const QString ext = file.suffix().toLower();
-    if (ext == "jpg" || ext == "jpeg")
-        return path;
-    if (ext != "png")
-        return QString();
     QImageReader reader(path);
     QSize to = reader.size();
     if (!to.isValid())
@@ -323,17 +342,14 @@ QString MediaOpener::asJpeg(const QString &path)
     QPainter painter(&flat);
     painter.drawImage(0, 0, image);
     painter.end();
-    const QString dir = QDir::homePath() + "/cache/convert/";
-    const QString out = dir + file.completeBaseName() + ".jpg";
-    if (!QDir().mkpath(dir) || !flat.save(out, "JPEG", 90)) {
-        QFile::remove(out);
+    const QString hash = QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Md5).toHex().left(8));
+    const QString out = saveJpeg(flat, QDir::homePath() + "/cache/convert/" + file.completeBaseName() + "-" + hash + ".jpg", 90);
+    if (out.isEmpty())
         qWarning() << "media: could not convert" << path;
-        return QString();
-    }
     return out;
 }
 
-QString MediaOpener::composePreview(const QString &path)
+static QString composePreview(const QString &path)
 {
     QImageReader reader(path);
     QSize to = reader.size();
@@ -346,13 +362,85 @@ QString MediaOpener::composePreview(const QString &path)
     const QImage image = reader.read();
     if (image.isNull())
         return QString();
-    const QString dir = QDir::homePath() + "/cache/previews/";
-    const QString out = dir + "compose-" + QString::number(qHash(path), 16) + ".jpg";
-    if (!QDir().mkpath(dir) || !image.save(out, "JPEG", 90)) {
-        QFile::remove(out);
-        return QString();
+    return saveJpeg(image, QDir::homePath() + "/cache/previews/compose-" + QString::number(qHash(path), 16) + ".jpg", 90);
+}
+
+struct Prepared
+{
+    bool ok;
+    bool picture;
+    qint64 size;
+    QString path, png, name, preview;
+    QVariantMap photo;
+    Prepared() : ok(false), picture(false), size(0) {}
+};
+
+static Prepared prepareFile(const QString &path, bool withPreview)
+{
+    Prepared p;
+    QString file = path;
+    if (QFileInfo(path).suffix().toLower() == "png") {
+        const QString jpg = asJpeg(path);
+        if (!jpg.isEmpty()) {
+            p.png = path;
+            file = jpg;
+        }
     }
-    return out;
+    const QFileInfo info(file);
+    if (!info.isFile())
+        return p;
+    const QString ext = info.suffix().toLower();
+    p.ok = true;
+    p.path = file;
+    p.name = info.fileName();
+    p.size = info.size();
+    p.picture = ext == "jpg" || ext == "jpeg" || ext == "mp4" || ext == "3gp" || ext == "mov";
+    p.photo = photoInfo(file);
+    if (withPreview && (ext == "jpg" || ext == "jpeg"))
+        p.preview = composePreview(file);
+    return p;
+}
+
+int MediaOpener::prepare(const QString &path, bool withPreview)
+{
+    const int ticket = ++m_tickets;
+    QFutureWatcher<Prepared> *watcher = new QFutureWatcher<Prepared>(this);
+    watcher->setProperty("ticket", ticket);
+    connect(watcher, SIGNAL(finished()), this, SLOT(onPrepared()));
+    m_preparing.insert(ticket);
+    watcher->setFuture(QtConcurrent::run(&prepareFile, path, withPreview));
+    return ticket;
+}
+
+void MediaOpener::dropPrepared(int ticket)
+{
+    m_preparing.remove(ticket);
+}
+
+void MediaOpener::onPrepared()
+{
+    QFutureWatcher<Prepared> *watcher = static_cast<QFutureWatcher<Prepared> *>(sender());
+    watcher->deleteLater();
+    const int ticket = watcher->property("ticket").toInt();
+    if (!m_preparing.remove(ticket))
+        return;
+    const Prepared p = watcher->result();
+    QVariantMap item;
+    if (p.ok) {
+        QVariantMap info;
+        info["name"] = p.name;
+        info["sizeText"] = sizeText(p.size, m_region.locale());
+        info["picture"] = p.picture;
+        const QByteArray thumb = QByteArray::fromBase64(p.photo.value("thumb").toString().toLatin1());
+        if (!thumb.isEmpty())
+            info["image"] = QVariant::fromValue(bb::cascades::Image(thumb));
+        item["path"] = p.path;
+        item["png"] = p.png;
+        item["info"] = info;
+        item["photo"] = p.photo;
+        item["preview"] = p.preview;
+    }
+    emit prepared(ticket, item);
 }
 
 QVariantMap MediaOpener::videoInfo(const QString &path)
@@ -384,20 +472,4 @@ QString MediaOpener::videoPoster()
     if (!poster.save(&buffer, "JPEG", 70) || jpeg.size() > 16 * 1024)
         return QString();
     return QString::fromLatin1(jpeg.toBase64().constData());
-}
-
-QVariantMap MediaOpener::fileInfo(const QString &path)
-{
-    QVariantMap info;
-    const QFileInfo file(path);
-    if (!file.isFile())
-        return info;
-    info["name"] = file.fileName();
-    info["sizeText"] = sizeText(file.size(), m_region.locale());
-    const QString ext = file.suffix().toLower();
-    info["picture"] = ext == "jpg" || ext == "jpeg" || ext == "mp4" || ext == "3gp" || ext == "mov";
-    const QByteArray thumb = QByteArray::fromBase64(photoInfo(path)["thumb"].toString().toLatin1());
-    if (!thumb.isEmpty())
-        info["image"] = QVariant::fromValue(bb::cascades::Image(thumb));
-    return info;
 }

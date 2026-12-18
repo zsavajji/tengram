@@ -8,6 +8,7 @@
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -140,19 +141,33 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
 loadChats { chat_list = chatListMain { } limit = 20 }
 setOption { name = "online" value = optionValueBoolean { value = false } }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 999 force = true }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 100 offset = -30 limit = 30 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 400 offset = -30 limit = 30 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 700 offset = -30 limit = 30 only_local = false }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 100 offset = -99 limit = 99 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 990 offset = -50 limit = 50 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 999 offset = -50 limit = 50 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 970 offset = -50 limit = 50 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 777 offset = -50 limit = 50 only_local = false }
 viewMessages { chat_id = 2 message_ids = vector[1] { 1000 } source = null force_read = true }
 viewMessages { chat_id = 2 message_ids = vector[1] { 500 } source = null force_read = true }
@@ -296,17 +311,20 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
 loadChats { chat_list = chatListMain { } limit = 20 }
 setOption { name = "online" value = optionValueBoolean { value = false } }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 100 offset = -30 limit = 30 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 170 offset = -23 limit = 23 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 240 offset = -16 limit = 16 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 310 offset = -9 limit = 9 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 380 offset = -2 limit = 2 only_local = false }
+createPrivateChat { user_id = 2 force = true }
 getChatHistory { chat_id = 2 from_message_id = 900 offset = -99 limit = 99 only_local = false }
 getChatHistory { chat_id = 2 from_message_id = 960 offset = -94 limit = 94 only_local = false }
 close { }
@@ -450,12 +468,18 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
 loadChats { chat_list = chatListMain { } limit = 20 }
 setOption { name = "online" value = optionValueBoolean { value = false } }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 2 force = true }
+createPrivateChat { user_id = 1 force = true }
+createPrivateChat { user_id = 3 force = true }
 getChatHistory { chat_id = 3 from_message_id = 1 offset = -50 limit = 50 only_local = false }
 close { }
 -- hub

@@ -26,6 +26,7 @@
 #include "calls/CallLog.h"
 #include "calls/CallVideo.h"
 #include "chat/ChatController.h"
+#include "chat/TextMenu.h"
 #include "chatlist/ChatRows.h"
 #include "chatlist/ChatSearch.h"
 #include <bb/ApplicationInfo>
@@ -208,6 +209,8 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     invites.setHandOff(asHubCard);
     // Offered by main.qml when the engine runs under 30 MB.
     MemoryPatch memPatch(&app);
+    TextMenu textMenu(&app);
+    textMenu.hook();
 
     // bb.cascades has no Timer.
     qmlRegisterType<QTimer>("tengram", 1, 0, "Timer");
@@ -261,6 +264,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     document->setContextProperty("openRequests", &openRequests);
     document->setContextProperty("invites", &invites);
     document->setContextProperty("memPatch", &memPatch);
+    document->setContextProperty("textMenu", &textMenu);
     // Region and language ("IT", "it"): the linking page's first country, and the language of country names.
     QVariantMap phoneLocale;
     phoneLocale["region"] = bb::system::LocaleHandler(bb::system::LocaleType::Region).locale().name().section('_', 1, 1);

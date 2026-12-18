@@ -50,6 +50,18 @@ Container {
     // The PNG a staged JPEG was made from ("" for none): Send as file sends it instead.
     property string stagedPng: ""
     property bool stagedJpeg: stagedPng == "" && /\.jpe?g$/i.test(staged)
+    // A staged file is made ready on a worker (opener.prepare): its ticket until prepared() (0 then), and its photo info for media.send.
+    property int stageTicket: 0
+    property variant stagedPhoto: ({})
+    // Send pressed while the file was being made ready: it goes once prepared() comes, if the caption, reply and file mode are still
+    // those it was pressed with; a new file, unstage or another chat drop it.
+    property bool sendWhenReady: false
+    property string pendingText: ""
+    property string pendingQuote: ""
+    property bool pendingAsFile: false
+    onChatChanged: sendWhenReady = false
+    onTopicChanged: sendWhenReady = false
+    onThreadChanged: sendWhenReady = false
     attachedObjects: [
         FilePicker {
             id: attachPicker
@@ -134,6 +146,13 @@ Container {
         if (staged == "" && text == "") {
             return
         }
+        if (staged != "" && stageTicket != 0) {
+            sendWhenReady = true
+            pendingText = composer.text
+            pendingQuote = chatCtl.quoteId()
+            pendingAsFile = stagedBar().asFile
+            return
+        }
         var editing = chatCtl.editing
         // A text's row is added inside ctl.send, so followOwn is set before; a staged file's row comes later, so after.
         var plain = staged == ""
@@ -155,13 +174,12 @@ Container {
             messages.followOwn = !editing
         }
     }
-    // media.send arguments for one file, minus chat, topic, quote and caption.
-    function fileArgs(path, png, asFile) {
+    // media.send arguments for one file, minus chat, topic, quote and caption. info: the photo info prepare() gave.
+    function fileArgs(path, png, asFile, info) {
         var args = {"path": asFile && png != "" ? png : path}
         if (asFile && png == "") {
             args.file = true
         }
-        var info = opener.photoInfo(path)
         if (info.width) {
             args.width = info.width
             args.height = info.height
@@ -183,7 +201,7 @@ Container {
         // From a window of history our row would be dropped: go to the newest first.
         chatCtl.messages.toLiveEnd()
         var asFile = input.stagedBar().asFile && (stagedPng != "" || stagedJpeg)
-        var args = fileArgs(staged, stagedPng, asFile)
+        var args = fileArgs(staged, stagedPng, asFile, stagedPhoto)
         args.chat = chat.jid
         if (topic) {
             args.topic = topic
@@ -211,7 +229,7 @@ Container {
         for (var i = 0; i < items.length; i++) {
             var audio = /\.(mp3|m4a|aac|amr|ogg|wav)$/i.test(items[i].path)
             var kind = !asFile && items[i].info.picture ? 0 : !asFile && audio ? 1 : 2
-            sends.push({"kind": kind, "args": fileArgs(items[i].path, items[i].png, asFile)})
+            sends.push({"kind": kind, "item": i, "args": fileArgs(items[i].path, items[i].png, asFile, items[i].photo)})
             if (order.indexOf(kind) < 0) {
                 order.push(kind)
             }
@@ -265,6 +283,17 @@ Container {
                 }
             }
             if (!engine.request(chunks[r].length == 1 ? "media.send" : "media.album", req)) {
+                // The chunks that went are not sent again by the next Send: their files leave the page, with the caption and reply.
+                if (r > 0 && filesPage && nav.top == filesPage) {
+                    var went = []
+                    for (var w = 0; w < r; w++) {
+                        for (var x = 0; x < chunks[w].length; x++) {
+                            went.push(chunks[w][x].item)
+                        }
+                    }
+                    filesPage.sent(went)
+                    chatCtl.cancelReply()
+                }
                 input.offline()
                 return
             }
@@ -286,20 +315,13 @@ Container {
         }
     }
     function openFiles(paths) {
-        var items = []
-        for (var i = 0; i < paths.length; i++) {
-            var f = fileItem(paths[i])
-            if (f) {
-                items.push(f)
-            }
-        }
-        if (items.length == 1) {
-            stage(items[0].png != "" ? items[0].png : items[0].path)
-        } else if (items.length > 1) {
+        if (paths.length == 1) {
+            stage(paths[0])
+        } else if (paths.length > 1) {
             var files = filesDef.createObject()
             files.media = opener
             files.caption = composer.text
-            files.items = items
+            files.paths = paths
             files.send.connect(input.sendFiles)
             filesPage = files
             nav.push(files)
@@ -333,30 +355,39 @@ Container {
         nav.pop()
         input.picking = false
     }
-    // A PNG goes as a JPEG (the engine sends a .png as a file), the original in png. Null for an unreadable file.
-    function fileItem(path) {
-        var png = ""
-        if (/\.png$/i.test(path)) {
-            var jpg = opener.asJpeg(path)
-            if (jpg) {
-                png = path
-                path = jpg
-            }
-        }
-        var info = opener.fileInfo(path)
-        return info.name ? {"path": path, "png": png, "info": info} : null
-    }
+    // The bar shows the file at once; prepared() puts in what the worker made: a PNG as a JPEG (the engine sends a .png as a file),
+    // the original in stagedPng, its size, thumbnail and photo info. An unreadable file goes again.
+    // The picker can't say which tab a file came from, so every PNG is converted.
     function stage(path) {
-        // The picker can't say which tab a file came from, so every PNG is converted.
-        var f = fileItem(path)
-        if (!f) {
+        unstage()
+        staged = path
+        stagedInfo = {"name": path.substring(path.lastIndexOf("/") + 1)}
+        input.stagedBar().asFile = false
+        stageTicket = opener.prepare(path, false)
+        composer.requestFocus()
+    }
+    function prepared(ticket, item) {
+        if (filesPage && nav.top == filesPage) {
+            filesPage.prepared(ticket, item)
+        }
+        if (ticket != stageTicket) {
             return
         }
-        staged = f.path
-        stagedPng = f.png
-        input.stagedBar().asFile = false
-        stagedInfo = f.info
-        composer.requestFocus()
+        stageTicket = 0
+        if (!item.path) {
+            unstage()
+            return
+        }
+        staged = item.path
+        stagedPng = item.png
+        stagedInfo = item.info
+        stagedPhoto = item.photo
+        if (sendWhenReady) {
+            sendWhenReady = false
+            if (pendingText == composer.text && pendingQuote == chatCtl.quoteId() && pendingAsFile == input.stagedBar().asFile) {
+                send()
+            }
+        }
     }
     function share(path, text) {
         if (text) {
@@ -367,9 +398,15 @@ Container {
         }
     }
     function unstage() {
+        if (stageTicket != 0) {
+            opener.dropPrepared(stageTicket)
+            stageTicket = 0
+        }
+        sendWhenReady = false
         staged = ""
         stagedPng = ""
         stagedInfo = {}
+        stagedPhoto = {}
     }
     Container {
         id: recorderSlot

@@ -7,6 +7,7 @@
 #include <bb/cascades/ImageView>
 #include <bb/cascades/ImageViewLoadEffect>
 #include <bb/cascades/Label>
+#include <bb/cascades/LayoutUpdateHandler>
 #include <bb/cascades/ListView>
 #include <bb/cascades/ScalingMethod>
 #include <bb/cascades/TextAlign>
@@ -16,6 +17,7 @@
 
 #include "core/CardStyle.h"
 #include "cards/MessageCard.h"
+#include "chat/MessageModel.h"
 
 using namespace bb::cascades;
 
@@ -34,17 +36,41 @@ VisualNode *MessageCards::createItem(ListView *list, const QString &type)
         if (!connect(list, SIGNAL(roundChanged()), this, SIGNAL(itemUpdatesNeeded())))
             qWarning("cards: the list has no roundChanged");
     }
-    if (type == "header")
-        return new ServiceCard(list);
-    if (type == "service")
-        return new ServiceCard(list);
-    // Not a MessageCard, so not in m_cards (slideRow casts them all).
     if (type == "loading")
         return new LoadingCard(list);
-    // "text" is the light card; "picture" the full one with a photo, video or map across it; "msg", and anything else, the full one.
-    MessageCard *card = new MessageCard(list, type != "text", type == "picture");
-    m_cards << card;
-    return card;
+    VisualNode *item;
+    LayoutUpdateHandler *measurement;
+    if (type == "header" || type == "service") {
+        ServiceCard *card = new ServiceCard(list);
+        measurement = new LayoutUpdateHandler(card);
+        item = card;
+    } else {
+        MessageCard *card = new MessageCard(list, type != "text", type == "picture");
+        m_cards << card;
+        measurement = card->measurement();
+        item = card;
+    }
+    m_rows[item].measurement = measurement;
+    connect(measurement, SIGNAL(layoutFrameChanged(QRectF)), this, SIGNAL(rowsChanged()));
+    return item;
+}
+
+void MessageCards::checkMentions(const QVariantList &first, float height, bool atEnd)
+{
+    MessageModel *model = m_list ? qobject_cast<MessageModel *>(m_list->dataModel()) : 0;
+    if (!model || first.isEmpty())
+        return;
+    QHash<QString, float> heights;
+    QMutableHashIterator<VisualNode *, Row> it(m_rows);
+    while (it.hasNext()) {
+        const Row &row = it.next().value();
+        if (row.measurement)
+            heights.insert(row.key, row.measurement->layoutFrame().height());
+        else
+            it.remove();
+    }
+    foreach (const QString &id, model->visibleMentions(first.first().toInt(), height, atEnd, heights))
+        emit mentionVisible(id);
 }
 
 void MessageCards::slideRow(const QString &id)
@@ -58,8 +84,8 @@ void MessageCards::slideRow(const QString &id)
     }
 }
 
-void MessageCards::updateItem(ListView *, VisualNode *listItem, const QString &type,
-                              const QVariantList &, const QVariant &data)
+void MessageCards::updateItem(ListView *list, VisualNode *listItem, const QString &type,
+                              const QVariantList &indexPath, const QVariant &data)
 {
     if (type == "header")
         static_cast<ServiceCard *>(listItem)->showText(data.toString());
@@ -69,6 +95,10 @@ void MessageCards::updateItem(ListView *, VisualNode *listItem, const QString &t
         return; // a LoadingCard has nothing to fill (and is not a MessageCard: the cast below would crash)
     else
         static_cast<MessageCard *>(listItem)->show(data.toMap());
+    if (MessageModel *model = qobject_cast<MessageModel *>(list->dataModel())) {
+        m_rows[listItem].key = model->entryKey(indexPath.value(0).toInt());
+        emit rowsChanged();
+    }
 }
 
 // A list item is as wide as its content, so Center alone left it on the left: the spacers' spaceQuota stretches the row across the

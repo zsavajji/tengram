@@ -1,5 +1,4 @@
 import bb.cascades 1.4
-import tengram 1.0
 
 // Emoji | field | Attach | Send | ⋮, replacing TextInputActionItem (no layout control or text style; emoji past Unicode 6 drew as boxes).
 // Buttons are FocusPolicy.Key, not KeyAndTouch: a touch taking the focus would drop the field's and the keyboard (see focusRetentionPolicyFlags).
@@ -41,63 +40,18 @@ Container {
     signal searchTapped
     signal muteTapped
     signal joinTapped
-    // Telegram's Markdown marks around the selection: remembered as it changes (selectionMoved) and taken at menuOpening,
-    // as the field has none when an item is tapped. With none, the marks go in at the cursor.
-    // ponytail: positions and lengths count UTF-16 units; if a selection holding an emoji is not wrapped, count code points.
-    property int selFrom: 0
-    property int selTo: 0
-    property string selText: ""
-    property double selLost: 0 // when that selection went (ms), 0 while it stands
-    property int markFrom: 0
-    property int markTo: 0
-    property string markText: "" // what the menu's items wrap, "" for nothing
-    function selectionMoved() {
-        var e = field.editor
-        var text = e.selectedText
-        // Start, end and text change in turn: only a state where they agree is kept.
-        if (text != "" && e.selectionEnd - e.selectionStart == text.length) {
-            selFrom = e.selectionStart
-            selTo = e.selectionEnd
-            selText = text
-            selLost = 0
-        } else if (text == "" && selText != "" && selLost == 0) {
-            selLost = new Date().getTime()
-        }
-    }
-    function menuOpening() {
-        selectionMoved()
-        var kept = selText != "" && (selLost == 0 || new Date().getTime() - selLost < 2000)
-        markFrom = kept ? selFrom : 0
-        markTo = kept ? selTo : 0
-        markText = kept ? selText : ""
-    }
-    // `words` replace the selection (at the cursor if none); the cursor goes `back` before their end, set later: at once it stayed at the end.
-    property int cursorAt: 0
-    function put(words, back) {
-        var e = field.editor
-        var from = e.cursorPosition
-        if (markText != "") {
-            from = markFrom
-            e.setSelection(markFrom, markTo)
-        }
-        e.insertPlainText(words)
-        if (back > 0) {
-            cursorAt = from + words.length - back
-            cursorTimer.start()
-        }
-        markText = ""
-    }
-    function mark(open, close) {
-        if (field.editor.selectedText != "") {
-            menuOpening()
-        }
-        put(open + markText + close, markText == "" ? close.length : 0)
-    }
-    function askLink() {
-        if (field.editor.selectedText != "") {
-            menuOpening()
-        }
-        linkText.text = markText.trim()
+    // The Link dialog takes focus, so keep the selected range until Add.
+    property int linkFrom
+    property int linkTo
+    property string linkSelection
+    onCreationCompleted: textMenu.linkRequested.connect(bar.askLink)
+    function askLink(target) {
+        if (target != field)
+            return
+        linkFrom = field.editor.selectionStart
+        linkTo = field.editor.selectionEnd
+        linkSelection = field.editor.selectedText
+        linkText.text = linkSelection.trim()
         linkUrl.text = ""
         linkDialog.open()
         if (linkText.text == "") {
@@ -112,23 +66,16 @@ Container {
         var url = linkUrl.text.trim()
         linkDialog.close()
         if (url != "") {
-            put(/^\s*/.exec(markText)[0] + (label == "" ? url : "[" + label + "](" + url + ")") + /\s*$/.exec(markText)[0], 0)
+            var e = field.editor
+            e.setSelection(linkFrom, linkTo)
+            if (e.selectedText == linkSelection) {
+                var address = label == "" ? url : "[" + label + "](" + url + ")"
+                e.insertPlainText(/^\s*/.exec(linkSelection)[0] + address + /\s*$/.exec(linkSelection)[0])
+            }
         }
-        markText = ""
         field.requestFocus()
     }
-    onCreationCompleted: {
-        field.editor.selectedTextChanged.connect(bar.selectionMoved)
-        field.editor.selectionStartChanged.connect(bar.selectionMoved)
-        field.editor.selectionEndChanged.connect(bar.selectionMoved)
-    }
     attachedObjects: [
-        Timer {
-            id: cursorTimer
-            interval: 100
-            singleShot: true
-            onTimeout: field.editor.cursorPosition = bar.cursorAt
-        },
         Dialog {
             id: linkDialog
             Container {
@@ -270,43 +217,11 @@ Container {
                     onSubmitted: bar.submitted()
                 }
                 onTextChanging: bar.changing(text)
+                // Styles live in the selection popup. Suppress the competing side menu on a long press.
+                onFocusedChanged: if (focused) textMenu.watch(field)
                 contextMenuHandler: ContextMenuHandler {
-                    onPopulating: bar.menuOpening()
+                    onPopulating: event.abort()
                 }
-                contextActions: [
-                    ActionSet {
-                        ActionItem {
-                            title: qsTr("Bold")
-                            imageSource: "asset:///images/format_bold.png"
-                            onTriggered: bar.mark("**", "**")
-                        }
-                        ActionItem {
-                            title: qsTr("Italic")
-                            imageSource: "asset:///images/format_italic.png"
-                            onTriggered: bar.mark("__", "__")
-                        }
-                        ActionItem {
-                            title: qsTr("Strikethrough")
-                            imageSource: "asset:///images/format_strike.png"
-                            onTriggered: bar.mark("~~", "~~")
-                        }
-                        ActionItem {
-                            title: qsTr("Spoiler")
-                            imageSource: "asset:///images/format_spoiler.png"
-                            onTriggered: bar.mark("||", "||")
-                        }
-                        ActionItem {
-                            title: qsTr("Monospace")
-                            imageSource: "asset:///images/format_mono.png"
-                            onTriggered: bar.mark("`", "`")
-                        }
-                        ActionItem {
-                            title: qsTr("Link")
-                            imageSource: "asset:///images/format_link.png"
-                            onTriggered: bar.askLink()
-                        }
-                    }
-                ]
             }
             // Key, not KeyAndTouch, as Attach: a touch must leave the field its focus.
             TapArea {

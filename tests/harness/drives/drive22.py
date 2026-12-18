@@ -133,10 +133,12 @@ try:
     bad(e, "chat.find", "td", chat="5099", query="x")
     r, _ = go(e, "chat.mention", chat="5020")
     assert r["result"] == {"id": "101"}, r
+    assert json.loads(row(e, 5020, 101, "extra")[0][0])["unreadMention"]
     r, _ = go(e, "chat.reaction", chat="5020")
     assert r["result"] == {"id": "102"}, r
     r, _ = go(e, "chat.mention", chat="5000", topic=2)
     assert r["result"] == {"id": "2050"}, r
+    assert json.loads(row(e, 5000, 2050, "extra")[0][0])["unreadMention"]
     r, _ = go(e, "chat.reaction", chat="5000", topic=2)
     assert r["result"] == {"id": "2040"}, r
     r, _ = go(e, "chat.mention", chat="5021")

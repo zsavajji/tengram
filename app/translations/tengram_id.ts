@@ -1439,72 +1439,47 @@
 <context>
     <name>Composer</name>
     <message>
-        <location filename="../assets/Composer.qml" line="276"/>
+        <location filename="../assets/Composer.qml" line="202"/>
         <source>Message</source>
         <translation>Pesan</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="407"/>
+        <location filename="../assets/Composer.qml" line="335"/>
         <source>Mute notifications</source>
         <translation>Bisukan notifikasi</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="407"/>
+        <location filename="../assets/Composer.qml" line="335"/>
         <source>Unmute notifications</source>
         <translation>Aktifkan notifikasi</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="417"/>
+        <location filename="../assets/Composer.qml" line="345"/>
         <source>Join</source>
         <translation>Gabung</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="305"/>
-        <source>Bold</source>
-        <translation>Tebal</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="310"/>
-        <source>Italic</source>
-        <translation>Miring</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="315"/>
-        <source>Strikethrough</source>
-        <translation>Coret</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="320"/>
-        <source>Spoiler</source>
-        <translation>Spoiler</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="325"/>
-        <source>Monospace</source>
-        <translation>Monospace</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="171"/>
+        <location filename="../assets/Composer.qml" line="105"/>
         <source>Link</source>
         <translation>Tautan</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="176"/>
+        <location filename="../assets/Composer.qml" line="110"/>
         <source>Text</source>
         <translation>Teks</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="181"/>
+        <location filename="../assets/Composer.qml" line="115"/>
         <source>Address</source>
         <translation>Alamat</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="197"/>
+        <location filename="../assets/Composer.qml" line="131"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="204"/>
+        <location filename="../assets/Composer.qml" line="138"/>
         <source>Add</source>
         <translation>Tambah</translation>
     </message>
@@ -5685,6 +5660,49 @@ Setelah dipasang, Tengram menutup sekali: buka lagi. Tanpa patch ini, Tengram ti
     <message>
         <source>You already have this folder</source>
         <translation>Anda sudah punya folder ini</translation>
+    </message>
+</context>
+<context>
+    <name>TextMenu</name>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="29"/>
+        <source>Back</source>
+        <translation>Kembali</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="30"/>
+        <source>Bold</source>
+        <translation>Tebal</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="31"/>
+        <source>Italic</source>
+        <translation>Miring</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="32"/>
+        <source>Strikethrough</source>
+        <translation>Coret</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="33"/>
+        <source>Monospace</source>
+        <translation>Monospace</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="34"/>
+        <source>Spoiler</source>
+        <translation>Spoiler</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="35"/>
+        <source>Link</source>
+        <translation>Tautan</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="36"/>
+        <source>Format</source>
+        <translation>Format</translation>
     </message>
 </context>
 </TS>

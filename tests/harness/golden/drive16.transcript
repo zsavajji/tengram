@@ -155,6 +155,7 @@
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -326,6 +327,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -401,6 +403,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -490,6 +493,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -629,6 +633,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -700,6 +705,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -771,6 +777,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -840,6 +847,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -909,6 +917,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -978,6 +987,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -1047,6 +1057,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -1116,6 +1127,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -1185,6 +1197,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -1254,6 +1267,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }
@@ -1324,6 +1338,7 @@ hub: log backend
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
 setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
 getMe { }

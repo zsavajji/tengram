@@ -210,7 +210,8 @@ struct Bytes {
 };
 
 void network_get(std::uint64_t conn, const std::string &id) {
-  tdlib.send(make_object<td_api::getNetworkStatistics>(false), [conn, id](Obj o) {
+  // only_current: link.cpp turns persistent statistics off, and TDLib answers 400 to a request for them
+  tdlib.send(make_object<td_api::getNetworkStatistics>(true), [conn, id](Obj o) {
     if (auto e = as_error(o)) {
       return td_failed(conn, id, *e);
     }

@@ -92,6 +92,14 @@ int main()
     // Code in the text after a block names its place in the whole text, which is what a tap copies from.
     p = parts("x=1\nrun ls", L() << ent(0, 3, "p") << ent(8, 2, "c"));
     same(part(p, 1, "html"), "run " MONO "<a href=\"hbcopy:8,2\" style=\"text-decoration:none\">ls</a></span></span>");
+    // The Format popup and editing an existing message use the same Telegram marks.
+    same(Markup::marked(" word ", "b"), " **word** ");
+    same(Markup::marked("two\n\n lines\t", "i"), "__two__\n\n __lines__\t");
+    same(Markup::marked("gone", "s"), "~~gone~~");
+    same(Markup::marked(" \n\t", "s"), " \n\t");
+    same(Markup::marked(QString::fromUtf8("secret 😀"), "sp"), "||secret 😀||");
+    same(Markup::marked(" x\ny ", "c"), " `x\ny` ");
+    same(Markup::marked("word", "c"), "`word`");
     // The Markdown the composer edits.
     same(source("bold it gone hid mono", L() << ent(0, 4, "b") << ent(5, 2, "i") << ent(8, 4, "s") << ent(13, 3, "sp")
                                              << ent(17, 4, "c")),

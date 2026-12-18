@@ -7,6 +7,7 @@
 #include <bb/system/InvokeRequest>
 #include <bb/system/InvokeTargetReply>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QDir>
 #include <QFile>
 #include <QHostAddress>
@@ -38,6 +39,8 @@ EngineLink::EngineLink(QObject *parent)
     , m_window(true)
     , m_hubCard(false)
     , m_shown(true)
+    , m_drainSoon(false)
+    , m_draining(false)
 {
     // Qt 4.8's QElapsedTimer has no constructor: unset it holds garbage that can read as a recent START.
     m_invokedAt.invalidate();
@@ -122,8 +125,12 @@ void EngineLink::awaitLink()
         return;
     QElapsedTimer waited;
     waited.start();
-    while (!m_connected && waited.elapsed() < 300 && m_socket.state() == QAbstractSocket::ConnectedState)
-        m_socket.waitForReadyRead(300 - int(waited.elapsed()));
+    while (!m_connected && waited.elapsed() < 300 && m_socket.state() == QAbstractSocket::ConnectedState) {
+        if (m_socket.canReadLine())
+            readLines();
+        else
+            m_socket.waitForReadyRead(300 - int(waited.elapsed()));
+    }
 }
 
 void EngineLink::onFullscreen()
@@ -276,14 +283,39 @@ void EngineLink::invokeFinished()
     reply->deleteLater();
 }
 
+// Lines a turn of the event loop takes at most: a burst (a history sync's events) doesn't hold the UI thread. The rest wait in the
+// socket's buffer, in order, for the next turn (one continuation at a time).
+static const int kSliceLines = 32;
+static const int kSliceMs = 4;
+
 void EngineLink::readLines()
 {
+    m_drainSoon = false;
+    QElapsedTimer slice;
+    slice.start();
+    int lines = 0;
     while (m_socket.canReadLine()) {
-        const QByteArray line = m_socket.readLine();
+        if (lines >= kSliceLines || slice.elapsed() >= kSliceMs) {
+            if (!m_drainSoon) {
+                m_drainSoon = true;
+                QTimer::singleShot(0, this, SLOT(readLines()));
+            }
+            return;
+        }
+        ++lines;
+        if (!handleLine(m_socket.readLine()))
+            return;
+    }
+}
+
+// False: the link was dropped (hello refused); nothing more is read.
+bool EngineLink::handleLine(const QByteArray &line)
+{
+    {
         JsonDataAccess json;
         const QVariant doc = json.loadFromBuffer(line);
         if (json.hasError() || doc.type() != QVariant::Map)
-            continue;
+            return true;
         const QVariantMap map = doc.toMap();
         if (map.contains("@")) {
             const QString id = map["@"].toString();
@@ -318,11 +350,11 @@ void EngineLink::readLines()
                                << error["message"].toString();
                     m_socket.abort();
                     lost();
-                    return;
+                    return false;
                 }
             } else {
                 if (!ok && holdUntilLinked(id, error))
-                    continue;
+                    return true;
                 m_sent.remove(id);
                 const QString cmd = m_pending.take(id);
                 const bool quiet = m_quiet.remove(id);
@@ -384,6 +416,7 @@ void EngineLink::readLines()
                                    map["size"].toLongLong(), map["up"].toBool());
         }
     }
+    return true;
 }
 
 void EngineLink::setLink(const QVariantMap &link)
@@ -420,6 +453,13 @@ void EngineLink::lost()
     // awaitLink's wait ran out on a busy engine: the socket says error(timeout) and is still connected, the hello comes.
     if (m_socket.error() == QAbstractSocket::SocketTimeoutError && m_socket.state() == QAbstractSocket::ConnectedState)
         return;
+    // Whole lines still in the buffer (readLines' slices left them) are the engine's last answers: taken before the rest fail.
+    if (m_connected && !m_draining) {
+        m_draining = true;
+        while (m_socket.canReadLine() && handleLine(m_socket.readLine())) {
+        }
+        m_draining = false;
+    }
     if (m_connected) {
         m_connected = false;
         emit connectedChanged();

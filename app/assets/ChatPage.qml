@@ -78,6 +78,7 @@ Page {
         ctl.messages.itemAdded.connect(list.added)
         ctl.messages.newestComing.connect(list.coming)
         ctl.messages.loadingChanged.connect(list.loaded)
+        ctl.messages.revealed.connect(list.revealDone)
         ctl.messages.translateStalled.connect(page.translateStalled)
         ctl.mentionsChanged.connect(page.jumpCounts)
         ctl.unreadFound.connect(list.jump)
@@ -90,6 +91,7 @@ Page {
         media.openFailed.connect(mediaFailed.show)
         media.saved.connect(savedToast.show)
         media.pictureEdited.connect(input.edited)
+        media.prepared.connect(input.prepared)
     }
     attachedObjects: [
         ChatController {
@@ -440,6 +442,7 @@ Page {
                 MessageList {
                     id: list
                     chatCtl: ctl
+                    watchMentions: nav.top == page && engine.fullscreen && engine.connected && ctl.mentions > 0
                     jid: page.chat ? page.chat.jid : ""
                     opener: media
                     voice: page.playerObj

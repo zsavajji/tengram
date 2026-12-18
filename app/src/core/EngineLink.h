@@ -18,6 +18,7 @@ class EngineLink : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
+    Q_PROPERTY(bool fullscreen READ fullscreen NOTIFY fullscreenChanged)
     // Last link body: state, conn, qr, code, me, name.
     Q_PROPERTY(QVariantMap link READ link NOTIFY linkChanged)
     // offline, connecting or ready.
@@ -128,6 +129,7 @@ private slots:
     void beat();
 
 private:
+    bool handleLine(const QByteArray &line);
     void toFront(const QString &chat);
     void startEngine();
     QString post(const QString &cmd, const QVariantMap &args);
@@ -172,6 +174,8 @@ private:
     bool m_window;
     bool m_hubCard;
     bool m_shown;
+    bool m_drainSoon; // readLines' continuation is queued
+    bool m_draining;  // lost() takes the buffered lines
     QString m_openChat;
     QTimer m_beat;
     QElapsedTimer m_beatAt;

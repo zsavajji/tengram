@@ -36,9 +36,9 @@ ActionItem {
         }
     }
     // The preview is "" when chats.db doesn't hold the message; reveal is -1 when it can't be shown (in a window far back the page's jump leaves it first,
-    // so -1 there is not "not on this phone").
+    // so -1 there is not "not on this phone"), -2 while chats.db is asked: the jump waits for it.
     function go(pin) {
-        if (pin.preview == "" || (!chatCtl.messages.window && chatCtl.messages.reveal(pin.id) < 0)) {
+        if (pin.preview == "" || (!chatCtl.messages.window && chatCtl.messages.reveal(pin.id) == -1)) {
             notHere.show()
         } else {
             jump(pin.id)

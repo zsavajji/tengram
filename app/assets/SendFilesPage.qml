@@ -2,31 +2,96 @@ import bb.cascades 1.4
 
 // Several files picked to send: a carousel (one large at a time, the next peeking) with a cross that drops each and a tap that opens the system's editor,
 // then the Album and As files toggles and the caption. No title bar: it didn't fit with one.
-// The page only collects: send() goes to ChatPage.sendFiles, which sends and pops it. items are {path, png, info} (png: the PNG a JPEG was made from, "" for none;
-// info: MediaOpener.fileInfo), caption the composer's text, media the chat page's MediaOpener. Set after createObject(), media first.
+// The page only collects: send() goes to ChatPage.sendFiles, which sends and pops it. paths: the files picked, each made ready on a
+// worker (media.prepare, with its preview) and shown as it comes, in the order picked; an unreadable one leaves. items (send) are
+// {path, png, info, photo} as prepare() gives them (png: the PNG a JPEG was made from, "" for none). caption the composer's text,
+// media the chat page's MediaOpener. Set after createObject(), media first.
 Page {
     id: page
-    property variant items
+    property variant paths
     property string caption: ""
     property variant media
     // The cell the editor was opened on, until it hands a file back.
     property int editing: -1
+    // Send pressed before every file was ready: it goes when the last one is, if the toggles and caption are as they were; a file
+    // dropped or edited meanwhile drops it.
+    property bool sendWhenReady: false
+    property bool pendingGroup: false
+    property bool pendingAsFile: false
+    property string pendingCaption: ""
     signal send(variant items, bool group, bool asFile, string caption)
     // kind: 0 a picture (with its preview), 1 a video, 2 anything else. info keeps no image: the model holds plain maps.
-    function entry(path, png, info) {
+    // Until it is ready, by its name: a .png may turn out unreadable.
+    function waiting(path) {
         var ext = path.substring(path.lastIndexOf(".") + 1).toLowerCase()
-        var preview = ext == "jpg" || ext == "jpeg" ? media.composePreview(path) : ""
         var video = ext == "mp4" || ext == "3gp" || ext == "mov"
-        return {"path": path, "png": png, "preview": preview, "kind": preview != "" ? 0 : video ? 1 : 2,
-                "info": {"name": info.name, "sizeText": info.sizeText, "picture": info.picture}}
+        return {"path": path, "png": "", "preview": "", "kind": ext == "jpg" || ext == "jpeg" || ext == "png" ? 0 : video ? 1 : 2,
+                "info": {"name": path.substring(path.lastIndexOf("/") + 1), "sizeText": "", "picture": false}, "photo": {},
+                "ticket": media.prepare(path, true), "ready": false}
     }
-    onItemsChanged: {
+    function entry(item) {
+        var ext = item.path.substring(item.path.lastIndexOf(".") + 1).toLowerCase()
+        var video = ext == "mp4" || ext == "3gp" || ext == "mov"
+        return {"path": item.path, "png": item.png, "preview": item.preview, "kind": item.preview != "" ? 0 : video ? 1 : 2,
+                "info": {"name": item.info.name, "sizeText": item.info.sizeText, "picture": item.info.picture}, "photo": item.photo,
+                "ticket": 0, "ready": true}
+    }
+    onPathsChanged: {
         files.clear()
-        for (var i = 0; i < items.length; i++) {
-            files.append(entry(items[i].path, items[i].png, items[i].info))
+        for (var i = 0; i < paths.length; i++) {
+            files.append(waiting(paths[i]))
         }
     }
+    function prepared(ticket, item) {
+        for (var i = 0; i < files.size(); i++) {
+            if (files.value(i).ticket != ticket) {
+                continue
+            }
+            if (item.path) {
+                files.replace(i, entry(item))
+            } else {
+                files.removeAt(i)
+                if (files.size() == 0 && nav.top == page) {
+                    nav.pop()
+                    return
+                }
+            }
+            if (sendWhenReady && ready()) {
+                sendWhenReady = false
+                if (pendingGroup == group && pendingAsFile == asFile && pendingCaption == captionField.text.trim()) {
+                    trySend()
+                }
+            }
+            return
+        }
+    }
+    function ready() {
+        for (var i = 0; i < files.size(); i++) {
+            if (!files.value(i).ready) {
+                return false
+            }
+        }
+        return true
+    }
+    function trySend() {
+        if (!ready()) {
+            sendWhenReady = true
+            pendingGroup = group
+            pendingAsFile = asFile
+            pendingCaption = captionField.text.trim()
+            return
+        }
+        page.send(page.all(), page.group, page.asFile, captionField.text.trim())
+    }
+    function forget(index) {
+        var item = files.value(index)
+        if (!item.ready) {
+            media.dropPrepared(item.ticket)
+        }
+        sendWhenReady = false
+    }
     function drop(index) {
+        forget(index)
         files.removeAt(index)
         if (files.size() == 0 && nav.top == page) {
             nav.pop()
@@ -41,19 +106,17 @@ Page {
         if (editing < 0 || editing >= files.size()) {
             return
         }
-        var png = ""
-        if (/\.png$/i.test(path)) {
-            var jpg = media.asJpeg(path)
-            if (jpg) {
-                png = path
-                path = jpg
-            }
-        }
-        var info = media.fileInfo(path)
-        if (info.name) {
-            files.replace(editing, entry(path, png, info))
-        }
+        forget(editing)
+        files.replace(editing, waiting(path))
         editing = -1
+    }
+    // A send stopped part way: these items (indexes into all()) went, the caption with them.
+    function sent(indexes) {
+        indexes.sort(function (a, b) { return b - a })
+        for (var i = 0; i < indexes.length; i++) {
+            files.removeAt(indexes[i])
+        }
+        captionField.text = ""
     }
     function all() {
         var list = []
@@ -332,7 +395,7 @@ Page {
             title: qsTr("Send")
             imageSource: "file:///usr/share/icons/bb_action_sendtextmessage.png"
             ActionBar.placement: ActionBarPlacement.Signature
-            onTriggered: page.send(page.all(), page.group, page.asFile, captionField.text.trim())
+            onTriggered: page.trySend()
         }
     ]
 }

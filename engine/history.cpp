@@ -238,6 +238,9 @@ void chat_history(std::uint64_t conn, const std::string &id, td::JsonObject &req
   fetch(page, before);
 }
 
+void newer_start(std::uint64_t conn, const std::string &id, std::int64_t chat, std::int64_t after, std::size_t limit,
+                 std::int32_t topic, std::int64_t thread);
+
 void chat_newer(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t after = 0;
   long limit = 0;
@@ -247,11 +250,20 @@ void chat_newer(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
       !topic_thread_fields(conn, id, req, topic, thread)) {
     return;
   }
-  ChatBrief brief = {};
-  if (!chat_brief(chat, brief)) {
-    return server.reply_error(conn, id, "bad_chat", "no such chat");
-  }
-  auto page = std::make_shared<Page>(Page{conn, id, chat, static_cast<std::size_t>(limit), 0, {}});
+  // getChat first, as chat.open and topics.list: right after a start the chat may not be in the table yet ("no such chat" to a
+  // topic's window 0.4 s after authorizationStateReady, 2026-12-18); TDLib answers after its updates of the chat.
+  tdlib.send(chat_lookup(chat), [=](Obj o) {
+    ChatBrief brief = {};
+    if (as_error(o) || !chat_brief(chat, brief)) {
+      return server.reply_error(conn, id, "bad_chat", "no such chat");
+    }
+    newer_start(conn, id, chat, after, static_cast<std::size_t>(limit), topic, thread);
+  });
+}
+
+void newer_start(std::uint64_t conn, const std::string &id, std::int64_t chat, std::int64_t after, std::size_t limit,
+                 std::int32_t topic, std::int64_t thread) {
+  auto page = std::make_shared<Page>(Page{conn, id, chat, limit, 0, {}});
   page->newer = true;
   page->topic = topic;
   page->thread = thread;

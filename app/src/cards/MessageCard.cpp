@@ -239,8 +239,8 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     m_shell->add(m_root);
     setRoot(m_shell);
     m_laidHeight = 0;
-    LayoutUpdateHandler *laid = new LayoutUpdateHandler(this);
-    connect(laid, SIGNAL(layoutFrameChanged(QRectF)), this, SLOT(onLaidOut(QRectF)));
+    m_measurement = new LayoutUpdateHandler(this);
+    connect(m_measurement, SIGNAL(layoutFrameChanged(QRectF)), this, SLOT(onLaidOut(QRectF)));
 
     // Made at the first populating; items are disabled, not left out (ActionItem has no visible, and rows are recycled).
     m_menu = new ActionSet();

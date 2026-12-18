@@ -67,10 +67,13 @@ try:
     # a restart: the table has the icons; the list read again while the answer is slow keeps them (no NULL in between)
     e = Eng("2", DATA, ready=True)
     e.events(0.8)
-    e.cmd("forum 5000"); e.cmd("chatnew 5000 2 Forum5000")
-    e.events(0.4)
+    # Telegram's icons are there before the chat: the engine lists a mirrored forum's topics again once a run (its unread count)
+    e.cmd("forum 5000")
     tc(e, "ticon 5000 2 7770001"); tc(e, "ticon 5000 4 7770002"); tc(e, "ticon 5000 5 7770003"); tc(e, "ticon 5000 6 7770099")
     tc(e, "ticon 5000 3 7770001"); tc(e, "ticon 5000 1 7770002")
+    e.cmd("chatnew 5000 2 Forum5000")
+    e.events(0.4)
+    assert e.q(Q) == got2, e.q(Q)  # the refresh's rows keep the pictures
     tc(e, "edelay 1500")
     r, evs = e.req("topics.list", chat="5000"); assert OK(r), r
     time.sleep(0.4)

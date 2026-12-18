@@ -91,7 +91,7 @@ bool row_of(std::int64_t chat, const td_api::forumTopic &t, Row &r) {
   return true;
 }
 
-enum Stmt { kInsert, kDelete, kIds, kChats, kStmts };
+enum Stmt { kInsert, kDelete, kIds, kChats, kSum, kStmts };
 
 const char *const kSql[kStmts] = {
     "INSERT OR REPLACE INTO topics(chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, "
@@ -104,6 +104,7 @@ const char *const kSql[kStmts] = {
     "DELETE FROM topics WHERE chat = ?1 AND topic = ?2",
     "SELECT topic FROM topics WHERE chat = ?1",
     "SELECT DISTINCT chat FROM topics",
+    "SELECT count(*), coalesce(sum(CASE WHEN unread > 0 THEN unread ELSE 0 END), 0) FROM topics WHERE chat = ?1",
 };
 
 td::SqliteStatement stmts[kStmts];
@@ -292,7 +293,7 @@ void fetch(Key key, Done done) {
 }
 
 struct List {
-  std::uint64_t conn;
+  std::uint64_t conn;  // 0: a refresh of our own (refresh_next), no reply
   std::string id;
   std::int64_t chat;
   std::vector<Row> rows;
@@ -300,6 +301,25 @@ struct List {
   std::int32_t date = 0, topic = 0;  // where the next call goes on: getForumTopics' offsets
   std::int64_t message = 0;
 };
+
+// A mirrored forum's topics are listed again once a run (topics_unread): rows from an earlier run may be stale, and the forum's
+// unread count is their sum. One at a time.
+std::set<std::int64_t> refreshed;
+std::vector<std::int64_t> to_refresh;
+bool refreshing = false;
+void list_fetch(const std::shared_ptr<struct List> &p);
+
+void refresh_next() {
+  refreshing = !to_refresh.empty();
+  if (!refreshing) {
+    return;
+  }
+  const std::int64_t chat = to_refresh.front();
+  to_refresh.erase(to_refresh.begin());
+  watched.insert(chat);
+  listing.insert(chat);
+  list_fetch(std::make_shared<List>(List{0, "", chat}));
+}
 
 void list_end(std::int64_t chat) {
   auto it = listing.find(chat);  // topics_reset may have cleared it
@@ -323,6 +343,10 @@ void list_done(const std::shared_ptr<List> &p) {
       }
     }
   });
+  if (p->conn == 0) {
+    mark_dirty();
+    return refresh_next();
+  }
   queue_reply(p->conn, p->id, td::json_encode<std::string>(td::json_object([&](auto &o) {
                 o("count", static_cast<std::int32_t>(p->rows.size()));
               })));
@@ -333,6 +357,9 @@ void list_fetch(const std::shared_ptr<List> &p) {
     if (auto e = as_error(o)) {
       say("td error: %d %s", e->code_, e->message_.c_str());
       list_end(p->chat);
+      if (p->conn == 0) {
+        return refresh_next();
+      }
       return reply_td_error(p->conn, p->id, *e);
     }
     const auto &got = static_cast<const td_api::forumTopics &>(*o);
@@ -363,6 +390,7 @@ void list_start(std::uint64_t conn, const std::string &id, std::int64_t chat) {
   }
   watched.insert(chat);
   listing.insert(chat);
+  refreshed.insert(chat);
   list_fetch(std::make_shared<List>(List{conn, id, chat}));
 }
 
@@ -450,6 +478,36 @@ void topics_write() {
   for (auto &op : todo) {
     op();
   }
+  // A forum's unread count is its topics' (topics_unread): its row is written again at the next flush.
+  for (const auto &entry : changed) {
+    chats_rewrite(entry.first, false);
+  }
+}
+
+bool topics_unread(std::int64_t chat, int &sum) {
+  if (!prepare()) {
+    return false;
+  }
+  const std::string c = std::to_string(chat);
+  auto &s = stmts[kSum];
+  s.reset();
+  auto status = s.bind_string(1, c);
+  if (status.is_ok()) {
+    status = s.step();
+  }
+  const bool known = status.is_ok() && s.has_row() && s.view_int64(0) > 0;
+  if (known) {
+    sum = static_cast<int>(s.view_int64(1));
+  }
+  check(status, "sum");
+  s.reset();
+  if (known && refreshed.insert(chat).second) {
+    to_refresh.push_back(chat);
+    if (!refreshing) {
+      refresh_next();
+    }
+  }
+  return known;
 }
 
 void topics_events() {
@@ -490,6 +548,9 @@ void topics_reset() {
   listing.clear();
   watched.clear();
   seeded = false;
+  refreshed.clear();
+  to_refresh.clear();
+  refreshing = false;
 }
 
 void topics_close() {

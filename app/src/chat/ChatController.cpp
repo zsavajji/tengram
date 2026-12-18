@@ -1,7 +1,6 @@
 #include "chat/ChatController.h"
 #include "stickers/BigEmoji.h"
 
-#include "core/ChatsDb.h"
 #include "core/EngineLink.h"
 #include "chat/Markup.h"
 #include "core/colors.h"
@@ -17,7 +16,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QLocale>
-#include <QSqlQuery>
 
 using namespace bb::utility::i18n;
 
@@ -158,7 +156,10 @@ void ChatController::onReplied(const QString &id, const QString &cmd, const QVar
         return;
     }
     if (cmd == "chat.pins" && id == m_pinsId) {
-        emit pinsReady(Pins::previews(m_jid, result.toMap()["ids"].toStringList()));
+        if (m_messages)
+            m_messages->askPins(result.toMap()["ids"].toStringList()); // pinsReady follows
+        else
+            emit pinsReady(QVariantList());
         return;
     }
     if (cmd != "group.info" || id != m_infoId)
@@ -222,6 +223,21 @@ void ChatController::nextMention()
     askUnread("chat.mention");
 }
 
+// Reading up to a later message leaves older mentions unread. View the actual id even if the
+// ordinary read marker has passed it. The chat or topic count from TDLib drives the badge.
+void ChatController::viewMention(const QString &id)
+{
+    if (!m_mentions || !m_placed || !m_engine || !m_engine->connected() || !m_engine->fullscreen()
+        || m_viewedMentions.contains(id))
+        return;
+    QVariantMap args;
+    args["chat"] = m_jid;
+    addTopic(args);
+    args["upto"] = id;
+    if (!m_engine->request("chat.read", args).isEmpty())
+        m_viewedMentions.insert(id);
+}
+
 void ChatController::nextReaction()
 {
     askUnread("chat.reaction");
@@ -249,27 +265,20 @@ void ChatController::onTopics(const QString &chat)
         readMentions();
 }
 
+// From chats.db on the messages' reader (MessageModel::askCounts); onCounts takes them.
 void ChatController::readMentions()
 {
-    // A comment thread has no counts of its own: the group's are the group's chat's.
-    QSqlDatabase db = ChatsDb::open("chats");
-    if (!db.isOpen() || !m_thread.isEmpty())
+    if (m_messages)
+        m_messages->askCounts();
+}
+
+void ChatController::onCounts()
+{
+    if (!m_messages || !m_thread.isEmpty())
         return;
-    QSqlQuery q(db);
-    if (m_topic) {
-        q.prepare("SELECT mentions, reactions FROM topics WHERE chat = ? AND topic = ?");
-        q.addBindValue(m_jid);
-        q.addBindValue(m_topic);
-    } else {
-        q.prepare("SELECT mentions, reactions FROM chats WHERE jid = ?");
-        q.addBindValue(m_jid);
-    }
-    const bool row = q.exec() && q.next();
-    const int mentions = row ? q.value(0).toInt() : 0;
-    const int reactions = row ? q.value(1).toInt() : 0;
-    if (mentions != m_mentions || reactions != m_reactions) {
-        m_mentions = mentions;
-        m_reactions = reactions;
+    if (m_messages->mentions() != m_mentions || m_messages->reactions() != m_reactions) {
+        m_mentions = m_messages->mentions();
+        m_reactions = m_messages->reactions();
         emit mentionsChanged();
     }
 }
@@ -310,12 +319,11 @@ void ChatController::open(const QVariantMap &chat, int topic, const QString &thr
     connect(m_engine, SIGNAL(topicsChanged(QString)), this, SLOT(onTopics(QString)));
     connect(m_messages, SIGNAL(incoming()), this, SLOT(onIncoming()));
     connect(m_messages, SIGNAL(wantOpen()), this, SLOT(onWantOpen()));
+    connect(m_messages, SIGNAL(metaReady()), this, SLOT(onMeta()));
+    connect(m_messages, SIGNAL(countsRead()), this, SLOT(onCounts()));
+    connect(m_messages, SIGNAL(pinsRead(QVariantList)), this, SIGNAL(pinsReady(QVariantList)));
     connectBots();
-    // From chats.db, not the row given: a contact from the picker or a notification tap has no unread. Marked unread is -1.
-    m_unseen = m_messages->unread() != 0;
     m_engine->setOpenChat(m_jid);
-    readMentions();
-    sendOpen();
     QVariantMap draft;
     draft["chat"] = m_jid;
     addTopic(draft);
@@ -323,6 +331,19 @@ void ChatController::open(const QVariantMap &chat, int topic, const QString &thr
     askGroupInfo();
     // A chat with unread messages opens at the first one and is read once the list's bottom is on screen (setAtBottom).
     m_atBottom = false;
+    // chat.open, the unread state and the counts wait for the model's metadata (onMeta).
+}
+
+// The model knows where the chat opens (or stopped waiting): chat.open goes with its openLimit. From chats.db, not the row given: a
+// contact from the picker or a notification tap has no unread. Marked unread is -1.
+void ChatController::onMeta()
+{
+    if (!m_messages)
+        return;
+    m_unseen = m_messages->unread() != 0;
+    onCounts();
+    if (m_engine && m_engine->connected())
+        sendOpen();
     markRead();
 }
 
@@ -438,6 +459,8 @@ void ChatController::onFailure()
         m_messages->dropLocals();
     if (cmd == "chat.mention" || cmd == "chat.reaction")
         m_mentionId.clear();
+    if (cmd == "chat.read")
+        m_viewedMentions.clear();
 }
 
 void ChatController::copy(const QString &text)

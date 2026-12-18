@@ -24,6 +24,7 @@ class Control;
 class DeleteActionItem;
 class ImageView;
 class Label;
+class LayoutUpdateHandler;
 class ListView;
 class TouchEvent;
 class UIConfig;
@@ -53,6 +54,7 @@ public:
     void show(const QVariantMap &msg);
     // Reports the last laid-out height to the page when this card shows row id (ChatPage's slide; MessageCards::slideRow).
     void reportSlide(const QString &id);
+    bb::cascades::LayoutUpdateHandler *measurement() const { return m_measurement; }
 
     // ListItemListener: a press tints the card; selection isn't used.
     void select(bool selected);
@@ -264,6 +266,7 @@ private:
     QString m_edited;
     QString m_starMark;
     QString m_trMark; // U+21C4 and a space, before the time of a message shown translated
+    bb::cascades::LayoutUpdateHandler *m_measurement;
     float m_laidHeight;  // the height of the last layout (onLaidOut), 0 before the first: the slide's distance
     bb::cascades::ActionSet *m_menu;
     bb::cascades::ActionItem *m_reply;

@@ -1443,72 +1443,47 @@
 <context>
     <name>Composer</name>
     <message>
-        <location filename="../assets/Composer.qml" line="276"/>
+        <location filename="../assets/Composer.qml" line="202"/>
         <source>Message</source>
         <translation>Messaggio</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="407"/>
+        <location filename="../assets/Composer.qml" line="335"/>
         <source>Mute notifications</source>
         <translation>Disattiva notifiche</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="407"/>
+        <location filename="../assets/Composer.qml" line="335"/>
         <source>Unmute notifications</source>
         <translation>Riattiva notifiche</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="417"/>
+        <location filename="../assets/Composer.qml" line="345"/>
         <source>Join</source>
         <translation>Unisciti</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="305"/>
-        <source>Bold</source>
-        <translation>Grassetto</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="310"/>
-        <source>Italic</source>
-        <translation>Corsivo</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="315"/>
-        <source>Strikethrough</source>
-        <translation>Barrato</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="320"/>
-        <source>Spoiler</source>
-        <translation>Spoiler</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="325"/>
-        <source>Monospace</source>
-        <translation>Monospazio</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="171"/>
+        <location filename="../assets/Composer.qml" line="105"/>
         <source>Link</source>
         <translation>Link</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="176"/>
+        <location filename="../assets/Composer.qml" line="110"/>
         <source>Text</source>
         <translation>Testo</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="181"/>
+        <location filename="../assets/Composer.qml" line="115"/>
         <source>Address</source>
         <translation>Indirizzo</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="197"/>
+        <location filename="../assets/Composer.qml" line="131"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="204"/>
+        <location filename="../assets/Composer.qml" line="138"/>
         <source>Add</source>
         <translation>Aggiungi</translation>
     </message>
@@ -5696,6 +5671,49 @@ Dopo l&apos;installazione Tengram si chiude una volta: riaprilo. Senza la patch,
     <message>
         <source>You already have this folder</source>
         <translation>Hai già questa cartella</translation>
+    </message>
+</context>
+<context>
+    <name>TextMenu</name>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="29"/>
+        <source>Back</source>
+        <translation>Indietro</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="30"/>
+        <source>Bold</source>
+        <translation>Grassetto</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="31"/>
+        <source>Italic</source>
+        <translation>Corsivo</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="32"/>
+        <source>Strikethrough</source>
+        <translation>Barrato</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="33"/>
+        <source>Monospace</source>
+        <translation>Monospazio</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="34"/>
+        <source>Spoiler</source>
+        <translation>Spoiler</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="35"/>
+        <source>Link</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="36"/>
+        <source>Format</source>
+        <translation>Formato</translation>
     </message>
 </context>
 </TS>

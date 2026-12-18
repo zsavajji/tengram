@@ -22,6 +22,27 @@ inline QString escaped(QString s)
     return s.replace('\n', "<br/>");
 }
 
+inline QString markdownMark(const QString &type)
+{
+    return type == "b" ? "**" : type == "i" ? "__" : type == "s" ? "~~" : type == "sp" ? "||"
+           : type == "c" ? "`" : type == "p" ? "```" : "";
+}
+
+// Wrap the selection one line at a time, keeping edge spaces and blank lines outside the marks.
+// Monospace uses one Telegram inline code span, which can include line breaks.
+inline QString marked(const QString &selection, const QString &type)
+{
+    const QString mark = markdownMark(type);
+    QStringList lines = type == "c" ? QStringList(selection) : selection.split('\n');
+    for (int i = 0; i < lines.size(); ++i) {
+        QString &line = lines[i];
+        const QString core = line.trimmed();
+        if (!core.isEmpty())
+            line.replace(line.indexOf(core), core.size(), mark + core + mark);
+    }
+    return lines.join("\n");
+}
+
 // What opens and closes entity `e` around `covered`: tags (rich) or Markdown marks. False for a type that shows nothing (hashtag,
 // quote, e-mail or phone number, which the Label links itself; in Markdown also underline, a bare link and a bot command; in rich
 // text a spoiler tapped open). `base` is where the rendered text starts in the row's whole text (see parts).
@@ -31,10 +52,9 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
     const QString type = e.value(2).toString();
     const QString arg = e.value(3).toString();
     if (!rich) {
-        const char *mark = type == "b" ? "**" : type == "i" ? "__" : type == "s" ? "~~" : type == "sp" ? "||"
-                           : type == "c" ? "`" : type == "p" ? "```" : 0;
-        if (mark) {
-            open = close = QString::fromLatin1(mark);
+        const QString mark = markdownMark(type);
+        if (!mark.isEmpty()) {
+            open = close = mark;
             // As TDLib's getMarkdownText: the language, then the code from a line of its own.
             if (type == "p")
                 open += arg + (covered.startsWith('\n') ? "" : "\n");

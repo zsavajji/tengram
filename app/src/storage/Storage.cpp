@@ -1,6 +1,7 @@
 #include "storage/Storage.h"
 
 #include "core/EngineLink.h"
+#include "media/PreviewMaker.h"
 #include "settings/Settings.h"
 #include "stickers/StickerPicker.h"
 
@@ -155,7 +156,8 @@ void Storage::onCleared()
     QFutureWatcher<qint64> *watcher = static_cast<QFutureWatcher<qint64> *>(sender());
     watcher->deleteLater();
     const qint64 bytes = watcher->result();
-    // A sticker cell that asked while the files were going may hold a gone one.
+    // A sticker cell that asked while the files were going may hold a gone one; so may a preview made meanwhile.
     StickerPicker::forgetPictures();
+    PreviewMaker::instance()->forget();
     emit cacheCleared(bytes > 0 ? bytesText(bytes) : QString("0 KB"));
 }

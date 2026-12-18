@@ -6,6 +6,7 @@
 #include <bb/system/LocaleHandler>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QString>
 #include <QVariantMap>
 
@@ -47,21 +48,19 @@ public:
     Q_INVOKABLE void importContact(const QString &vcard);
     // The copy's path under shared/photos/Tengram/; "" on failure.
     Q_INVOKABLE QString saveToPictures(const QString &path);
-    // For media.send (the engine decodes no picture): {thumb: base64 JPEG of at most 96 px and 16 KB (absent if none fits),
-    // width, height}; empty for what Qt can't read as .jpg/.jpeg.
-    Q_INVOKABLE QVariantMap photoInfo(const QString &path);
-    // A JPEG the engine can send: a .jpg is itself; a .png is flattened on black, long side at most 2048 px, saved in
-    // cache/convert/ at quality 90. "" otherwise.
-    Q_INVOKABLE QString asJpeg(const QString &path);
-    // The file scaled to fit 720 x 720 in cache/previews/ (quality 90); "" when Qt can't read it.
-    Q_INVOKABLE QString composePreview(const QString &path);
+    // A file picked to send, made ready on a worker; prepared(ticket, item) follows once, unless dropPrepared(ticket) came first.
+    // item: path (a .png as a JPEG the engine can send: flattened on black, long side at most 2048 px, in cache/convert/ at quality
+    // 90; else the file itself), png (the PNG it was made from, "" none), info {name, sizeText, picture (photo or video), image (a
+    // .jpg's thumbnail as an Image)}, photo (for media.send, the engine decodes no picture: {thumb: base64 JPEG of at most 96 px
+    // and 16 KB (absent if none fits), width, height}, empty but for a .jpg), preview (with withPreview: the JPEG scaled to fit
+    // 720 x 720 in cache/previews/, "" otherwise). An empty item: the file can't be read.
+    Q_INVOKABLE int prepare(const QString &path, bool withPreview);
+    Q_INVOKABLE void dropPrepared(int ticket);
     // Base64 JPEG: a play mark on grey. "" on failure.
     Q_INVOKABLE QString videoPoster();
     // {length, fragmented}: length in ms, 0 when unreadable; fragmented files can't be sought, so the viewer offers the
     // system player.
     Q_INVOKABLE QVariantMap videoInfo(const QString &path);
-    // {name, sizeText, picture (photo or video), image (a .jpg's thumbnail as an Image)}; empty when unreadable.
-    Q_INVOKABLE QVariantMap fileInfo(const QString &path);
 
 signals:
     void loadingIdChanged();
@@ -74,6 +73,7 @@ signals:
     void failed(bool saving);
     void openFailed();
     void pictureEdited(const QString &path);
+    void prepared(int ticket, const QVariantMap &item);
 
 private slots:
     void onReplied(const QString &id, const QString &cmd, const QVariant &result);
@@ -81,6 +81,7 @@ private slots:
     void onProgress(const QString &chat, const QString &id, qint64 done, qint64 size, bool up);
     void onInvoked();
     void onCardDone(const bb::system::CardDoneMessage &done);
+    void onPrepared();
 
 private:
     void setLoadingId(const QString &id);
@@ -97,6 +98,8 @@ private:
     bool m_saving; // reply is saved(), not ready()
     bool m_editing; // its done is ours, not an OPEN's or the contact import's
     bb::system::LocaleHandler m_region;
+    int m_tickets;
+    QSet<int> m_preparing;
 };
 
 #endif

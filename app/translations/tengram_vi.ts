@@ -1439,72 +1439,47 @@
 <context>
     <name>Composer</name>
     <message>
-        <location filename="../assets/Composer.qml" line="276"/>
+        <location filename="../assets/Composer.qml" line="202"/>
         <source>Message</source>
         <translation>Tin nhắn</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="407"/>
+        <location filename="../assets/Composer.qml" line="335"/>
         <source>Mute notifications</source>
         <translation>Tắt thông báo</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="407"/>
+        <location filename="../assets/Composer.qml" line="335"/>
         <source>Unmute notifications</source>
         <translation>Bật thông báo</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="417"/>
+        <location filename="../assets/Composer.qml" line="345"/>
         <source>Join</source>
         <translation>Tham gia</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="305"/>
-        <source>Bold</source>
-        <translation>In đậm</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="310"/>
-        <source>Italic</source>
-        <translation>In nghiêng</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="315"/>
-        <source>Strikethrough</source>
-        <translation>Gạch ngang</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="320"/>
-        <source>Spoiler</source>
-        <translation>Spoiler</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="325"/>
-        <source>Monospace</source>
-        <translation>Đơn cách</translation>
-    </message>
-    <message>
-        <location filename="../assets/Composer.qml" line="171"/>
+        <location filename="../assets/Composer.qml" line="105"/>
         <source>Link</source>
         <translation>Liên kết</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="176"/>
+        <location filename="../assets/Composer.qml" line="110"/>
         <source>Text</source>
         <translation>Văn bản</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="181"/>
+        <location filename="../assets/Composer.qml" line="115"/>
         <source>Address</source>
         <translation>Địa chỉ</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="197"/>
+        <location filename="../assets/Composer.qml" line="131"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
     <message>
-        <location filename="../assets/Composer.qml" line="204"/>
+        <location filename="../assets/Composer.qml" line="138"/>
         <source>Add</source>
         <translation>Thêm</translation>
     </message>
@@ -5685,6 +5660,49 @@ Sau khi cài, Tengram sẽ đóng một lần: hãy mở lại. Không có bản
     <message>
         <source>You already have this folder</source>
         <translation>Bạn đã có thư mục này</translation>
+    </message>
+</context>
+<context>
+    <name>TextMenu</name>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="29"/>
+        <source>Back</source>
+        <translation>Quay lại</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="30"/>
+        <source>Bold</source>
+        <translation>In đậm</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="31"/>
+        <source>Italic</source>
+        <translation>In nghiêng</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="32"/>
+        <source>Strikethrough</source>
+        <translation>Gạch ngang</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="33"/>
+        <source>Monospace</source>
+        <translation>Đơn cách</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="34"/>
+        <source>Spoiler</source>
+        <translation>Spoiler</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="35"/>
+        <source>Link</source>
+        <translation>Liên kết</translation>
+    </message>
+    <message>
+        <location filename="../src/chat/TextMenu.cpp" line="36"/>
+        <source>Format</source>
+        <translation>Định dạng</translation>
     </message>
 </context>
 </TS>

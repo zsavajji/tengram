@@ -702,6 +702,10 @@ a JSON number, a whole number from 1; anything else is `bad_request`. Without it
   makes the chat's rows of `topics` exactly that list: rows are added or changed, the topics Telegram did not list are deleted,
   each change with a `topics` event. The reply `{count}`, the number of topics listed, comes after that commit. From then on
   the chat's rows are kept current (below).
+- **A forum's `unread`:** in `chats`, the sum of its topics' `unread` once the table has its topics (a forum the UI listed, in
+  this run or an earlier one); TDLib's own count for a forum doesn't follow its topics. Until then, TDLib's. A change of a topic's
+  row writes its forum's row again (a `chats` event when it differs). Once a run, the first time its row is written, such a
+  forum's topics are listed again (as `topics.list`, without a reply; one forum at a time), so the sum starts from Telegram's.
 - **History:** `chat.open`, `chat.history` and `chat.newer` with `topic` page through the topic (`getForumTopicHistory`) instead
   of the chat. The paging rules and the reply are the same, and when a page is made exactly Telegram's only the rows of that
   topic in its id range are compared: the other topics' rows in the same range stay. `chat.open` also opens the chat in TDLib
@@ -1317,8 +1321,10 @@ read on another device, and the delay while another device is in use are all Tel
 - The text is the chat list's preview of the message, or "New message" when `notifyPreview` is
   false (default true), Telegram hides the preview, or the chat is a secret chat (their content is never shown). A new
   secret chat's request is an item "New secret chat".
-- `hub.json` in the data folder records the account, the chats that have items and which of those items show read
-  (`read`). At the start only the items that may show unread, and whose chat has no notifications left, are set read.
+- `hub.json` records the account, the chats that have items, which items show read (`read`) and the message ID behind
+  each preview (`messages`, keyed by chat ID). It stores no message text. A permanent deletion removes the Hub item
+  only if the chat and message IDs match. At startup, items that may show unread are marked read when their chat
+  has no notifications left.
 - An incoming call has an alerting item of its own, "Incoming voice call" or "Incoming video call", for as long as it rings (see "Calls").
 - A chat's item is `chat_` and the chat id (`n` for its minus sign), MIME type `application/vnd.zsavajji.tengram.chat`:
   the Hub's tap opens the Hub card on it. A ringing call's item is `call_chat_` and the chat id, MIME type
@@ -1357,7 +1363,7 @@ until the UI next lists the forum's topics. The step from 9 to 10 adds `messages
 | `archived` | 1 when in the archive |
 | `read_inbox` | the id of the newest message read here or on another device; 0 when unknown (a database that was at `user_version` 2 has 0 until the engine next writes the chat's row) |
 | `forum` | 1 for a supergroup with topics (see *Forum topics*); 0 for any other chat, and until the engine next writes the row of a chat in a database that was at `user_version` 3. A group can become a forum or stop being one: a `chats` event names the row. Messages already in `messages` keep the `topic` they had (0 for a group that was not a forum): the UI uses `messages.topic` only while `forum` is 1, and a chat that has just become a forum gets its topics' messages from `chat.open` with `topic` |
-| `mentions` | the unread messages that mention us or reply to ours (TDLib's `unread_mention_count`). A mention is read only when its own message is viewed (`chat.mention`), not by `chat.read` |
+| `mentions` | the unread messages that mention us or reply to ours (TDLib's `unread_mention_count`). The UI views each visible mention by its own ID with `chat.read` and `upto`. Tapping @ uses `chat.mention` to jump to the oldest unread one. |
 | `reactions` | our messages with reactions we have not seen (TDLib's `unread_reaction_count`), read only when that message is viewed (`chat.reaction`) |
 | `translate` | the language the chat's incoming messages are shown in (`chat.set`'s `translate`); '' when off. Never rewritten by the engine's own row writes, only by `chat.set` |
 | `draft` | the chat's draft, the whole text (Telegram's, written by any client; `draft.set` sets it, `draft.get` gives its reply too), NULL when none or not a text |
@@ -1409,6 +1415,9 @@ and for a photo that is not downloaded yet. The rows are never pruned, and a log
 | `topic` | the forum topic the message belongs to: its id (General is 1); in a supergroup that is not a forum, the comment thread the message is in (the thread root's id, the root carrying its own: see *Comments*), 0 otherwise. A thread's page is `WHERE chat = ? AND topic = ?`. Index `messages_by_topic` on `(chat, topic, ts)`: a topic's page is `WHERE chat = ? AND topic = ? ORDER BY ts, CAST(id AS INTEGER)` |
 | `tr`, `tr_lang` | a translation (see *Translation*): `tr` is the text in the language `tr_lang`, '' when there is nothing to show (it is the same as `text`, or has no words); NULL, NULL when not asked. Cleared when the message's text changes |
 | `extra` | JSON, NULL when empty: `gif: true`; a sticker's `animated: true` and `emoji`; a location's `lat`, `lon`, and a live location's `live: true`, `until` (unix seconds the sharing ends, 0 for no end), `at` (unix seconds of its last update), `heading` (degrees, 1 to 360, left out when 0) and `alert` (the proximity alert's metres, left out when off), and the map picture's `preview` (see *Locations*); a contact's `contacts: [{name, tel: [number]}]`; a poll's `options`, `max` (1, or 0 for several), `votes`, `mine`, `voted`, `closed` and `fixed`; a message's `reactions`; a channel post's `comments` (the count, see *Comments*); a text's link preview `title`, `desc`, `url`; a document's `caption`; an audio file's `title`, `performer`, `name` (its file name); a call's `secs`; `ttl` and `expiresAt` of a self-destructing message; `album`, Telegram's album id as a string, shared by the album's messages; a reply to a message of another chat: `qname`, the quoted message's sender (left out when unknown), and `qkind`, its kind as `kind` (7 when unknown); ours sent by `msg.send` with `local`: `local`, and once sent `was`, the temporary id it replaced (see *`msg.send`*); a bot's inline keyboard under the message, `kb`, `via`, the username of the inline bot the message was sent through (left out when the engine doesn't know it), and in a group `bot`, the username of the bot that sent it (left out for anyone else, or when unknown): see *Bots* |
+
+**Mentions** use `extra.unreadMention` as a hint that TDLib reported an unread mention when the message was fetched.
+The chat or topic count controls the badge. Viewing a later message alone leaves earlier mentions unread.
 
 **Reactions:** any kind's `extra` can carry `reactions: [{e, n, me}, …]`, one object for each emoji reaction on the message in
 TDLib's order: `e` the emoji, `n` how many reacted with it, `me: true` when one of them is ours (absent otherwise). Custom emoji

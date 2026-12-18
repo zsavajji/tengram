@@ -9,6 +9,9 @@ ListView {
     property variant opener
     property variant voice
     property alias scrollHandler: scrollState
+    property bool watchMentions: false
+    property bool checkMentions: watchMentions && placed && !listHidden && !slidePin && aimAt == ""
+    onCheckMentionsChanged: if (checkMentions) mentionTimer.start()
     signal replyRequested()
     signal copied()
     signal translateRequested(variant msg)
@@ -134,14 +137,21 @@ ListView {
         if (i >= 0) {
             list.scrollToItem([i], ScrollAnimation.None)
             startAim("item", id)
-        } else if (list.chatCtl.messages.loading) {
-            // A window of history opens at the message; loaded() jumps once it arrives.
+        } else if (i == -2 || list.chatCtl.messages.loading) {
+            // chats.db is asked (revealDone follows), or a window of history opens at the message (loaded() jumps once it arrives).
             list.jumpPending = id
         } else {
             revealList()
         }
     }
     property string jumpPending: ""
+    // The model has looked for a message reveal() didn't have: the jump waiting for it goes on (a newer jump replaced an older one).
+    function revealDone(id) {
+        if (list.jumpPending == id && !list.chatCtl.messages.loading) {
+            list.jumpPending = ""
+            list.jump(id)
+        }
+    }
     property bool firstLoaded: false
     // True once settle has reported the list's place: before that atBeginningChanged may mark the chat read at once.
     property bool placed: false
@@ -249,15 +259,9 @@ ListView {
     property bool paused: list.voice ? list.voice.paused : false
     property int posMs: list.voice ? list.voice.posMs : 0
     property int durMs: list.voice ? list.voice.durMs : 0
-    function playVoice(msg) {
-        list.voiceToggled(msg.id)
-    }
-    function seekVoice(msg, ms) {
-        list.voiceSought(msg.id, ms)
-    }
-    function playedWave(data, bars) {
-        return list.chatCtl.playedWave(data, bars)
-    }
+    function playVoice(msg) { list.voiceToggled(msg.id) }
+    function seekVoice(msg, ms) { list.voiceSought(msg.id, ms) }
+    function playedWave(data, bars) { return list.chatCtl.playedWave(data, bars) }
     // The message being fetched, through media.get (answers at once when the file is here). A location and a contact have no file.
     property string mediaLoadingId: list.opener ? list.opener.loadingId : ""
     // Fetch progress: 0 until bytes arrive, and its text ("1.2 MB / 23 MB"), for the ring.
@@ -353,6 +357,17 @@ ListView {
         return true
     }
     attachedObjects: [
+        LayoutUpdateHandler {
+            id: viewport
+            onLayoutFrameChanged: if (list.checkMentions) mentionTimer.start()
+        },
+        Timer {
+            id: mentionTimer
+            interval: 180
+            singleShot: true
+            onTimeout: if (list.checkMentions) cardsProvider.checkMentions(scrollState.firstVisibleItem,
+                viewport.layoutFrame.height - list.bottomPadding, scrollState.atEnd)
+        },
         // atBeginningChanged alone never fires when all rows fit: this reports the list's state to the controller.
         Timer {
             id: settle
@@ -396,9 +411,7 @@ ListView {
                 list.revealList()
             }
         },
-        MapChooser {
-            id: maps
-        },
+        MapChooser { id: maps },
         Timer {
             id: quoteFlash
             property string target
@@ -469,7 +482,9 @@ ListView {
         },
         ListScrollStateHandler {
             id: scrollState
+            onAtEndChanged: if (list.checkMentions) mentionTimer.start()
             onFirstVisibleItemChanged: {
+                if (list.checkMentions) mentionTimer.start()
                 if (list.chatCtl) {
                     list.chatCtl.nearTop(firstVisibleItem)
                 }
@@ -484,5 +499,7 @@ ListView {
     ]
     listItemProvider: MessageCards {
         id: cardsProvider
+        onRowsChanged: if (list.checkMentions) mentionTimer.start()
+        onMentionVisible: list.chatCtl.viewMention(id)
     }
 }

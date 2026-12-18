@@ -1,32 +1,12 @@
-// Pins::summary and Pins::previews, over an in-memory sqlite
+// Pins::summary (the pins' rows are read by MessageReader: messagereader_test)
 // uses: Pins.cpp
-// ChatsDb::open (ChatsDb.cpp includes EngineLink.h) and MediaData::kindName (MediaData.cpp includes bb/cascades/Image) are
-// stubbed here, so the kind names below are the stub's, not the app's.
+// MediaData::kindName (MediaData.cpp includes bb/cascades/Image) is stubbed here, so the kind names below are the stub's.
 #include "Pins.h"
 
-#include "ChatsDb.h"
 #include "MediaData.h"
-
-#include <QSqlDatabase>
-#include <QSqlQuery>
 
 #include <assert.h>
 #include <stdio.h>
-
-static bool g_closed = false;
-
-QSqlDatabase ChatsDb::open(const QString &name)
-{
-    if (g_closed)
-        return QSqlDatabase();
-    if (QSqlDatabase::contains(name))
-        return QSqlDatabase::database(name);
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", name);
-    db.setDatabaseName(":memory:");
-    const bool ok = db.open() && QSqlQuery(db).exec("CREATE TABLE messages (chat TEXT, id TEXT, kind INTEGER, text TEXT, deleted INTEGER)");
-    assert(ok);
-    return db;
-}
 
 QString MediaData::kindName(int kind)
 {
@@ -34,22 +14,6 @@ QString MediaData::kindName(int kind)
 }
 
 static QString U(const char *s) { return QString::fromUtf8(s); }
-
-static void add(const char *chat, const char *id, int kind, const QString &text, int deleted = 0)
-{
-    QSqlQuery q(ChatsDb::open("chats"));
-    q.prepare("INSERT INTO messages VALUES (?, ?, ?, ?, ?)");
-    q.addBindValue(U(chat));
-    q.addBindValue(U(id));
-    q.addBindValue(kind);
-    q.addBindValue(text);
-    q.addBindValue(deleted);
-    const bool ok = q.exec();
-    assert(ok);
-}
-
-static QString preview(const QVariantList &l, int i) { return l.value(i).toMap()["preview"].toString(); }
-static QString id(const QVariantList &l, int i) { return l.value(i).toMap()["id"].toString(); }
 
 int main()
 {
@@ -80,38 +44,6 @@ int main()
     // The cut is of the first line only.
     assert(Pins::summary(0, a61 + U("\nb")) == QString(59, 'a') + U("\xE2\x80\xA6"));
 
-    // previews: one entry per id, in the order given, from the messages table.
-    add("c1", "m1", 0, U("first"));
-    add("c1", "m2", 1, U(""));
-    add("c1", "m3", 0, U("gone"), 1);
-    add("c1", "m4", 0, QString(80, 'z'));
-    add("c1", "m5", 3, U(""));
-    add("c2", "m1", 0, U("other chat"));
-    QVariantList p = Pins::previews("c1", QStringList() << "m2" << "m1" << "m9" << "m3" << "m4" << "m5");
-    assert(p.size() == 6);
-    assert(id(p, 0) == U("m2") && preview(p, 0) == U("Photo"));
-    assert(id(p, 1) == U("m1") && preview(p, 1) == U("first"));
-    assert(id(p, 2) == U("m9") && preview(p, 2).isEmpty() && p[2].toMap().contains("preview")); // not in chats.db: ""
-    assert(preview(p, 3) == U("This message was deleted"));
-    assert(preview(p, 4) == QString(59, 'z') + U("\xE2\x80\xA6"));
-    assert(preview(p, 5) == U("Voice message"));
-    assert(p[0].toMap().size() == 2);
-    // Each chat on its own; the same id in another chat is another message.
-    p = Pins::previews("c2", QStringList() << "m1" << "m2");
-    assert(preview(p, 0) == U("other chat") && preview(p, 1).isEmpty());
-    p = Pins::previews("nochat", QStringList() << "m1");
-    assert(p.size() == 1 && preview(p, 0).isEmpty());
-    // Duplicated ids give duplicated entries; no ids, no entries.
-    p = Pins::previews("c1", QStringList() << "m1" << "m1");
-    assert(p.size() == 2 && preview(p, 1) == U("first"));
-    assert(Pins::previews("c1", QStringList()).isEmpty());
-    // An id with a quote is bound, not spliced.
-    p = Pins::previews("c1", QStringList() << "m1' OR '1'='1");
-    assert(preview(p, 0).isEmpty());
-    // chats.db not there yet (before the first launch's end): every id with "".
-    g_closed = true;
-    p = Pins::previews("c1", QStringList() << "m1" << "m2");
-    assert(p.size() == 2 && id(p, 1) == U("m2") && preview(p, 0).isEmpty() && preview(p, 1).isEmpty());
     puts("pins_test: ok");
     return 0;
 }
