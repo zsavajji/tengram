@@ -95,12 +95,12 @@ try:
         r, _ = e.req("prefs.set", **f)
         assert r["ok"] is False and r["error"]["code"] == "bad_request", (f, r)
     r, _ = e.req("prefs.set", cacheMB=128); assert r["ok"], r
-    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     r, _ = e.req("prefs.set", language="x" * 16, autoPhotos=False); assert r["ok"]
     e.stop()
     e = Eng("43", DATA + "p", ready=True); time.sleep(0.3)
     r, _ = e.req("prefs.set", notifyPreview=False); assert r["ok"]
-    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": False, "hubDeleteChat": False, "language": "x" * 16, "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": False, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "p/prefs.json")) == {"mode": "auto", "batchSecs": 300, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": False, "hubDeleteChat": False, "language": "x" * 16, "googleKey": "", "cacheMB": 128, "autoNet": "wifi", "autoPhotos": False, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     e.stop()
     print("prefs ok")
 

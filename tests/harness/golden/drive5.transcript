@@ -11,21 +11,21 @@
 > {"fullscreen": true, "openChat": 5, "@": "r4", "cmd": "ui.state"}
 < {"@": "r4", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
 > {"@": "r5", "cmd": "prefs.set"}
-< {"@": "r5", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r5", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"mode": "x", "@": "r6", "cmd": "prefs.set"}
-< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r6", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"mode": 5, "@": "r7", "cmd": "prefs.set"}
-< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r7", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"batchSecs": 0, "@": "r8", "cmd": "prefs.set"}
-< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"batchSecs": 3601, "@": "r9", "cmd": "prefs.set"}
-< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r9", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"batchSecs": "60", "@": "r10", "cmd": "prefs.set"}
-< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r10", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"batchSecs": 1.5, "@": "r11", "cmd": "prefs.set"}
-< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r11", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"mode": "auto", "batchSecs": 7200, "@": "r12", "cmd": "prefs.set"}
-< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r12", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"fullscreen": false, "openChat": "", "@": "r13", "cmd": "ui.state"}
 < {"@": "r13", "ok": true}
 > {"phone": "+39 1", "@": "r14", "cmd": "link.phone"}
@@ -61,7 +61,8 @@
 < {"ev": "conn", "state": "ready"}
 < {"ev": "conn", "state": "offline"}
 < {"@": "r17", "ok": true}
-> {"mode": "auto", "@": "r18", "cmd": "prefs.set"}
+# screen 0
+> {"fullscreen": false, "@": "r18", "cmd": "ui.state"}
 < {"ev": "conn", "state": "connecting"}
 < {"ev": "chats", "jids": ["1"]}
 < {"ev": "conn", "state": "ready"}
@@ -69,6 +70,24 @@
 < {"ev": "chats", "jids": ["1"]}
 < {"ev": "chats", "jids": ["1"]}
 < {"@": "r18", "ok": true}
+# screen 1
+# screen 0
+> {"fullscreen": false, "@": "r19", "cmd": "ui.state"}
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"@": "r19", "ok": true}
+# screen 1
+> {"nightFrom": 1440, "@": "r20", "cmd": "prefs.set"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "chats", "jids": ["1"]}
+< {"ev": "chats", "jids": ["1"]}
+< {"@": "r20", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+> {"nightBatched": "x", "@": "r21", "cmd": "prefs.set"}
+< {"@": "r21", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 1 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+> {"nightBatched": false, "nightFrom": 1380, "nightTo": 420, "@": "r22", "cmd": "prefs.set"}
+< {"@": "r22", "ok": true}
+> {"mode": "auto", "@": "r23", "cmd": "prefs.set"}
+< {"@": "r23", "ok": true}
 # otherstatus 11 online
 # ownstatus online -5
 # ownstatus online 600
@@ -76,7 +95,7 @@
 # ownstatus online 600
 # ownstatus online 600
 # ownstatus online 600
-> {"@": "r19", "cmd": "link.logout"}
+> {"@": "r24", "cmd": "link.logout"}
 < {"ev": "conn", "state": "offline"}
 < {"ev": "conn", "state": "connecting"}
 < {"ev": "conn", "state": "offline"}
@@ -86,7 +105,7 @@
 < {"ev": "chats", "jids": ["1"]}
 < {"ev": "conn", "state": "offline"}
 < {"ev": "conn", "state": "connecting"}
-< {"@": "r19", "ok": true}
+< {"@": "r24", "ok": true}
 < {"ev": "link", "state": "linking", "conn": "connecting", "memMB": 0}
 < {"ev": "link", "state": "linking", "conn": "connecting", "memMB": 0}
 < {"ev": "link", "state": "linking", "conn": "connecting", "memMB": 0}
@@ -123,6 +142,8 @@ setNetworkType { type = networkTypeNone { } }
 setNetworkType { type = networkTypeWiFi { } }
 setOption { name = "online" value = optionValueBoolean { value = true } }
 setOption { name = "online" value = optionValueBoolean { value = false } }
+setNetworkType { type = networkTypeNone { } }
+setNetworkType { type = networkTypeWiFi { } }
 setNetworkType { type = networkTypeNone { } }
 setNetworkType { type = networkTypeWiFi { } }
 setNetworkType { type = networkTypeNone { } }

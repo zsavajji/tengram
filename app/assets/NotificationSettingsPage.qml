@@ -101,6 +101,71 @@ Page {
                         }
                     }
                 }
+                // The engine's night schedule while the screen is off (prefs nightBatched, nightFrom, nightTo).
+                Container {
+                    topMargin: ui.du(3)
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    Container {
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                        verticalAlignment: VerticalAlignment.Center
+                        Label {
+                            text: qsTr("Save battery at night")
+                            bottomMargin: 0
+                        }
+                        Label {
+                            text: qsTr("Between these hours, once the screen has been off for 30 minutes, Tengram checks for messages every 5 minutes instead of staying connected.")
+                            multiline: true
+                            topMargin: 0
+                            textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                            textStyle.color: ui.palette.secondaryTextOnPlain
+                        }
+                    }
+                    ToggleButton {
+                        verticalAlignment: VerticalAlignment.Center
+                        checked: settings.nightBatched
+                        onCheckedChanged: settings.nightBatched = checked
+                    }
+                }
+                DateTimePicker {
+                    topMargin: ui.du(2)
+                    title: qsTr("From")
+                    mode: DateTimePickerMode.Time
+                    minuteInterval: 15
+                    visible: settings.nightBatched
+                    // The saved hour goes in once; until then a value the picker reports is its own, not the user's.
+                    property bool ready: false
+                    onCreationCompleted: {
+                        value = new Date(2000, 0, 1, Math.floor(settings.nightFrom / 60), settings.nightFrom % 60)
+                        ready = true
+                    }
+                    onValueChanged: {
+                        if (ready) {
+                            settings.nightFrom = value.getHours() * 60 + value.getMinutes()
+                        }
+                    }
+                }
+                DateTimePicker {
+                    topMargin: ui.du(2)
+                    title: qsTr("To")
+                    mode: DateTimePickerMode.Time
+                    minuteInterval: 15
+                    visible: settings.nightBatched
+                    // The saved hour goes in once; until then a value the picker reports is its own, not the user's.
+                    property bool ready: false
+                    onCreationCompleted: {
+                        value = new Date(2000, 0, 1, Math.floor(settings.nightTo / 60), settings.nightTo % 60)
+                        ready = true
+                    }
+                    onValueChanged: {
+                        if (ready) {
+                            settings.nightTo = value.getHours() * 60 + value.getMinutes()
+                        }
+                    }
+                }
                 Container {
                     topMargin: ui.du(3)
                     layout: StackLayout {

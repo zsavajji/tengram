@@ -142,7 +142,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `storage.clear` | — | `{freed}`, the bytes of downloaded media deleted | |
 | `network.get` | — | `{since, mobile: {sent, received}, wifi: {sent, received}, other: {sent, received}}`: bytes since `since` (unix seconds) | |
 | `network.reset` | — | — | |
-| `prefs.set` | `mode` (`auto`, `instant` or `batched`), `batchSecs` (60 to 3600), `notifyPreview` (bool), `hubDeleteChat` (bool), `language` (string), `googleKey` ("" for none, or 1 to 256 printable ASCII characters with no space: see *Translation*), `cacheMB` (64 to 512), `autoNet` (`none`, `wifi` or `all`), `autoPhotos` (bool), `autoVideoMB`, `autoFileMB` (0 to 2000), `galleryPrivate`, `galleryGroups`, `galleryChannels` (bool), `keepMB` (0, or 256 to 20000); each optional, at least one | — | |
+| `prefs.set` | `mode` (`auto`, `instant` or `batched`), `batchSecs` (60 to 3600), `nightBatched` (bool), `nightFrom`, `nightTo` (0 to 1439, minutes of the local day), `notifyPreview` (bool), `hubDeleteChat` (bool), `language` (string), `googleKey` ("" for none, or 1 to 256 printable ASCII characters with no space: see *Translation*), `cacheMB` (64 to 512), `autoNet` (`none`, `wifi` or `all`), `autoPhotos` (bool), `autoVideoMB`, `autoFileMB` (0 to 2000), `galleryPrivate`, `galleryGroups`, `galleryChannels` (bool), `keepMB` (0, or 256 to 20000); each optional, at least one | — | |
 | `call.start` | `chat` (a person: a private or a secret chat); `video` (bool, default false: place a video call) | `{id}`, the call's id (a string); the call itself is told by `call` events | `unlinked`, `busy`, `bad_chat`, `bad_request` (`video` is not a bool) |
 | `call.answer` | `id` (the id of a ringing call, a string); `video` (bool, optional: with our video; absent, a video call is answered with it and a voice call without) | — | `not_found`, `bad_request` (`video` is not a bool) |
 | `call.reject` | `id` (the id of a ringing call, a string) | — | `not_found` |
@@ -759,14 +759,16 @@ a JSON number, a whole number from 1; anything else is `bad_request`. Without it
   page is the comments alone. Only the thread's rows in the page's id range are compared with it (`topic` column below).
 
 **`prefs.set`:** the fields given are merged into the stored ones, kept in `prefs.json` in the
-data folder. `mode` and `batchSecs` are the delivery mode's settings (below), `notifyPreview`
+data folder. `mode` and `batchSecs` are the delivery mode's settings (below), `nightBatched`,
+`nightFrom` and `nightTo` its night schedule (below: the hours are minutes since local midnight,
+`nightTo` before `nightFrom` meaning over midnight), `notifyPreview`
 whether a notification shows the message's text. `language` and `cacheMB` are HyperBerry's (the UI
 sends them on every connect): the engine keeps them and does nothing with them yet (previews are
 worded in English). `autoNet`, `autoPhotos`, `autoVideoMB`, `autoFileMB`, `galleryPrivate`,
 `galleryGroups`, `galleryChannels` and `keepMB` are *Data and storage* (below). `mediaOnMobile`, which
 HyperBerry had, is gone: `prefs.set` ignores it, so a request with only that field is `bad_request`,
-and an old `prefs.json` keeps it unread. Defaults: `auto`, 300, true, "", 64, `wifi`, true, 15, 3, false,
-false, false, 2048. A value of the wrong type or out of range is `bad_request` and nothing is changed.
+and an old `prefs.json` keeps it unread. Defaults: `auto`, 300, false, 1380, 420, true, "", 64, `wifi`, true, 15, 3,
+false, false, false, 2048. A value of the wrong type or out of range is `bad_request` and nothing is changed.
 
 ## Translation
 
@@ -869,6 +871,8 @@ Stickers and everything else are the UI's to ask for. A file that is here, or do
 started once. When it is complete the row is written again (`media_state` 2, `path`: a `msgs` event) and the gallery
 copy follows. The engine logs one line per download it starts. Downloads that were started keep going if the network
 changes to one `autoNet` does not allow; in the batched delivery mode they run while a sync has the network on.
+None starts while the screen is off (the device is locked; `--service` only), whatever the mode: the media of a message
+that came then is the UI's to ask for. One under way when the screen goes off runs to its end.
 
 **Gallery copy.** For a *photo or video of an incoming message* (GIFs and round videos are not copied) that has just
 been downloaded, whether by automatic download or by a `media.get` without `preview` that downloaded it (a file that
@@ -1304,6 +1308,12 @@ How quickly messages reach the phone while the UI is closed, against the battery
   closed: batched while our own account is online on another device (`updateUserStatus` for
   our user says online, which can only be another session since ours is `online=false`),
   instant otherwise. A sync that finds us offline elsewhere goes back to instant.
+
+- **night schedule:** with `nightBatched` on, inside the hours `nightFrom` to `nightTo` (local time; equal
+  hours mean never) and with the screen off for 30 minutes, the engine is batched whatever `mode` is.
+  The screen is the device's lock state (unlocked is on); the 30 minutes are fixed. When the screen comes on
+  the mode goes back to what `mode` says at once; when the hours end with the screen still off, at the
+  next sync (up to `batchSecs` later). The log marks the schedule: `mode: offline, next sync in N s (night)`.
 
 A live location of ours that runs keeps the connection open, as a call does, whatever the mode: the engine has to send its
 position (see *Locations*).

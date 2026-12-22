@@ -76,7 +76,7 @@ try:
     r, evs = e.req("prefs.set", mode="batched", batchSecs=2); assert r["ok"], r
     assert os.path.exists(DATA + "/prefs.json") and not os.path.exists(DATA + "/prefs.json.tmp")
     assert oct(os.stat(DATA + "/prefs.json").st_mode & 0o777) == "0o600"
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "batched", "batchSecs": 2, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "batched", "batchSecs": 2, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     i = wait_for(e, "mode: offline, next sync in 2 s")
     assert find(e, "FAKE setNetworkType none") >= 0
     evs += e.events(0.2)
@@ -138,6 +138,37 @@ try:
     assert sum(1 for l in lines(e) if l.endswith("] mode: sync")) == count(e, "mode: sync done"), "no sync once instant"
     print("instant ok")
 
+    # night schedule: batched inside its hours once the screen has been off (1 s here), whatever the mode
+    m = time.localtime().tm_hour * 60 + time.localtime().tm_min
+    k = len(lines(e))
+    # the hours depend on the clock: over a side connection, which the transcript does not record
+    def hours(**f):
+        b = second_conn(e)
+        b.sendall(json.dumps(dict(f, **{"@": "n", "cmd": "prefs.set"})).encode() + b"\n")
+        assert json.loads(b.recv(4096))["ok"]
+        b.close()
+    hours(nightBatched=True, nightFrom=(m - 1) % 1440, nightTo=(m + 5) % 1440)
+    time.sleep(1.5)
+    assert find(e, "mode: offline", k) < 0, "\n".join(lines(e)[k:])                    # the screen is on
+    e.cmd("screen 0"); k = wait_for(e, "screen: off", 1, k)
+    assert e.req("ui.state", fullscreen=False)[0]["ok"]                              # wakes the idle loop: the fake calls from its own thread
+    j = wait_for(e, "mode: offline, next sync in", 3, k)
+    assert lines(e)[j].endswith("(night)"), lines(e)[j]
+    e.cmd("screen 1"); k = wait_for(e, "screen: on", 1, j)
+    wait_for(e, "mode: online (instant)", 1, k)
+    k = len(lines(e))
+    hours(nightFrom=(m + 60) % 1440, nightTo=(m + 120) % 1440)
+    e.cmd("screen 0"); wait_for(e, "screen: off", 1, k)
+    assert e.req("ui.state", fullscreen=False)[0]["ok"]
+    time.sleep(2.5)
+    assert find(e, "mode: offline", k) < 0, "\n".join(lines(e)[k:])                    # outside the hours
+    e.cmd("screen 1"); wait_for(e, "screen: on", 1, k)
+    for f in [{"nightFrom": 1440}, {"nightBatched": "x"}]:
+        r, _ = e.req("prefs.set", **f)
+        assert r["ok"] is False and r["error"]["code"] == "bad_request", (f, r)
+    r, _ = e.req("prefs.set", nightBatched=False, nightFrom=1380, nightTo=420); assert r["ok"], r
+    print("night schedule ok")
+
     # auto follows our own status
     r, _ = e.req("prefs.set", mode="auto"); assert r["ok"]
     k = len(lines(e))
@@ -173,7 +204,7 @@ try:
     e.stop()
 
     # prefs.json survives a restart; a missing or bad file means the defaults
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 2, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 2, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     open(DATA + "/prefs.json", "w").write('{"mode":"batched","batchSecs":7}')
     e = Eng("11", DATA, ready=True)
     wait_for(e, "prefs: mode batched, every 7 s", 2)

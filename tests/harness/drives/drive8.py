@@ -111,7 +111,7 @@ try:
     r, _ = e.req("prefs.set"); assert r["error"]["code"] == "bad_request"
     r, _ = e.req("prefs.set", notifyPreview="no"); assert r["error"]["code"] == "bad_request"
     r, _ = e.req("prefs.set", notifyPreview=False); assert r["ok"], r
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 300, "notifyPreview": False, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 300, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": False, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     k = len(lines(e))
     e.cmd("notif 1 m 2 5 0 6010 1 text something private"); expect_item(e, 1, "unread=2 alert=1 new=0 body=11 bytes", k)   # "New message"
     r, _ = e.req("prefs.set", notifyPreview=True); assert r["ok"]

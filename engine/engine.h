@@ -333,6 +333,7 @@ void mode_note_request();  // a client's request came: the network is needed at 
 void mode_connection(bool ready);           // TDLib's connection state changed
 void mode_update(td_api::Object &update);   // updateUserStatus of our own account
 void mode_network(bool available, bool wifi);  // the system's network: none, Wi-Fi or mobile data
+void mode_screen(bool on);                  // the device is unlocked, its screen on, or locked, its screen off
 bool mode_notify_preview();
 bool mode_hub_delete_chat();
 const std::string &mode_language();         // as the UI sent it; "" until it did
@@ -340,6 +341,7 @@ std::string mode_base_language();           // lower case, up to any '-' or '_':
 const std::string &mode_google_key();       // "" for none. Never log it
 const DataPrefs &mode_data_prefs();
 bool mode_auto_download_ok();               // the system's network is one that autoNet allows
+bool mode_screen_on();                      // false while the device is locked: no automatic download starts then
 bool mode_ui_shows(std::int64_t chat);      // a UI in front has this chat open
 bool mode_deadline(std::chrono::steady_clock::time_point &due);  // the next sync, or the end of the running one
 void mode_tick();                           // the deadline has passed

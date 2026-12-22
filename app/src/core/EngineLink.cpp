@@ -342,6 +342,9 @@ bool EngineLink::handleLine(const QByteArray &line)
                     prefs["googleKey"] = file.value("googleKey").toString();
                     prefs["cacheMB"] = qBound(64, file.value("cacheLimit", 64).toInt(), 512);
                     prefs["mode"] = file.value("deliveryMode", "auto").toString();
+                    prefs["nightBatched"] = file.value("nightBatched", false).toBool();
+                    prefs["nightFrom"] = qBound(0, file.value("nightFrom", 1380).toInt(), 1439);
+                    prefs["nightTo"] = qBound(0, file.value("nightTo", 420).toInt(), 1439);
                     request("prefs.set", prefs);
                     qDebug() << "engine: connected, link" << m_link["state"].toString()
                              << ", conn" << m_conn;

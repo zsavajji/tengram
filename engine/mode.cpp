@@ -23,17 +23,21 @@ constexpr int kBatchMin = 1;
 constexpr auto kQuiet = std::chrono::milliseconds(300);
 constexpr auto kSyncMax = std::chrono::seconds(3);
 constexpr auto kBusy = std::chrono::milliseconds(300);  // how long after a request the engine counts as busy
+constexpr auto kScreenOff = std::chrono::seconds(1);  // how long the screen is off before the night schedule holds
 #else
 constexpr int kBatchMin = 60;
 constexpr auto kQuiet = std::chrono::seconds(2);
 constexpr auto kSyncMax = std::chrono::seconds(60);
 constexpr auto kBusy = std::chrono::seconds(10);
+constexpr auto kScreenOff = std::chrono::minutes(30);
 #endif
 constexpr int kBatchMax = 3600;
 
 struct Prefs {
   std::string mode = "auto";  // auto, instant or batched
   int batch_secs = 300;
+  bool night_batched = false;                   // batched inside the hours below, the screen off for kScreenOff
+  int night_from = 23 * 60, night_to = 7 * 60;  // minutes of the local day; to before from: over midnight
   bool notify_preview = true;  // Hub items show the message text
   bool hub_delete_chat = false;  // the Hub's Delete also deletes the conversation, not only the item
   std::string language;
@@ -51,6 +55,8 @@ bool front_seen = false;         // the UI was in front at the last look
 
 bool online_elsewhere = false;  // our own account is online on another device
 bool network_on = true;         // the mode's choice; a new client starts with the network on
+bool screen_on = true;          // the device is unlocked (--service only; constant otherwise)
+Clock::time_point screen_off_at;  // when it went off; read only while screen_on is false
 bool syncing = false;
 bool conn_ready = false;  // TDLib's connection is ready now
 bool sync_ready = false;  // it has been ready since the sync started
@@ -75,9 +81,42 @@ bool busy() {
   return tdlib.pending() > 0 || (requested && Clock::now() - last_request < kBusy);
 }
 
+// The minute of the local day and the seconds into it; false when the clock cannot be read.
+bool local_minute(int &minute, int &second) {
+  const std::time_t t = std::time(nullptr);
+  struct tm local;
+  if (!localtime_r(&t, &local)) {
+    return false;
+  }
+  minute = local.tm_hour * 60 + local.tm_min;
+  second = local.tm_sec;
+  return true;
+}
+
+bool in_night_hours(int minute) {
+  if (prefs.night_from == prefs.night_to) {
+    return false;
+  }
+  return prefs.night_from < prefs.night_to ? minute >= prefs.night_from && minute < prefs.night_to
+                                           : minute >= prefs.night_from || minute < prefs.night_to;
+}
+
+// The night schedule holds: inside its hours, the screen off for kScreenOff.
+bool scheduled() {
+  int minute = 0, second = 0;
+  return prefs.night_batched && !screen_on && Clock::now() - screen_off_at >= kScreenOff &&
+         local_minute(minute, second) && in_night_hours(minute);
+}
+
 // What the mode asks for, busy or not.
 bool mode_batched() {
-  if (!link_ready() || front() || calls_live() || location_live() || prefs.mode == "instant") {
+  if (!link_ready() || front() || calls_live() || location_live()) {
+    return false;
+  }
+  if (scheduled()) {
+    return true;
+  }
+  if (prefs.mode == "instant") {
     return false;
   }
   return prefs.mode == "batched" || online_elsewhere;
@@ -152,7 +191,7 @@ void evaluate() {
   if (want && network_on && !syncing) {
     set_network(false);
     next_sync = Clock::now() + std::chrono::seconds(prefs.batch_secs);
-    say("mode: offline, next sync in %d s", prefs.batch_secs);
+    say("mode: offline, next sync in %d s%s", prefs.batch_secs, scheduled() ? " (night)" : "");
   } else if (!want && !network_on) {
     set_network(true);
     say("mode: online (%s)", why_online());
@@ -185,6 +224,9 @@ void save_prefs() {
   const std::string json = td::json_encode<std::string>(td::json_object([](auto &o) {
     o("mode", prefs.mode);
     o("batchSecs", prefs.batch_secs);
+    o("nightBatched", td::JsonBool(prefs.night_batched));
+    o("nightFrom", prefs.night_from);
+    o("nightTo", prefs.night_to);
     o("notifyPreview", td::JsonBool(prefs.notify_preview));
     o("hubDeleteChat", td::JsonBool(prefs.hub_delete_chat));
     o("language", prefs.language);
@@ -297,8 +339,19 @@ void ui_state(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   mode_conn_changed();
 }
 
+// "off", or the hours as HH:MM-HH:MM.
+std::string night_text() {
+  if (!prefs.night_batched) {
+    return "off";
+  }
+  char text[16];
+  std::snprintf(text, sizeof text, "%02d:%02d-%02d:%02d", prefs.night_from / 60, prefs.night_from % 60,
+                prefs.night_to / 60, prefs.night_to % 60);
+  return text;
+}
+
 void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
-  td::JsonValue mode, secs, preview, hub_delete, language, cache, google;
+  td::JsonValue mode, secs, preview, hub_delete, language, cache, google, night, from, to;
   const int has_mode = optional_field(req, "mode", td::JsonValue::Type::String, mode);
   const int has_secs = optional_field(req, "batchSecs", td::JsonValue::Type::Number, secs);
   const int has_preview = optional_field(req, "notifyPreview", td::JsonValue::Type::Boolean, preview);
@@ -306,22 +359,28 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   const int has_language = optional_field(req, "language", td::JsonValue::Type::String, language);
   const int has_cache = optional_field(req, "cacheMB", td::JsonValue::Type::Number, cache);
   const int has_google = optional_field(req, "googleKey", td::JsonValue::Type::String, google);
+  const int has_night = optional_field(req, "nightBatched", td::JsonValue::Type::Boolean, night);
+  const int has_from = optional_field(req, "nightFrom", td::JsonValue::Type::Number, from);
+  const int has_to = optional_field(req, "nightTo", td::JsonValue::Type::Number, to);
   DataPrefs data = prefs.data;
   const int has_data = data_prefs_read(req, data);
-  int batch = 0, cache_mb = 0;
+  int batch = 0, cache_mb = 0, night_from = 0, night_to = 0;
   std::string lang, key;
   if (has_mode < 0 || has_secs < 0 || has_preview < 0 || has_hub_delete < 0 || has_language < 0 || has_cache < 0 ||
-      has_google < 0 || has_data < 0 ||
-      has_mode + has_secs + has_preview + has_hub_delete + has_language + has_cache + has_google + has_data == 0 ||
+      has_google < 0 || has_night < 0 || has_from < 0 || has_to < 0 || has_data < 0 ||
+      has_mode + has_secs + has_preview + has_hub_delete + has_language + has_cache + has_google + has_data +
+          has_night + has_from + has_to == 0 ||
       (has_mode == 1 && !valid_mode(mode.get_string().str())) ||
       (has_secs == 1 && !whole_in(secs, kBatchMin, kBatchMax, batch)) ||
+      (has_from == 1 && !whole_in(from, 0, 1439, night_from)) || (has_to == 1 && !whole_in(to, 0, 1439, night_to)) ||
       (has_language == 1 && !valid_language(language, lang)) ||
       (has_google == 1 && !valid_google_key(google, key)) ||
       (has_cache == 1 && !whole_in(cache, 64, 512, cache_mb))) {
     server.reply_error(conn, id, "bad_request",
                        "mode is auto, instant or batched, batchSecs a whole number from " + std::to_string(kBatchMin) +
-                           " to " + std::to_string(kBatchMax) + ", notifyPreview, hubDeleteChat, autoPhotos, " +
-                           "galleryPrivate, galleryGroups and galleryChannels true or false, " +
+                           " to " + std::to_string(kBatchMax) + ", nightBatched true or false, nightFrom and nightTo " +
+                           "whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, " +
+                           "autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, " +
                            "language a string of at most 16 bytes, " +
                            "googleKey \"\" or 1 to 256 printable ASCII characters with no space, " +
                            "cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and " +
@@ -337,6 +396,15 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
     if (!network_on && !syncing) {  // a shorter wait counts from now
       next_sync = std::min(next_sync, Clock::now() + std::chrono::seconds(batch));
     }
+  }
+  if (has_night == 1) {
+    prefs.night_batched = night.get_boolean();
+  }
+  if (has_from == 1) {
+    prefs.night_from = night_from;
+  }
+  if (has_to == 1) {
+    prefs.night_to = night_to;
   }
   if (has_preview == 1) {
     prefs.notify_preview = preview.get_boolean();
@@ -357,8 +425,8 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   data_network_changed();
   save_prefs();
   server.reply_ok(conn, id);
-  say("prefs: mode %s, every %d s, preview %s, auto %s, keep %d MB", prefs.mode.c_str(), prefs.batch_secs,
-      prefs.notify_preview ? "on" : "off", prefs.data.auto_net.c_str(), prefs.data.keep_mb);
+  say("prefs: mode %s, every %d s, preview %s, auto %s, keep %d MB, night %s", prefs.mode.c_str(), prefs.batch_secs,
+      prefs.notify_preview ? "on" : "off", prefs.data.auto_net.c_str(), prefs.data.keep_mb, night_text().c_str());
   evaluate();
 }
 
@@ -373,9 +441,9 @@ void mode_init() {
   if (parsed.is_error() || parsed.ok_ref().type() != td::JsonValue::Type::Object) {
     return;  // missing or unreadable: the defaults
   }
-  td::JsonValue mode, secs, preview, hub_delete, language, cache, google;
+  td::JsonValue mode, secs, preview, hub_delete, language, cache, google, night, from, to;
   auto &obj = parsed.ok_ref().get_object();
-  int batch = 0, cache_mb = 0;
+  int batch = 0, cache_mb = 0, night_from = 0, night_to = 0;
   std::string lang, key;
   if (optional_field(obj, "mode", td::JsonValue::Type::String, mode) == 1 && valid_mode(mode.get_string().str())) {
     prefs.mode = mode.get_string().str();
@@ -383,6 +451,15 @@ void mode_init() {
   if (optional_field(obj, "batchSecs", td::JsonValue::Type::Number, secs) == 1 &&
       whole_in(secs, kBatchMin, kBatchMax, batch)) {
     prefs.batch_secs = batch;
+  }
+  if (optional_field(obj, "nightBatched", td::JsonValue::Type::Boolean, night) == 1) {
+    prefs.night_batched = night.get_boolean();
+  }
+  if (optional_field(obj, "nightFrom", td::JsonValue::Type::Number, from) == 1 && whole_in(from, 0, 1439, night_from)) {
+    prefs.night_from = night_from;
+  }
+  if (optional_field(obj, "nightTo", td::JsonValue::Type::Number, to) == 1 && whole_in(to, 0, 1439, night_to)) {
+    prefs.night_to = night_to;
   }
   if (optional_field(obj, "notifyPreview", td::JsonValue::Type::Boolean, preview) == 1) {
     prefs.notify_preview = preview.get_boolean();
@@ -403,8 +480,8 @@ void mode_init() {
   if (data_prefs_read(obj, data) >= 0) {
     prefs.data = data;
   }
-  say("prefs: mode %s, every %d s, preview %s, auto %s, keep %d MB", prefs.mode.c_str(), prefs.batch_secs,
-      prefs.notify_preview ? "on" : "off", prefs.data.auto_net.c_str(), prefs.data.keep_mb);
+  say("prefs: mode %s, every %d s, preview %s, auto %s, keep %d MB, night %s", prefs.mode.c_str(), prefs.batch_secs,
+      prefs.notify_preview ? "on" : "off", prefs.data.auto_net.c_str(), prefs.data.keep_mb, night_text().c_str());
 }
 
 bool mode_request(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
@@ -450,6 +527,10 @@ bool mode_auto_download_ok() {
   return net_available && (net == "all" || (net == "wifi" && net_wifi));
 }
 
+bool mode_screen_on() {
+  return screen_on;
+}
+
 bool mode_ui_shows(std::int64_t chat) {
   for (const auto &entry : ui) {
     if (entry.second.fullscreen && entry.second.open_chat == std::to_string(chat)) {
@@ -492,6 +573,20 @@ void mode_network(bool available, bool wifi) {
   if (link_ready()) {  // before that, mode_ready() tells TDLib
     apply_network();   // sends nothing while the mode keeps the network off: TDLib was told none then
   }
+}
+
+// A download about to start looks at this, and so does the night schedule: one under way when the screen goes off
+// runs to its end.
+void mode_screen(bool on) {
+  if (on == screen_on) {
+    return;
+  }
+  screen_on = on;
+  if (!on) {
+    screen_off_at = Clock::now();
+  }
+  say("screen: %s", on ? "on" : "off");
+  evaluate();  // on: the night schedule no longer holds
 }
 
 void mode_ready() {
@@ -561,6 +656,27 @@ void mode_update(td_api::Object &update) {
   }
 }
 
+namespace {
+
+// When the night schedule may next hold: the later of the screen's kScreenOff and the start of its hours. None while
+// it holds already (whatever keeps the network on then says when to look again) or with the screen on (mode_screen
+// comes first). Never now: a clock a moment behind must not spin the loop.
+bool schedule_deadline(Clock::time_point &due) {
+  int minute = 0, second = 0;
+  if (!prefs.night_batched || prefs.night_from == prefs.night_to || screen_on || scheduled() ||
+      !local_minute(minute, second)) {
+    return false;
+  }
+  const auto now = Clock::now();
+  const auto start = in_night_hours(minute)
+                         ? now
+                         : now + std::chrono::seconds(((prefs.night_from - minute + 1440) % 1440) * 60 - second);
+  due = std::max({screen_off_at + kScreenOff, start, now + std::chrono::seconds(1)});
+  return true;
+}
+
+}  // namespace
+
 bool mode_deadline(std::chrono::steady_clock::time_point &due) {
   if (syncing) {
     due = sync_end_at();
@@ -579,7 +695,7 @@ bool mode_deadline(std::chrono::steady_clock::time_point &due) {
     }
     return true;
   }
-  return false;
+  return schedule_deadline(due);
 }
 
 void mode_note_request() {

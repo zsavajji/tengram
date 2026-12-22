@@ -3536,12 +3536,32 @@
         <translation>Проверяет сообщения раз в 5 минут: меньше расход батареи</translation>
     </message>
     <message>
-        <location filename="../assets/NotificationSettingsPage.qml" line="81"/>
+        <location filename="../assets/NotificationSettingsPage.qml" line="116"/>
+        <source>Save battery at night</source>
+        <translation>Экономить заряд ночью</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="120"/>
+        <source>Between these hours, once the screen has been off for 30 minutes, Tengram checks for messages every 5 minutes instead of staying connected.</source>
+        <translation>В эти часы, когда экран выключен уже 30 минут, Tengram проверяет сообщения каждые 5 минут, а не остаётся на связи.</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="135"/>
+        <source>From</source>
+        <translation>С</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="153"/>
+        <source>To</source>
+        <translation>До</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="180"/>
         <source>Start at boot</source>
         <translation>Запуск при включении</translation>
     </message>
     <message>
-        <location filename="../assets/NotificationSettingsPage.qml" line="85"/>
+        <location filename="../assets/NotificationSettingsPage.qml" line="184"/>
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Возвращает Tengram в работу в течение 6 минут после перезагрузки или остановки, даже если приложение закрыто.</translation>
     </message>

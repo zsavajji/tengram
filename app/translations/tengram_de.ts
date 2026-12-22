@@ -3526,12 +3526,32 @@
         <translation>Prüft alle 5 Minuten auf Nachrichten: weniger Akkuverbrauch</translation>
     </message>
     <message>
-        <location filename="../assets/NotificationSettingsPage.qml" line="81"/>
+        <location filename="../assets/NotificationSettingsPage.qml" line="116"/>
+        <source>Save battery at night</source>
+        <translation>Nachts Akku sparen</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="120"/>
+        <source>Between these hours, once the screen has been off for 30 minutes, Tengram checks for messages every 5 minutes instead of staying connected.</source>
+        <translation>Zwischen diesen Uhrzeiten prüft Tengram Nachrichten alle 5 Minuten, statt verbunden zu bleiben, sobald der Bildschirm 30 Minuten lang aus war.</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="135"/>
+        <source>From</source>
+        <translation>Von</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="153"/>
+        <source>To</source>
+        <translation>Bis</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="180"/>
         <source>Start at boot</source>
         <translation>Autostart</translation>
     </message>
     <message>
-        <location filename="../assets/NotificationSettingsPage.qml" line="85"/>
+        <location filename="../assets/NotificationSettingsPage.qml" line="184"/>
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Startet Tengram innerhalb von 6 Minuten nach einem Neustart oder nach einem Stopp neu, auch bei geschlossener App.</translation>
     </message>

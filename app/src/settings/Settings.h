@@ -35,6 +35,11 @@ class Settings : public QObject
     Q_PROPERTY(int cacheLimit READ cacheLimit WRITE setCacheLimit NOTIFY cacheLimitChanged)
     // "auto", "instant" or "batched" (every 5 minutes).
     Q_PROPERTY(QString deliveryMode READ deliveryMode WRITE setDeliveryMode NOTIFY deliveryModeChanged)
+    // The night schedule: from nightFrom to nightTo (minutes of the day, 0 to 1439) the engine checks every 5 minutes
+    // once the screen has been off for 30.
+    Q_PROPERTY(bool nightBatched READ nightBatched WRITE setNightBatched NOTIFY nightBatchedChanged)
+    Q_PROPERTY(int nightFrom READ nightFrom WRITE setNightFrom NOTIFY nightFromChanged)
+    Q_PROPERTY(int nightTo READ nightTo WRITE setNightTo NOTIFY nightToChanged)
     Q_PROPERTY(int textSize READ textSize WRITE setTextSize NOTIFY textSizeChanged)
     Q_PROPERTY(qreal textScale READ textScale NOTIFY textSizeChanged)
     // 0 follows the network (resolution by steps), 1 is 1280x720, 2 640x480, 3 320x240. UI camera only: not sent to the
@@ -76,6 +81,9 @@ public:
     bool keyboardScroll() const;
     int cacheLimit() const;
     QString deliveryMode() const;
+    bool nightBatched() const;
+    int nightFrom() const;
+    int nightTo() const;
     int textSize() const;
     int videoQuality() const;
     int stickerPlay() const;
@@ -104,6 +112,9 @@ public:
     void setKeyboardScroll(bool on);
     void setCacheLimit(int mb);
     void setDeliveryMode(const QString &mode);
+    void setNightBatched(bool on);
+    void setNightFrom(int minutes);
+    void setNightTo(int minutes);
     void setTextSize(int size);
     void setVideoQuality(int quality);
     void setStickerPlay(int mode);
@@ -149,6 +160,9 @@ signals:
     void keyboardScrollChanged();
     void cacheLimitChanged();
     void deliveryModeChanged();
+    void nightBatchedChanged();
+    void nightFromChanged();
+    void nightToChanged();
     void textSizeChanged();
     void videoQualityChanged(int quality);
     void stickerPlayChanged();

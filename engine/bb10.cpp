@@ -1,6 +1,6 @@
-// The navigator and the network status, on a thread of their own: BPS is per thread, so the initialization, the
-// event requests and every bps_get_event are on this one. Only a run with --service starts it. What it receives goes
-// to the main thread through a queue and one byte on the wake socket.
+// The navigator, the device's lock state and the network status, on a thread of their own: BPS is per thread, so the
+// initialization, the event requests and every bps_get_event are on this one. Only a run with --service starts it.
+// What it receives goes to the main thread through a queue and one byte on the wake socket.
 
 #include "engine.h"
 #include "hub.h"
@@ -21,9 +21,10 @@
 namespace {
 
 struct Event {
-  bool invoke = false;                          // a Hub item's action; else the network
+  bool invoke = false;                          // a Hub item's action; else the screen or the network
   std::string action, mime, uri, data;          // the invocation
   bool available = true, wifi = true;           // the network
+  bool screen = false, on = true;               // the lock state: unlocked counts as the screen on
 };
 
 int wake_fd = -1;
@@ -59,6 +60,16 @@ bool default_is_wifi() {
   return wifi;
 }
 
+// The screen counts as on while the device is unlocked: BB10 locks it within a second of the display going off and
+// unlocks it as the display comes back (with a password: once it is in). A query that fails counts as on.
+void push_screen(int lock_state) {
+  Event e;
+  e.screen = true;
+  e.on = lock_state != NAVIGATOR_DEVICE_LOCK_STATE_SCREEN_LOCKED &&
+         lock_state != NAVIGATOR_DEVICE_LOCK_STATE_PASSWORD_LOCKED;
+  push(std::move(e));
+}
+
 void run() {
   if (bps_initialize() != BPS_SUCCESS || navigator_request_events(0) != BPS_SUCCESS) {
     say("not connected to the navigator");  // started from a shell: the engine runs on
@@ -67,6 +78,7 @@ void run() {
   if (netstatus_request_events(0) != BPS_SUCCESS) {
     say("no network status events");
   }
+  push_screen(navigator_get_device_lock_state());  // the state now; a change comes as an event
   for (;;) {
     bps_event_t *ev = nullptr;
     if (bps_get_event(&ev, -1) != BPS_SUCCESS) {
@@ -94,6 +106,10 @@ void run() {
       ssize_t n = write(wake_fd, "q", 1);
       (void)n;
       return;
+    }
+    if (bps_event_get_code(ev) == NAVIGATOR_DEVICE_LOCK_STATE) {
+      push_screen(navigator_event_get_device_lock_state(ev));
+      continue;
     }
     if (bps_event_get_code(ev) == NAVIGATOR_INVOKE_TARGET) {
       const navigator_invoke_invocation_t *inv = navigator_invoke_event_get_invocation(ev);
@@ -135,6 +151,8 @@ void bb10_drain() {
   for (Event &e : events) {
     if (e.invoke) {
       hub_invoked(e.action, e.mime, e.uri, e.data);
+    } else if (e.screen) {
+      mode_screen(e.on);
     } else {
       mode_network(e.available, e.wifi);
     }

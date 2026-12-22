@@ -66,6 +66,9 @@ bool Settings::earSensor() const { return m_file.value("earSensor", true).toBool
 bool Settings::keyboardScroll() const { return m_file.value("keyboardScroll", false).toBool(); }
 int Settings::cacheLimit() const { return qBound(64, m_file.value("cacheLimit", 64).toInt(), 512); }
 QString Settings::deliveryMode() const { return m_file.value("deliveryMode", "auto").toString(); }
+bool Settings::nightBatched() const { return m_file.value("nightBatched", false).toBool(); }
+int Settings::nightFrom() const { return qBound(0, m_file.value("nightFrom", 1380).toInt(), 1439); }
+int Settings::nightTo() const { return qBound(0, m_file.value("nightTo", 420).toInt(), 1439); }
 // A saved 3 (the old Larger) reads as Large.
 int Settings::textSize() const { return qBound(0, m_file.value("textSize", 1).toInt(), 2); }
 int Settings::videoQuality() const { return qBound(0, m_file.value("videoQuality", 0).toInt(), 3); }
@@ -301,6 +304,47 @@ void Settings::setDeliveryMode(const QString &mode)
         m_engine->request("prefs.set", prefs);
     }
     emit deliveryModeChanged();
+}
+
+void Settings::setNightBatched(bool on)
+{
+    if (on == nightBatched())
+        return;
+    store("nightBatched", on);
+    if (m_engine->connected()) {
+        QVariantMap prefs;
+        prefs["nightBatched"] = on;
+        m_engine->request("prefs.set", prefs);
+    }
+    emit nightBatchedChanged();
+}
+
+void Settings::setNightFrom(int minutes)
+{
+    minutes = qBound(0, minutes, 1439);
+    if (minutes == nightFrom())
+        return;
+    store("nightFrom", minutes);
+    if (m_engine->connected()) {
+        QVariantMap prefs;
+        prefs["nightFrom"] = minutes;
+        m_engine->request("prefs.set", prefs);
+    }
+    emit nightFromChanged();
+}
+
+void Settings::setNightTo(int minutes)
+{
+    minutes = qBound(0, minutes, 1439);
+    if (minutes == nightTo())
+        return;
+    store("nightTo", minutes);
+    if (m_engine->connected()) {
+        QVariantMap prefs;
+        prefs["nightTo"] = minutes;
+        m_engine->request("prefs.set", prefs);
+    }
+    emit nightToChanged();
 }
 
 void Settings::setTextSize(int size)

@@ -3526,12 +3526,32 @@
         <translation>हर 5 मिनट में मैसेज देखता है: कम बैटरी</translation>
     </message>
     <message>
-        <location filename="../assets/NotificationSettingsPage.qml" line="81"/>
+        <location filename="../assets/NotificationSettingsPage.qml" line="116"/>
+        <source>Save battery at night</source>
+        <translation>रात में बैटरी बचाएँ</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="120"/>
+        <source>Between these hours, once the screen has been off for 30 minutes, Tengram checks for messages every 5 minutes instead of staying connected.</source>
+        <translation>इन घंटों के बीच, स्क्रीन 30 मिनट तक बंद रहने के बाद, Tengram जुड़ा रहने के बजाय हर 5 मिनट में संदेश जाँचता है।</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="135"/>
+        <source>From</source>
+        <translation>से</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="153"/>
+        <source>To</source>
+        <translation>तक</translation>
+    </message>
+    <message>
+        <location filename="../assets/NotificationSettingsPage.qml" line="180"/>
         <source>Start at boot</source>
         <translation>बूट पर शुरू करें</translation>
     </message>
     <message>
-        <location filename="../assets/NotificationSettingsPage.qml" line="85"/>
+        <location filename="../assets/NotificationSettingsPage.qml" line="184"/>
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>रीबूट के बाद या रुक जाने पर, ऐप बंद होने के बावजूद, 6 मिनट के भीतर Tengram को वापस चालू कर देता है।</translation>
     </message>

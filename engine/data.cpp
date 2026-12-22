@@ -79,8 +79,9 @@ void finished(const td_api::file &f) {
   });
 }
 
+// Nothing starts with the screen off: the media of a message that came then is the UI's to ask for.
 void auto_download(const td_api::message &m) {
-  if (m.is_outgoing_ || m.sending_state_ || m.self_destruct_type_ || !mode_auto_download_ok()) {
+  if (m.is_outgoing_ || m.sending_state_ || m.self_destruct_type_ || !mode_auto_download_ok() || !mode_screen_on()) {
     return;
   }
   const td_api::file *f = wanted(m);

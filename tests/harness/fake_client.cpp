@@ -27,6 +27,7 @@ using td_api::make_object;
 using namespace td_api;
 void notifier_action(const std::string &action, int64_t chat);
 void mode_network(bool available, bool wifi);
+void mode_screen(bool on);
 
 // One line to the file FAKE_TRACE names and, with to_stderr, to stderr as "FAKE <line>".
 static void trace_line(const std::string &line, bool to_stderr) {
@@ -871,6 +872,8 @@ void ClientManager::Impl::start_stdin() {
         notifier_action(a, chatid);
       } else if (cmd == "network") {  // network <available> <wifi>: from this thread, when the engine is idle
         int a, w; in >> a >> w; mode_network(a != 0, w != 0);
+      } else if (cmd == "screen") {  // screen <on>: from this thread, when the engine is idle
+        int on; in >> on; mode_screen(on != 0);
       } else if (cmd == "invoke") {  // invoke <action> <uri> <data>; "-" for none
         std::string a, u, d; in >> a >> u >> d; if (u == "-") u.clear(); if (d == "-") d.clear();
         hub_invoked(a, "application/vnd.zsavajji.tengram.chat", u, d);
