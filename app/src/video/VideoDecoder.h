@@ -18,6 +18,8 @@ class VideoDecoder
 public:
     static const unsigned TiledNV12 = 0x7f000004;
     static const unsigned LinearNV12 = 21;
+    // The same, as the Passport's decoder calls it (OMX_COLOR_FormatYUV420PackedSemiPlanar).
+    static const unsigned PackedNV12 = 39;
 
     // Valid only inside Sink::frame(). width/height are the picture's; stride/sliceHeight the buffer's.
     struct Frame

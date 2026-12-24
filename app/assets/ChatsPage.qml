@@ -305,6 +305,7 @@ Page {
     // Parented to nav, as the call sheet is: an object with no parent is the script engine's, which may collect it.
     function makeSpare() {
         if (page.spareChat) {
+            nav.makeCallSheet() // last, on a tick of its own
             return
         }
         if (page.warmed < page.warmParts.length) {
@@ -316,6 +317,8 @@ Page {
             return
         }
         page.spareChat = chatDef.createObject(nav)
+        spareTimer.interval = 50
+        spareTimer.start()
     }
     // Called by nav when this page is on top: builds the next page after the delay (building stutters the pop animation).
     function uncovered() {

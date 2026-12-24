@@ -1975,6 +1975,10 @@
         <source>Automatic sharpens the picture when the network allows and softens it when it doesn&apos;t. A fixed size keeps the picture as it is; the quality still follows the network.</source>
         <translation>Автоматично робить зображення чіткішим, коли мережа дозволяє, і м’якшим, коли ні. Фіксований розмір зберігає зображення таким, яким є; якість усе одно залежить від мережі.</translation>
     </message>
+    <message>
+        <source>Install the camera patch</source>
+        <translation>Встановити патч камери</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3027,11 +3031,6 @@
         <translation>Root недоступний: Tengram потрібен AutoRoot v4 з увімкненим root (/var/rootdata/use.root).</translation>
     </message>
     <message>
-        <location filename="../src/MemoryPatch.cpp" line="51"/>
-        <source>The memory addon (headless-mem.zip) is missing from this app.</source>
-        <translation>У цьому застосунку немає додатка для пам’яті (headless-mem.zip).</translation>
-    </message>
-    <message>
         <location filename="../src/MemoryPatch.cpp" line="80"/>
         <source>The helper tg-install-patcher is missing from this app.</source>
         <translation>У цьому застосунку немає допоміжної програми tg-install-patcher.</translation>
@@ -3055,6 +3054,14 @@
         <location filename="../src/MemoryPatch.cpp" line="173"/>
         <source>Could not start the root helper %1.</source>
         <translation>Не вдалося запустити допоміжну програму root %1.</translation>
+    </message>
+    <message>
+        <source>The addon %1 is missing from this app.</source>
+        <translation>У цьому застосунку немає доповнення %1.</translation>
+    </message>
+    <message>
+        <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
+        <translation>Встановлено. Патч камери працює і вмикається під час кожного запуску телефону.</translation>
     </message>
 </context>
 <context>
@@ -3177,6 +3184,10 @@
         <location filename="../src/cards/MessageCard.cpp" line="381"/>
         <source>via %1</source>
         <translation>через %1</translation>
+    </message>
+    <message>
+        <source>Message info</source>
+        <translation>Дані про повідомлення</translation>
     </message>
 </context>
 <context>
@@ -4501,6 +4512,14 @@
         <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
         <translation>Не вдалося завантажити реакції. Перевірте з’єднання та повторіть спробу.</translation>
     </message>
+    <message>
+        <source>Message info</source>
+        <translation>Дані про повідомлення</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the message&apos;s info. Check the connection and try again.</source>
+        <translation>Не вдалося завантажити інформацію про повідомлення. Перевірте з&apos;єднання та спробуйте ще раз.</translation>
+    </message>
 </context>
 <context>
     <name>Reactors</name>
@@ -4511,6 +4530,42 @@
     <message>
         <source>Unknown</source>
         <translation>Невідомо</translation>
+    </message>
+    <message>
+        <source>Sent</source>
+        <translation>Надіслано</translation>
+    </message>
+    <message>
+        <source>Edited</source>
+        <translation>Змінено</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Прослухано</translation>
+    </message>
+    <message>
+        <source>Read by (%1)</source>
+        <translation>Прочитали (%1)</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Прочитано</translation>
+    </message>
+    <message>
+        <source>Not read yet</source>
+        <translation>Ще не прочитано</translation>
+    </message>
+    <message>
+        <source>Telegram keeps the time a message was read for a few days only.</source>
+        <translation>Telegram зберігає час прочитання повідомлення лише кілька днів.</translation>
+    </message>
+    <message>
+        <source>This person doesn&apos;t show when they read messages.</source>
+        <translation>Ця людина не показує, коли читає повідомлення.</translation>
+    </message>
+    <message>
+        <source>Your privacy settings hide when you read messages, so you can&apos;t see when others do.</source>
+        <translation>Ваші налаштування приватності приховують, коли ви читаєте повідомлення, тому ви не бачите цього в інших.</translation>
     </message>
 </context>
 <context>
@@ -5744,6 +5799,30 @@ After the install, Tengram closes once: open it again. Without the patch, Tengra
     <message>
         <source>You already have this folder</source>
         <translation>Ця папка у вас уже є</translation>
+    </message>
+    <message>
+        <source>Lighter video calls</source>
+        <translation>Відеодзвінки з меншим навантаженням</translation>
+    </message>
+    <message>
+        <source>In a video call, BlackBerry 10&apos;s camera service encrypts its own debug messages for every picture. That takes processor time away from the call, and nobody reads them.
+
+This patch switches those messages off. Each time the phone starts, it changes that one setting in the system&apos;s memory. No system file is changed, your calls stay encrypted as before, and every app that uses the camera gains from it. Only the patch runs as root.</source>
+        <translation>Під час відеодзвінка служба камери BlackBerry 10 на кожному кадрі шифрує власні налагоджувальні повідомлення. Це забирає в дзвінка час процесора, а читати їх нікому.
+
+Цей патч вимикає такі повідомлення. Під час кожного запуску телефону він змінює лише це налаштування в пам&apos;яті системи. Системні файли не змінюються, дзвінки шифруються як і раніше, а виграє кожен застосунок, що використовує камеру. Від імені root працює лише патч.</translation>
+    </message>
+    <message>
+        <source>Your call starts right after.</source>
+        <translation>Одразу після цього почнеться дзвінок.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не зараз</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Встановлення…</translation>
     </message>
 </context>
 <context>

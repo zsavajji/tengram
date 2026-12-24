@@ -6,14 +6,14 @@
 #   run.sh drive4 flood    only these drives (names as listed below)
 #   run.sh --no-build      skip build.sh (the binaries in build/harness-host are current)
 #   run.sh --no-compare    only the drives' own asserts, no golden files
-# Drives: drive (drive.py), drive2 to drive28, drive6-never (drive6.py never), flood, db_test (db_test.sh). They run
+# Drives: drive (drive.py), drive2 to drive29, drive6-never (drive6.py never), flood, db_test (db_test.sh). They run
 # HARNESS_JOBS at a time (6 unless set; 1 runs them one after another): each has its own folder, engines and ports. drive6
 # and drive6-never use real 60 s timers, so they start first and a full run is about as long as the slower of them.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 H=$ROOT/tests/harness
 OUT=$ROOT/${HARNESS_OUT:-build/harness-host}
 RUN=$OUT/run
-ALL="drive drive2 drive3 drive4 drive5 drive7 drive8 drive9 drive10 drive11 drive12 drive13 drive14 drive15 drive16 drive17 drive18 drive20 drive20b drive20c drive21 drive22 drive23 drive24 drive25 drive26 drive27 drive28 flood db_test"
+ALL="drive drive2 drive3 drive4 drive5 drive7 drive8 drive9 drive10 drive11 drive12 drive13 drive14 drive15 drive16 drive17 drive18 drive20 drive20b drive20c drive21 drive22 drive23 drive24 drive25 drive26 drive27 drive28 drive29 flood db_test"
 SLOW="drive6 drive6-never"
 JOBS=${HARNESS_JOBS:-6}
 

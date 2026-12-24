@@ -1,5 +1,5 @@
 // The notifier: TDLib decides what deserves a notification; this mirrors its notification groups into the Hub, one item
-// per chat, through hub.h. hub.json records what is already in the Hub, which keeps its items when the engine restarts.
+// per chat and one per call, through hub.h. hub.json records what is already in the Hub, which keeps its items when the engine restarts.
 
 #include "engine.h"
 #include "hub.h"
@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <deque>
@@ -18,7 +19,7 @@
 namespace {
 
 struct ChatState {
-  int total[2] = {0, 0};  // its Messages group and its Mentions group
+  int total[2] = {0, 0};  // its Messages group (unread missed calls included) and its Mentions group
   bool has_item = false;  // the Hub has an item for the chat
   std::int64_t message_id = 0;  // the message behind its preview, even after it was read
   int unread = 0;         // what that item says, with its title, body and time (hub.json: only whether it is 0)
@@ -27,6 +28,22 @@ struct ChatState {
 };
 
 std::map<std::int64_t, ChatState> chats;
+
+// A call that is over, an item of its own in the Hub. hub.json keeps them, for an update needs all of an item; the title is not
+// among it, as names are in no plain file.
+struct CallItem {
+  std::int64_t chat = 0, msg = 0, date = 0;
+  int secs = 0;
+  bool video = false, out = false, missed = false;
+  bool unread = false;    // what the item says
+  bool shown = true;      // the Hub has it
+  bool counted = false;   // TDLib's total for the chat still has it: a missed call not read yet
+  bool notified = false;  // its notification came
+};
+std::vector<CallItem> calls;  // oldest first
+std::map<std::int64_t, std::int64_t> read_upto;  // each chat's last_read_inbox_message_id
+constexpr std::size_t kCallsKept = 30;  // past it the oldest leaves the Hub
+
 bool usable = false;  // the Hub opened
 bool account = false;
 // The Hub keeps an account's icon, target name, item actions and their titles (the phone's language) from when the
@@ -37,7 +54,8 @@ constexpr int kGlyph = 5;
 int glyph = 0;
 std::string lang;  // the base language of the account's action titles (mode_base_language() when it was added)
 std::set<std::string> other_types;  // group types we have logged and ignore
-std::deque<std::int64_t> prior;     // chats a Mark Prior Read still has to read, one Hub call each
+// What a Mark Prior Read still has to read, one Hub call each: chats, or with a message id finished calls.
+std::deque<std::pair<std::int64_t, std::int64_t>> prior;
 std::chrono::steady_clock::time_point next_prior;
 
 std::string path() {
@@ -73,6 +91,22 @@ void save() {
           ids(std::to_string(chat), std::to_string(id));
         }
       }));
+    }
+    if (!calls.empty() && !lost) {
+      o("calls", td::json_array(calls, [](const CallItem &c) {
+          return td::json_object([c](auto &one) {  // by value: the object is written out after this returns
+            one("chat", std::to_string(c.chat));
+            one("msg", std::to_string(c.msg));
+            one("date", c.date);
+            one("secs", c.secs);
+            one("video", td::JsonBool(c.video));
+            one("out", td::JsonBool(c.out));
+            one("missed", td::JsonBool(c.missed));
+            one("unread", td::JsonBool(c.unread));
+            one("shown", td::JsonBool(c.shown));
+            one("counted", td::JsonBool(c.counted));
+          });
+        }));
     }
   }));
   const std::string tmp = path() + ".tmp";
@@ -127,6 +161,39 @@ void load() {
         it->second.message_id = std::strtoll(value.get_string().str().c_str(), nullptr, 10);
       }
     });
+  }
+  if (optional_field(obj, "calls", td::JsonValue::Type::Array, list) == 1) {
+    for (td::JsonValue &item : list.get_array()) {
+      if (item.type() != td::JsonValue::Type::Object) {
+        continue;
+      }
+      auto &one = item.get_object();
+      td::JsonValue v;
+      const auto number = [&](const char *key, td::JsonValue::Type type) -> std::int64_t {
+        if (optional_field(one, key, type, v) != 1) {
+          return 0;
+        }
+        return std::strtoll((type == td::JsonValue::Type::String ? v.get_string() : v.get_number()).str().c_str(), nullptr, 10);
+      };
+      const auto flag = [&](const char *key) {
+        return optional_field(one, key, td::JsonValue::Type::Boolean, v) == 1 && v.get_boolean();
+      };
+      CallItem c;
+      c.chat = number("chat", td::JsonValue::Type::String);
+      c.msg = number("msg", td::JsonValue::Type::String);
+      c.date = number("date", td::JsonValue::Type::Number);
+      c.secs = static_cast<int>(number("secs", td::JsonValue::Type::Number));
+      c.video = flag("video");
+      c.out = flag("out");
+      c.missed = flag("missed");
+      c.unread = flag("unread");
+      c.shown = flag("shown");
+      c.counted = flag("counted");
+      c.notified = true;
+      if (c.chat && c.msg) {
+        calls.push_back(c);
+      }
+    }
   }
   say("hub: account %s, %zu items from the last run", account ? "known" : "not added", chats.size());
 }
@@ -199,17 +266,22 @@ std::string last_body(std::int64_t chat, const ChatState &s) {
   return body.empty() || !mode_notify_preview() || secret_chat(chat) ? "New message" : body;
 }
 
+void ensure_account() {
+  if (account) {
+    return;
+  }
+  hub_account(true);
+  account = true;
+  glyph = kGlyph;
+  lang = mode_base_language();
+}
+
 // Only a new notification replaces the message behind an item. Read and unread changes keep its id.
 void put_item(std::int64_t chat, ChatState &s, const std::string &title, const std::string &body, int unread,
               std::int64_t ts_ms, bool alert, const td_api::notification *notification = nullptr) {
   const auto id = notification ? notification::message_id(notification) : s.message_id;
-  bool changed = id != s.message_id;
-  if (!account) {
-    hub_account(true);
-    account = changed = true;
-    glyph = kGlyph;
-    lang = mode_base_language();
-  }
+  bool changed = id != s.message_id || !account;
+  ensure_account();
   const bool is_new = !s.has_item;
   changed = changed || (s.unread == 0) != (unread == 0);
   hub_item(HubItem{chat, title, body, unread, ts_ms, alert}, is_new);
@@ -237,11 +309,148 @@ void remove_item(std::int64_t chat) {
   }
 }
 
+// The notifications of messages TDLib holds for the chat: the missed calls' are not the chat's item's.
+int messages_total(std::int64_t chat, const ChatState &s) {
+  const auto counted = std::count_if(calls.begin(), calls.end(), [chat](const CallItem &c) { return c.chat == chat && c.counted; });
+  return std::max(0, s.total[0] - static_cast<int>(counted)) + s.total[1];
+}
+
 // What an item says: the notifications TDLib counts, else 1 for a chat marked as unread, else 0. TDLib sends no
 // notification update for Mark as unread, so the flag is what turns the item unread.
 int shown_count(std::int64_t chat, const ChatState &s) {
-  const int sum = s.total[0] + s.total[1];
+  const int sum = messages_total(chat, s);
   return sum > 0 ? sum : chat_marked_unread(chat) ? 1 : 0;
+}
+
+// The message of a call's notification, else nullptr.
+const td_api::message *call_of(const td_api::notification *n) {
+  if (!n || !n->type_ || n->type_->get_id() != td_api::notificationTypeNewMessage::ID) {
+    return nullptr;
+  }
+  const auto *m = static_cast<const td_api::notificationTypeNewMessage &>(*n->type_).message_.get();
+  return m && m->content_ && m->content_->get_id() == td_api::messageCall::ID ? m : nullptr;
+}
+
+std::string call_body(const CallItem &c) {
+  const std::string kind = c.video ? " video call" : " voice call";
+  if (c.missed) {
+    return "Missed" + kind;
+  }
+  std::string text = (c.out ? "Outgoing" : "Incoming") + kind;
+  if (c.secs > 0) {  // 0: it never connected
+    char buf[32];
+    if (c.secs >= 3600) {
+      std::snprintf(buf, sizeof buf, ", %d:%02d:%02d", c.secs / 3600, c.secs / 60 % 60, c.secs % 60);
+    } else {
+      std::snprintf(buf, sizeof buf, ", %d:%02d", c.secs / 60, c.secs % 60);
+    }
+    text += buf;
+  }
+  return text;
+}
+
+std::vector<CallItem>::iterator find_call(std::int64_t chat, std::int64_t msg) {
+  return std::find_if(calls.begin(), calls.end(), [&](const CallItem &c) { return c.chat == chat && c.msg == msg; });
+}
+
+void write_call(const CallItem &c, bool alert, bool is_new) {
+  ensure_account();
+  hub_item(HubItem{c.chat, title_of(c.chat), call_body(c), c.unread ? 1 : 0, c.date * 1000, alert, true, c.msg}, is_new);
+}
+
+// Takes a call's item out of the Hub; TDLib may count its notification still.
+void hide_call(CallItem &c) {
+  if (c.shown) {
+    hub_remove(c.chat, true, c.msg);
+    c.shown = false;
+  }
+}
+
+// The oldest past kCallsKept leave the Hub; what is neither there nor counted is forgotten.
+void trim_calls() {
+  std::size_t shown = std::count_if(calls.begin(), calls.end(), [](const CallItem &c) { return c.shown; });
+  for (auto it = calls.begin(); it != calls.end() && shown > kCallsKept; ++it) {
+    if (it->shown) {
+      hide_call(*it);
+      --shown;
+    }
+  }
+  calls.erase(std::remove_if(calls.begin(), calls.end(), [](const CallItem &c) { return !c.shown && !c.counted; }),
+              calls.end());
+}
+
+// A call's message came (read, unless its notification follows), or its notification did (unread).
+void put_call(const td_api::message &m, bool notified, bool alert) {
+  auto it = find_call(m.chat_id_, m.id_);
+  if (it != calls.end()) {
+    // TDLib gives a notification again when a newer one goes: the first alone turns the item unread.
+    if (notified && !it->notified) {
+      it->notified = it->counted = it->unread = true;
+      if (it->shown) {
+        write_call(*it, alert, false);
+      }
+      save();
+    }
+    return;
+  }
+  const auto &call = static_cast<const td_api::messageCall &>(*m.content_);
+  CallItem c;
+  c.chat = m.chat_id_;
+  c.msg = m.id_;
+  c.date = m.date_;
+  c.secs = call.duration_;
+  c.video = call.is_video_;
+  c.out = m.is_outgoing_;
+  c.missed = call_missed(m);
+  c.unread = c.notified = notified;
+  const auto upto = read_upto.find(c.chat);
+  c.counted = notified || (c.missed && (upto == read_upto.end() || c.msg > upto->second));
+  write_call(c, alert, true);
+  calls.push_back(c);
+  trim_calls();
+  save();
+}
+
+void drop_call(std::int64_t chat, std::int64_t msg, bool deleted) {
+  auto it = find_call(chat, msg);
+  if (it != calls.end()) {
+    hide_call(*it);
+    it->counted = it->counted && !deleted;  // deleted from the chat, not from the Hub alone
+    trim_calls();
+    save();
+  }
+}
+
+void mark_call(CallItem &c, bool unread) {
+  if (c.unread != unread) {
+    c.unread = unread;
+    if (c.shown) {
+      write_call(c, false, false);
+    }
+  }
+}
+
+// The chat was read up to a message, here or anywhere: its missed calls with it. TDLib says this before the group's new
+// total, so the calls leave the old one meanwhile.
+void calls_read(std::int64_t chat, std::int64_t upto) {
+  std::int64_t &known = read_upto[chat];
+  known = std::max(known, upto);
+  bool changed = false;
+  for (CallItem &c : calls) {
+    if (c.chat == chat && c.msg <= upto && (c.counted || c.unread)) {
+      auto it = chats.find(chat);
+      if (c.counted && it != chats.end()) {
+        it->second.total[0] = std::max(0, it->second.total[0] - 1);
+      }
+      c.counted = false;
+      mark_call(c, false);
+      changed = true;
+    }
+  }
+  if (changed) {
+    trim_calls();
+    save();
+  }
 }
 
 // A chat's marked-as-unread flag changed (or the chat came in with it): its item follows, if it has one.
@@ -265,13 +474,20 @@ void group_update(const td_api::updateNotificationGroup &u) {
   }
   ChatState &s = chats[u.chat_id_];
   s.total[type] = u.total_count_;
-  const int sum = s.total[0] + s.total[1];
-  if (const td_api::notification *n = notification::newest(u.added_notifications_)) {
-    bool audible = false;
-    for (const auto &added : u.added_notifications_) {
-      audible = audible || (added && !added->is_silent_);
+  const bool sound = u.notification_sound_id_ != 0 && !mode_ui_shows(u.chat_id_);
+  const td_api::notification *n = nullptr;  // the newest message's
+  bool audible = false;
+  for (const auto &added : u.added_notifications_) {
+    if (const td_api::message *call = call_of(added.get())) {
+      put_call(*call, true, sound && !added->is_silent_);
+    } else if (added) {
+      audible = audible || !added->is_silent_;
+      n = !n || added->date_ >= n->date_ ? added.get() : n;
     }
-    const bool alert = u.notification_sound_id_ != 0 && audible && !mode_ui_shows(u.chat_id_);
+  }
+  const int sum = messages_total(u.chat_id_, s);
+  if (n) {
+    const bool alert = sound && audible;
     put_item(u.chat_id_, s, title_of(u.chat_id_), body_of(n), std::max(1, sum), std::int64_t{n->date_} * 1000, alert, n);
   } else if (s.has_item && shown_count(u.chat_id_, s) != s.unread) {
     // Read (sum 0) or partly read somewhere else: the item says so, with what it showed before. A chat still marked
@@ -289,9 +505,18 @@ void active_update(const td_api::updateActiveNotifications &u) {
     if (type < 0) {
       continue;
     }
-    chats[g->chat_id_].total[type] = g->total_count_;
+    ChatState &s = chats[g->chat_id_];
+    s.total[type] = g->total_count_;
+    const td_api::notification *n = nullptr;
+    for (const auto &held : g->notifications_) {
+      if (held && !call_of(held.get())) {  // a call's own item says what the last run left it at
+        n = !n || held->date_ >= n->date_ ? held.get() : n;
+      }
+    }
+    if (g->total_count_ > 0 && messages_total(g->chat_id_, s) == 0) {
+      continue;  // calls alone
+    }
     with_group.insert(g->chat_id_);
-    const td_api::notification *n = notification::newest(g->notifications_);
     if (!shown.count(g->chat_id_) || (n && (!shown[g->chat_id_] || n->date_ >= shown[g->chat_id_]->date_))) {
       shown[g->chat_id_] = n;
     }
@@ -299,7 +524,10 @@ void active_update(const td_api::updateActiveNotifications &u) {
   const std::int64_t now_ms = std::int64_t{std::time(nullptr)} * 1000;
   for (const auto &entry : shown) {
     ChatState &s = chats[entry.first];
-    const int sum = s.total[0] + s.total[1];
+    const int sum = messages_total(entry.first, s);
+    if (!entry.second && s.has_item && s.unread != 0) {
+      continue;  // a call is the newest: the item says what it said
+    }
     if (sum > 0) {
       put_item(entry.first, s, title_of(entry.first), body_of(entry.second), sum,
                entry.second ? std::int64_t{entry.second->date_} * 1000 : now_ms, false, entry.second);
@@ -330,6 +558,7 @@ void notifier_init() {
     say("hub: new to the Hub, hub.json is forgotten");
     account = false;
     chats.clear();
+    calls.clear();
     save();
   } else if (account && (glyph != kGlyph || lang != mode_base_language())) {
     // its items go with it; the unread ones come back below
@@ -341,6 +570,7 @@ void notifier_init() {
     hub_account(false);
     account = false;
     chats.clear();
+    calls.clear();
     save();
   }
 }
@@ -367,6 +597,11 @@ void notifier_update(td_api::Object &update) {
   } else if (update.get_id() == td_api::updateDeleteMessages::ID) {
     const auto &u = static_cast<const td_api::updateDeleteMessages &>(update);
     const auto it = chats.find(u.chat_id_);
+    if (u.is_permanent_ && !calls.empty()) {
+      for (std::int64_t id : u.message_ids_) {
+        drop_call(u.chat_id_, id, true);
+      }
+    }
     if (u.is_permanent_ && it != chats.end() && it->second.has_item && it->second.message_id &&
         std::find(u.message_ids_.begin(), u.message_ids_.end(), it->second.message_id) != u.message_ids_.end()) {
       remove_item(u.chat_id_);
@@ -377,6 +612,15 @@ void notifier_update(td_api::Object &update) {
     const auto &c = static_cast<td_api::updateNewChat &>(update).chat_;
     if (c) {
       flag_update(c->id_);
+      calls_read(c->id_, c->last_read_inbox_message_id_);
+    }
+  } else if (update.get_id() == td_api::updateChatReadInbox::ID) {
+    const auto &u = static_cast<const td_api::updateChatReadInbox &>(update);
+    calls_read(u.chat_id_, u.last_read_inbox_message_id_);
+  } else if (update.get_id() == td_api::updateNewMessage::ID) {
+    const auto &m = static_cast<const td_api::updateNewMessage &>(update).message_;
+    if (m && m->content_ && m->content_->get_id() == td_api::messageCall::ID) {
+      put_call(*m, false, false);
     }
   }
 }
@@ -390,6 +634,8 @@ void notifier_reset() {
   }
   account = false;
   chats.clear();
+  calls.clear();
+  read_upto.clear();
   prior.clear();
   save();
 }
@@ -404,8 +650,14 @@ void notifier_prior_read(std::int64_t cutoff_ms) {
   for (const auto &entry : chats) {
     const ChatState &s = entry.second;
     if (s.has_item && s.unread != 0 && s.ts_ms <= cutoff_ms &&
-        std::find(prior.begin(), prior.end(), entry.first) == prior.end()) {
-      prior.push_back(entry.first);
+        std::find(prior.begin(), prior.end(), std::make_pair(entry.first, std::int64_t{0})) == prior.end()) {
+      prior.emplace_back(entry.first, 0);
+    }
+  }
+  for (const CallItem &c : calls) {
+    if (c.shown && c.unread && c.date * 1000 <= cutoff_ms &&
+        std::find(prior.begin(), prior.end(), std::make_pair(c.chat, c.msg)) == prior.end()) {
+      prior.emplace_back(c.chat, c.msg);
     }
   }
   say("hub: mark prior read up to %lld: %zu chats", static_cast<long long>(cutoff_ms), prior.size());
@@ -426,9 +678,17 @@ void notifier_tick() {
   if (prior.empty()) {
     return;
   }
-  const std::int64_t chat = prior.front();
+  const auto [chat, call] = prior.front();
   prior.pop_front();
   next_prior = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+  if (call) {
+    auto found = find_call(chat, call);
+    if (found != calls.end()) {
+      mark_call(*found, false);
+      save();
+    }
+    return;
+  }
   auto it = chats.find(chat);
   if (it == chats.end() || !it->second.has_item || it->second.unread == 0) {
     return;
@@ -457,15 +717,28 @@ void notifier_call(std::int64_t chat, bool ringing, bool video) {
     return;
   }
   if (!account) {
-    hub_account(true);
-    account = true;
-    glyph = kGlyph;
-    lang = mode_base_language();
+    ensure_account();
     save();
   }
   hub_item(HubItem{chat, title_of(chat), video ? "Incoming video call" : "Incoming voice call", 1,
                    std::int64_t{std::time(nullptr)} * 1000, true, true},
            true);
+}
+
+void notifier_call_action(const std::string &action, std::int64_t chat, std::int64_t msg) {
+  if (!usable) {
+    return;
+  }
+  say("hub: action %s on a call of chat %lld", action.c_str(), static_cast<long long>(chat));
+  if (action == "delete") {
+    drop_call(chat, msg, false);
+    return;
+  }
+  auto it = find_call(chat, msg);
+  if (it != calls.end()) {
+    mark_call(*it, action == "unread");
+    save();
+  }
 }
 
 void notifier_action(const std::string &action, std::int64_t chat) {

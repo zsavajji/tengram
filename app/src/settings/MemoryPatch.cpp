@@ -6,15 +6,19 @@
 #include <QStringList>
 
 #include <fcntl.h>
+#include <string.h>
+#include <sys/utsname.h>
 #include <unistd.h>
 
 static const char *kResultFile = "/accounts/1000/shared/documents/tengram-memory-patch.txt";
-static const char *kAddonStart = "/var/addons/headless-mem/init/start.sh";
+static const char *kMemoryStart = "/var/addons/headless-mem/init/start.sh";
+static const char *kCameraStart = "/var/addons/camera-log/init/start.sh";
 static const char *kMarker = "Installation completed successfully.";
 
 MemoryPatch::MemoryPatch(QObject *parent)
-    : QObject(parent), m_installed(QFile::exists(kAddonStart)), m_busy(false)
+    : QObject(parent), m_camera(false), m_busy(false)
 {
+    look();
     // AutoRoot v4 ships __root; older setups have only u_root.
     if (QFile::exists("/base/bin/__root"))
         m_helper = "/base/bin/__root";
@@ -30,6 +34,16 @@ MemoryPatch::MemoryPatch(QObject *parent)
             this, SLOT(processError(QProcess::ProcessError)));
 }
 
+void MemoryPatch::look()
+{
+    // "MSM8960_…" on the Classic, "MSM8974AA_…" on the Passport: camera-log knows the camera libraries of both, the only two in the
+    // system image. The first Z10 has no Qualcomm chip.
+    utsname u;
+    const bool known = uname(&u) >= 0 && strncmp(u.machine, "MSM", 3) == 0;
+    m_installed = QFile::exists(kMemoryStart);
+    m_cameraOffered = known && !QFile::exists(kCameraStart);
+}
+
 void MemoryPatch::fail(const QString &headline)
 {
     m_headline = headline;
@@ -37,7 +51,10 @@ void MemoryPatch::fail(const QString &headline)
     emit finished(false);
 }
 
-void MemoryPatch::install()
+void MemoryPatch::install() { installAddon(false); }
+void MemoryPatch::installCamera() { installAddon(true); }
+
+void MemoryPatch::installAddon(bool camera)
 {
     if (m_busy)
         return;
@@ -45,18 +62,20 @@ void MemoryPatch::install()
         fail(m_headline);
         return;
     }
-    const QString zip = QDir::currentPath() + "/app/native/headless-mem.zip";
+    const QString name = camera ? "camera-log.zip" : "headless-mem.zip";
+    const QString zip = QDir::currentPath() + "/app/native/" + name;
     if (!QFile::exists(zip)) {
-        fail(tr("The memory addon (headless-mem.zip) is missing from this app."));
+        fail(tr("The addon %1 is missing from this app.").arg(name));
         return;
     }
-    /* The installer starts the addon's start.sh in the background and returns before authman is patched: the run ends when
-       a new [HMEM] line is in installer.log, or after 20 s. The engine is not ended here: the navigator keeps an app's
+    m_camera = camera;
+    /* The installer starts the addon's start.sh in the background and returns before the patch is on: the run ends when a new line
+       of the addon's ([HMEM], [CAMLOG]) is in installer.log, or after 20 s. The engine is not ended here: the navigator keeps an app's
        capabilities until every process of the app has ended, this UI included. closeAll() ends both. */
-    runRoot("L=/var/log/installer.log; n0=$(grep -c HMEM $L 2>/dev/null); "
+    runRoot(QString("L=/var/log/installer.log; n0=$(grep -c %1 $L 2>/dev/null); "
             "/var/rootdata/installer \"$TG_ZIP\" </dev/null; "
-            "i=0; while [ $i -lt 20 ] && [ \"$(grep -c HMEM $L 2>/dev/null)\" = \"${n0:-0}\" ]; do sleep 1; i=$((i+1)); done; "
-            "grep HMEM $L 2>/dev/null; true",
+            "i=0; while [ $i -lt 20 ] && [ \"$(grep -c %1 $L 2>/dev/null)\" = \"${n0:-0}\" ]; do sleep 1; i=$((i+1)); done; "
+            "grep %1 $L 2>/dev/null; true").arg(camera ? "CAMLOG" : "HMEM"),
             zip);
 }
 
@@ -143,12 +162,14 @@ void MemoryPatch::processFinished(int exitCode, QProcess::ExitStatus status)
 
     if (text.trimmed().isEmpty())
         m_headline = tr("The root helper gave no output. Is root enabled in AutoRoot (/var/rootdata/use.root)?");
+    else if (ok && m_camera)
+        m_headline = tr("Installed. The camera patch is on, and comes back on each time the phone starts.");
     else if (ok)
         m_headline = tr("Installed. Tengram has to close once to use the new memory limit: open it again afterwards.");
     else
         m_headline = tr("The install did not finish. The output is in Documents, tengram-memory-patch.txt.");
 
-    m_installed = QFile::exists(kAddonStart);
+    look();
     m_busy = false;
     emit changed();
     emit finished(ok);

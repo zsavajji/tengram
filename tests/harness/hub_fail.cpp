@@ -4,4 +4,4 @@
 bool hublog_open() { return false; }
 void hublog_account(bool) {}
 void hublog_item(const HubItem &, bool) {}
-void hublog_remove(std::int64_t, bool) {}
+void hublog_remove(std::int64_t, bool, std::int64_t) {}

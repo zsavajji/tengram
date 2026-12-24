@@ -20,6 +20,10 @@ TitleBar {
         && String(engine.link.me) != String(bar.chat.jid)
     signal tapped
     signal back
+    // What the call button does: audio or video is asked.
+    function placeCall() {
+        callKind.show()
+    }
     kind: TitleBarKind.FreeForm
     // The status line must stay: the default let the bar scroll away with the list.
     scrollBehavior: TitleBarScrollBehavior.Sticky
@@ -115,7 +119,7 @@ TitleBar {
                 layout: DockLayout {}
                 focusPolicy: FocusPolicy.KeyAndTouch
                 background: callBtn.focused ? Color.create("#33ffffff") : Color.Transparent
-                onClicked: callKind.show()
+                onClicked: bar.placeCall()
                 attachedObjects: SystemDialog {
                     id: callKind
                     title: qsTr("Call")
@@ -126,7 +130,7 @@ TitleBar {
                         if (value == SystemUiResult.ConfirmButtonSelection) {
                             engine.request("call.start", {"chat": bar.chat.jid})
                         } else if (value == SystemUiResult.CustomButtonSelection) {
-                            engine.request("call.start", {"chat": bar.chat.jid, "video": true})
+                            nav.videoCall(bar.chat.jid)
                         }
                     }
                 }

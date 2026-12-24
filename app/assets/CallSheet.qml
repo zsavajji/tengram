@@ -200,6 +200,12 @@ Sheet {
     ]
     // A Page with no field, so the Q10's keys have nowhere to go; the composer under the sheet gets none.
     Page {
+        // The Classic's End key, as in main.qml: the sheet is a scene of its own.
+        shortcuts: DeviceShortcut {
+            type: DeviceShortcuts.EndTap
+            enabled: sheet.phase != "" && !sheet.ended
+            onTriggered: engine.endKey()
+        }
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
@@ -321,7 +327,11 @@ Sheet {
                 previewHidden: sheet.previewHidden
                 onTouched: sheet.wake()
                 onHangup: engine.request("call.hangup", {"id": sheet.call.id})
-                onVideoTapped: engine.request("call.video", {"id": sheet.call.id, "on": !sheet.call.videoOurs})
+                onVideoTapped: {
+                    if (sheet.call.id) { // not before the engine has the call
+                        engine.request("call.video", {"id": sheet.call.id, "on": !sheet.call.videoOurs})
+                    }
+                }
                 onSwitchTapped: callVideo.front = !callVideo.front
                 onPreviewTapped: sheet.previewHidden = !sheet.previewHidden
             }

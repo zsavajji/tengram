@@ -74,7 +74,11 @@ Page {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
             function dial(chat, video) {
-                engine.request("call.start", {"chat": chat, "video": !!video})
+                if (video) {
+                    nav.videoCall(chat)
+                } else {
+                    engine.request("call.start", {"chat": chat})
+                }
             }
             function openChat(entry) {
                 nav.openRow(page.callerRow(entry))

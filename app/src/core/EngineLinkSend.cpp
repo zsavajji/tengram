@@ -15,7 +15,60 @@ QString EngineLink::request(const QString &cmd, const QVariantMap &args)
         fail(cmd, "no_engine", tr("The engine isn't running."));
         return QString();
     }
-    return post(cmd, args);
+    if (cmd == "call.hangup" && args["id"].toString().isEmpty()) {
+        const QString start = m_starting.request();
+        if (m_held.removeOne(start)) { // still waiting for the login: it never goes out
+            m_pending.remove(start);
+            m_sent.remove(start);
+            m_starting.reset();
+        } else {
+            m_starting.drop();
+        }
+        endCall("hangup");
+        return QString();
+    }
+    if (cmd == "call.start" && m_starting.dropped()) {
+        fail(cmd, "busy", "the call hung up last is still being placed");
+        return QString();
+    }
+    const QString id = post(cmd, args);
+    if (cmd == "call.start" && (m_call.isEmpty() || m_call["state"].toString() == "ended")) {
+        m_call = m_starting.begin(id, args);
+        emit callChanged();
+    }
+    return id;
+}
+
+// Shows the call as over, before or without the engine's word.
+void EngineLink::endCall(const QString &reason)
+{
+    if (m_call.isEmpty() || m_call["state"].toString() == "ended")
+        return;
+    m_call["state"] = "ended";
+    m_call["reason"] = reason;
+    emit callChanged();
+}
+
+// A request was answered: a call.start that failed ends the call shown for it. True when nobody needs to hear of the failure.
+bool EngineLink::startAnswered(const QString &id, const QString &cmd, bool ok)
+{
+    if (cmd != "call.start")
+        return false;
+    if (m_starting.answered(id, ok))
+        return true;
+    if (!ok && m_call["id"].toString().isEmpty())
+        endCall("failed");
+    return false;
+}
+
+void EngineLink::endKey()
+{
+    const QString state = m_call["state"].toString();
+    if (state.isEmpty() || state == "ended")
+        return;
+    QVariantMap args;
+    args["id"] = m_call["id"];
+    request(state == "ringing" ? "call.reject" : "call.hangup", args);
 }
 
 QString EngineLink::requestQuiet(const QString &cmd, const QVariantMap &args)
@@ -66,7 +119,8 @@ void EngineLink::releaseHeld(const QString &state)
         const QString cmd = m_pending.take(id);
         m_sent.remove(id);
         emit failed(id, cmd, "unlinked");
-        if (!m_quiet.remove(id))
+        const bool quiet = startAnswered(id, cmd, false) | m_quiet.remove(id);
+        if (!quiet)
             fail(cmd, "unlinked", "not logged in"); // the engine's words, as when it answers so
     }
 }

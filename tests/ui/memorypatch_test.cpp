@@ -16,6 +16,7 @@ int main(int argc, char **argv)
     assert(!patch.rootAvailable());
     assert(!patch.busy());
     assert(!patch.installed());                       // no /var/addons/headless-mem here
+    assert(!patch.cameraOffered());                   // no Qualcomm chip here
     assert(patch.headline().startsWith("Root is not available"));
     assert(patch.headline().contains("/var/rootdata/use.root"));
 
@@ -29,7 +30,7 @@ int main(int argc, char **argv)
     patch.install();
     assert(changed == 1 && finished == 1 && !ok);
     assert(!patch.busy() && patch.headline() == text);
-    patch.install();
+    patch.installCamera();
     assert(changed == 2 && finished == 2 && !ok);
 
     // closeAll without root does nothing: no signal, no process.

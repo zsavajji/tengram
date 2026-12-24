@@ -84,6 +84,8 @@ void MessageCard::onPopulating()
     m_copy->setEnabled(!deleted && !str("text").isEmpty());
     m_translate->setEnabled(flag("canTranslate"));
     m_translate->setTitle(Card::tr(kContext, flag("translated") ? QT_TRANSLATE_NOOP("MessageItem", "Show original") : QT_TRANSLATE_NOOP("MessageItem", "Translate")));
+    const int state = m_msg.value("state").toInt();
+    m_info->setEnabled(flag("out") && !deleted && !readOnly && state >= 1 && state <= 3); // sent: Telegram has it
     m_edit->setEnabled(flag("editable"));
     m_revoke->setEnabled(flag("revocable"));
     m_deleteMe->setEnabled(!readOnly);
@@ -139,6 +141,7 @@ void MessageCard::makeActions()
     // /usr/share/icons has no copy icon: this one is the stock Text Messages app's.
     m_copy = action(QT_TRANSLATE_NOOP("MessageItem", "Copy"), "asset:///images/copy.png", SLOT(onCopy()), "c");
     m_translate = action(QT_TRANSLATE_NOOP("MessageItem", "Translate"), "asset:///images/translate_action.png", SLOT(onTranslate()), "t");
+    m_info = action(QT_TRANSLATE_NOOP("MessageItem", "Message info"), "asset:///images/tick_action.png", SLOT(onInfo()), "i");
     m_edit = action(QT_TRANSLATE_NOOP("MessageItem", "Edit"), "file:///usr/share/icons/ic_edit.png", SLOT(onEdit()), "e");
     m_revoke = action(QT_TRANSLATE_NOOP("MessageItem", "Delete for everyone"), "file:///usr/share/icons/bb_action_delete.png",
                       SLOT(onRevoke()), "x");
@@ -207,6 +210,7 @@ void MessageCard::onTouch(TouchEvent *event)
 }
 void MessageCard::onReact() { Card::call(m_list, "react", m_msg); }
 void MessageCard::onReactors() { Card::call(m_list, "showReactors", str("id")); }
+void MessageCard::onInfo() { Card::call(m_list, "showInfo", str("id")); }
 void MessageCard::onForward() { Card::call(m_list, "forward", m_msg); }
 void MessageCard::onComments() { Card::call(m_list, "openComments", str("id")); }
 void MessageCard::onDownload() { Card::call(m_list, "download", m_downloadMsg); }

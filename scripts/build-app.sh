@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds the unsigned build/tengram.bar: engine, UI, ../rlimit-patch's headless-mem.zip and the tg-install-patcher helper.
+# Builds the unsigned build/tengram.bar: engine, UI, the root addons (../rlimit-patch, ../camlog-patch) and the
+# tg-install-patcher helper.
 # Each package takes the next id from build/buildid.txt: the installer keeps the old app when Package-Version is the same.
 # TG_API_ID and TG_API_HASH come from the environment, else from .tg-keys at the repo's root.
 set -eu
@@ -16,13 +17,16 @@ if [ -z "${TG_API_ID-}" ] || [ -z "${TG_API_HASH-}" ]; then
 fi
 "$ROOT/engine/build.sh" >/dev/null
 "$ROOT/scripts/build-ui.sh" >/dev/null
-# The docker mount below covers only this project, so the zip has to be a real copy.
-if [ ! -x "$ROOT/../rlimit-patch/build.sh" ]; then
-	echo "build-app.sh: ../rlimit-patch is missing: the package bundles its headless-mem.zip" >&2
-	exit 2
-fi
-"$ROOT/../rlimit-patch/build.sh" >/dev/null
-cp "$ROOT/../rlimit-patch/build/headless-mem.zip" "$ROOT/build/headless-mem.zip"
+# The docker mount below covers only this project, so the root addons' zips have to be real copies.
+for addon in rlimit-patch/build/headless-mem.zip camlog-patch/build/camera-log.zip; do
+	patch=$ROOT/../${addon%%/*}
+	if [ ! -x "$patch/build.sh" ]; then
+		echo "build-app.sh: ../${addon%%/*} is missing: the package bundles its ${addon##*/}" >&2
+		exit 2
+	fi
+	"$patch/build.sh" >/dev/null
+	cp "$ROOT/../$addon" "$ROOT/build/${addon##*/}"
+done
 [ -f "$ROOT/build/buildid.txt" ] || echo 1 >"$ROOT/build/buildid.txt"
 docker run --rm -v "$ROOT:/src" -w /src "$IMAGE" bash -c '
 	source /root/bbndk/bbndk-env_10_3_1_995.sh >/dev/null

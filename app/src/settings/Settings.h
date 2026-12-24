@@ -44,6 +44,8 @@ class Settings : public QObject
     Q_PROPERTY(qreal textScale READ textScale NOTIFY textSizeChanged)
     // 0 follows the network (resolution by steps), 1 is 1280x720, 2 640x480, 3 320x240. UI camera only: not sent to the
     // engine.
+    // The camera patch was offered ahead of the first video call: only Settings offers it from then on.
+    Q_PROPERTY(bool cameraPatchAsked READ cameraPatchAsked WRITE setCameraPatchAsked NOTIFY cameraPatchAskedChanged)
     Q_PROPERTY(int videoQuality READ videoQuality WRITE setVideoQuality NOTIFY videoQualityChanged)
     // 0 Loop, 1 Play once (a tap replays), 2 Off (still).
     Q_PROPERTY(int stickerPlay READ stickerPlay WRITE setStickerPlay NOTIFY stickerPlayChanged)
@@ -86,6 +88,8 @@ public:
     int nightTo() const;
     int textSize() const;
     int videoQuality() const;
+    bool cameraPatchAsked() const;
+    void setCameraPatchAsked(bool on);
     int stickerPlay() const;
     int stickerSize() const;
     qreal textScale() const;
@@ -165,6 +169,7 @@ signals:
     void nightToChanged();
     void textSizeChanged();
     void videoQualityChanged(int quality);
+    void cameraPatchAskedChanged();
     void stickerPlayChanged();
     void stickerSizeChanged();
     void compactChanged();

@@ -1970,6 +1970,10 @@
         <source>Automatic sharpens the picture when the network allows and softens it when it doesn&apos;t. A fixed size keeps the picture as it is; the quality still follows the network.</source>
         <translation>Automática afina la imagen cuando la red lo permite y la suaviza cuando no. Un tamaño fijo mantiene la imagen tal cual; la calidad sigue dependiendo de la red.</translation>
     </message>
+    <message>
+        <source>Install the camera patch</source>
+        <translation>Instalar el parche de cámara</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3019,11 +3023,6 @@
         <translation>Root no está disponible: Tengram necesita AutoRoot v4 con root activado (/var/rootdata/use.root).</translation>
     </message>
     <message>
-        <location filename="../src/MemoryPatch.cpp" line="51"/>
-        <source>The memory addon (headless-mem.zip) is missing from this app.</source>
-        <translation>Falta el complemento de memoria (headless-mem.zip) en esta aplicación.</translation>
-    </message>
-    <message>
         <location filename="../src/MemoryPatch.cpp" line="80"/>
         <source>The helper tg-install-patcher is missing from this app.</source>
         <translation>Falta el auxiliar tg-install-patcher en esta aplicación.</translation>
@@ -3047,6 +3046,14 @@
         <location filename="../src/MemoryPatch.cpp" line="173"/>
         <source>Could not start the root helper %1.</source>
         <translation>No se pudo iniciar el auxiliar root %1.</translation>
+    </message>
+    <message>
+        <source>The addon %1 is missing from this app.</source>
+        <translation>Falta el complemento %1 en esta app.</translation>
+    </message>
+    <message>
+        <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
+        <translation>Instalado. El parche de cámara está activo y se reactiva cada vez que arranca el teléfono.</translation>
     </message>
 </context>
 <context>
@@ -3169,6 +3176,10 @@
         <location filename="../src/cards/MessageCard.cpp" line="381"/>
         <source>via %1</source>
         <translation>vía %1</translation>
+    </message>
+    <message>
+        <source>Message info</source>
+        <translation>Info. del mensaje</translation>
     </message>
 </context>
 <context>
@@ -4490,6 +4501,14 @@
         <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
         <translation>No se pudieron cargar las reacciones. Revisa la conexión e inténtalo de nuevo.</translation>
     </message>
+    <message>
+        <source>Message info</source>
+        <translation>Info. del mensaje</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the message&apos;s info. Check the connection and try again.</source>
+        <translation>No se pudo cargar la información del mensaje. Comprueba la conexión e inténtalo de nuevo.</translation>
+    </message>
 </context>
 <context>
     <name>Reactors</name>
@@ -4500,6 +4519,42 @@
     <message>
         <source>Unknown</source>
         <translation>Desconocido</translation>
+    </message>
+    <message>
+        <source>Sent</source>
+        <translation>Enviado</translation>
+    </message>
+    <message>
+        <source>Edited</source>
+        <translation>Editado</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Reproducido</translation>
+    </message>
+    <message>
+        <source>Read by (%1)</source>
+        <translation>Leído por (%1)</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Leído</translation>
+    </message>
+    <message>
+        <source>Not read yet</source>
+        <translation>Aún no leído</translation>
+    </message>
+    <message>
+        <source>Telegram keeps the time a message was read for a few days only.</source>
+        <translation>Telegram guarda la hora en que se leyó un mensaje solo unos días.</translation>
+    </message>
+    <message>
+        <source>This person doesn&apos;t show when they read messages.</source>
+        <translation>Esta persona no muestra cuándo lee los mensajes.</translation>
+    </message>
+    <message>
+        <source>Your privacy settings hide when you read messages, so you can&apos;t see when others do.</source>
+        <translation>Tu configuración de privacidad oculta cuándo lees los mensajes, así que no puedes ver cuándo los leen los demás.</translation>
     </message>
 </context>
 <context>
@@ -5733,6 +5788,30 @@ Tras la instalación, Tengram se cierra una vez: ábrelo de nuevo. Sin el parche
     <message>
         <source>You already have this folder</source>
         <translation>Ya tienes esta carpeta</translation>
+    </message>
+    <message>
+        <source>Lighter video calls</source>
+        <translation>Videollamadas más ligeras</translation>
+    </message>
+    <message>
+        <source>In a video call, BlackBerry 10&apos;s camera service encrypts its own debug messages for every picture. That takes processor time away from the call, and nobody reads them.
+
+This patch switches those messages off. Each time the phone starts, it changes that one setting in the system&apos;s memory. No system file is changed, your calls stay encrypted as before, and every app that uses the camera gains from it. Only the patch runs as root.</source>
+        <translation>En una videollamada, el servicio de cámara de BlackBerry 10 cifra sus propios mensajes de depuración en cada imagen. Eso quita tiempo de procesador a la llamada, y nadie los lee.
+
+Este parche desactiva esos mensajes. Cada vez que arranca el teléfono, cambia ese único ajuste en la memoria del sistema. No se modifica ningún archivo del sistema, tus llamadas siguen cifradas como antes y se beneficia toda app que use la cámara. Solo el parche se ejecuta como root.</translation>
+    </message>
+    <message>
+        <source>Your call starts right after.</source>
+        <translation>Tu llamada empieza justo después.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ahora no</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Instalando…</translation>
     </message>
 </context>
 <context>

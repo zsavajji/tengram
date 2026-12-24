@@ -4,7 +4,7 @@
          data/ (db/ holds the Telegram session, which would have to be linked again). -->
     <id>com.zsavajji.tengram</id>
     <name>Tengram</name>
-    <versionNumber>1.2.1</versionNumber>
+    <versionNumber>1.2.2</versionNumber>
     <!-- Overwritten at packaging by -buildIdFile (scripts/build-ui.sh): the installer keeps
          the old app when Package-Version (versionNumber.buildId) didn't change. -->
     <buildId>1</buildId>
@@ -28,6 +28,8 @@
         <!-- rlottie (scripts/build-tgs.sh), the animated stickers' renderer: lands in native/lib, on the app's LD_LIBRARY_PATH. -->
         <asset path="../build/prefix/lib/libtgs.so" type="Qnx/Elf">lib/libtgs.so</asset>
         <asset path="../build/headless-mem.zip">headless-mem.zip</asset>
+        <!-- The camera patch (../camlog-patch): switches off the camera service's encrypted debug log, for lighter video calls. -->
+        <asset path="../build/camera-log.zip">camera-log.zip</asset>
     </configuration>
 
     <!-- The launcher forks /bin/cascades (Cascades and Qt already loaded) and calls libtengram.so's main(); a plain
@@ -71,11 +73,7 @@
             <action>com.zsavajji.tengram.MARKUNREAD</action>
             <action>bb.action.DELETE</action>
             <mime-type>application/vnd.zsavajji.tengram.chat</mime-type>
-            <property var="uris" value="data://,pim:"/>
-        </filter>
-        <!-- A ringing call's item has a MIME type of its own (it opens the app): the Hub's Delete takes only that item away. -->
-        <filter>
-            <action>bb.action.DELETE</action>
+            <!-- A call's item, ringing or over, has a MIME type of its own (it opens the app); its actions touch that item alone. -->
             <mime-type>application/vnd.zsavajji.tengram.call</mime-type>
             <property var="uris" value="data://,pim:"/>
         </filter>

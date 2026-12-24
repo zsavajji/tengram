@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.2.1-2AABEE">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.2.2-2AABEE">
   <img alt="Platform" src="https://img.shields.io/badge/platform-BlackBerry%2010.3.3-222222">
   <img alt="UI" src="https://img.shields.io/badge/UI-Cascades%20%2F%20Qt%204.8-41CD52">
   <img alt="Engine" src="https://img.shields.io/badge/engine-C%2B%2B20%20%2F%20TDLib-00599C">
@@ -38,7 +38,7 @@ stickers are all there, and a background engine keeps them current after you clo
 - Shared media in a chat's info: its photos and videos, files, links, music and voice messages; save one or go to its message
 - Private chats, groups, channels, groups with topics, and secret chats
 - Reply (from the menu or with a swipe), edit, delete for you or for everyone, copy and forward to any chat or topic
-- Reactions, mentions, pinned messages and polls. A tap on a quote goes to the quoted message
+- Reactions and who gave them, mentions, pinned messages and polls. Message info says when yours was read, and by whom in a small group. A tap on a quote goes to the quoted message
 - Telegram links open in the app: join a group or follow a channel from a link
 - Bots: buttons under messages, the bot's own keyboard, the `/` command list, Start, and inline bots (`@gif cats`)
   in any chat. Web apps, payments and games are not shown
@@ -75,7 +75,7 @@ stickers are all there, and a background engine keeps them current after you clo
 - Notifications, and a Translation page for the optional Google key
 
 **BlackBerry 10 integration**
-- A Hub account, with one item per chat
+- A Hub account, with one item per chat and one per call
 - A tap on a chat in the Hub opens it inside the Hub, with the whole chat: no switch to the app
 - Messages keep arriving after you close the app
 - Active Frame counting unread private chats, groups and channels
@@ -128,7 +128,8 @@ scripts/build-app.sh     # build/tengram.bar: engine + UI, unsigned, the next bu
 repo's root (gitignored) with those two lines. It also needs
 [authman-rlimit](https://github.com/zsavajji/authman-rlimit) cloned beside this repo as `../rlimit-patch`: the app
 bundles its `headless-mem` addon, which raises BB10's 30 MB memory cap for background services to 128 MB, and
-offers to install it.
+offers to install it. It needs `camlog-patch` beside it too, whose `camera-log` addon switches off the camera service's
+encrypted debug log, for lighter video calls.
 
 The build fetches the pieces that aren't committed (Google's emoji font, qrcodegen, libwebp, the OpenMAX headers,
 the SQLCipher driver), builds rlottie and compiles the translations. The resulting `.bar` is unsigned: install it

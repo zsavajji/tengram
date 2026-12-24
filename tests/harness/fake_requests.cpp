@@ -530,6 +530,36 @@ bool request(td_api::Function &f, Ctx &ctx) {
     case getMessageAddedReactions::ID:
       answer_reactors(static_cast<getMessageAddedReactions &>(f), ctx);
       return true;
+    case getMessageProperties::ID: {  // msg.info: 2004 and 4001 have a read date, 101 viewers, 2006 fails, others neither
+      const int64_t id = static_cast<getMessageProperties &>(f).message_id_;
+      if (id == 2006) {
+        ctx.error(400, "Message not found");
+        return true;
+      }
+      auto p = make_object<messageProperties>();
+      p->can_get_read_date_ = id == 2004 || id == 2007 || id == 4001;
+      p->can_get_viewers_ = id == 101;
+      ctx.reply(std::move(p));
+      return true;
+    }
+    case getMessageReadDate::ID: {
+      const int64_t id = static_cast<getMessageReadDate &>(f).message_id_;
+      if (id == 2004) {
+        ctx.reply(make_object<messageReadDateRead>(5555));
+      } else if (id == 2007) {
+        ctx.reply(make_object<messageReadDateUnread>());
+      } else {
+        ctx.reply(make_object<messageReadDateUserPrivacyRestricted>());
+      }
+      return true;
+    }
+    case getMessageViewers::ID: {
+      auto v = make_object<messageViewers>();
+      v->viewers_.push_back(make_object<messageViewer>(12, 5600));
+      v->viewers_.push_back(make_object<messageViewer>(11, 5500));
+      ctx.reply(std::move(v));
+      return true;
+    }
     case addMessageReaction::ID: {
       auto &p = static_cast<addMessageReaction &>(f);
       react(p.chat_id_, p.message_id_, *p.reaction_type_, true, ctx);

@@ -210,6 +210,9 @@ ListView {
     function showReactors(id) {
         nav.showReactions(list.jid, id)
     }
+    function showInfo(id) {
+        nav.showReactions(list.jid, id, true)
+    }
     function edit(msg) {
         list.editRequested(msg)
     }

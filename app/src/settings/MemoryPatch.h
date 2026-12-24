@@ -5,8 +5,8 @@
 #include <QProcess>
 #include <QString>
 
-// Installs the headless-mem addon as root, then ends the running engine so START brings it back under the new limit: the
-// addon raises authman's _sys_headless_xlarge from 30 to 128 MiB, without which the engine cannot finish a first sync. The
+// Installs our root addons: headless-mem (../rlimit-patch), then ends the running engine so START brings it back under the new
+// limit, and camera-log (../camlog-patch), which switches off the camera service's encrypted debug log. headless-mem raises authman's _sys_headless_xlarge from 30 to 128 MiB, without which the engine cannot finish a first sync. The
 // helper always exits 0, so a run is judged by a marker line in its output.
 class MemoryPatch : public QObject
 {
@@ -16,7 +16,9 @@ class MemoryPatch : public QObject
     Q_PROPERTY(bool rootAvailable READ rootAvailable CONSTANT)
     // The addon is in /var/addons. Not the same as patched: after a boot it patches authman a few minutes in.
     Q_PROPERTY(bool installed READ installed NOTIFY changed)
-    // Without root: what to tell the user.
+    // This phone has a Qualcomm chip, whose camera service camera-log is for, and the addon isn't there.
+    Q_PROPERTY(bool cameraOffered READ cameraOffered NOTIFY changed)
+    // The last run's result in words; without root, set from the start.
     Q_PROPERTY(QString headline READ headline NOTIFY changed)
 
 public:
@@ -25,9 +27,11 @@ public:
     bool busy() const { return m_busy; }
     bool rootAvailable() const { return !m_helper.isEmpty(); }
     bool installed() const { return m_installed; }
+    bool cameraOffered() const { return m_cameraOffered; }
     QString headline() const { return m_headline; }
 
     Q_INVOKABLE void install();
+    Q_INVOKABLE void installCamera();
     // Ends the engine and this UI, so the next launch gets the new limit.
     Q_INVOKABLE void closeAll();
 
@@ -41,12 +45,16 @@ private slots:
     void processError(QProcess::ProcessError error);
 
 private:
+    void look();
+    void installAddon(bool camera);
     void runRoot(const QString &commands, const QString &zip);
     void fail(const QString &headline);
 
     QString m_helper;
     QString m_headline;
     bool m_installed;
+    bool m_cameraOffered;
+    bool m_camera; // the run is camera-log's
     bool m_busy;
     QProcess m_process;
 };

@@ -72,6 +72,17 @@ NavigationPane {
         }
     ]
 
+    // Every video call we place goes through here. Ahead of the first one the camera patch is offered, once (main.qml), and the call follows.
+    signal patchOffer(string jid)
+    function videoCall(jid) {
+        if (!inHub && memPatch.cameraOffered && memPatch.rootAvailable && !memPatch.busy && !settings.cameraPatchAsked) {
+            settings.cameraPatchAsked = true
+            nav.patchOffer(jid)
+        } else {
+            engine.request("call.start", {"chat": jid, "video": true})
+        }
+    }
+
     // Called from each pane's own onTopChanged.
     function topMoved() {
         nav.noPeek = !!nav.top && !!nav.top.noPeek
@@ -131,9 +142,10 @@ NavigationPane {
         picker.focusSearch()
     }
 
-    // Who reacted to a message. chat is set first: message's change asks.
-    function showReactions(jid, id) {
+    // Who reacted to a message, or how far one of ours got (info). message is set last: its change asks.
+    function showReactions(jid, id, info) {
         var page = reactionsDef.createObject()
+        page.info = !!info
         page.chat = jid
         page.message = id
         push(page)

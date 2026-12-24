@@ -43,12 +43,34 @@ ChatPane {
     property variant callSheet
     property variant liveCall: engine.call
     onLiveCallChanged: {
-        if (!callSheet && engine.call.state) {
-            callSheet = callSheetDef.createObject(nav)
+        if (engine.call.state) {
+            makeCallSheet()
         }
     }
+    function makeCallSheet() {
+        if (!callSheet) {
+            var began = new Date().getTime()
+            callSheet = callSheetDef.createObject(nav)
+            console.log("call screen: built in " + (new Date().getTime() - began) + " ms")
+        }
+    }
+    property bool inCall: !!engine.call.state && engine.call.state != "ended"
+    // The Classic's Call and End keys. A shortcut that is off leaves the key to the system: Call opens the Phone, End puts the app away.
+    shortcuts: [
+        DeviceShortcut {
+            type: DeviceShortcuts.SendTap
+            enabled: !!nav.top && !!nav.top.canCall && !nav.inCall
+            onTriggered: nav.top.placeCall()
+        },
+        DeviceShortcut {
+            type: DeviceShortcuts.EndTap
+            enabled: nav.inCall
+            onTriggered: engine.endKey()
+        }
+    ]
     attachedObjects: [
-        // Made at the first call event with a state: its QML would otherwise be built before the first frame.
+        // Made after the spare chat page (ChatsPage.makeSpare), or at a call that comes sooner: not before the first frame, and not at
+        // the first call either, which would wait for it.
         ComponentDefinition {
             id: callSheetDef
             source: "CallSheet.qml"
@@ -149,6 +171,27 @@ ChatPane {
             cancelButton.label: ""
             onFinished: memPatch.closeAll()
         },
+        // The camera-log addon, offered in Settings > Data and storage and once ahead of the first video call.
+        SystemDialog {
+            id: cameraDialog
+            title: qsTr("Lighter video calls")
+            body: qsTr("In a video call, BlackBerry 10's camera service encrypts its own debug messages for every picture. That takes processor time away from the call, and nobody reads them.\n\nThis patch switches those messages off. Each time the phone starts, it changes that one setting in the system's memory. No system file is changed, your calls stay encrypted as before, and every app that uses the camera gains from it. Only the patch runs as root.") + (nav.patchCall ? "\n\n" + qsTr("Your call starts right after.") : "")
+            confirmButton.label: qsTr("Install")
+            cancelButton.label: nav.patchCall ? qsTr("Not now") : qsTr("Cancel")
+            onFinished: {
+                if (value == SystemUiResult.ConfirmButtonSelection) {
+                    // Nothing else shows while the root shell works (about 5 s, up to 25).
+                    memToast.body = qsTr("Installing…")
+                    memToast.show()
+                    nav.patchCamera = true
+                    memPatch.installCamera()
+                } else if (value == SystemUiResult.CancelButtonSelection) {
+                    nav.placePatchCall()
+                } else {
+                    nav.patchCall = "" // gone without an answer: no call nobody expects
+                }
+            }
+        },
         SystemToast {
             id: memToast
         },
@@ -174,8 +217,8 @@ ChatPane {
     onLinkedChanged: show()
     onCreationCompleted: {
         // A call already known when the QML was built (the app opened for a ringing call).
-        if (!callSheet && engine.call.state) {
-            callSheet = callSheetDef.createObject(nav)
+        if (engine.call.state) {
+            makeCallSheet()
         }
         // Not a Connections: Cascades' QML has none.
         openRequests.openChat.connect(nav.openRequested)
@@ -227,7 +270,37 @@ ChatPane {
         }
     }
 
+    // Who the video call that waits for the camera patch's dialog, or its install, goes to; "" for none.
+    property string patchCall: ""
+    property bool patchCamera: false // the root run under way is the camera patch's
+    onPatchOffer: {
+        patchCall = jid
+        askCamera()
+    }
+    function askCamera() {
+        if (memPatch.rootAvailable) {
+            cameraDialog.show()
+        } else {
+            memToast.body = memPatch.headline
+            memToast.show()
+        }
+    }
+    function placePatchCall() {
+        var jid = patchCall
+        patchCall = ""
+        if (jid) {
+            videoCall(jid)
+        }
+    }
+
     function memFinished(ok) {
+        if (patchCamera) {
+            patchCamera = false
+            memToast.body = memPatch.headline
+            memToast.show()
+            placePatchCall()
+            return
+        }
         if (ok) {
             closeDialog.show()
             return

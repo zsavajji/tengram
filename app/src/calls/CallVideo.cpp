@@ -6,6 +6,9 @@
 #include <bb/cascades/Application>
 #include <bb/cascades/Window>
 #include <errno.h>
+#include <sys/neutrino.h>
+#include <sys/syspage.h>
+#include <time.h>
 #include <signal.h>
 #include <string.h>
 #include <sys/socket.h>
@@ -17,12 +20,14 @@
 #include <QMetaObject>
 #include <QMutexLocker>
 
-// A wrong size or frame rate costs the decoder a 270 ms output reconfiguration, so camera and decoder get the peer's
-// numbers. Width and Height are the decoder's and window's. Our camera's size is the step's (Steps), at the same frame rate
-// and keyframe interval.
+// A wrong size or frame rate costs the decoder a 270 ms output reconfiguration, so it gets the peer's numbers: Width and Height
+// are the decoder's and window's, Fps the peer's. Our camera's size is the step's (Steps).
 static const int Width = 640, Height = 480;
 static const int Fps = 15;
-static const int KeyframeSeconds = 2;
+// 15 fps at the lowest step, where 30 would halve each frame's bits.
+static const int CameraFps = 30, LowStepFps = 15;
+// Our IDR interval, also the longest a lost frame shows when the peer doesn't ask for one.
+static const int KeyframeSeconds = 4;
 static const int MaxUnit = 256 * 1024;
 
 // A record is a 16-byte little-endian header and the payload; a longer one ends the link.
@@ -47,13 +52,24 @@ static const Step Steps[] = {
     { 320, 240, 300000, 0, 0 },
 };
 static const int StepCount = 3;
-static const int StartStep = 1;
+// Automatic starts with the smallest and climbs when the target allows it: a large picture at once took the voice's packets with it
+// (HyperBerry on the Classic, 2026-12-22).
+static const int StartStep = 2;
 static const int StepDownMs = 2000;
-static const int StepUpMs = 8000;
+static const int StepUpMs = 4000;
 static const int StepHoldMs = 8000;
 static const int MinBitrate = 100000;
+static const int StartBitrate = 160000; // until the first target
+static const int KeyframeEveryMs = 1000; // the peer asks again until one arrives, and each is a burst
 static const int RateEveryMs = 2000;
 static const int RatePercent = 15;
+// The camera starts a size at CameraFps and drops to LowStepFps, for the rest of the call, once the phone has had less than
+// IdleLeast % of its cores idle for LoadTimes looks in a row: the voice driver ran late then (HyperBerry on the Classic,
+// 2026-12-24, 640x480@30). A few busy seconds, while the phone checks its mail, do no harm.
+static const int LoadMs = 2000, LoadTimes = 3, IdleLeast = 10;
+// The largest step Automatic takes in a call that has dropped to LowStepFps: 1280x720 came 2 s after it, one more restart of the
+// camera on a phone just found too busy (Classic, 2026-12-24).
+static const int BusyStep = 1;
 static const int SummaryTicks = 20;
 
 static void putLe(char *p, quint64 v, int bytes)
@@ -180,6 +196,7 @@ void CallVideo::start(const QString &callId, const QStringList &remoteWindowIds,
     m_linked = 0;
     m_keyframeWanted = 0;
     m_targetBps = 0;
+    setWide(false); // until the camera says
     m_reader.start();
     m_camera.start();
 }
@@ -361,18 +378,34 @@ void CallVideo::readLoop()
     QMetaObject::invokeMethod(this, "setRunning", Qt::QueuedConnection, Q_ARG(bool, false));
 }
 
-// The target capped by the step; before any target, 2/3 of the cap.
+// The target capped by the step.
 static int bitrateFor(int step, int target)
 {
     const int cap = Steps[step].capBps;
     if (target <= 0)
-        return cap * 2 / 3;
+        return StartBitrate;
     return qMax(MinBitrate, qMin(target, cap));
+}
+
+static int fpsFor(int step, bool slow) { return slow || step == StepCount - 1 ? LowStepFps : CameraFps; }
+
+// How long the cores have been idle since the phone started, all together, in ms: procnto's first threads, one a core. -1: not told.
+static double idleMs()
+{
+    double ms = 0;
+    for (int i = 1; i <= _syspage_ptr->num_cpu; i++) {
+        timespec t;
+        if (clock_gettime(ClockId(1, i), &t) != 0)
+            return -1;
+        ms += t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+    }
+    return ms;
 }
 
 // Opening the camera takes seconds, so it runs here, not on the UI thread. Auto steps down when the target stays below the
 // step's floor and up when it stays at the next step's entry; a step change restarts the camera. The bit rate is applied at
-// each start and, while encoding, when the target moved by RatePercent, if the phone takes it.
+// each start and, while encoding, when the target moved by RatePercent, if the phone takes it. A phone too busy for CameraFps restarts
+// the camera at LowStepFps.
 void CallVideo::cameraLoop()
 {
     QElapsedTimer clock;
@@ -383,7 +416,12 @@ void CallVideo::cameraLoop()
     int cameraBps = 0;
     bool midEncodeRefused = false;
     qint64 lowSince = -1, highSince = -1;
-    qint64 changedAt = -StepHoldMs, rateAt = 0;
+    qint64 changedAt = -StepHoldMs, rateAt = 0, keyframeAt = -KeyframeEveryMs;
+    int runFps = 0;
+    bool slow = false;
+    qint64 loadAt = -1; // the last look at the idle time; -1: none since the camera started
+    double idleAt = 0;
+    int busyTimes = 0, looks = 0;
     int cooldown = 0;
     while (!m_stopping) {
         const qint64 now = clock.elapsed();
@@ -391,6 +429,22 @@ void CallVideo::cameraLoop()
         const bool wantFront = m_front;
         const int target = m_targetBps;
         const int quality = m_quality;
+        if (m_encoder.isRunning() && (loadAt < 0 || now - loadAt >= LoadMs)) {
+            const double idle = idleMs();
+            if (loadAt >= 0 && idle >= 0 && idleAt >= 0) {
+                const int share = int(100 * (idle - idleAt) / (now - loadAt) / _syspage_ptr->num_cpu);
+                busyTimes = share < IdleLeast ? busyTimes + 1 : 0;
+                if (busyTimes == LoadTimes && runFps == CameraFps) {
+                    slow = true;
+                    qDebug("call video: %d%% idle at %dx%d@%d, going to %d fps", share, Steps[step].width, Steps[step].height,
+                           runFps, LowStepFps);
+                } else if (looks++ % 5 == 0) {
+                    qDebug("call video: %d%% idle at %dx%d@%d", share, Steps[step].width, Steps[step].height, runFps);
+                }
+            }
+            loadAt = now;
+            idleAt = idle;
+        }
         int wantStep = step;
         if (quality > 0) {
             wantStep = qMin(quality - 1, StepCount - 1);
@@ -409,7 +463,9 @@ void CallVideo::cameraLoop()
         } else {
             lowSince = highSince = -1;
         }
-        if (m_encoder.isRunning() && (!want || wantFront != front || wantStep != step)) {
+        if (slow && quality == 0)
+            wantStep = qMax(wantStep, BusyStep);
+        if (m_encoder.isRunning() && (!want || wantFront != front || wantStep != step || fpsFor(step, slow) != runFps)) {
             if (wantStep != step)
                 qDebug("call video: step %d -> %d (%dx%d), target %d kbit/s", step, wantStep, Steps[wantStep].width,
                        Steps[wantStep].height, target / 1000);
@@ -419,11 +475,14 @@ void CallVideo::cameraLoop()
             front = wantFront;
             step = wantStep;
             const int bps = bitrateFor(step, target);
-            if (m_encoder.start(front, Steps[step].width, Steps[step].height, Fps, bps, KeyframeSeconds, m_group,
+            if (m_encoder.start(front, Steps[step].width, Steps[step].height, fpsFor(step, slow), bps, KeyframeSeconds, m_group,
                                 m_viewfinderId)) {
                 cameraBps = bps;
                 m_cameraBps = bps;
                 m_step = step;
+                runFps = fpsFor(step, slow);
+                loadAt = -1;
+                busyTimes = 0;
                 QMetaObject::invokeMethod(this, "setWide", Qt::QueuedConnection,
                                           Q_ARG(bool, Steps[step].width * 3 != Steps[step].height * 4));
                 rateAt = clock.elapsed();
@@ -451,8 +510,10 @@ void CallVideo::cameraLoop()
                 }
             }
         }
-        if (m_keyframeWanted.fetchAndStoreOrdered(0) && m_encoder.isRunning())
+        if (now - keyframeAt >= KeyframeEveryMs && m_keyframeWanted.fetchAndStoreOrdered(0) && m_encoder.isRunning()) {
+            keyframeAt = now;
             m_encoder.requestKeyframe();
+        }
         usleep(PollMs * 1000);
     }
     m_encoder.stop();

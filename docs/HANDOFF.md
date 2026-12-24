@@ -1,6 +1,6 @@
 # Tengram: handoff, 2026-11-17 (evening)
 
-**The latest state is the first block of §7 (2026-12-22).** The dated sections below are history.
+**The latest state is the first block of §7 (2026-12-24).** The dated sections below are history.
 
 For whoever picks this up next. It says what exists, what is proven on the phone and what only compiles,
 how to build, install and test, what the user has decided, and where to resume. Details live in:
@@ -222,7 +222,38 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-22, night): 1.2.1.259, on stock TDLib, is on the phone; nothing of it is committed
+### Now (2026-12-24): HyperBerry 1.2.0's call patches, Message info and the camera patch are ported; merged into master, ready for the 1.2.2 release
+
+**State.** Two commits, 1.2.1.259 (next block) and this port, on `ui-performance` and fast-forwarded into `master`; nothing pushed
+or tagged. Built as **1.2.2.261** (the user: "build this as 1.2.2") and installed on the Classic at the user's word on 2026-12-24, over 1.2.1.260. That phone has
+the camera-log addon already, so the app doesn't offer it there.
+
+**Ported** (HyperBerry's commit):
+- The peer's picture on the Passport: its decoder says colour format 0x27 (e4d661b). Tengram dropped those frames too.
+- Call sound: silence instead of running dry (`CallPlayout.h`), a hung audio device opened again, both threads at priority 19,
+  `TCP_NODELAY` on the media links, on the engine's side as well (973c298, d4289c4).
+- Video: Automatic starts at 320x240 and 160 kbit/s, 30 fps above that size and 15 once the phone is busy, a keyframe a second at most.
+- The call screen opens at the tap (`StartingCall.h`), built after the spare chat page; the Classic's Call and End keys (25680eb).
+- A Hub item for every finished call (7cdbac9). TDLib's totals count missed calls: see protocol.md.
+- Message info (5cc2dd3), I in the menu of a message of ours: `msg.info`, on ReactionsPage and Reactors.
+- Ours, not HyperBerry's: once the phone was too busy for 30 fps, Automatic goes no higher than 640x480 for the rest of the call
+  (`BusyStep`). Without it the first call went on to 1280x720 two seconds later. Built as **1.2.2.262**; not installed.
+- `../camlog-patch` (34a1d08): offered once before the first video call, and in Settings > Data and storage > Calls.
+
+**Not ported:** the voice encoder and packet patches (WhatsApp's codec and meowcaller; Tengram has tgcalls), the certificate store.
+
+**Checked:** the harness (33 drives, drive29 is new, drive4's Hub lines recorded), the UI's host tests, Qt 4.8's QML parse, the
+ten languages, and every changed source through the phone's compilers. On the Classic (1.2.2.261) the user:
+"call tested, seems to work fine"; its log: one outgoing video call of 30 s, playback never dry, no frame refused, the Hub item written.
+
+**The release:** on the user's word, push master, then `scripts/release.sh`; the notes are `docs/changelog/1.2.2.md` (local, the user
+edits them) and cover 1.2.1, which was never released.
+
+**Not seen on a phone yet:** 1.2.2.262's camera change; an incoming and a voice call; the peer's picture on the Passport; the Call key in a chat, End while calling, ringing and
+talking; hanging up right after the tap; a missed call in the Hub and its menu; Message info in a private chat and a small group;
+the camera patch (`[CAMLOG]` in `/var/log/installer.log`). `ui.log` has "call screen: built in", "call audio:" and "call video:".
+
+### Before (2026-12-22, night): 1.2.1.259, on stock TDLib, is on the phone (committed 2026-12-24)
 
 **State.** Branch `ui-performance`, HEAD `42cf8a2` (1.2.1.258). The working tree holds everything below, **uncommitted**
 (75 changed files and three new ones: `app/assets/ReactionsPage.qml`, `app/src/people/Reactors.{h,cpp}`).

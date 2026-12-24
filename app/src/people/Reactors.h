@@ -9,12 +9,12 @@
 
 class EngineLink;
 
-// Who reacted to one message (msg.reactors). Made by QML in the page's attachedObjects so no engine connection outlives it.
+// Who reacted to one message (msg.reactors), or how far one of ours got (msg.info): when it was sent and read, by whom in a small group. Made by QML in the page's attachedObjects so no engine connection outlives it.
 class Reactors : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QObject *link READ link WRITE setLink)
-    // Rows {jid, kind, name, initials, color, photo, emoji, me}; a model so a late photo replaces its rows alone.
+    // Rows {jid, kind, name, initials, color, photo, emoji, me, time}, and msg.info's lines {line, time}; a model so a late photo replaces its rows alone.
     Q_PROPERTY(bb::cascades::DataModel *model READ model CONSTANT)
     // Can exceed the model's rows; true once the first page has come.
     Q_PROPERTY(int total READ total NOTIFY changed)
@@ -32,6 +32,7 @@ public:
     bool failed() const { return m_failed; }
 
     Q_INVOKABLE void ask(const QString &chat, const QString &id);
+    Q_INVOKABLE void askInfo(const QString &chat, const QString &id);
 
 signals:
     void changed();
@@ -44,12 +45,16 @@ private slots:
 
 private:
     void askFrom(const QString &offset);
+    void addPerson(const QVariantMap &person);
+    void addLine(const QString &line, const QString &time = QString());
+    void fillInfo(const QVariantMap &info);
 
     QPointer<EngineLink> m_engine;
     bb::cascades::ArrayDataModel *m_model;
     int m_total;
     bool m_loaded;
     bool m_failed;
+    QString m_command;
     QString m_chat;
     QString m_message;
     QString m_request; // the id of the request in flight, "" none

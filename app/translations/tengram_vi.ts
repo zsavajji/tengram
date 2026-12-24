@@ -1965,6 +1965,10 @@
         <source>Automatic sharpens the picture when the network allows and softens it when it doesn&apos;t. A fixed size keeps the picture as it is; the quality still follows the network.</source>
         <translation>Tự động làm nét ảnh khi mạng cho phép và làm mờ bớt khi không cho phép. Kích thước cố định giữ nguyên ảnh; chất lượng vẫn theo mạng.</translation>
     </message>
+    <message>
+        <source>Install the camera patch</source>
+        <translation>Cài bản vá máy ảnh</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3011,11 +3015,6 @@
         <translation>Không có quyền root: Tengram cần AutoRoot v4 đã bật root (/var/rootdata/use.root).</translation>
     </message>
     <message>
-        <location filename="../src/MemoryPatch.cpp" line="51"/>
-        <source>The memory addon (headless-mem.zip) is missing from this app.</source>
-        <translation>Ứng dụng này thiếu tiện ích bộ nhớ (headless-mem.zip).</translation>
-    </message>
-    <message>
         <location filename="../src/MemoryPatch.cpp" line="80"/>
         <source>The helper tg-install-patcher is missing from this app.</source>
         <translation>Ứng dụng này thiếu công cụ hỗ trợ tg-install-patcher.</translation>
@@ -3039,6 +3038,14 @@
         <location filename="../src/MemoryPatch.cpp" line="173"/>
         <source>Could not start the root helper %1.</source>
         <translation>Không thể khởi chạy công cụ hỗ trợ root %1.</translation>
+    </message>
+    <message>
+        <source>The addon %1 is missing from this app.</source>
+        <translation>Ứng dụng này thiếu addon %1.</translation>
+    </message>
+    <message>
+        <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
+        <translation>Đã cài. Bản vá máy ảnh đang bật và tự bật lại mỗi khi điện thoại khởi động.</translation>
     </message>
 </context>
 <context>
@@ -3161,6 +3168,10 @@
         <location filename="../src/cards/MessageCard.cpp" line="381"/>
         <source>via %1</source>
         <translation>qua %1</translation>
+    </message>
+    <message>
+        <source>Message info</source>
+        <translation>Thông tin tin nhắn</translation>
     </message>
 </context>
 <context>
@@ -4479,6 +4490,14 @@
         <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
         <translation>Không tải được cảm xúc. Hãy kiểm tra kết nối và thử lại.</translation>
     </message>
+    <message>
+        <source>Message info</source>
+        <translation>Thông tin tin nhắn</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the message&apos;s info. Check the connection and try again.</source>
+        <translation>Không tải được thông tin tin nhắn. Hãy kiểm tra kết nối rồi thử lại.</translation>
+    </message>
 </context>
 <context>
     <name>Reactors</name>
@@ -4489,6 +4508,42 @@
     <message>
         <source>Unknown</source>
         <translation>Không rõ</translation>
+    </message>
+    <message>
+        <source>Sent</source>
+        <translation>Đã gửi</translation>
+    </message>
+    <message>
+        <source>Edited</source>
+        <translation>Đã chỉnh sửa</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Đã phát</translation>
+    </message>
+    <message>
+        <source>Read by (%1)</source>
+        <translation>Đã đọc bởi (%1)</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Đã đọc</translation>
+    </message>
+    <message>
+        <source>Not read yet</source>
+        <translation>Chưa đọc</translation>
+    </message>
+    <message>
+        <source>Telegram keeps the time a message was read for a few days only.</source>
+        <translation>Telegram chỉ lưu thời gian đọc tin nhắn trong vài ngày.</translation>
+    </message>
+    <message>
+        <source>This person doesn&apos;t show when they read messages.</source>
+        <translation>Người này không hiển thị thời gian họ đọc tin nhắn.</translation>
+    </message>
+    <message>
+        <source>Your privacy settings hide when you read messages, so you can&apos;t see when others do.</source>
+        <translation>Cài đặt quyền riêng tư của bạn ẩn thời gian bạn đọc tin nhắn, nên bạn không xem được thời gian của người khác.</translation>
     </message>
 </context>
 <context>
@@ -5722,6 +5777,30 @@ Sau khi cài, Tengram sẽ đóng một lần: hãy mở lại. Không có bản
     <message>
         <source>You already have this folder</source>
         <translation>Bạn đã có thư mục này</translation>
+    </message>
+    <message>
+        <source>Lighter video calls</source>
+        <translation>Cuộc gọi video nhẹ hơn</translation>
+    </message>
+    <message>
+        <source>In a video call, BlackBerry 10&apos;s camera service encrypts its own debug messages for every picture. That takes processor time away from the call, and nobody reads them.
+
+This patch switches those messages off. Each time the phone starts, it changes that one setting in the system&apos;s memory. No system file is changed, your calls stay encrypted as before, and every app that uses the camera gains from it. Only the patch runs as root.</source>
+        <translation>Trong cuộc gọi video, dịch vụ máy ảnh của BlackBerry 10 mã hóa các thông báo gỡ lỗi của chính nó ở mỗi khung hình. Việc đó lấy mất thời gian xử lý của cuộc gọi, mà không ai đọc chúng.
+
+Bản vá này tắt các thông báo đó. Mỗi lần điện thoại khởi động, nó thay đổi đúng một thiết lập ấy trong bộ nhớ hệ thống. Không tệp hệ thống nào bị thay đổi, cuộc gọi của bạn vẫn được mã hóa như trước, và mọi ứng dụng dùng máy ảnh đều được lợi. Chỉ bản vá chạy với quyền root.</translation>
+    </message>
+    <message>
+        <source>Your call starts right after.</source>
+        <translation>Cuộc gọi của bạn bắt đầu ngay sau đó.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Để sau</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Đang cài…</translation>
     </message>
 </context>
 <context>

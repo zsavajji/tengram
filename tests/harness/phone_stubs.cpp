@@ -45,11 +45,11 @@ void hubuds_account(bool add) {
   ftrace("hubuds_account %d", (int)add);
 }
 void hubuds_item(const HubItem &item, bool is_new) {
-  ftrace("hubuds_item %s unread=%d alert=%d new=%d call=%d", hub_item_id(item.chat, item.call).c_str(), item.unread, (int)item.alert,
+  ftrace("hubuds_item %s unread=%d alert=%d new=%d call=%d", hub_item_id(item.chat, item.call, item.msg).c_str(), item.unread, (int)item.alert,
          (int)is_new, (int)item.call);
 }
-void hubuds_remove(std::int64_t chat, bool call) {
-  ftrace("hubuds_remove %s", hub_item_id(chat, call).c_str());
+void hubuds_remove(std::int64_t chat, bool call, std::int64_t msg) {
+  ftrace("hubuds_remove %s", hub_item_id(chat, call, msg).c_str());
 }
 
 // No call ever rings or starts; call.* requests are not ours (unknown_cmd). FAKE_CALL_LIVE makes a call live

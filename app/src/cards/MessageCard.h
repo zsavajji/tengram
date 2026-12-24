@@ -72,6 +72,7 @@ private slots:
     void onTouch(bb::cascades::TouchEvent *event);
     void onReact();
     void onReactors();
+    void onInfo();
     void onForward();
     void onComments();
     void onDownload();
@@ -274,6 +275,7 @@ private:
     bb::cascades::ActionItem *m_reply;
     bb::cascades::ActionItem *m_react;
     bb::cascades::ActionItem *m_reactors;
+    bb::cascades::ActionItem *m_info; // ours: when it was sent and read
     bb::cascades::ActionItem *m_forward;
     bb::cascades::ActionItem *m_commentsItem;
     bb::cascades::ActionItem *m_votes;

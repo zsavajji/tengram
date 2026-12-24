@@ -73,6 +73,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `msg.react` | `chat`, `id`, `emoji` (a non-empty string); optional `remove` (bool, default false) | — | |
 | `msg.reactions` | `chat`, `id` (a message id) | `{top, all}`: emoji strings, see below | |
 | `msg.reactors` | `chat`, `id` (a message id); optional `offset` (string, default `""`) | `{total, people, next}`: who reacted, see below | |
+| `msg.info` | `chat`, `id` (a message id) | `{sent, edited, read, readAt, why, played, people}`: how far a message of ours got, see below | |
 | `msg.thread` | `chat` (a channel), `id` (a post's message id) | `{chat, thread, name, count}`: the discussion group, the thread's root id there, the group's title, the comments' count; see *Comments* | |
 | `poll.vote` | `chat`, `id` (a poll's message id), `options` (an array of option numbers, 0-based as `extra.options`; missing, null or `[]` takes our vote back) | — | |
 | `media.get` | `chat`, `id` (a message with a file); optional `preview` (bool), `save` (bool) | `{path}`, the absolute path of the file (of the preview picture with `preview`, of the copy in the phone's shared folders with `save`) | `not_found`, `download_failed`, `cancelled`, `not_saved` |
@@ -362,6 +363,13 @@ Premium-only and custom-emoji reactions are left out. What TDLib refuses comes b
 `""` for a custom-emoji or paid reaction, `me: true` only on our own. One person has a row for each of their reactions.
 `next` is the following call's `offset`, `""` at the end. A non-string `offset` is `bad_request`; what TDLib refuses
 comes back as its `td` error.
+
+**`msg.info`:** how far a message of ours got. `sent` and `edited` (0: never) are unix seconds; `read` is whether the other
+side read it, by the chat's read mark; `played` whether a voice or video message was. In a private chat `readAt` is when it was
+read, 0 when Telegram doesn't say, and `why` then says why: `old` (Telegram keeps it for some days), `theirs` or `ours` (whose
+privacy setting hides it), else `""`. In a small group `people` is who read it, `[{jid, kind, name, photo, at}]` with `at` in unix
+seconds, the rest as in `msg.reactors`; `[]` elsewhere. Only an unknown message is an error (`td`): what Telegram refuses to tell
+is left out.
 
 **`poll.vote`:** our answer to the poll (`setPollAnswer`): the options we choose, all of them, so a new vote replaces the old and
 an empty or missing `options` takes it back. An option number that is not a whole number of 0 to 1000 is `bad_request`. TDLib
@@ -1345,9 +1353,15 @@ read on another device, and the delay while another device is in use are all Tel
   only if the chat and message IDs match. At startup, items that may show unread are marked read when their chat
   has no notifications left.
 - An incoming call has an alerting item of its own, "Incoming voice call" or "Incoming video call", for as long as it rings (see "Calls").
+- A call that is over has an item of its own too, not its chat's: "Missed voice call", "Outgoing video call, 1:05", "Incoming voice
+  call, 12:03". It comes with the call's message, read; a missed one turns unread and alerts with its notification, and is read
+  once the chat is read past it. TDLib's count for the chat includes the missed calls, so the engine takes them off it for the
+  chat's item. The last 30 stay; `hub.json` keeps them in `calls` (ids, times and flags, no name). The Hub's Mark as read, Mark
+  as unread and Delete on one touch that item alone, never the chat.
 - A chat's item is `chat_` and the chat id (`n` for its minus sign), MIME type `application/vnd.zsavajji.tengram.chat`:
-  the Hub's tap opens the Hub card on it. A ringing call's item is `call_chat_` and the chat id, MIME type
-  `application/vnd.zsavajji.tengram.call`: the tap opens the app, where the call screen is. The Hub's own Delete on
+  the Hub's tap opens the Hub card on it. A ringing call's item is `call_chat_` and the chat id, a finished one's
+  has `_` and its message id after it; MIME type `application/vnd.zsavajji.tengram.call`: the tap opens the app at the chat, where the
+  call screen is while it rings. The Hub's own Delete on
   either comes to the engine (`bb.action.DELETE` by the MIME type); on a call's item it takes only that item away.
 
 ## chats.db, as the UI reads it

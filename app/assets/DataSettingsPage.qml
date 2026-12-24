@@ -428,6 +428,14 @@ Page {
                         textStyle.base: SystemDefaults.TextStyles.SubtitleText
                         textStyle.color: ui.palette.secondaryTextOnPlain
                     }
+                    Button {
+                        visible: memPatch.cameraOffered
+                        topMargin: ui.du(1)
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        enabled: !memPatch.busy
+                        text: qsTr("Install the camera patch")
+                        onClicked: nav.askCamera()
+                    }
                 }
                 Header {
                     title: qsTr("App cache")

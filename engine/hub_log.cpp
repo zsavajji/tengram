@@ -17,6 +17,6 @@ void hublog_item(const HubItem &item, bool is_new) {
       static_cast<long long>(item.chat), item.unread, item.alert ? 1 : 0, is_new ? 1 : 0, item.body.size());
 }
 
-void hublog_remove(std::int64_t chat, bool call) {
+void hublog_remove(std::int64_t chat, bool call, std::int64_t) {
   say("hub: remove %s%lld", call ? "call " : "", static_cast<long long>(chat));
 }

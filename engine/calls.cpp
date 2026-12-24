@@ -5,6 +5,8 @@
 
 #include "engine.h"
 
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -1016,11 +1018,20 @@ bool calls_video_wanted(const std::string &call_id) {
   return call_wanted(call_id);
 }
 
+// A media link's frames go out at once: they would wait for the UI's ACK of the last one.
+static void no_delay(int fd) {
+  const int on = 1;
+  if (setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on) != 0) {
+    say("calls: TCP_NODELAY failed, errno %d", errno);
+  }
+}
+
 void calls_audio_attach(int fd) {
   if (!live || !set_nonblock(fd)) {
     ::close(fd);
     return;
   }
+  no_delay(fd);
   AudioLink &a = *live->audio;
   {
     std::lock_guard<std::mutex> lock(a.m);
@@ -1038,6 +1049,7 @@ void calls_video_attach(int fd) {
     ::close(fd);
     return;
   }
+  no_delay(fd);
   live->video_link->attach(fd);  // a new link replaces the old
   // The UI's decoder starts with nothing: it needs the peer's next keyframe, not the peer's own interval.
   tgcalls::qnx::requestPeerKeyframe();

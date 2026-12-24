@@ -1970,6 +1970,10 @@
         <source>Automatic sharpens the picture when the network allows and softens it when it doesn&apos;t. A fixed size keeps the picture as it is; the quality still follows the network.</source>
         <translation>स्वचालित नेटवर्क अनुमति देने पर तस्वीर को तेज़ करता है और न देने पर उसे नरम कर देता है। स्थिर आकार तस्वीर को जैसी है वैसी रखता है; क्वालिटी फिर भी नेटवर्क के अनुसार बदलती है।</translation>
     </message>
+    <message>
+        <source>Install the camera patch</source>
+        <translation>कैमरा पैच इंस्टॉल करें</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3019,11 +3023,6 @@
         <translation>रूट उपलब्ध नहीं है: Tengram को रूट चालू करके AutoRoot v4 चाहिए (/var/rootdata/use.root)।</translation>
     </message>
     <message>
-        <location filename="../src/MemoryPatch.cpp" line="51"/>
-        <source>The memory addon (headless-mem.zip) is missing from this app.</source>
-        <translation>इस ऐप में मेमोरी ऐड-ऑन (headless-mem.zip) नहीं है।</translation>
-    </message>
-    <message>
         <location filename="../src/MemoryPatch.cpp" line="80"/>
         <source>The helper tg-install-patcher is missing from this app.</source>
         <translation>इस ऐप में हेल्पर tg-install-patcher नहीं है।</translation>
@@ -3047,6 +3046,14 @@
         <location filename="../src/MemoryPatch.cpp" line="173"/>
         <source>Could not start the root helper %1.</source>
         <translation>रूट हेल्पर %1 शुरू नहीं हो सका।</translation>
+    </message>
+    <message>
+        <source>The addon %1 is missing from this app.</source>
+        <translation>इस ऐप में %1 ऐडऑन नहीं है।</translation>
+    </message>
+    <message>
+        <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
+        <translation>इंस्टॉल हो गया। कैमरा पैच चालू है और फ़ोन के हर बार चालू होने पर फिर चालू हो जाता है।</translation>
     </message>
 </context>
 <context>
@@ -3169,6 +3176,10 @@
         <location filename="../src/cards/MessageCard.cpp" line="381"/>
         <source>via %1</source>
         <translation>%1 के ज़रिए</translation>
+    </message>
+    <message>
+        <source>Message info</source>
+        <translation>मैसेज की जानकारी</translation>
     </message>
 </context>
 <context>
@@ -4490,6 +4501,14 @@
         <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
         <translation>रिएक्शन लोड नहीं हो सके। कनेक्शन जाँचें और फिर कोशिश करें।</translation>
     </message>
+    <message>
+        <source>Message info</source>
+        <translation>मैसेज की जानकारी</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the message&apos;s info. Check the connection and try again.</source>
+        <translation>संदेश की जानकारी लोड नहीं हो सकी. कनेक्शन जांचें और फिर से कोशिश करें.</translation>
+    </message>
 </context>
 <context>
     <name>Reactors</name>
@@ -4500,6 +4519,42 @@
     <message>
         <source>Unknown</source>
         <translation>अज्ञात</translation>
+    </message>
+    <message>
+        <source>Sent</source>
+        <translation>भेजा गया</translation>
+    </message>
+    <message>
+        <source>Edited</source>
+        <translation>एडिट किया गया</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>चलाया गया</translation>
+    </message>
+    <message>
+        <source>Read by (%1)</source>
+        <translation>इन्होंने पढ़ा (%1)</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>पढ़ा गया</translation>
+    </message>
+    <message>
+        <source>Not read yet</source>
+        <translation>अभी तक पढ़ा नहीं गया</translation>
+    </message>
+    <message>
+        <source>Telegram keeps the time a message was read for a few days only.</source>
+        <translation>Telegram संदेश पढ़े जाने का समय केवल कुछ दिनों तक रखता है.</translation>
+    </message>
+    <message>
+        <source>This person doesn&apos;t show when they read messages.</source>
+        <translation>यह व्यक्ति नहीं दिखाता कि वह संदेश कब पढ़ता है.</translation>
+    </message>
+    <message>
+        <source>Your privacy settings hide when you read messages, so you can&apos;t see when others do.</source>
+        <translation>आपकी गोपनीयता सेटिंग छिपाती है कि आप संदेश कब पढ़ते हैं, इसलिए आप दूसरों का समय भी नहीं देख सकते.</translation>
     </message>
 </context>
 <context>
@@ -5733,6 +5788,30 @@ After the install, Tengram closes once: open it again. Without the patch, Tengra
     <message>
         <source>You already have this folder</source>
         <translation>यह फ़ोल्डर आपके पास पहले से है</translation>
+    </message>
+    <message>
+        <source>Lighter video calls</source>
+        <translation>हल्की वीडियो कॉल</translation>
+    </message>
+    <message>
+        <source>In a video call, BlackBerry 10&apos;s camera service encrypts its own debug messages for every picture. That takes processor time away from the call, and nobody reads them.
+
+This patch switches those messages off. Each time the phone starts, it changes that one setting in the system&apos;s memory. No system file is changed, your calls stay encrypted as before, and every app that uses the camera gains from it. Only the patch runs as root.</source>
+        <translation>वीडियो कॉल में BlackBerry 10 की कैमरा सेवा हर तस्वीर पर अपने ही डिबग संदेशों को एन्क्रिप्ट करती है। इससे कॉल के हिस्से का प्रोसेसर समय चला जाता है, और उन्हें कोई नहीं पढ़ता।
+
+यह पैच उन संदेशों को बंद कर देता है। फ़ोन के हर बार चालू होने पर यह सिस्टम की मेमोरी में बस वही एक सेटिंग बदलता है। कोई सिस्टम फ़ाइल नहीं बदलती, आपकी कॉल पहले की तरह एन्क्रिप्टेड रहती हैं, और कैमरा इस्तेमाल करने वाले हर ऐप को फ़ायदा होता है। केवल पैच root के रूप में चलता है।</translation>
+    </message>
+    <message>
+        <source>Your call starts right after.</source>
+        <translation>इसके तुरंत बाद आपकी कॉल शुरू होगी।</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>अभी नहीं</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>इंस्टॉल हो रहा है…</translation>
     </message>
 </context>
 <context>

@@ -44,7 +44,7 @@ int main()
 
     // marks: tags, Markdown marks, and the types that show nothing.
     QString open, close;
-    assert(Markup::marks(ent(0, 1, "b").toList(), "x", true, false, 0, open, close) && open == "<b>" && close == "</b>");
+    assert(Markup::marks(ent(0, 1, "b").toList(), "x", true, false, 0, open, close) && open == "<span style=\"font-family:sans-serif\"><b>" && close == "</b></span>");
     assert(Markup::marks(ent(0, 1, "b").toList(), "x", false, false, 0, open, close) && open == "**" && close == "**");
     assert(Markup::marks(ent(0, 1, "u").toList(), "x", true, false, 0, open, close) && open == "<u>");
     assert(!Markup::marks(ent(0, 1, "u").toList(), "x", false, false, 0, open, close));      // no Markdown for underline
@@ -68,23 +68,23 @@ int main()
     assert(!Markup::marks(ent(0, 1, "m").toList(), "@x", false, false, 0, open, close));
 
     // html: nesting, adjacency, damaged rows.
-    assert(html("abc", L() << ent(0, 3, "b") << ent(1, 1, "u") << ent(2, 1, "s")) == U("<b>a<u>b</u><s>c</s></b>"));
-    assert(html("abc", L() << ent(0, 1, "b") << ent(1, 1, "b")) == U("<b>a</b><b>b</b>c"));
-    assert(html("x", L() << ent(0, 1, "b") << ent(0, 1, "zz")) == U("<b>x</b>"));              // an unknown type is dropped
+    assert(html("abc", L() << ent(0, 3, "b") << ent(1, 1, "u") << ent(2, 1, "s")) == U("<span style=\"font-family:sans-serif\"><b>a<u>b</u><s>c</s></b></span>"));
+    assert(html("abc", L() << ent(0, 1, "b") << ent(1, 1, "b")) == U("<span style=\"font-family:sans-serif\"><b>a</b></span><span style=\"font-family:sans-serif\"><b>b</b></span>c"));
+    assert(html("x", L() << ent(0, 1, "b") << ent(0, 1, "zz")) == U("<span style=\"font-family:sans-serif\"><b>x</b></span>"));              // an unknown type is dropped
     assert(html("abc", L() << ent(0, 0, "b")).isEmpty());                                      // zero length
     assert(html("abc", L() << ent(0, -1, "b")).isEmpty());                                     // negative length
-    assert(html("abc", L() << ent(-1, 2, "b")) == U("<b>ab</b>c"));                            // offset clamped to 0, length kept: ends at 2, not 1
+    assert(html("abc", L() << ent(-1, 2, "b")) == U("<span style=\"font-family:sans-serif\"><b>ab</b></span>c"));                            // offset clamped to 0, length kept: ends at 2, not 1
     assert(html("abc", L() << QVariant(L() << 0 << 1)).isEmpty());                             // no type
     assert(html("abc", L() << QVariant(5)).isEmpty());                                         // not a list
     assert(html("", L() << ent(0, 1, "b")).isEmpty());                                         // no text
-    assert(html("ab\ncd", L() << ent(0, 5, "b")) == U("<b>ab<br/>cd</b>"));
+    assert(html("ab\ncd", L() << ent(0, 5, "b")) == U("<span style=\"font-family:sans-serif\"><b>ab<br/>cd</b></span>"));
     assert(html("a&b", L() << ent(0, 3, "u")) == U("<u>a&amp;b</u>"));
     assert(html("a", L() << ent(0, 1, "a", "x\"y")) == U("<a href=\"http://x&quot;y\">a</a>"));
     assert(html("a", L() << ent(0, 1, "a", "tg://resolve")) == U("<a href=\"tg://resolve\">a</a>"));
     assert(html("@", L() << ent(0, 1, "m")) == U("<a href=\"https://t.me/\">@</a>"));
-    assert(html("a1\xE2\x83\xA3" "b", L() << ent(0, 4, "b")) == U("<b>a1b</b>"));
-    assert(html("abc", L() << ent(0, 3, "sp") << ent(1, 1, "b")) == U("<span style=\"color:#808080;background-color:#808080\">a<b>b</b>c</span>"));
-    assert(html("abc", L() << ent(0, 3, "sp") << ent(1, 1, "b"), true) == U("a<b>b</b>c"));  // opened: only the bold stays
+    assert(html("a1\xE2\x83\xA3" "b", L() << ent(0, 4, "b")) == U("<span style=\"font-family:sans-serif\"><b>a1b</b></span>"));
+    assert(html("abc", L() << ent(0, 3, "sp") << ent(1, 1, "b")) == U("<span style=\"color:#808080;background-color:#808080\">a<span style=\"font-family:sans-serif\"><b>b</b></span>c</span>"));
+    assert(html("abc", L() << ent(0, 3, "sp") << ent(1, 1, "b"), true) == U("a<span style=\"font-family:sans-serif\"><b>b</b></span>c"));  // opened: only the bold stays
     assert(html("hello", L() << ent(1, 3, "c"), false, 10).contains("hbcopy:11,3\""));     // base shifts a code's offset
 
     // source
@@ -130,7 +130,7 @@ int main()
     assert(Markup::between(U("\n"), L(), 0, 1, false).size() == 1);                            // a = 0 is not skipped: the break stays
     assert(part(Markup::between(U("a\n"), L(), 0, 2, false), 0, "text") == U("a\n"));          // nor one at the end of the whole text
     assert(Markup::between(U("ab\n\ncd"), L(), 2, 4, false).isEmpty());                        // two breaks and nothing else
-    assert(part(Markup::between(U("abc"), L() << ent(1, 1, "b"), 0, 3, false), 0, "html") == U("a<b>b</b>c"));
+    assert(part(Markup::between(U("abc"), L() << ent(1, 1, "b"), 0, 3, false), 0, "html") == U("a<span style=\"font-family:sans-serif\"><b>b</b></span>c"));
 
     // parts: empty without a block; blocks in order with the text between; damaged blocks left out.
     assert(Markup::parts(U(""), L(), false).isEmpty());

@@ -23,11 +23,11 @@ void hub_item(const HubItem &item, bool is_new) {
   service ? hubuds_item(item, is_new) : hublog_item(item, is_new);
 }
 
-void hub_remove(std::int64_t chat, bool call) {
-  service ? hubuds_remove(chat, call) : hublog_remove(chat, call);
+void hub_remove(std::int64_t chat, bool call, std::int64_t msg) {
+  service ? hubuds_remove(chat, call, msg) : hublog_remove(chat, call, msg);
 }
 
-std::string hub_item_id(std::int64_t chat, bool call) {
+std::string hub_item_id(std::int64_t chat, bool call, std::int64_t msg) {
   std::string id = call ? "call_chat_" : "chat_";
   if (chat < 0) {
     id += 'n';
@@ -35,7 +35,24 @@ std::string hub_item_id(std::int64_t chat, bool call) {
   } else {
     id += std::to_string(chat);
   }
+  if (msg) {
+    id += '_';
+    id += std::to_string(msg);
+  }
   return id;
+}
+
+bool hub_call_from(const std::string &text, std::int64_t &chat, std::int64_t &msg) {
+  const std::size_t at = text.find("call_chat_");
+  if (at == std::string::npos || !hub_chat_from(text.substr(at), chat)) {
+    return false;
+  }
+  msg = 0;
+  const std::size_t end = at + hub_item_id(chat, true).size();
+  if (end < text.size() && text[end] == '_') {
+    msg = std::strtoll(text.c_str() + end + 1, nullptr, 10);
+  }
+  return true;
 }
 
 bool hub_chat_from(const std::string &text, std::int64_t &chat) {
@@ -88,14 +105,17 @@ void hub_invoked(const std::string &action, const std::string &mime, const std::
   if (!what) {  // START, TIMER_FIRED and the like need nothing
     return;
   }
-  std::int64_t chat = 0;
-  if (!hub_chat_from(uri + " " + data, chat)) {
-    say("invoke: no chat in it");
+  std::int64_t chat = 0, msg = 0;
+  if (hub_call_from(uri + " " + data, chat, msg)) {  // the item alone, never the chat
+    if (msg) {
+      notifier_call_action(what, chat, msg);
+    } else if (std::string(what) == "delete") {
+      hub_remove(chat, true);
+    }
     return;
   }
-  // Deleting a ringing call's item leaves the chat alone.
-  if (std::string(what) == "delete" && (uri + " " + data).find("call_chat_") != std::string::npos) {
-    hub_remove(chat, true);
+  if (!hub_chat_from(uri + " " + data, chat)) {
+    say("invoke: no chat in it");
     return;
   }
   notifier_action(what, chat);

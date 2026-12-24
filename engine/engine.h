@@ -354,6 +354,7 @@ void notifier_action(const std::string &action, std::int64_t chat);  // "read", 
 void notifier_prior_read(std::int64_t cutoff_ms);      // the Hub's Mark Prior Read: reads the chats up to that time
 bool notifier_deadline(std::chrono::steady_clock::time_point &due);  // while chats wait to be read: the next one
 void notifier_tick();                                  // that time has come: reads one
+void notifier_call_action(const std::string &action, std::int64_t chat, std::int64_t msg);  // the same, on a finished call's item
 void notifier_call(std::int64_t chat, bool ringing, bool video);  // puts the incoming call item in the Hub, or takes it out
 
 // --service only: navigator and network status events from a thread of its own.

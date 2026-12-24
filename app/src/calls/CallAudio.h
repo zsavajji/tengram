@@ -63,6 +63,7 @@ private:
     bool openLink();
     void closeLink();
     bool openPcm(bool capture, void **pcm, unsigned int *handle, int *frag);
+    bool reopenPcm(bool capture, void **pcm, unsigned int *handle, int *frag, int *reopens);
     void closePcm(bool capture, void **pcm, unsigned int *handle);
     void applyRoute(unsigned int handle);
 

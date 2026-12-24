@@ -4,6 +4,12 @@
 #include <assert.h>
 #include <stdio.h>
 
+// Bold and italics name their font (Markup.h).
+#define I "<span style=\"font-family:sans-serif\"><i>"
+#define J "</i></span>"
+#define B "<span style=\"font-family:sans-serif\"><b>"
+#define C "</b></span>"
+
 #define MONO "<span style=\"font-family:DejaVu Sans Mono, Andale Mono, monospace\"><span style=\"font-size:85%\">"
 
 static QVariant ent(int at, int length, const char *type, const char *arg = 0)
@@ -47,10 +53,10 @@ int main()
 {
     typedef QVariantList L;
     // Rich text.
-    same(html("bold plain", L() << ent(0, 4, "b")), "<b>bold</b> plain");
-    same(html("abcdef", L() << ent(0, 6, "b") << ent(2, 2, "i")), "<b>ab<i>cd</i>ef</b>");
-    same(html("ab", L() << ent(0, 2, "b") << ent(0, 2, "i")), "<b><i>ab</i></b>");
-    same(html("a<b\nc", L() << ent(0, 1, "i")), "<i>a</i>&lt;b<br/>c");
+    same(html("bold plain", L() << ent(0, 4, "b")), "" B "bold" C " plain");
+    same(html("abcdef", L() << ent(0, 6, "b") << ent(2, 2, "i")), "" B "ab" I "cd" J "ef" C "");
+    same(html("ab", L() << ent(0, 2, "b") << ent(0, 2, "i")), "" B "" I "ab" J "" C "");
+    same(html("a<b\nc", L() << ent(0, 1, "i")), "" I "a" J "&lt;b<br/>c");
     same(html("u s c p", L() << ent(0, 1, "u") << ent(2, 1, "s") << ent(4, 1, "c") << ent(6, 1, "p", "cpp")),
          "<u>u</u> <s>s</s> " MONO "<a href=\"hbcopy:4,1\" style=\"text-decoration:none\">c</a></span></span> p");
     same(html("site", L() << ent(0, 4, "a", "https://x.y/?a=1&b=2")), "<a href=\"https://x.y/?a=1&amp;b=2\">site</a>");
@@ -61,11 +67,11 @@ int main()
     same(html("a secret", L() << ent(2, 6, "sp")),
          "a <span style=\"color:#808080;background-color:#808080\">secret</span>");
     // Offsets count UTF-16 units (an emoji is two), and a keycap's frame goes without moving them.
-    same(html("\xF0\x9F\x98\x80 x", L() << ent(3, 1, "b")), "\xF0\x9F\x98\x80 <b>x</b>");
-    same(html("1\xE2\x83\xA3 x", L() << ent(3, 1, "b")), "1 <b>x</b>");
+    same(html("\xF0\x9F\x98\x80 x", L() << ent(3, 1, "b")), "\xF0\x9F\x98\x80 " B "x" C "");
+    same(html("1\xE2\x83\xA3 x", L() << ent(3, 1, "b")), "1 " B "x" C "");
     // A damaged row: past the end, crossing.
-    same(html("abc", L() << ent(1, 50, "b")), "a<b>bc</b>");
-    same(html("abcd", L() << ent(0, 2, "b") << ent(1, 3, "i")), "<b>a<i>b</i></b>cd");
+    same(html("abc", L() << ent(1, 50, "b")), "a" B "bc" C "");
+    same(html("abcd", L() << ent(0, 2, "b") << ent(1, 3, "i")), "" B "a" I "b" J "" C "cd");
     // Nothing to show: "" comes back and the Label shows the plain text.
     same(html("a secret", L() << ent(2, 6, "sp"), true), "");
     same(html("#tag", L() << ent(0, 4, "h")), "");
@@ -74,7 +80,7 @@ int main()
     // A bot command is ours to send (hbcmd:, MessageCard::onLink), its bot's name too; a hashtag beside it stays plain.
     same(html("#tag /cmd", L() << ent(0, 4, "h") << ent(5, 4, "cmd")), "#tag <a href=\"hbcmd:/cmd\">/cmd</a>");
     same(html("try /start@quiz_bot now", L() << ent(4, 15, "cmd")), "try <a href=\"hbcmd:/start@quiz_bot\">/start@quiz_bot</a> now");
-    same(html("<b>/help</b>", L() << ent(0, 3, "b") << ent(3, 5, "cmd")), "<b>&lt;b&gt;</b><a href=\"hbcmd:/help\">/help</a>&lt;/b&gt;");
+    same(html("<b>/help</b>", L() << ent(0, 3, "b") << ent(3, 5, "cmd")), "" B "&lt;b&gt;" C "<a href=\"hbcmd:/help\">/help</a>&lt;/b&gt;");
     // In Markdown a command is the text alone.
     same(source("/start now", L() << ent(0, 6, "cmd")), "/start now");
     // Code blocks are cut out as parts of their own; the text around them loses the line break beside the block.
@@ -83,10 +89,10 @@ int main()
     same(QString::number(p.size()), "3");
     same(part(p, 0, "code") + "|" + part(p, 0, "text") + "|" + part(p, 0, "html"), "false|see|");
     same(part(p, 1, "code") + "|" + part(p, 1, "text") + "|" + part(p, 1, "lang"), "true|x=1|py");
-    same(part(p, 2, "text") + "|" + part(p, 2, "html"), "bold end|<b>bold</b> end");
+    same(part(p, 2, "text") + "|" + part(p, 2, "html"), "bold end|" B "bold" C " end");
     // A style over a block is cut to each side of it, and a block alone is one part.
     p = parts("ab\ncd\nef", L() << ent(0, 8, "b") << ent(3, 2, "p"));
-    same(part(p, 0, "html") + "|" + part(p, 1, "text") + "|" + part(p, 2, "html"), "<b>ab</b>|cd|<b>ef</b>");
+    same(part(p, 0, "html") + "|" + part(p, 1, "text") + "|" + part(p, 2, "html"), "" B "ab" C "|cd|" B "ef" C "");
     p = parts("x=1", L() << ent(0, 3, "p"));
     same(QString::number(p.size()) + part(p, 0, "text") + part(p, 0, "lang"), "1x=1");
     // Code in the text after a block names its place in the whole text, which is what a tap copies from.

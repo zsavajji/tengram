@@ -1965,6 +1965,10 @@
         <source>Automatic sharpens the picture when the network allows and softens it when it doesn&apos;t. A fixed size keeps the picture as it is; the quality still follows the network.</source>
         <translation>Otomatis mempertajam gambar saat jaringan memungkinkan dan melembutkannya saat tidak. Ukuran tetap membuat gambar tetap seperti apa adanya; kualitasnya tetap mengikuti jaringan.</translation>
     </message>
+    <message>
+        <source>Install the camera patch</source>
+        <translation>Pasang patch kamera</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3011,11 +3015,6 @@
         <translation>Root tidak tersedia: Tengram memerlukan AutoRoot v4 dengan root diaktifkan (/var/rootdata/use.root).</translation>
     </message>
     <message>
-        <location filename="../src/MemoryPatch.cpp" line="51"/>
-        <source>The memory addon (headless-mem.zip) is missing from this app.</source>
-        <translation>Add-on memori (headless-mem.zip) tidak ada di aplikasi ini.</translation>
-    </message>
-    <message>
         <location filename="../src/MemoryPatch.cpp" line="80"/>
         <source>The helper tg-install-patcher is missing from this app.</source>
         <translation>Helper tg-install-patcher tidak ada di aplikasi ini.</translation>
@@ -3039,6 +3038,14 @@
         <location filename="../src/MemoryPatch.cpp" line="173"/>
         <source>Could not start the root helper %1.</source>
         <translation>Tidak dapat memulai helper root %1.</translation>
+    </message>
+    <message>
+        <source>The addon %1 is missing from this app.</source>
+        <translation>Addon %1 tidak ada di aplikasi ini.</translation>
+    </message>
+    <message>
+        <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
+        <translation>Terpasang. Patch kamera aktif dan aktif kembali setiap kali ponsel dinyalakan.</translation>
     </message>
 </context>
 <context>
@@ -3161,6 +3168,10 @@
         <location filename="../src/cards/MessageCard.cpp" line="381"/>
         <source>via %1</source>
         <translation>via %1</translation>
+    </message>
+    <message>
+        <source>Message info</source>
+        <translation>Info pesan</translation>
     </message>
 </context>
 <context>
@@ -4479,6 +4490,14 @@
         <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
         <translation>Tidak dapat memuat reaksi. Periksa koneksi dan coba lagi.</translation>
     </message>
+    <message>
+        <source>Message info</source>
+        <translation>Info pesan</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the message&apos;s info. Check the connection and try again.</source>
+        <translation>Info pesan tidak dapat dimuat. Periksa koneksi dan coba lagi.</translation>
+    </message>
 </context>
 <context>
     <name>Reactors</name>
@@ -4489,6 +4508,42 @@
     <message>
         <source>Unknown</source>
         <translation>Tidak dikenal</translation>
+    </message>
+    <message>
+        <source>Sent</source>
+        <translation>Terkirim</translation>
+    </message>
+    <message>
+        <source>Edited</source>
+        <translation>Diedit</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Diputar</translation>
+    </message>
+    <message>
+        <source>Read by (%1)</source>
+        <translation>Dibaca oleh (%1)</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Dibaca</translation>
+    </message>
+    <message>
+        <source>Not read yet</source>
+        <translation>Belum dibaca</translation>
+    </message>
+    <message>
+        <source>Telegram keeps the time a message was read for a few days only.</source>
+        <translation>Telegram hanya menyimpan waktu pesan dibaca selama beberapa hari.</translation>
+    </message>
+    <message>
+        <source>This person doesn&apos;t show when they read messages.</source>
+        <translation>Orang ini tidak menampilkan kapan ia membaca pesan.</translation>
+    </message>
+    <message>
+        <source>Your privacy settings hide when you read messages, so you can&apos;t see when others do.</source>
+        <translation>Setelan privasi Anda menyembunyikan kapan Anda membaca pesan, jadi Anda tidak dapat melihat kapan orang lain membacanya.</translation>
     </message>
 </context>
 <context>
@@ -5722,6 +5777,30 @@ Setelah dipasang, Tengram menutup sekali: buka lagi. Tanpa patch ini, Tengram ti
     <message>
         <source>You already have this folder</source>
         <translation>Anda sudah punya folder ini</translation>
+    </message>
+    <message>
+        <source>Lighter video calls</source>
+        <translation>Panggilan video lebih ringan</translation>
+    </message>
+    <message>
+        <source>In a video call, BlackBerry 10&apos;s camera service encrypts its own debug messages for every picture. That takes processor time away from the call, and nobody reads them.
+
+This patch switches those messages off. Each time the phone starts, it changes that one setting in the system&apos;s memory. No system file is changed, your calls stay encrypted as before, and every app that uses the camera gains from it. Only the patch runs as root.</source>
+        <translation>Dalam panggilan video, layanan kamera BlackBerry 10 mengenkripsi pesan debug miliknya sendiri pada setiap gambar. Itu mengambil waktu prosesor dari panggilan, dan tidak ada yang membacanya.
+
+Patch ini mematikan pesan tersebut. Setiap kali ponsel dinyalakan, patch mengubah satu pengaturan itu di memori sistem. Tidak ada file sistem yang diubah, panggilan Anda tetap terenkripsi seperti sebelumnya, dan setiap aplikasi yang memakai kamera ikut diuntungkan. Hanya patch yang berjalan sebagai root.</translation>
+    </message>
+    <message>
+        <source>Your call starts right after.</source>
+        <translation>Panggilan Anda dimulai segera setelahnya.</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Nanti saja</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Memasang…</translation>
     </message>
 </context>
 <context>

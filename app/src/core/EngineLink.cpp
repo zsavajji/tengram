@@ -360,7 +360,7 @@ bool EngineLink::handleLine(const QByteArray &line)
                     return true;
                 m_sent.remove(id);
                 const QString cmd = m_pending.take(id);
-                const bool quiet = m_quiet.remove(id);
+                const bool quiet = startAnswered(id, cmd, ok) | m_quiet.remove(id);
                 if (!ok)
                     emit failed(id, cmd, error["code"].toString());
                 if (!ok && quiet)
@@ -395,6 +395,14 @@ bool EngineLink::handleLine(const QByteArray &line)
                 emit typing(map["chat"].toString(), map["who"].toString(), map["on"].toBool(),
                             map["voice"].toBool(), map["topic"].toInt());
             else if (ev == "call") {
+                const StartingCall::Event todo = m_starting.event(map);
+                if (todo == StartingCall::HangUp) {
+                    QVariantMap args;
+                    args["id"] = map["id"];
+                    requestQuiet("call.hangup", args);
+                }
+                if (todo != StartingCall::Show)
+                    return true;
                 m_call = map;
                 m_call.remove("ev");
                 emit callChanged();
@@ -468,11 +476,8 @@ void EngineLink::lost()
         emit connectedChanged();
         qDebug() << "engine: link lost";
         // The engine hangs a call up when its link goes; no `ended` event follows.
-        if (!m_call.isEmpty() && m_call["state"].toString() != "ended") {
-            m_call["state"] = "ended";
-            m_call["reason"] = "offline";
-            emit callChanged();
-        }
+        endCall("offline");
+        m_starting.reset();
         if (!m_sharing.isEmpty())
             setSharing(QVariantList());
     }

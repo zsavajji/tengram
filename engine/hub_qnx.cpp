@@ -11,7 +11,7 @@
 namespace {
 
 constexpr uds_account_key_t kAccount = 1413960269;  // "TENM"
-// A chat's item opens the Hub card, a ringing call's the app, where the call screen is: app/bar-descriptor.xml has a
+// A chat's item opens the Hub card, a call's the app, where the call screen is: app/bar-descriptor.xml has a
 // target for each, and the service's filters name both. Keep them in step.
 const char *const kMime = "application/vnd.zsavajji.tengram.chat";
 const char *const kCallMime = "application/vnd.zsavajji.tengram.call";
@@ -219,7 +219,7 @@ void hubuds_item(const HubItem &item, bool is_new) {
     return;
   }
   // The source id rides in the user data too.
-  const std::string source = hub_item_id(item.chat, item.call);
+  const std::string source = hub_item_id(item.chat, item.call, item.msg);
   uds_inbox_item_data_t *i = uds.inbox_item_data_create();
   uds.inbox_item_data_set_account_id(i, kAccount);
   uds.inbox_item_data_set_source_id(i, const_cast<char *>(source.c_str()));
@@ -242,11 +242,11 @@ void hubuds_item(const HubItem &item, bool is_new) {
       item.unread, item.alert ? 1 : 0, is_new ? 1 : 0, rc);
 }
 
-void hubuds_remove(std::int64_t chat, bool call) {
+void hubuds_remove(std::int64_t chat, bool call, std::int64_t msg) {
   if (lost) {
     return;
   }
-  const std::string source = hub_item_id(chat, call);
+  const std::string source = hub_item_id(chat, call, msg);
   auto remove = [&source] { return uds.item_removed(context, kAccount, const_cast<char *>(source.c_str())); };
   const int rc = with_reconnect(remove);
   say("hub: remove %s%lld: uds %d", call ? "call " : "", static_cast<long long>(chat), rc);

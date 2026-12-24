@@ -441,6 +441,112 @@ void msg_reactors(std::uint64_t conn, const std::string &id, td::JsonObject &req
              });
 }
 
+// What msg.info has gathered so far.
+struct MessageInfo {
+  std::int64_t chat = 0, message = 0;
+  std::int32_t sent = 0, edited = 0, read_at = 0;
+  bool read = false, played = false;
+  std::string why;  // why a read message has no time: "old", "theirs" or "ours" (whose privacy setting)
+  std::vector<std::pair<std::int64_t, std::int32_t>> people;  // user, when; in a small group
+};
+
+void info_reply(std::uint64_t conn, const std::string &id, const MessageInfo &info) {
+  std::vector<std::int64_t> missing;  // the users whose photo is not here
+  server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
+                    r("sent", info.sent);
+                    r("edited", info.edited);
+                    r("read", td::JsonBool(info.read));
+                    r("readAt", info.read_at);
+                    r("why", info.why);
+                    r("played", td::JsonBool(info.played));
+                    r("people", td::json_array([&](auto &people) {
+                      for (const auto &p : info.people) {
+                        const std::string photo = user_photo(p.first);
+                        if (photo.empty()) {
+                          missing.push_back(p.first);
+                        }
+                        people(td::json_object([&](auto &one) {
+                          one("jid", std::to_string(p.first));
+                          one("kind", std::string("user"));
+                          one("name", user_name(p.first, true));  // "" when unknown
+                          if (!photo.empty()) {
+                            one("photo", photo);
+                          }
+                          one("at", p.second);
+                        }));
+                      }
+                    }));
+                  })));
+  for (std::int64_t user : missing) {
+    user_photo_ask(user);
+  }
+}
+
+// msg.info: how far a message of ours got. Telegram has the time it was read in a private chat, and who read it in a small
+// group, each for some days only: what it no longer tells is left out, never an error.
+void msg_info(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
+  std::int64_t message = 0;
+  if (!message_id(conn, id, req, "id", message)) {
+    return;
+  }
+  tdlib.send(make_object<td_api::getMessage>(chat, message), [conn, id, chat, message](Obj o) {
+    if (auto e = as_error(o)) {
+      say("td error: %d %s", e->code_, e->message_.c_str());
+      return reply_td_error(conn, id, *e);
+    }
+    const auto &m = static_cast<const td_api::message &>(*o);
+    auto info = std::make_shared<MessageInfo>();
+    info->sent = m.date_;
+    info->edited = m.edit_date_;
+    ChatBrief brief = {};
+    info->read = m.is_outgoing_ && chat_brief(chat, brief) && message <= brief.read_outbox;
+    if (m.is_outgoing_ && m.content_ && m.content_->get_id() == td_api::messageVoiceNote::ID) {
+      info->played = static_cast<const td_api::messageVoiceNote &>(*m.content_).is_listened_;
+    } else if (m.is_outgoing_ && m.content_ && m.content_->get_id() == td_api::messageVideoNote::ID) {
+      info->played = static_cast<const td_api::messageVideoNote &>(*m.content_).is_viewed_;
+    }
+    tdlib.send(make_object<td_api::getMessageProperties>(chat, message), [conn, id, chat, message, info](Obj o) {
+      if (auto e = as_error(o)) {
+        say("td error: %d %s", e->code_, e->message_.c_str());
+        return info_reply(conn, id, *info);
+      }
+      const auto &can = static_cast<const td_api::messageProperties &>(*o);
+      if (can.can_get_read_date_) {
+        tdlib.send(make_object<td_api::getMessageReadDate>(chat, message), [conn, id, info](Obj o) {
+          if (auto e = as_error(o)) {
+            say("td error: %d %s", e->code_, e->message_.c_str());
+          } else if (o->get_id() == td_api::messageReadDateRead::ID) {
+            info->read = true;
+            info->read_at = static_cast<const td_api::messageReadDateRead &>(*o).read_date_;
+          } else if (o->get_id() == td_api::messageReadDateTooOld::ID) {
+            info->why = "old";
+          } else if (o->get_id() == td_api::messageReadDateUserPrivacyRestricted::ID) {
+            info->why = "theirs";
+          } else if (o->get_id() == td_api::messageReadDateMyPrivacyRestricted::ID) {
+            info->why = "ours";
+          }
+          info_reply(conn, id, *info);
+        });
+      } else if (can.can_get_viewers_) {
+        tdlib.send(make_object<td_api::getMessageViewers>(chat, message), [conn, id, info](Obj o) {
+          if (auto e = as_error(o)) {
+            say("td error: %d %s", e->code_, e->message_.c_str());
+          } else {
+            for (const auto &v : static_cast<const td_api::messageViewers &>(*o).viewers_) {
+              if (v) {
+                info->people.emplace_back(v->user_id_, v->view_date_);
+              }
+            }
+          }
+          info_reply(conn, id, *info);
+        });
+      } else {
+        info_reply(conn, id, *info);
+      }
+    });
+  });
+}
+
 // msg.thread: a channel post's comments live in its discussion group; the answer names that group and the thread's root
 // there, which the chat requests take as `chat` and `thread`. `count` is 0 while TDLib has no reply info.
 void msg_thread(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
@@ -572,7 +678,7 @@ void draft_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
 
 bool requests_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
   static const char *const ours[] = {"chat.pins", "chat.find", "chat.close", "chat.read", "chat.typing", "chat.set",
-                                     "draft.get", "msg.delete", "msg.forward", "msg.react", "msg.reactions", "msg.reactors",
+                                     "draft.get", "msg.delete", "msg.forward", "msg.react", "msg.reactions", "msg.reactors", "msg.info",
                                      "msg.thread",
                                      "poll.vote", "chat.mention", "chat.reaction"};
   if (std::find(std::begin(ours), std::end(ours), cmd) == std::end(ours)) {
@@ -664,6 +770,8 @@ bool requests_handle(std::uint64_t conn, const std::string &id, const std::strin
     msg_reactions(conn, id, req, chat);
   } else if (cmd == "msg.reactors") {
     msg_reactors(conn, id, req, chat);
+  } else if (cmd == "msg.info") {
+    msg_info(conn, id, req, chat);
   } else if (cmd == "msg.thread") {
     msg_thread(conn, id, req, chat);
   } else if (cmd == "poll.vote") {

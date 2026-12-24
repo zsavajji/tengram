@@ -16,6 +16,11 @@ Page {
     // Not a member: Join replaces the composer. A comment thread stays writable.
     property bool notJoined: page.chat ? (page.chat.kind == 1 || page.chat.kind == 3) && thread == "" && !(chats.revision >= 0 && chats.chat(page.chat.jid).jid) : false
     property variant composer: input.composer
+    // The Classic's Call key (main.qml) does what the title bar's call button does.
+    property bool canCall: title.canCall
+    function placeCall() {
+        title.placeCall()
+    }
     // openActionMenu() still opens the ⋮ menu with the bar hidden.
     actionBarVisibility: ChromeVisibility.Hidden
     paneProperties: NavigationPaneProperties {
@@ -387,6 +392,7 @@ Page {
         composer.editor.cursorPosition = composer.text.length
     }
     titleBar: ChatTitleBar {
+        id: title
         visibility: page.atEar ? ChromeVisibility.Hidden : ChromeVisibility.Visible
         chat: page.chat
         topicName: page.topicName

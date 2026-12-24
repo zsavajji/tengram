@@ -1,0 +1,348 @@
+=== engine 29a: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+< {"ev": "conn", "state": "offline"}
+< {"ev": "conn", "state": "connecting"}
+< {"ev": "conn", "state": "ready"}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B", "syncing": true}
+< {"ev": "chats", "jids": ["1", "2", "3", "4"]}
+< {"ev": "link", "state": "ready", "conn": "ready", "memMB": 0, "me": "123456789012345", "name": "Ann B"}
+< {"ev": "msgs", "chat": "1", "ids": ["10"]}
+< {"ev": "msgs", "chat": "2", "ids": ["20"]}
+< {"ev": "msgs", "chat": "3", "ids": ["30"]}
+< {"ev": "msgs", "chat": "4", "ids": ["40"]}
+< {"ev": "chats", "jids": ["1"]}
+# newmsg 2 1101 12 0 0 call
+# notif 2 m 1 5 0 6000 1 call
+# notif 2 m 2 5 0 6001 1 text hello
+# newmsg 2 1103 12 0 0 call
+# notif 2 m 3 5 0 6002 1 call
+# readin 2 1102 1
+# notifclear 2 m 1
+# readin 2 1103 0
+# notifclear 2 m 0
+# newmsg 2 1200 99 1 0 callok
+# newmsg 2 1201 12 0 0 callok
+# readin 1 1300 0
+# newmsg 1 1250 12 0 0 call
+# invoke com.zsavajji.tengram.MARKUNREAD pim:application/vnd.zsavajji.tengram.call:1413960269:call_chat_2_1201 -
+# invoke com.zsavajji.tengram.MARKREAD pim:application/vnd.zsavajji.tengram.call:1413960269:call_chat_2_1201 -
+# invoke bb.action.DELETE pim:application/vnd.zsavajji.tengram.call:1413960269:call_chat_2_1201 -
+# invoke bb.action.DELETE pim:x:1:call_chat_2 -
+# delete 2 1 1200
+# newmsg 3 1104 12 0 0 call
+# notif 3 m 1 5 0 6010 1 call
+# invoke bb.action.MARKPRIORREAD - 6100000
+# readout 3 1
+# invoke bb.action.DELETE pim:x:1:call_chat_3_1104 -
+# newmsg 2 2000 99 1 0 callok
+# newmsg 2 2001 99 1 0 callok
+# newmsg 2 2002 99 1 0 callok
+# newmsg 2 2003 99 1 0 callok
+# newmsg 2 2004 99 1 0 callok
+# newmsg 2 2005 99 1 0 callok
+# newmsg 2 2006 99 1 0 callok
+# newmsg 2 2007 99 1 0 callok
+# newmsg 2 2008 99 1 0 callok
+# newmsg 2 2009 99 1 0 callok
+# newmsg 2 2010 99 1 0 callok
+# newmsg 2 2011 99 1 0 callok
+# newmsg 2 2012 99 1 0 callok
+# newmsg 2 2013 99 1 0 callok
+# newmsg 2 2014 99 1 0 callok
+# newmsg 2 2015 99 1 0 callok
+# newmsg 2 2016 99 1 0 callok
+# newmsg 2 2017 99 1 0 callok
+# newmsg 2 2018 99 1 0 callok
+# newmsg 2 2019 99 1 0 callok
+# newmsg 2 2020 99 1 0 callok
+# newmsg 2 2021 99 1 0 callok
+# newmsg 2 2022 99 1 0 callok
+# newmsg 2 2023 99 1 0 callok
+# newmsg 2 2024 99 1 0 callok
+# newmsg 2 2025 99 1 0 callok
+# newmsg 2 2026 99 1 0 callok
+# newmsg 2 2027 99 1 0 callok
+# newmsg 2 2028 99 1 0 callok
+# newmsg 2 2029 99 1 0 callok
+# newmsg 2 2030 99 1 0 callok
+# newmsg 2 2104 99 1 0 text x
+# newmsg 2 2004 99 1 0 text ours
+# newmsg 2 2005 99 1 0 text ours
+# newmsg 2 2006 99 1 0 text ours
+# newmsg 2 2007 99 1 0 text ours
+# newmsg 4 4001 99 1 0 text ours
+# chatnew 5020 1 Sandbox
+# smsg 101 text hello
+# readout 2 2005
+< {"ev": "msgs", "chat": "2", "ids": ["1101"]}
+< {"ev": "msgs", "chat": "2", "ids": ["1103"]}
+< {"ev": "chats", "jids": ["2"]}
+< {"ev": "chats", "jids": ["2"]}
+< {"ev": "msgs", "chat": "2", "ids": ["1200"]}
+< {"ev": "msgs", "chat": "2", "ids": ["1201"]}
+< {"ev": "chats", "jids": ["1"]}
+< {"ev": "msgs", "chat": "1", "ids": ["1250"]}
+< {"ev": "msgs", "chat": "2", "ids": ["1200"]}
+< {"ev": "msgs", "chat": "3", "ids": ["1104"]}
+< {"ev": "msgs", "chat": "2", "ids": ["2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030"]}
+< {"ev": "chats", "jids": ["5020"]}
+< {"ev": "msgs", "chat": "2", "ids": ["2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007", "2104"]}
+< {"ev": "msgs", "chat": "4", "ids": ["4001"]}
+< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
+> {"chat": "2", "id": "2004", "@": "r1", "cmd": "msg.info"}
+< {"@": "r1", "ok": true, "result": {"sent": 6000, "edited": 0, "read": true, "readAt": 5555, "why": "", "played": false, "people": []}}
+> {"chat": "2", "id": "2005", "@": "r2", "cmd": "msg.info"}
+< {"@": "r2", "ok": true, "result": {"sent": 6000, "edited": 0, "read": true, "readAt": 0, "why": "", "played": false, "people": []}}
+> {"chat": "2", "id": "2006", "@": "r3", "cmd": "msg.info"}
+< {"@": "r3", "ok": true, "result": {"sent": 6000, "edited": 0, "read": false, "readAt": 0, "why": "", "played": false, "people": []}}
+> {"chat": "2", "id": "2007", "@": "r4", "cmd": "msg.info"}
+< {"@": "r4", "ok": true, "result": {"sent": 6000, "edited": 0, "read": false, "readAt": 0, "why": "", "played": false, "people": []}}
+> {"chat": "4", "id": "4001", "@": "r5", "cmd": "msg.info"}
+< {"@": "r5", "ok": true, "result": {"sent": 6000, "edited": 0, "read": false, "readAt": 0, "why": "theirs", "played": false, "people": []}}
+> {"chat": "5020", "id": "101", "@": "r6", "cmd": "msg.info"}
+< {"@": "r6", "ok": true, "result": {"sent": 2101, "edited": 0, "read": false, "readAt": 0, "why": "", "played": false, "people": [{"jid": "12", "kind": "user", "name": "Bob Brown", "at": 5600}, {"jid": "11", "kind": "user", "name": "Anna", "at": 5500}]}}
+> {"chat": "2", "id": "424242", "@": "r7", "cmd": "msg.info"}
+< {"@": "r7", "ok": false, "error": {"code": "td", "message": "404 Message not found"}}
+> {"chat": "2", "@": "r8", "cmd": "msg.info"}
+< {"@": "r8", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 100 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+loadChats { chat_list = chatListMain { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+loadChats { chat_list = chatListArchive { } limit = 100 }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+getMessage { chat_id = 2 message_id = 2004 }
+getMessageProperties { chat_id = 2 message_id = 2004 }
+getMessageReadDate { chat_id = 2 message_id = 2004 }
+getMessage { chat_id = 2 message_id = 2005 }
+getMessageProperties { chat_id = 2 message_id = 2005 }
+getMessage { chat_id = 2 message_id = 2006 }
+getMessageProperties { chat_id = 2 message_id = 2006 }
+getMessage { chat_id = 2 message_id = 2007 }
+getMessageProperties { chat_id = 2 message_id = 2007 }
+getMessageReadDate { chat_id = 2 message_id = 2007 }
+getMessage { chat_id = 4 message_id = 4001 }
+getMessageProperties { chat_id = 4 message_id = 4001 }
+getMessageReadDate { chat_id = 4 message_id = 4001 }
+getMessage { chat_id = 5020 message_id = 101 }
+getMessageProperties { chat_id = 5020 message_id = 101 }
+getMessageViewers { chat_id = 5020 message_id = 101 }
+getMessage { chat_id = 2 message_id = 424242 }
+close { }
+-- hub
+hub: log backend
+hub: account add
+hub: call item 2 unread=0 alert=0 new=1 body=17 bytes
+hub: call item 2 unread=1 alert=1 new=0 body=17 bytes
+hub: item 2 unread=1 alert=1 new=1 body=10 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=17 bytes
+hub: call item 2 unread=1 alert=1 new=0 body=17 bytes
+hub: call item 2 unread=0 alert=0 new=0 body=17 bytes
+hub: item 2 unread=0 alert=0 new=0 body=10 bytes
+hub: call item 2 unread=0 alert=0 new=0 body=17 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 1 unread=0 alert=0 new=1 body=17 bytes
+hub: action unread on a call of chat 2
+hub: call item 2 unread=1 alert=0 new=0 body=25 bytes
+hub: action read on a call of chat 2
+hub: call item 2 unread=0 alert=0 new=0 body=25 bytes
+hub: action delete on a call of chat 2
+hub: remove call 2
+hub: remove call 2
+hub: remove call 2
+hub: call item 3 unread=0 alert=0 new=1 body=17 bytes
+hub: call item 3 unread=1 alert=1 new=0 body=17 bytes
+hub: mark prior read up to 6100000: 1 chats
+hub: call item 3 unread=0 alert=0 new=0 body=17 bytes
+hub: action delete on a call of chat 3
+hub: remove call 3
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: remove call 2
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: remove call 2
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: remove call 1
+hub: call item 2 unread=0 alert=0 new=1 body=25 bytes
+hub: remove call 2
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 5 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 0 | 0 | 5 | 0 | 1300 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 1103 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5020' | 1 | 'Sandbox' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 43 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '1250' | 6000 | 0 | 0 | NULL | NULL | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1101' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1103' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1201' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '2000' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2001' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2002' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2003' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2004' | 6000 | 1 | 3 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '2005' | 6000 | 1 | 3 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '2006' | 6000 | 1 | 1 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '2007' | 6000 | 1 | 1 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '2008' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2009' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2010' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2011' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2012' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2013' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2014' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2015' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2016' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2017' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2018' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2019' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2020' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2021' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2022' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2023' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2024' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2025' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2026' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2027' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2028' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2029' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2030' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2104' | 6000 | 1 | 1 | '99' | NULL | 0 | 'x' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '1104' | 6000 | 0 | 0 | NULL | NULL | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '4001' | 6000 | 1 | 1 | NULL | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '101' | 2101 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows
+=== engine 29b: tengramd_host ready
+-- client
+> {"@": "h", "cmd": "hello", "token": "<TOKEN>", "proto": 1}
+< {"@": "h", "ok": true, "result": {"state": "linking", "conn": "connecting", "memMB": 0}}
+# go
+# active 3:m:1:6100
+# notif 3 m 2 5 0 6200 1 text one
+# engine exit 0
+-- td
+getOption { name = "version" }
+setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
+setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
+setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
+setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
+getMe { }
+loadChats { chat_list = chatListMain { } limit = 20 }
+setOption { name = "online" value = optionValueBoolean { value = false } }
+downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
+close { }
+-- hub
+hub: log backend
+hub: account known, 1 items from the last run
+hub: item 3 unread=1 alert=1 new=1 body=3 bytes
+-- chats.db
+## chats (jid, kind, name, photo, last_ts, last_preview, last_out, last_state, unread, muted_until, pinned, archived, read_inbox, forum, secret, mentions, mentions_off, reactions, translate, draft, bot, peer) 5 rows
+'1' | 0 | 'Anna' | '/files/photo101.jpg' | 1000 | 'hello world x' | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '1'
+'2' | 1 | 'Friends' | NULL | 2000 | 'Bob: Photo' | 0 | 0 | 0 | <time> | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'3' | 3 | 'News' | '/files/photo103.jpg' | 3000 | 'Breaking' | 0 | 0 | -1 | 1099511627776 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+'4' | 0 | 'Carl' | NULL | 4000 | 'You: 🎤 1:15' | 1 | 3 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | '4'
+'5020' | 1 | 'Sandbox' | NULL | 0 | NULL | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | '' | NULL | 0 | NULL
+## engine_state (key, value) 1 rows
+'chatlist_complete' | 1
+## folder_chats (folder, chat, how, pin) 0 rows
+## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 43 rows
+'1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'1' | '1250' | 6000 | 0 | 0 | NULL | NULL | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1101' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1103' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '1201' | 6000 | 0 | 0 | '12' | 'Bob Brown' | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '2000' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2001' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2002' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2003' | 6000 | 1 | 3 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | NULL | 0 | NULL | NULL
+'2' | '2004' | 6000 | 1 | 3 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '2005' | 6000 | 1 | 3 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | NULL | 0 | NULL | NULL
+'2' | '2006' | 6000 | 1 | 1 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '2007' | 6000 | 1 | 1 | '99' | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'2' | '2008' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2009' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2010' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2011' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2012' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2013' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2014' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2015' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2016' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2017' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2018' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2019' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2020' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2021' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2022' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2023' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2024' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2025' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2026' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2027' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2028' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2029' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2030' | 6000 | 1 | 1 | '99' | NULL | 13 | 'video_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"secs":65}' | 0 | <sig> | 0 | NULL | NULL
+'2' | '2104' | 6000 | 1 | 1 | '99' | NULL | 0 | 'x' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '1104' | 6000 | 0 | 0 | NULL | NULL | 13 | 'missed_call' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'3' | '30' | 3000 | 0 | 0 | NULL | NULL | 0 | 'Breaking' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '40' | 4000 | 1 | 3 | NULL | NULL | 3 | NULL | NULL | NULL | 0 | 0 | 75 | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'4' | '4001' | 6000 | 1 | 1 | NULL | NULL | 0 | 'ours' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '101' | 2101 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+## people (user, color, photo, contact) 3 rows
+'11' | 0 | NULL | 0
+'12' | 0 | NULL | 0
+'13' | 0 | NULL | 0
+## topics (chat, topic, name, color, general, pinned, closed, hidden, ord, unread, mentions, read_inbox, last_id, last_ts, last_preview, last_out, muted_until, reactions, draft, icon_id, icon, icon_paint) 0 rows

@@ -807,6 +807,9 @@ void ClientManager::Impl::start_stdin() {
       } else if (cmd == "readout") {
         int64_t id, m; in >> id >> m;
         push(c, 0, make_object<updateChatReadOutbox>(id, m));
+      } else if (cmd == "readin") {  // readin <chat> <message> <unread>
+        int64_t id, m; int unread; in >> id >> m >> unread;
+        push(c, 0, make_object<updateChatReadInbox>(id, m, unread));
       } else if (cmd == "scope") {
         int s, mute; in >> s >> mute;
         object_ptr<NotificationSettingsScope> sc;

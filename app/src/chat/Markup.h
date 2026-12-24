@@ -71,6 +71,13 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
     if (tag) {
         open = QString("<%1>").arg(QString::fromLatin1(tag));
         close = QString("</%1>").arg(QString::fromLatin1(tag));
+        // In the body's fonts (ChatPane's emoji style) a Label draws an <i> upright once anything follows it, the time's blanks too, and a <b>
+        // smeared and too wide; a span of sans-serif gets the real faces, any list with HBEmoji in it doesn't. Measured by width, ../hyperberry/debug/italic.
+        // ponytail: an emoji inside either is the phone's own, not ours; close the span around emoji if that shows.
+        if (type == "i" || type == "b") {
+            open.prepend("<span style=\"font-family:sans-serif\">");
+            close += "</span>";
+        }
         return true;
     } else if (type == "c") {
         // The phone's own monospace fonts by name, bare, as the body's "sans-serif, HBEmoji": a <tt> is drawn in the body's font and a quoted

@@ -126,7 +126,7 @@ Page {
             imageSource: "file:///usr/share/icons/ic_chat_video.png"
             enabled: engine.linked
             ActionBar.placement: ActionBarPlacement.OnBar
-            onTriggered: engine.request("call.start", {"chat": page.chat.jid, "video": true})
+            onTriggered: nav.videoCall(page.chat.jid)
         },
         // Added in onChatChanged for another person (ActionItem has no visible).
         // A secret chat's page names the chat itself; a closed one is started again from it.

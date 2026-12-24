@@ -71,6 +71,7 @@ int Settings::nightFrom() const { return qBound(0, m_file.value("nightFrom", 138
 int Settings::nightTo() const { return qBound(0, m_file.value("nightTo", 420).toInt(), 1439); }
 // A saved 3 (the old Larger) reads as Large.
 int Settings::textSize() const { return qBound(0, m_file.value("textSize", 1).toInt(), 2); }
+bool Settings::cameraPatchAsked() const { return m_file.value("cameraPatchAsked", false).toBool(); }
 int Settings::videoQuality() const { return qBound(0, m_file.value("videoQuality", 0).toInt(), 3); }
 int Settings::stickerPlay() const { return qBound(0, m_file.value("stickerPlay", 0).toInt(), 2); }
 int Settings::stickerSize() const { return qBound(0, m_file.value("stickerSize", 1).toInt(), 2); }
@@ -354,6 +355,14 @@ void Settings::setTextSize(int size)
         return;
     store("textSize", size);
     emit textSizeChanged();
+}
+
+void Settings::setCameraPatchAsked(bool on)
+{
+    if (on == cameraPatchAsked())
+        return;
+    store("cameraPatchAsked", on);
+    emit cameraPatchAskedChanged();
 }
 
 void Settings::setVideoQuality(int quality)

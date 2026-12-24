@@ -1,6 +1,8 @@
 #ifndef ENGINELINK_H
 #define ENGINELINK_H
 
+#include "core/StartingCall.h"
+
 #include <bb/system/InvokeManager>
 #include <QAbstractSocket>
 #include <QElapsedTimer>
@@ -31,6 +33,7 @@ class EngineLink : public QObject
     // late page would toast again.
     Q_PROPERTY(QVariantMap freshFailure READ freshFailure NOTIFY freshFailureChanged)
     // The last `call` event: {id, chat, out, state, reason, since}. Stays after "ended" until the next call.
+    // A call.start shows here at once, with id "" until the engine has the call; call.hangup takes that "".
     Q_PROPERTY(QVariantMap call READ call NOTIFY callChanged)
     // Bumps on every change of our live locations; QML reads sharingIn().
     Q_PROPERTY(int sharingRevision READ sharingRevision NOTIFY sharingChanged)
@@ -78,6 +81,9 @@ public:
     Q_INVOKABLE QString request(const QString &cmd, const QVariantMap &args);
     // A failure is logged but never put in failure. Returns the request id, "" when nothing was sent.
     QString requestQuiet(const QString &cmd, const QVariantMap &args);
+
+    // Ends the call, or declines it while it rings: the Classic's End key.
+    Q_INVOKABLE void endKey();
 
 signals:
     void connectedChanged();
@@ -132,6 +138,8 @@ private:
     bool handleLine(const QByteArray &line);
     void toFront(const QString &chat);
     void startEngine();
+    void endCall(const QString &reason);
+    bool startAnswered(const QString &id, const QString &cmd, bool ok);
     QString post(const QString &cmd, const QVariantMap &args);
     bool holdUntilLinked(const QString &id, const QVariantMap &error);
     void releaseHeld(const QString &state);
@@ -167,6 +175,7 @@ private:
     QVariantMap m_failure;
     bool m_fresh;
     QVariantMap m_call;
+    StartingCall m_starting;
     QVariantList m_sharing;
     int m_sharingRevision;
     // m_window: what Application's fullscreen, thumbnail and invisible last said; m_fullscreen is the effective value.
