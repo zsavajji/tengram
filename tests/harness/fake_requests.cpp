@@ -141,7 +141,7 @@ object_ptr<message> sandbox_message(int64_t id) {
     r->chat_id_ = 5021;
     r->message_id_ = 7;
     if (s.kind == "replyq") {
-      r->quote_ = make_object<textQuote>(fake::text("quoted part"), 0, true);
+      r->quote_ = make_object<textQuote>(fake::text("quoted part"), std::vector<object_ptr<RichText>>(), 0, true);
       r->origin_ = make_object<messageOriginUser>(12);
     }
     m->reply_to_ = std::move(r);
@@ -150,11 +150,13 @@ object_ptr<message> sandbox_message(int64_t id) {
   if (rs != reactions.end() && !rs->second.empty()) {
     auto info = make_object<messageInteractionInfo>();
     info->reactions_ = make_object<messageReactions>();
+    info->reactions_->can_get_added_reactions_ = id == 101;  // only this message's reactors can be listed
     for (auto &kv : rs->second) {
       auto r = make_object<messageReaction>();
       auto type = make_object<reactionTypeEmoji>();
       type->emoji_ = kv.first;
       r->type_ = std::move(type);
+      if (kv.first == "custom") r->type_ = make_object<reactionTypeCustomEmoji>();
       r->total_count_ = kv.second.first;
       r->is_chosen_ = kv.second.second;
       info->reactions_->reactions_.push_back(std::move(r));
@@ -392,7 +394,7 @@ void answer_forward(const forwardMessages &p, Ctx &ctx) {
       continue;
     }
     auto m = outgoing(p.chat_id_, next_fwd++, p.topic_id_.get(), make_object<messageText>(fake::text("forwarded " + std::to_string(p.from_chat_id_) + "/" + std::to_string(id)), nullptr, nullptr));
-    m->forward_info_ = make_object<messageForwardInfo>();
+    if (!p.send_copy_) m->forward_info_ = make_object<messageForwardInfo>();
     out.push_back(std::move(m));
   }
   const int n = static_cast<int>(out.size());
@@ -421,6 +423,34 @@ void answer_reactions(const getMessageAvailableReactions &p, Ctx &ctx) {
   r->recent_reactions_.push_back(nullptr);
   r->popular_reactions_.push_back(reaction("\xF0\x9F\x94\xA5", false));
   r->popular_reactions_.push_back(reaction("\xF0\x9F\x98\x82", false));
+  ctx.reply(std::move(r));
+}
+
+// Who reacted, two pages: one of ours, a user twice, a custom emoji and a chat.
+void answer_reactors(const getMessageAddedReactions &p, Ctx &ctx) {
+  if (p.message_id_ == 9999) return ctx.error(400, "Message not found");
+  auto r = make_object<addedReactions>();
+  r->total_count_ = 5;
+  const auto add = [&r](const char *emoji, object_ptr<MessageSender> from, bool out) {
+    object_ptr<ReactionType> type;
+    if (emoji) {
+      auto e = make_object<reactionTypeEmoji>();
+      e->emoji_ = emoji;
+      type = std::move(e);
+    } else {
+      type = make_object<reactionTypeCustomEmoji>();
+    }
+    r->reactions_.push_back(make_object<addedReaction>(std::move(type), std::move(from), out, 2000));
+  };
+  if (p.offset_.empty()) {
+    add("\xF0\x9F\x91\x8D", make_object<messageSenderUser>(12), false);
+    add("\xE2\x9D\xA4", make_object<messageSenderUser>(123456789012345), true);
+    r->next_offset_ = "page2";
+  } else {
+    add("\xE2\x9D\xA4", make_object<messageSenderUser>(12), false);
+    add(nullptr, make_object<messageSenderUser>(11), false);
+    add("\xF0\x9F\x94\xA5", make_object<messageSenderChat>(5021), false);
+  }
   ctx.reply(std::move(r));
 }
 
@@ -496,6 +526,9 @@ bool request(td_api::Function &f, Ctx &ctx) {
       return true;
     case getMessageAvailableReactions::ID:
       answer_reactions(static_cast<getMessageAvailableReactions &>(f), ctx);
+      return true;
+    case getMessageAddedReactions::ID:
+      answer_reactors(static_cast<getMessageAddedReactions &>(f), ctx);
       return true;
     case addMessageReaction::ID: {
       auto &p = static_cast<addMessageReaction &>(f);

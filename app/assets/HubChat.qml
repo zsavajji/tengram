@@ -201,6 +201,9 @@ ChatPane {
         if (topic) {
             args.topic = topic.topic
         }
+        if (fwd.copy) {
+            args.copy = true
+        }
         engine.request("msg.forward", args)
         var opened = openRow(chat)
         if (topic) {

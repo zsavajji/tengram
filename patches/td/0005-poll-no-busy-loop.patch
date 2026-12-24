@@ -1,6 +1,6 @@
 # poll() is level-triggered: ask only for readiness the owner has cleared, as Select::run does. Without this a connected socket (always writable) makes the loop spin: 64% of a core on the Q10.
 diff --git a/tdutils/td/utils/port/detail/Poll.cpp b/tdutils/td/utils/port/detail/Poll.cpp
-index f21dfe2..ee8c4c7 100644
+index fc9c8a7..3af3cb7 100644
 --- a/tdutils/td/utils/port/detail/Poll.cpp
 +++ b/tdutils/td/utils/port/detail/Poll.cpp
 @@ -26,6 +26,7 @@ void Poll::init() {
@@ -19,19 +19,18 @@ index f21dfe2..ee8c4c7 100644
    fds_.push_back(std::move(fd));
  }
  
-@@ -51,8 +53,10 @@ void Poll::unsubscribe(PollableFdRef fd_ref) {
+@@ -51,7 +53,9 @@ void Poll::unsubscribe(PollableFdRef fd_ref) {
    };
    for (auto it = pollfds_.begin(); it != pollfds_.end(); ++it) {
      if (it->fd == fd.native_fd().fd()) {
-+      auto pos = it - pollfds_.begin();
-       pollfds_.erase(it);
 -      fds_.erase(fds_.begin() + (it - pollfds_.begin()));
++      auto pos = it - pollfds_.begin();
 +      events_.erase(events_.begin() + pos);
 +      fds_.erase(fds_.begin() + pos);
+       pollfds_.erase(it);
        return;
      }
-   }
-@@ -63,6 +67,22 @@ void Poll::unsubscribe_before_close(PollableFdRef fd) {
+@@ -63,6 +67,22 @@ void Poll::unsubscribe_before_close(PollableFdRef fd_ref) {
  }
  
  void Poll::run(int timeout_ms) {
@@ -55,7 +54,7 @@ index f21dfe2..ee8c4c7 100644
    auto poll_errno = errno;
    LOG_IF(FATAL, err == -1 && poll_errno != EINTR) << Status::PosixError(poll_errno, "poll failed");
 diff --git a/tdutils/td/utils/port/detail/Poll.h b/tdutils/td/utils/port/detail/Poll.h
-index b16b204..6891d1f 100644
+index d057e97..a5c35bd 100644
 --- a/tdutils/td/utils/port/detail/Poll.h
 +++ b/tdutils/td/utils/port/detail/Poll.h
 @@ -47,6 +47,7 @@ class Poll final : public PollBase {

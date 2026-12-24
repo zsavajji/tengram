@@ -52,6 +52,13 @@ void MessageCard::onPopulating()
     const bool readOnly = flag("readOnly");
     m_reply->setEnabled(!deleted && !readOnly);
     m_react->setEnabled(!deleted && !flag("secret")); // a channel's post too: anyone may react; not in a secret chat
+    // Who reacted, only where Telegram can tell: in and out of the menu as m_live below.
+    const bool listed = flag("reactors") && !deleted;
+    const bool shown = m_menu->indexOf(m_reactors) >= 0;
+    if (listed && !shown)
+        m_menu->insert(m_menu->indexOf(m_react) + 1, m_reactors);
+    else if (!listed && shown)
+        m_menu->remove(m_reactors);
     m_forward->setEnabled(flag("forwardable"));
     m_commentsItem->setEnabled(m_msg.value("comments", -1).toInt() >= 0 && !deleted); // a channel post with a discussion group
     if (m_votes)
@@ -116,6 +123,8 @@ void MessageCard::makeActions()
 {
     m_reply = action(QT_TRANSLATE_NOOP("MessageItem", "Reply"), "file:///usr/share/icons/bb_action_reply.png", SLOT(onReply()), "r");
     m_react = action(QT_TRANSLATE_NOOP("MessageItem", "React"), "asset:///images/emoji.png", SLOT(onReact()), "a");
+    m_reactors = action(QT_TRANSLATE_NOOP("MessageItem", "View reactions"), "asset:///images/contacts_action.png",
+                        SLOT(onReactors()), "w");
     m_forward = action(QT_TRANSLATE_NOOP("MessageItem", "Forward"), "file:///usr/share/icons/bb_action_forward.png", SLOT(onForward()), "f");
     // The post's comments, where the line under the card is out of the trackpad's reach (onPopulating).
     m_commentsItem = action(QT_TRANSLATE_NOOP("MessageItem", "Comments"), "file:///usr/share/icons/bb_action_sendtextmessage.png", SLOT(onComments()), "m");
@@ -197,6 +206,7 @@ void MessageCard::onTouch(TouchEvent *event)
         onReply();
 }
 void MessageCard::onReact() { Card::call(m_list, "react", m_msg); }
+void MessageCard::onReactors() { Card::call(m_list, "showReactors", str("id")); }
 void MessageCard::onForward() { Card::call(m_list, "forward", m_msg); }
 void MessageCard::onComments() { Card::call(m_list, "openComments", str("id")); }
 void MessageCard::onDownload() { Card::call(m_list, "download", m_downloadMsg); }

@@ -53,6 +53,7 @@
 #include "core/OpenRequests.h"
 #include "account/Privacy.h"
 #include "account/Profile.h"
+#include "people/Reactors.h"
 #include "calls/Proximity.h"
 #include "media/QrImage.h"
 #include "account/Sessions.h"
@@ -229,6 +230,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     qmlRegisterType<MessageCards>("tengram", 1, 0, "MessageCards");
     qmlRegisterType<Privacy>("tengram", 1, 0, "Privacy");
     qmlRegisterType<Profile>("tengram", 1, 0, "Profile");
+    qmlRegisterType<Reactors>("tengram", 1, 0, "Reactors");
     qmlRegisterType<Sessions>("tengram", 1, 0, "Sessions");
     qmlRegisterType<SharedMedia>("tengram", 1, 0, "SharedMedia");
     qmlRegisterType<StickerGrid>("tengram", 1, 0, "StickerGrid");

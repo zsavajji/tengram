@@ -227,7 +227,7 @@ void send_parameters(bool default_key = false) {
 }
 
 void on_ready() {
-  tdlib.set_bool_option("disable_auto_download", true);  // "online" is set by mode_ready, after getMe
+  // The "online" option is set by mode_ready, after getMe.
   // TDLib otherwise writes a network-stats entry to td.binlog per 1000 bytes of traffic (flash writes round the clock);
   // the cost: the data usage page counts from the engine's start (data.cpp asks only_current).
   tdlib.set_bool_option("disable_persistent_network_statistics", true);

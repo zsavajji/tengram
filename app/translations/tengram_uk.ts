@@ -3073,6 +3073,10 @@
         <translation>Переслане</translation>
     </message>
     <message>
+        <source>Forwarded from %1</source>
+        <translation>Переслано від %1</translation>
+    </message>
+    <message>
         <source>Forwarded many times</source>
         <translation>Пересилалося багато разів</translation>
     </message>
@@ -3083,6 +3087,10 @@
     <message>
         <source>View votes</source>
         <translation>Переглянути голоси</translation>
+    </message>
+    <message>
+        <source>View reactions</source>
+        <translation>Переглянути реакції</translation>
     </message>
     <message>
         <source>React</source>
@@ -4476,6 +4484,36 @@
     </message>
 </context>
 <context>
+    <name>ReactionsPage</name>
+    <message>
+        <source>Reactions</source>
+        <translation>Реакції</translation>
+    </message>
+    <message>
+        <source>Reactions (%1)</source>
+        <translation>Реакції (%1)</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Завантаження…</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
+        <translation>Не вдалося завантажити реакції. Перевірте з’єднання та повторіть спробу.</translation>
+    </message>
+</context>
+<context>
+    <name>Reactors</name>
+    <message>
+        <source>You</source>
+        <translation>Ви</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Невідомо</translation>
+    </message>
+</context>
+<context>
     <name>RecordingBar</name>
     <message>
         <location filename="../assets/RecordingBar.qml" line="23"/>
@@ -4812,6 +4850,10 @@
         <location filename="../assets/SharePage.qml" line="12"/>
         <source>Forward to</source>
         <translation>Переслати</translation>
+    </message>
+    <message>
+        <source>Show sender&apos;s name</source>
+        <translation>Показувати ім&apos;я відправника</translation>
     </message>
     <message>
         <location filename="../assets/SharePage.qml" line="12"/>

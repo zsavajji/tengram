@@ -119,6 +119,7 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     , m_trMark(QString::fromUtf8("\xE2\x87\x84 "))
     , m_reply(0)
     , m_react(0)
+    , m_reactors(0)
     , m_forward(0)
     , m_commentsItem(0)
     , m_votes(0)
@@ -150,14 +151,7 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     m_words->setHorizontalAlignment(HorizontalAlignment::Fill);
     m_words->setTopMargin(0);
     m_words->setLayout(new DockLayout());
-    m_text = new Label();
-    m_text->setMultiline(true);
-    // A mention's link is ours: the system can't open it, so the page does.
-    ActiveTextHandler *links = new ActiveTextHandler(m_text);
-    m_text->setActiveTextHandler(links);
-    connect(links, SIGNAL(triggered(bb::cascades::ActiveTextTriggeredEvent *)), this,
-            SLOT(onLink(bb::cascades::ActiveTextTriggeredEvent *)));
-    m_words->add(m_text);
+    makeText();
     m_col->add(m_words);
 
     m_timeBox = new Container();
@@ -294,6 +288,18 @@ ImageView *MessageCard::makeTail(const char *source)
     return tail;
 }
 
+void MessageCard::makeText()
+{
+    m_text = new Label();
+    m_text->setMultiline(true);
+    // A mention's link is ours: the system can't open it, so the page does.
+    ActiveTextHandler *links = new ActiveTextHandler(m_text);
+    m_text->setActiveTextHandler(links);
+    connect(links, SIGNAL(triggered(bb::cascades::ActiveTextTriggeredEvent *)), this,
+            SLOT(onLink(bb::cascades::ActiveTextTriggeredEvent *)));
+    m_words->insert(0, m_text); // under the time
+}
+
 void MessageCard::show(const QVariantMap &msg)
 {
     // Round mode: during the page's slide this card keeps the tail and foot of the message whose tail a new one of the run takes,
@@ -339,6 +345,15 @@ void MessageCard::show(const QVariantMap &msg)
     if (!str("commentsText").isEmpty() && !m_comments)
         makeComments();
     restyle(out);
+    // A message on screen gets its formatting (a sent text's typed marks become html): a new Label. The italic of one didn't show
+    // until the chat was opened again (the user, 2026-12-23); that the Label kept its plain style is a deduction, not measured.
+    if (same && !str("html").isEmpty() && m_text->textFormat() == TextFormat::Plain) {
+        qDebug() << "chat: formatting on a shown card," << str("id");
+        m_words->remove(m_text);
+        m_text->deleteLater();
+        makeText();
+        Card::style(m_text, m_list, m_body);
+    }
 
     m_gapL->setVisible(out);
     m_gapR->setVisible(!out);
@@ -391,7 +406,8 @@ void MessageCard::fillColumn()
     if (m_fwd) {
         m_fwd->setVisible(fwd > 0);
         if (fwd > 0) {
-            m_fwdText->setText(fwd >= 5 ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded many times")) : Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded")));
+            const QString from = str("forwardedFrom");
+            m_fwdText->setText(!from.isEmpty() ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded from %1")).arg(from) : fwd >= 5 ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded many times")) : Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded")));
             m_fwdIcon->setImageSource(Card::url(fwd >= 5 ? "asset:///images/forward_many.png" : "asset:///images/forward.png"));
         }
     }

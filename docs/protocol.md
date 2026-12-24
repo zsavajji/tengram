@@ -69,9 +69,10 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `media.album` | `chat`, `items` (2 to 10 objects `{path, width, height, file}`, each as `media.send`'s of those names; `path` required), `caption` (on the first item, or a file album's last), `quote` (a message id), `topic`, `thread`; all but `chat` and `items` optional | `{ids}`, the rows' temporary ids in order | |
 | `msg.delete` | `chat`, `ids` [message ids], `everyone` (bool) | — | |
 | `msg.edit` | `chat`, `id`, `text` (non-empty: the new text, or the new caption of a photo or video) | — | `not_found` |
-| `msg.forward` | `chat` (the message's chat), `id` (the message's id), `to` (the chat it goes to); optional `topic` (a topic of `to`) | `{id}`, the new message's id | |
+| `msg.forward` | `chat` (the message's chat), `id` (the message's id), `to` (the chat it goes to); optional `topic` (a topic of `to`), `copy` (bool, default false) | `{id}`, the new message's id | |
 | `msg.react` | `chat`, `id`, `emoji` (a non-empty string); optional `remove` (bool, default false) | — | |
 | `msg.reactions` | `chat`, `id` (a message id) | `{top, all}`: emoji strings, see below | |
+| `msg.reactors` | `chat`, `id` (a message id); optional `offset` (string, default `""`) | `{total, people, next}`: who reacted, see below | |
 | `msg.thread` | `chat` (a channel), `id` (a post's message id) | `{chat, thread, name, count}`: the discussion group, the thread's root id there, the group's title, the comments' count; see *Comments* | |
 | `poll.vote` | `chat`, `id` (a poll's message id), `options` (an array of option numbers, 0-based as `extra.options`; missing, null or `[]` takes our vote back) | — | |
 | `media.get` | `chat`, `id` (a message with a file); optional `preview` (bool), `save` (bool) | `{path}`, the absolute path of the file (of the preview picture with `preview`, of the copy in the phone's shared folders with `save`) | `not_found`, `download_failed`, `cancelled`, `not_saved` |
@@ -336,8 +337,9 @@ here. The rows go when Telegram confirms (a `msgs` event names them: they no lon
 caption; any other kind is `bad_request`, a message `chats.db` doesn't hold `not_found`. The row
 changes when Telegram's echo arrives.
 
-**`msg.forward`:** TDLib forwards the one message (`forwardMessages`, as a forward, not a copy: Telegram names the
-original sender). A missing or non-numeric `to` is `bad_request`. What TDLib refuses (a message that can't be forwarded,
+**`msg.forward`:** TDLib forwards the one message (`forwardMessages`): as a forward, which names the original sender,
+or with `copy: true` as a copy (`send_copy`), which doesn't; captions stay either way. A missing or non-numeric `to`, or a
+`copy` that isn't a boolean, is `bad_request`. What TDLib refuses (a message that can't be forwarded,
 a chat we can't write to) comes back as its `td` error. Our row in the target chat is `msg.send`'s: queued as *sending*
 under a temporary id, and `{id}` is that id.
 
@@ -353,6 +355,13 @@ refuses any other (a chat that allows a few, "The reaction isn't available for t
 shows, in its order; `all` is every emoji the message allows, the `top` first, then the recent and the popular ones, each once.
 Both are empty when reactions are off for the message, for a restricted group member and for a guest of a supergroup.
 Premium-only and custom-emoji reactions are left out. What TDLib refuses comes back as its `td` error.
+
+**`msg.reactors`:** who reacted to the message (`getMessageAddedReactions`), 50 a call, on a message whose `extra` has
+`reactors`. `people` is `[{jid, kind, name, photo, emoji, me}]`: `kind` `user` or `chat`, `name` `""` when unknown,
+`photo` only when its file is here (a missing user's is downloaded after the reply and comes as a `photo` event), `emoji`
+`""` for a custom-emoji or paid reaction, `me: true` only on our own. One person has a row for each of their reactions.
+`next` is the following call's `offset`, `""` at the end. A non-string `offset` is `bad_request`; what TDLib refuses
+comes back as its `td` error.
 
 **`poll.vote`:** our answer to the poll (`setPollAnswer`): the options we choose, all of them, so a new vote replaces the old and
 an empty or missing `options` takes it back. An option number that is not a whole number of 0 to 1000 is `bad_request`. TDLib
@@ -1424,14 +1433,16 @@ and for a photo that is not downloaded yet. The rows are never pruned, and a log
 | `sig` | the engine's own: a hash of the row's other values, so an unchanged message is not written again. Not for the UI. |
 | `topic` | the forum topic the message belongs to: its id (General is 1); in a supergroup that is not a forum, the comment thread the message is in (the thread root's id, the root carrying its own: see *Comments*), 0 otherwise. A thread's page is `WHERE chat = ? AND topic = ?`. Index `messages_by_topic` on `(chat, topic, ts)`: a topic's page is `WHERE chat = ? AND topic = ? ORDER BY ts, CAST(id AS INTEGER)` |
 | `tr`, `tr_lang` | a translation (see *Translation*): `tr` is the text in the language `tr_lang`, '' when there is nothing to show (it is the same as `text`, or has no words); NULL, NULL when not asked. Cleared when the message's text changes |
-| `extra` | JSON, NULL when empty: `gif: true`; a sticker's `animated: true` and `emoji`; a location's `lat`, `lon`, and a live location's `live: true`, `until` (unix seconds the sharing ends, 0 for no end), `at` (unix seconds of its last update), `heading` (degrees, 1 to 360, left out when 0) and `alert` (the proximity alert's metres, left out when off), and the map picture's `preview` (see *Locations*); a contact's `contacts: [{name, tel: [number]}]`; a poll's `options`, `max` (1, or 0 for several), `votes`, `mine`, `voted`, `closed` and `fixed`; a message's `reactions`; a channel post's `comments` (the count, see *Comments*); a text's link preview `title`, `desc`, `url`; a document's `caption`; an audio file's `title`, `performer`, `name` (its file name); a call's `secs`; `ttl` and `expiresAt` of a self-destructing message; `album`, Telegram's album id as a string, shared by the album's messages; a reply to a message of another chat: `qname`, the quoted message's sender (left out when unknown), and `qkind`, its kind as `kind` (7 when unknown); ours sent by `msg.send` with `local`: `local`, and once sent `was`, the temporary id it replaced (see *`msg.send`*); a bot's inline keyboard under the message, `kb`, `via`, the username of the inline bot the message was sent through (left out when the engine doesn't know it), and in a group `bot`, the username of the bot that sent it (left out for anyone else, or when unknown): see *Bots* |
+| `extra` | JSON, NULL when empty: `gif: true`; a sticker's `animated: true` and `emoji`; a location's `lat`, `lon`, and a live location's `live: true`, `until` (unix seconds the sharing ends, 0 for no end), `at` (unix seconds of its last update), `heading` (degrees, 1 to 360, left out when 0) and `alert` (the proximity alert's metres, left out when off), and the map picture's `preview` (see *Locations*); a contact's `contacts: [{name, tel: [number]}]`; a poll's `options`, `max` (1, or 0 for several), `votes`, `mine`, `voted`, `closed` and `fixed`; a message's `reactions` and `reactors`; a channel post's `comments` (the count, see *Comments*); a text's link preview `title`, `desc`, `url`; a document's `caption`; an audio file's `title`, `performer`, `name` (its file name); a call's `secs`; `ttl` and `expiresAt` of a self-destructing message; `album`, Telegram's album id as a string, shared by the album's messages; a reply to a message of another chat: `qname`, the quoted message's sender (left out when unknown), and `qkind`, its kind as `kind` (7 when unknown); ours sent by `msg.send` with `local`: `local`, and once sent `was`, the temporary id it replaced (see *`msg.send`*); a bot's inline keyboard under the message, `kb`, `via`, the username of the inline bot the message was sent through (left out when the engine doesn't know it), and in a group `bot`, the username of the bot that sent it (left out for anyone else, or when unknown): see *Bots* |
 
 **Mentions** use `extra.unreadMention` as a hint that TDLib reported an unread mention when the message was fetched.
 The chat or topic count controls the badge. Viewing a later message alone leaves earlier mentions unread.
 
 **Reactions:** any kind's `extra` can carry `reactions: [{e, n, me}, …]`, one object for each emoji reaction on the message in
 TDLib's order: `e` the emoji, `n` how many reacted with it, `me: true` when one of them is ours (absent otherwise). Custom emoji
-and the paid reaction are left out, and a message with none has no `reactions`. `msg.react` changes them.
+and the paid reaction are left out, and a message with none has no `reactions`. `msg.react` changes them. With it,
+`reactors: true` when Telegram can list who reacted (`msg.reactors`), also when the reactions are only custom ones; absent
+otherwise.
 
 **Polls:** a poll's `extra` (kind 11) carries, beside `options` (the option names) and `max`: `votes`, the number of voters for
 each option in the same order (all 0 until we have voted or the poll is closed, unless we made it: Telegram hides the counts
@@ -1439,7 +1450,8 @@ before); `mine`, the numbers (0-based) of the options we chose, a vote still bei
 voted in all; `closed: true` when the poll is closed and `fixed: true` when it takes no second vote (a quiz, or revoting off;
 both absent otherwise). There are no voters' names. `poll.vote` changes them.
 
-Any kind's `extra` can also carry `forwarded: true` (the message is a forward) and, on a photo or
+Any kind's `extra` can also carry `forwarded: true` (the message is a forward), with it `fwdName`, the original
+sender's name (a user, a hidden user's name, a chat or a channel; absent when unknown), and, on a photo or
 video, `spoiler: true` (Telegram covers it until tapped).
 
 A message that self-destructs (a secret chat's, whatever its kind) carries `ttl`, the seconds of the timer it was sent with (a whole

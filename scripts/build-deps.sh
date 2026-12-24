@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-builds TDLight, OpenSSL and libopus as static libraries for BlackBerry 10 into build/prefix. Run it from the Mac:
+# Cross-builds TDLib, OpenSSL and libopus as static libraries for BlackBerry 10 into build/prefix. Run it from the Mac:
 # it fetches the sources, then re-runs itself in the `tengram-build` image with --in-container <function>.
 #
 #   scripts/build-deps.sh              build everything (idempotent, stamped)
@@ -7,9 +7,9 @@
 #   JOBS=2 scripts/build-deps.sh       if the td_api units get OOM-killed
 set -euo pipefail
 
-# TDLight is TDLib plus a few options; patches/td/ is made against it, and a patch that no longer applies fails the build.
-readonly TD_REPO="${TD_REPO:-https://github.com/tdlight-team/tdlight}"
-readonly TD_COMMIT="${TD_COMMIT:-ccf8956e63d29074009867859ecad251c75f36e1}"
+# Stock TDLib (1.8.72 and fixes); patches/td/ is made against this commit, and a patch that no longer applies fails the build.
+readonly TD_REPO="${TD_REPO:-https://github.com/tdlib/td}"
+readonly TD_COMMIT="${TD_COMMIT:-efc8bd090f5e26358dab9019714202c79ce5723e}"
 
 readonly OPENSSL_VERSION="3.5.7"
 readonly OPENSSL_SHA256="a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8"
@@ -28,7 +28,7 @@ readonly JOBS="${JOBS:-4}"
 readonly IMAGE="tengram-build"
 # LTO needs the driver's linker-plugin support (bb10-cxx20 19.1.7-5 or later); with an older image set TD_LTO=OFF.
 readonly BASE_IMAGE="${BASE_IMAGE:-bb10-cxx20:19.1.7-6-build}"
-# Thin LTO for TDLight: the libraries are LLVM bitcode, and the code is generated when a program is linked.
+# Thin LTO for TDLib: the libraries are LLVM bitcode, and the code is generated when a program is linked.
 readonly TD_LTO="${TD_LTO:-ON}"
 readonly TD_BUILD_TYPE="${TD_BUILD_TYPE:-Release}"
 readonly BB10_CXX20="/opt/bb10-cxx20"
@@ -182,7 +182,7 @@ apply_patches() {
             git -C third_party/td apply "$p"
             echo "applied: $(basename "$p")"
         else
-            die "$(basename "$p") neither applies nor is already applied. TDLight moved? Rebase the patch."
+            die "$(basename "$p") neither applies nor is already applied. TDLib moved? Rebase the patch."
         fi
     done
 }

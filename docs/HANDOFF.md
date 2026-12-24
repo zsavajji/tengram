@@ -1,6 +1,6 @@
 # Tengram: handoff, 2026-11-17 (evening)
 
-**The latest state is the first block of §7 (2026-12-12).** The dated sections below are history.
+**The latest state is the first block of §7 (2026-12-22).** The dated sections below are history.
 
 For whoever picks this up next. It says what exists, what is proven on the phone and what only compiles,
 how to build, install and test, what the user has decided, and where to resume. Details live in:
@@ -15,7 +15,7 @@ how to build, install and test, what the user has decided, and where to resume. 
 A Telegram client for BlackBerry 10, in two processes:
 
 - **`tengramd`, the engine** (`engine/`, C++20, clang through the user's `bb10-cxx20` toolchain): the only
-  process that talks to Telegram, through TDLib (TDLight, pinned). It keeps an encrypted `chats.db` current
+  process that talks to Telegram, through TDLib (stock, pinned). It keeps an encrypted `chats.db` current
   and serves the UI over a loopback socket. Packaged, it is the app's headless service.
 - **`tengram`, the UI** (`app/`, Cascades, Qt 4.8, QML and C++98, built with qcc): a fork of the user's
   WhatsApp client HyperBerry (`../hyperberry`). It reads `chats.db` and sends commands.
@@ -86,7 +86,7 @@ Everything builds in Docker (OrbStack) from the Mac.
 
 | What | Command | Notes |
 |---|---|---|
-| TDLib, OpenSSL, zlib | `scripts/build-deps.sh` | Image `tengram-build` (`docker/Dockerfile`, base `bb10-cxx20:19.1.7-6-build`). TDLight `ccf8956e…`, patches `patches/td/` 0001–0006, `patches/openssl/`. About 12 min, stamped. |
+| TDLib, OpenSSL, zlib | `scripts/build-deps.sh` | Image `tengram-build` (`docker/Dockerfile`, base `bb10-cxx20:19.1.7-6-build`). TDLib `efc8bd09…` (tdlib/td, 1.8.72 and fixes), patches `patches/td/` 0001–0006, `patches/openssl/`. About 12 min, stamped. |
 | The engine | `engine/build.sh` | `build/tengramd` (37 MB, static), `build/dbq`. With `TG_API_ID`/`TG_API_HASH` in the environment they are compiled in (`-D`). |
 | The UI | `scripts/build-ui.sh` | Fetches, `lupdate` parse, `qmake`+`make` in `yamsergey/bb10-ndk:0.6` → `build/ui/app/libtengram.so`. Agents built in `build/ui-b` (the same `make`) to avoid clashing. |
 | **The package** | `TG_API_ID=… TG_API_HASH=… scripts/build-app.sh` | Engine + UI + `build/tengram.bar`, unsigned, next build id. Prints `Package-Version`. |
@@ -222,7 +222,51 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-12): what the user said of 1.1.0.238 and the Hub card are committed; see the State line for the package
+### Now (2026-12-22, night): 1.2.1.259, on stock TDLib, is on the phone; nothing of it is committed
+
+**State.** Branch `ui-performance`, HEAD `42cf8a2` (1.2.1.258). The working tree holds everything below, **uncommitted**
+(75 changed files and three new ones: `app/assets/ReactionsPage.qml`, `app/src/people/Reactors.{h,cpp}`).
+**1.2.1.259** was built from that tree and installed at the user's go-ahead on the phone on `bb10rootx`, which had
+1.2.1.257. The commit waits for the user's word after a day of normal use.
+
+**What is in it:**
+- **TDLib:** stock tdlib/td `efc8bd090f` (1.8.72 and fixes, 2026-12-21) in place of TDLight `ccf8956` (1.8.68), whose
+  fork had stopped there. `patches/td/0005` rebased (upstream fixed `Poll::unsubscribe`); the other five apply as they
+  were. `disable_auto_download` was a TDLight-only option and is gone; `getForumTopics` has three new arguments.
+- **Forwards name their author:** the row's `extra.fwdName`, "Forwarded from %1". Rows written before keep "Forwarded"
+  until the engine writes them again.
+- **Forward without the author:** "Show sender's name" on the Forward to page, on each time it opens; off sends
+  `msg.forward` with `copy: true` (`send_copy`).
+- **View reactions** (W) in a message's menu, where Telegram lists who reacted (`extra.reactors`): `msg.reactors`,
+  `Reactors`, `ReactionsPage.qml`. A chip's tap still toggles ours. An open page does not follow new reactions, and a
+  later page that fails leaves the rows it has.
+
+**Checked:** the full harness on the merged tree: 32 drives ran; drive11, 14 and 22 differed only as expected, were
+recorded, and pass. On the phone: the login and the data carried over; the user: "2 is ok" (the author's name), "3 is ok" (without
+the author), "4 is ok" (View reactions). Screen off, one minute: 0.15 s of CPU (0.3 % of a core), so the poll patch
+holds; no errors in the log.
+
+**Next:**
+1. The user tries messages, photos and a call ("5, will use tomorrow").
+2. If all is well, ask, then commit (no Claude-Session line). `git diff` holds four separate things: TDLib, the author's
+   name, the switch, View reactions.
+3. Then ask before deleting: the phone's `/root/tengram/data-before-1.2.1.259`, the Mac's `build/old-tdlight-1.8.68`,
+   and the merged worktree `.claude/worktrees/agent-a379f6927f2c6618f`.
+
+**Going back to 1.8.68** needs that copy: the new TDLib starts a new key inside `td.binlog` at every open, which the old
+one does not read (from the source, not tried). The copy, made with the engine stopped, has `db/`, `chats.db*`, `db.key`,
+`hub.json`, the settings and the logs; `files/` and `cache/` were left out (media, still in place). It holds the login:
+keep it on the phone. The old build: put `td`, `prefix`, `td-bb10`, `tdhost` and `harness-host` of
+`build/old-tdlight-1.8.68` back in `third_party/`, `build/`, `build/`, `build/harness/` and `build/`, with `42cf8a2` checked out.
+
+**Decided:** no further battery work (the user, on daytime batching with the screen off and 15-minute syncs at night: "no,
+leave this out"). NEON: the compiler and OpenSSL already use it; AES-IGE decryption is serial, so there is nothing worth
+doing.
+
+**Learned:** the phone's shell also lacks `cmp` and `grep -a`: compare by hashing `ssh … cat` on the Mac. The Hub card's
+process can be frozen (STOPPED) by the OS and then ignores SIGTERM; it only reads, and the installer ends it.
+
+### Before (2026-12-12): what the user said of 1.1.0.238 and the Hub card are committed; see the State line for the package
 
 **State.** `master` is clean, nothing pushed. The user tests on the Passport and sends findings as they come; the
 blocks "The first round on the Passport" and "After 1.1.0.238" below list them and what is committed for each.

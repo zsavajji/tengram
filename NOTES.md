@@ -14,8 +14,8 @@ on TDLib for the Nokia N9, working), `../tele10/PLAN.md` (an earlier Telegram-fo
 - **The UI is a fork of HyperBerry's Cascades app**, and HyperBerry's split stays: the engine
   writes `chats.db`, the UI reads it read-only, and the two talk NDJSON over a token-protected
   loopback socket (`../hyperberry/docs/protocol.md`).
-- **TDLib, with TDLight as a drop-in.** The TDLib source is a pinned (repo, commit) pair in the
-  build script, and the QNX port patches are a series in `patches/td/`, so either can be built.
+- **Stock TDLib** (TDLight until 2026-12-22). The TDLib source is a pinned (repo, commit) pair in the
+  build script (tdlib/td `efc8bd090f`, 1.8.72 and fixes), and the QNX port patches are a series in `patches/td/`.
 - The user's point: TDLib runs fine on the N9 (single-core 1 GHz Cortex-A8, 1 GB), so the Q10
   (dual Krait 1.5 GHz, 2 GB) has headroom. Speed isn't the risk; BB10's own limits are.
 
@@ -201,6 +201,9 @@ not the cost. Where JSON does cost, and what to do:
   messages cost anything.
 
 ## TDLight (github.com/tdlight-team/tdlight)
+
+**Dropped 2026-12-22 for stock TDLib.** Its options and `getMemoryStatistics` are gone, also the ones
+named further down (`use_custom_database_format`). What follows is the record of the earlier choice.
 
 Checked 2026-11-15: 25 commits of its own, 302 behind upstream, last commit 2026-10-19. So it
 trails TDLib by a few weeks. The old "constant memory" cleanup is gone. What it adds: about 14

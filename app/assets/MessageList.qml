@@ -207,6 +207,9 @@ ListView {
     function forward(msg) {
         nav.forwardPick({"chat": list.jid, "id": msg.id})
     }
+    function showReactors(id) {
+        nav.showReactions(list.jid, id)
+    }
     function edit(msg) {
         list.editRequested(msg)
     }

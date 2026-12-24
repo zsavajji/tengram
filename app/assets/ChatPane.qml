@@ -58,6 +58,10 @@ NavigationPane {
             id: shareDef
             source: "SharePage.qml"
         },
+        ComponentDefinition {
+            id: reactionsDef
+            source: "ReactionsPage.qml"
+        },
         TextStyleDefinition {
             id: emoji
             fontFamily: "sans-serif, HBEmoji"
@@ -125,6 +129,14 @@ NavigationPane {
         picker.forward = fwd
         push(picker)
         picker.focusSearch()
+    }
+
+    // Who reacted to a message. chat is set first: message's change asks.
+    function showReactions(jid, id) {
+        var page = reactionsDef.createObject()
+        page.chat = jid
+        page.message = id
+        push(page)
     }
 
     function showPhoto(path) {

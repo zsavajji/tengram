@@ -45,6 +45,40 @@ void ftrace(const char *fmt, ...) {
   va_end(ap);
   trace_line(buf, true);
 }
+// TDLib's to_string hides secrets; the transcripts check the (made-up) values the engine sends, so they go back in.
+static void reveal(std::string &line, const char *field, const std::string &value) {
+  const std::string hidden = std::string(" ") + field + " = [REDACTED]";
+  const std::size_t at = line.find(hidden);
+  if (at != std::string::npos) line.replace(at, hidden.size(), std::string(" ") + field + " = " + value);
+}
+static void reveal_secrets(std::string &line, const td_api::Function &f) {
+  auto quoted = [](const std::string &s) { return "\"" + s + "\""; };
+  switch (f.get_id()) {
+    case td_api::setAuthenticationPhoneNumber::ID: {
+      const auto &s = static_cast<const td_api::setAuthenticationPhoneNumber &>(f).settings_;
+      if (s && s->authentication_tokens_.empty()) reveal(line, "authentication_tokens", "vector[0] { }");
+      break;
+    }
+    case td_api::checkAuthenticationPassword::ID:
+      reveal(line, "password", quoted(static_cast<const td_api::checkAuthenticationPassword &>(f).password_));
+      break;
+    case td_api::setPassword::ID: {
+      const auto &p = static_cast<const td_api::setPassword &>(f);
+      reveal(line, "old_password", quoted(p.old_password_));
+      reveal(line, "new_password", quoted(p.new_password_));
+      break;
+    }
+    case td_api::setRecoveryEmailAddress::ID:
+      reveal(line, "password", quoted(static_cast<const td_api::setRecoveryEmailAddress &>(f).password_));
+      break;
+    case td_api::getCallbackQueryAnswer::ID: {
+      const auto &p = static_cast<const td_api::getCallbackQueryAnswer &>(f).payload_;
+      if (p && p->get_id() == td_api::callbackQueryPayloadDataWithPassword::ID)
+        reveal(line, "password", quoted(static_cast<const td_api::callbackQueryPayloadDataWithPassword &>(*p).password_));
+      break;
+    }
+  }
+}
 // td_api's to_string on one line (runs of white space in its layout become one space).
 static std::string request_line(const td_api::Function &f) {
   std::string in = td_api::to_string(f), out;
@@ -55,6 +89,7 @@ static std::string request_line(const td_api::Function &f) {
     space = false;
     out += ch;
   }
+  reveal_secrets(out, f);
   return out;
 }
 
@@ -795,11 +830,13 @@ void ClientManager::Impl::start_stdin() {
         std::string rest; std::getline(in, rest); if (!rest.empty() && rest[0] == ' ') rest.erase(0, 1);
         bool o2 = out != 0;
         bool fwd = kind.rfind("fwd:", 0) == 0; if (fwd) kind = kind.substr(4);
+        bool from = kind.rfind("fwdfrom:", 0) == 0; if (from) kind = kind.substr(8);
         { std::lock_guard<std::mutex> l(m); store[{chatid, id}] = {sender, out != 0, kind, rest, false}; }
         auto ct = build_content(kind, rest, o2);
         auto m = msg(id, sender, o2, 6000, std::move(ct));
         m->chat_id_ = chatid;
-        if (fwd) m->forward_info_ = make_object<messageForwardInfo>();
+        if (fwd || from) m->forward_info_ = make_object<messageForwardInfo>();
+        if (from) m->forward_info_->origin_ = make_object<messageOriginHiddenUser>("Zo\xc3\xab \"Z\"");
         if (reply) { auto r = make_object<messageReplyToMessage>(); r->chat_id_ = chatid; r->message_id_ = reply; m->reply_to_ = std::move(r); }
         push(c, 0, make_object<updateNewMessage>(std::move(m)));
       } else if (cmd == "delete") {  // delete <chat> <permanent> <ids...>

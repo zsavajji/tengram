@@ -317,6 +317,10 @@ try:
     assert row(e, 5020, r["result"]["id"], "text, extra")[0][0] == "forwarded 2/2000", r
     r, _ = go(e, "msg.forward", chat="2", id="2000", to="5000", topic=3)
     r, _ = go(e, "msg.forward", chat="2", id="2000", to="2")
+    for copy in (True, False):
+        r, _ = go(e, "msg.forward", chat="2", id="2000", to="5020", copy=copy)
+        assert ('"forwarded"' in (row(e, 5020, r["result"]["id"], "extra")[0][0] or "")) is not copy, r
+    bad(e, "msg.forward", chat="2", id="2000", to="5020", copy="yes")
     bad(e, "msg.forward", chat="2", id="31337", to="5020", expect=None) if False else None
     r = bad(e, "msg.forward", "td", chat="2", id="31337", to="5020")
     assert r["error"]["message"] == "400 the message can't be forwarded", r
@@ -345,6 +349,29 @@ try:
     go(e, "msg.react", chat="5020", id="101", emoji="❤", remove=True)
     go(e, "msg.react", chat="5020", id="101", emoji="\U0001F44D", remove=False)
     go(e, "msg.react", chat="2", id="2001", emoji="\U0001F525")
+    # extra.reactors: only where Telegram can list them (the fake: message 101), also when the reactions are custom ones
+    go(e, "msg.react", chat="5020", id="101", emoji="\U0001F44D")
+    assert '"reactors":true' in row(e, 5020, 101, "extra")[0][0], row(e, 5020, 101, "extra")
+    go(e, "msg.react", chat="5020", id="101", emoji="custom")
+    x = row(e, 5020, 101, "extra")[0][0]
+    assert '"reactors":true' in x and '"reactions"' not in x, x
+    go(e, "msg.react", chat="5020", id="102", emoji="\U0001F44D")
+    x = row(e, 5020, 102, "extra")[0][0]
+    assert '"reactions"' in x and "reactors" not in x, x
+    r, _ = go(e, "msg.reactors", chat="5020", id="101")
+    one = r["result"]
+    assert one["total"] == 5 and one["next"] == "page2" and len(one["people"]) == 2, r
+    bob, us = one["people"]
+    assert bob["jid"] == "12" and bob["kind"] == "user" and bob["name"] == "Bob Brown" and bob["emoji"] == "\U0001F44D" and "me" not in bob, r
+    assert us["jid"] == "123456789012345" and us["me"] is True and us["emoji"] == "\u2764", r
+    r, _ = go(e, "msg.reactors", chat="5020", id="101", offset=one["next"])
+    two = r["result"]
+    assert two["next"] == "" and [(p["jid"], p["kind"], p["emoji"]) for p in two["people"]] == [
+        ("12", "user", "\u2764"), ("11", "user", ""), ("5021", "chat", "\U0001F525")], r
+    assert two["people"][2]["name"] and "photo" not in two["people"][2], r
+    bad(e, "msg.reactors", "td", chat="5020", id="9999")
+    for f in ({}, {"id": "x"}, {"id": "101", "offset": 5}):
+        bad(e, "msg.reactors", chat="5020", **f)
     bad(e, "msg.react", "td", chat="5020", id="9999", emoji="\U0001F44D")
     for f in ({}, {"id": "101"}, {"id": "101", "emoji": ""}, {"id": "101", "emoji": 5}, {"id": "101", "emoji": "️"}, {"id": "101", "emoji": "x", "remove": "yes"}, {"id": "x", "emoji": "x"}):
         bad(e, "msg.react", chat="5020", **f)

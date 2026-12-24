@@ -12,7 +12,7 @@ folder.leave.options folder.link.delete folder.link.options folder.link.save fol
 folder.recommended folder.recommended.add folder.save group.create group.info group.join group.participants invite.accept invite.info link.code
 link.email link.emailCode link.open link.password link.phone link.qr link.register link.resend location.active location.alert
 location.extend location.last location.live location.search location.send location.stop map.get media.album
-media.cancel media.get media.send msg.delete msg.edit msg.forward msg.react msg.reactions msg.send msg.thread
+media.cancel media.get media.send msg.delete msg.edit msg.forward msg.react msg.reactions msg.reactors msg.send msg.thread
 msg.translate network.get network.reset password.code password.email password.off password.resend password.set payments.clear
 poll.create poll.vote prefs.set privacy.get privacy.set profile.get profile.set search.chats search.messages search.recentAdd
 search.recentClear secret.start senders.get sessions.confirmQr sessions.list sessions.terminate sessions.terminateOthers shared.counts shared.list

@@ -647,7 +647,7 @@ bool request(T::Function &f, Ctx &ctx) {
       } else if (has(rest, "/")) {
         ctx.reply(mk<T::internalLinkTypeMessage>("https://t.me/" + rest));
       } else {
-        ctx.reply(mk<T::internalLinkTypePublicChat>(rest, "", false));
+        ctx.reply(mk<T::internalLinkTypePublicChat>(rest, "", false, ""));
       }
       return true;
     }

@@ -125,6 +125,7 @@ void MessageCard::makeForwarded()
     m_fwdIcon->setRightMargin(m_ui->du(0.5));
     m_fwdText = new Label();
     m_fwdText->setVerticalAlignment(VerticalAlignment::Center);
+    m_fwdText->setTextFormat(TextFormat::Plain); // it carries a name
     m_fwd->add(m_fwdIcon);
     m_fwd->add(m_fwdText);
     (m_head ? m_head : m_col)->insert(m_sender ? 1 : 0, m_fwd);

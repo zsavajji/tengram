@@ -5,7 +5,8 @@ import bb.cascades 1.4
 Page {
     id: page
     property variant share
-    // A message to forward, {chat, id}, instead of a share: a tap sends it to the chat (a forum asks for its topic first).
+    // A message to forward, {chat, id}, instead of a share: a tap sends it to the chat (a forum asks for its topic first),
+    // with copy true when the switch says not to show the original sender's name.
     property variant forward
     // A chat to pick for a bot (a switch inline button, a reply keyboard's chat button): a tap gives it to picked().
     property bool picking: false
@@ -35,12 +36,34 @@ Page {
             input.submitKey: SubmitKey.Search
             onTextChanging: chats.setFilter(text)
         }
+        Container {
+            visible: page.forward ? true : false
+            topPadding: ui.du(1)
+            leftPadding: ui.du(2)
+            rightPadding: ui.du(2)
+            bottomPadding: ui.du(1)
+            layout: StackLayout {
+                orientation: LayoutOrientation.LeftToRight
+            }
+            Label {
+                text: qsTr("Show sender's name")
+                verticalAlignment: VerticalAlignment.Center
+                layoutProperties: StackLayoutProperties {
+                    spaceQuota: 1
+                }
+            }
+            ToggleButton {
+                id: keepName
+                verticalAlignment: VerticalAlignment.Center
+                checked: true
+            }
+        }
         ChatList {
             dataModel: chats
             emojiStyle: nav.emojiStyle
             bodySize: nav.bodySize
             smallSize: nav.smallSize
-            onChatTapped: page.picking ? page.picked(chat) : page.forward ? nav.forwardTo(chat, page.forward) : nav.shareTo(chat, page.share)
+            onChatTapped: page.picking ? page.picked(chat) : page.forward ? nav.forwardTo(chat, {"chat": page.forward.chat, "id": page.forward.id, "copy": !keepName.checked}) : nav.shareTo(chat, page.share)
         }
     }
 }

@@ -3065,6 +3065,10 @@
         <translation>Weitergeleitet</translation>
     </message>
     <message>
+        <source>Forwarded from %1</source>
+        <translation>Weitergeleitet von %1</translation>
+    </message>
+    <message>
         <source>Forwarded many times</source>
         <translation>Häufig weitergeleitet</translation>
     </message>
@@ -3075,6 +3079,10 @@
     <message>
         <source>View votes</source>
         <translation>Stimmen anzeigen</translation>
+    </message>
+    <message>
+        <source>View reactions</source>
+        <translation>Reaktionen ansehen</translation>
     </message>
     <message>
         <source>React</source>
@@ -4465,6 +4473,36 @@
     </message>
 </context>
 <context>
+    <name>ReactionsPage</name>
+    <message>
+        <source>Reactions</source>
+        <translation>Reaktionen</translation>
+    </message>
+    <message>
+        <source>Reactions (%1)</source>
+        <translation>Reaktionen (%1)</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Wird geladen…</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
+        <translation>Reaktionen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</translation>
+    </message>
+</context>
+<context>
+    <name>Reactors</name>
+    <message>
+        <source>You</source>
+        <translation>Du</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+</context>
+<context>
     <name>RecordingBar</name>
     <message>
         <location filename="../assets/RecordingBar.qml" line="23"/>
@@ -4801,6 +4839,10 @@
         <location filename="../assets/SharePage.qml" line="12"/>
         <source>Forward to</source>
         <translation>Weiterleiten an</translation>
+    </message>
+    <message>
+        <source>Show sender&apos;s name</source>
+        <translation>Absendernamen anzeigen</translation>
     </message>
     <message>
         <location filename="../assets/SharePage.qml" line="12"/>

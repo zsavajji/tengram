@@ -207,7 +207,8 @@ try:
                                       ("animspoiler", {"gif": True, "spoiler": True}), ("fwd:text plain", {"forwarded": True}),
                                       ("fwd:textent", {"forwarded": True, "ent": [[0, 4, "b"], [5, 4, "a", "http://x.org/"], [10, 4, "m", "11"]]}),
                                       ("fwd:textentlink", {"title": "Site title", "forwarded": True, "ent": [[0, 3, "b"]]}),
-                                      ("fwd:docent", {"caption": "doc caption", "forwarded": True, "ent": [[0, 3, "u"]]}), ("photo cap", None)]):
+                                      ("fwd:docent", {"caption": "doc caption", "forwarded": True, "ent": [[0, 3, "u"]]}), ("photo cap", None),
+                                      ("fwdfrom:text named", {"forwarded": True, "fwdName": 'Zoë "Z"'})]):
         mid = 9500 + i
         e.cmd("newmsg 1 %d 11 0 0 %s" % (mid, kind)); e.events(0.15)
         got = x(mid)

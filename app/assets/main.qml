@@ -396,6 +396,9 @@ ChatPane {
         if (topic) {
             args.topic = topic.topic
         }
+        if (fwd.copy) {
+            args.copy = true
+        }
         engine.request("msg.forward", args)
         backToList()
         var opened = at(0).openChat(chat)

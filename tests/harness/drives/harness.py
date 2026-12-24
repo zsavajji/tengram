@@ -114,7 +114,8 @@ class Conn:
 
     def send(self, o):
         raw = o if isinstance(o, bytes) else json.dumps(o).encode()
-        self._note(">", raw.decode("latin-1") if len(raw) < 500 else "<%d bytes>" % len(raw))
+        size = len(raw.replace(RUN.encode(), b"<RUN>"))  # the same in every checkout
+        self._note(">", raw.decode("latin-1") if size < 500 else "<%d bytes>" % size)
         self.s.sendall(raw + b"\n")
 
     def send_together(self, *objs):

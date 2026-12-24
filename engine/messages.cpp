@@ -189,7 +189,7 @@ void add_entities(Row &r, const td_api::formattedText *text) {
 }
 
 // The reactions under a message go into extra as `reactions`: [{e, n, me?}] in TDLib's order, one for each emoji
-// (custom emoji and the paid reaction are left out).
+// (custom emoji and the paid reaction are left out). `reactors: true` when Telegram can list who reacted (msg.reactors).
 void add_reactions(Row &r, const td_api::message &m) {
   if (!m.interaction_info_ || !m.interaction_info_->reactions_) {
     return;
@@ -212,6 +212,10 @@ void add_reactions(Row &r, const td_api::message &m) {
   }));
   if (any) {
     append_extra(r, "\"reactions\":" + list);
+  }
+  const auto &reactions = *m.interaction_info_->reactions_;
+  if (reactions.can_get_added_reactions_ && !reactions.reactions_.empty()) {
+    append_extra(r, "\"reactors\":true");
   }
 }
 
@@ -372,6 +376,8 @@ std::string waveform64(const std::string &bits) {
   }
   return out;
 }
+
+std::string origin_name(const td_api::MessageOrigin &o);
 
 void content(Row &r, const td_api::message &m) {
   r.v[kKind] = 7;
@@ -688,6 +694,10 @@ void content(Row &r, const td_api::message &m) {
   }
   if (m.forward_info_) {
     append_extra(r, "\"forwarded\":true");
+    const std::string name = m.forward_info_->origin_ ? origin_name(*m.forward_info_->origin_) : std::string();
+    if (!name.empty()) {
+      append_extra(r, "\"fwdName\":" + td::json_encode<std::string>(td::JsonString(name)));
+    }
   }
   // extra.album: Telegram's album, its messages share it (a string: it exceeds 2^53). The UI groups by it.
   if (m.media_album_id_ != 0) {
@@ -735,7 +745,7 @@ std::int64_t column_topic(const td_api::message &m) {
   return 0;
 }
 
-// The name a message's origin (a reply's, TDLib's messageOrigin) goes by: "" when it has none.
+// The name a message's origin (a reply's or a forward's, TDLib's messageOrigin) goes by: "" when it has none.
 std::string origin_name(const td_api::MessageOrigin &o) {
   switch (o.get_id()) {
     case td_api::messageOriginUser::ID:

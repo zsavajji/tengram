@@ -71,6 +71,7 @@ private slots:
     void onReply();
     void onTouch(bb::cascades::TouchEvent *event);
     void onReact();
+    void onReactors();
     void onForward();
     void onComments();
     void onDownload();
@@ -93,6 +94,7 @@ private:
     bool flag(const char *key) const { return m_msg.value(key).toBool(); }
     Invites *joiner() const;
 
+    void makeText();
     void makeSender();
     void fillBlocks(const QVariantList &parts);
     void makeTile();
@@ -271,6 +273,7 @@ private:
     bb::cascades::ActionSet *m_menu;
     bb::cascades::ActionItem *m_reply;
     bb::cascades::ActionItem *m_react;
+    bb::cascades::ActionItem *m_reactors;
     bb::cascades::ActionItem *m_forward;
     bb::cascades::ActionItem *m_commentsItem;
     bb::cascades::ActionItem *m_votes;

@@ -97,8 +97,8 @@ stickers are all there, and a background engine keeps them current after you clo
 
 Tengram ships as one `.bar` with two processes:
 
-- **`tengramd`, the engine**, written in C++20 over [TDLib](https://github.com/tdlib/td) (the
-  [TDLight](https://github.com/tdlight-team/tdlight) fork) and cross-compiled for BB10 (QNX on ARMv7). It is the
+- **`tengramd`, the engine**, written in C++20 over [TDLib](https://github.com/tdlib/td)
+  and cross-compiled for BB10 (QNX on ARMv7). It is the
   only process that talks to Telegram. It runs as a BB10 headless service, so the connection outlives the UI,
   keeps an encrypted `chats.db` current and posts Hub notifications. Calls go through
   [tgcalls](https://github.com/TelegramMessenger/tgcalls) and [tg_owt](https://github.com/desktop-app/tg_owt),
@@ -119,7 +119,7 @@ You need Docker and the local images `bb10-cxx20:19.1.7-6-build` and `yamsergey/
 from [my.telegram.org](https://my.telegram.org).
 
 ```sh
-scripts/build-deps.sh    # TDLight, OpenSSL, zlib and libopus for BB10, once (about 12 min)
+scripts/build-deps.sh    # TDLib, OpenSSL, zlib and libopus for BB10, once (about 12 min)
 scripts/build-calls.sh   # tg_owt and tgcalls for BB10, once
 scripts/build-app.sh     # build/tengram.bar: engine + UI, unsigned, the next build id
 ```

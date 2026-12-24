@@ -3057,6 +3057,10 @@
         <translation>Đã chuyển tiếp</translation>
     </message>
     <message>
+        <source>Forwarded from %1</source>
+        <translation>Chuyển tiếp từ %1</translation>
+    </message>
+    <message>
         <source>Forwarded many times</source>
         <translation>Đã chuyển tiếp nhiều lần</translation>
     </message>
@@ -3067,6 +3071,10 @@
     <message>
         <source>View votes</source>
         <translation>Xem lượt bình chọn</translation>
+    </message>
+    <message>
+        <source>View reactions</source>
+        <translation>Xem cảm xúc</translation>
     </message>
     <message>
         <source>React</source>
@@ -4454,6 +4462,36 @@
     </message>
 </context>
 <context>
+    <name>ReactionsPage</name>
+    <message>
+        <source>Reactions</source>
+        <translation>Cảm xúc</translation>
+    </message>
+    <message>
+        <source>Reactions (%1)</source>
+        <translation>Cảm xúc (%1)</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Đang tải…</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t load the reactions. Check the connection and try again.</source>
+        <translation>Không tải được cảm xúc. Hãy kiểm tra kết nối và thử lại.</translation>
+    </message>
+</context>
+<context>
+    <name>Reactors</name>
+    <message>
+        <source>You</source>
+        <translation>Bạn</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Không rõ</translation>
+    </message>
+</context>
+<context>
     <name>RecordingBar</name>
     <message>
         <location filename="../assets/RecordingBar.qml" line="23"/>
@@ -4790,6 +4828,10 @@
         <location filename="../assets/SharePage.qml" line="12"/>
         <source>Forward to</source>
         <translation>Chuyển tiếp đến</translation>
+    </message>
+    <message>
+        <source>Show sender&apos;s name</source>
+        <translation>Hiển thị tên người gửi</translation>
     </message>
     <message>
         <location filename="../assets/SharePage.qml" line="12"/>

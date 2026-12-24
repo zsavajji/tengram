@@ -522,7 +522,7 @@
 < {"@": "r207", "ok": false, "error": {"code": "bad_request", "message": "need the field items, an array of 2 to 10 objects with a path"}}
 > {"chat": "5020", "items": [{"path": "<RUN>/a.jpg"}], "@": "r208", "cmd": "media.album"}
 < {"@": "r208", "ok": false, "error": {"code": "bad_request", "message": "need the field items, an array of 2 to 10 objects with a path"}}
-> <1118 bytes>
+> {"chat": "5020", "items": [{"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}, {"path": "<RUN>/a.jpg"}], "@": "r209", "cmd": "media.album"}
 < {"@": "r209", "ok": false, "error": {"code": "bad_request", "message": "need the field items, an array of 2 to 10 objects with a path"}}
 > {"chat": "5020", "items": [5, {"path": "<RUN>/a.jpg"}], "@": "r210", "cmd": "media.album"}
 < {"@": "r210", "ok": false, "error": {"code": "bad_request", "message": "items are objects with a path, and optionally width, height and file"}}
@@ -584,217 +584,245 @@
 > {"chat": "2", "id": "2000", "to": "2", "@": "r236", "cmd": "msg.forward"}
 < {"ev": "msgs", "chat": "2", "ids": ["9502"]}
 < {"@": "r236", "ok": true, "result": {"id": "9502"}}
-> {"chat": "2", "id": "31337", "to": "5020", "@": "r237", "cmd": "msg.forward"}
-< {"@": "r237", "ok": false, "error": {"code": "td", "message": "400 the message can't be forwarded"}}
-> {"chat": "2", "id": "31338", "to": "5020", "@": "r238", "cmd": "msg.forward"}
-< {"@": "r238", "ok": false, "error": {"code": "td", "message": "400 MESSAGE_FORWARD_FORBIDDEN"}}
-> {"chat": "2", "id": "2000", "to": "5098", "@": "r239", "cmd": "msg.forward"}
-< {"@": "r239", "ok": false, "error": {"code": "td", "message": "400 CHAT_WRITE_FORBIDDEN"}}
-> {"chat": "2", "@": "r240", "cmd": "msg.forward"}
-< {"@": "r240", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "2", "id": "2000", "@": "r241", "cmd": "msg.forward"}
-< {"@": "r241", "ok": false, "error": {"code": "bad_request", "message": "need the field to, a string with a chat number"}}
-> {"chat": "2", "id": "2000", "to": 5, "@": "r242", "cmd": "msg.forward"}
-< {"@": "r242", "ok": false, "error": {"code": "bad_request", "message": "need the field to, a string with a chat number"}}
-> {"chat": "2", "id": "2000", "to": "x", "@": "r243", "cmd": "msg.forward"}
-< {"@": "r243", "ok": false, "error": {"code": "bad_request", "message": "need the field to, a string with a chat number"}}
-> {"chat": "2", "to": "5020", "id": "x", "@": "r244", "cmd": "msg.forward"}
-< {"@": "r244", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "2", "id": "2000", "to": "5020", "topic": 0, "@": "r245", "cmd": "msg.forward"}
-< {"@": "r245", "ok": false, "error": {"code": "bad_request", "message": "topic is a whole number, 1 or more"}}
-> {"chat": "2", "id": "0", "to": "5020", "@": "r246", "cmd": "msg.forward"}
-< {"@": "r246", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "2", "ids": ["2000", "2004"], "everyone": true, "@": "r247", "cmd": "msg.delete"}
-< {"@": "r247", "ok": true}
+> {"chat": "2", "id": "2000", "to": "5020", "copy": true, "@": "r237", "cmd": "msg.forward"}
+< {"ev": "msgs", "chat": "5020", "ids": ["9503"]}
+< {"@": "r237", "ok": true, "result": {"id": "9503"}}
+> {"chat": "2", "id": "2000", "to": "5020", "copy": false, "@": "r238", "cmd": "msg.forward"}
+< {"ev": "msgs", "chat": "5020", "ids": ["9504"]}
+< {"@": "r238", "ok": true, "result": {"id": "9504"}}
+> {"chat": "2", "id": "2000", "to": "5020", "copy": "yes", "@": "r239", "cmd": "msg.forward"}
+< {"@": "r239", "ok": false, "error": {"code": "bad_request", "message": "copy is true or false"}}
+> {"chat": "2", "id": "31337", "to": "5020", "@": "r240", "cmd": "msg.forward"}
+< {"@": "r240", "ok": false, "error": {"code": "td", "message": "400 the message can't be forwarded"}}
+> {"chat": "2", "id": "31338", "to": "5020", "@": "r241", "cmd": "msg.forward"}
+< {"@": "r241", "ok": false, "error": {"code": "td", "message": "400 MESSAGE_FORWARD_FORBIDDEN"}}
+> {"chat": "2", "id": "2000", "to": "5098", "@": "r242", "cmd": "msg.forward"}
+< {"@": "r242", "ok": false, "error": {"code": "td", "message": "400 CHAT_WRITE_FORBIDDEN"}}
+> {"chat": "2", "@": "r243", "cmd": "msg.forward"}
+< {"@": "r243", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "2", "id": "2000", "@": "r244", "cmd": "msg.forward"}
+< {"@": "r244", "ok": false, "error": {"code": "bad_request", "message": "need the field to, a string with a chat number"}}
+> {"chat": "2", "id": "2000", "to": 5, "@": "r245", "cmd": "msg.forward"}
+< {"@": "r245", "ok": false, "error": {"code": "bad_request", "message": "need the field to, a string with a chat number"}}
+> {"chat": "2", "id": "2000", "to": "x", "@": "r246", "cmd": "msg.forward"}
+< {"@": "r246", "ok": false, "error": {"code": "bad_request", "message": "need the field to, a string with a chat number"}}
+> {"chat": "2", "to": "5020", "id": "x", "@": "r247", "cmd": "msg.forward"}
+< {"@": "r247", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "2", "id": "2000", "to": "5020", "topic": 0, "@": "r248", "cmd": "msg.forward"}
+< {"@": "r248", "ok": false, "error": {"code": "bad_request", "message": "topic is a whole number, 1 or more"}}
+> {"chat": "2", "id": "0", "to": "5020", "@": "r249", "cmd": "msg.forward"}
+< {"@": "r249", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "2", "ids": ["2000", "2004"], "everyone": true, "@": "r250", "cmd": "msg.delete"}
+< {"@": "r250", "ok": true}
 < {"ev": "msgs", "chat": "2", "ids": ["2000", "2004"]}
-> {"chat": "2", "ids": ["2002"], "everyone": false, "@": "r248", "cmd": "msg.delete"}
-< {"@": "r248", "ok": true}
+> {"chat": "2", "ids": ["2002"], "everyone": false, "@": "r251", "cmd": "msg.delete"}
+< {"@": "r251", "ok": true}
 < {"ev": "msgs", "chat": "2", "ids": ["2002"]}
-> {"chat": "2", "@": "r249", "cmd": "msg.delete"}
-< {"@": "r249", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
-> {"chat": "2", "ids": ["1"], "@": "r250", "cmd": "msg.delete"}
-< {"@": "r250", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
-> {"chat": "2", "everyone": true, "@": "r251", "cmd": "msg.delete"}
-< {"@": "r251", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
-> {"chat": "2", "ids": "1", "everyone": true, "@": "r252", "cmd": "msg.delete"}
+> {"chat": "2", "@": "r252", "cmd": "msg.delete"}
 < {"@": "r252", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
-> {"chat": "2", "ids": [], "everyone": true, "@": "r253", "cmd": "msg.delete"}
-< {"@": "r253", "ok": false, "error": {"code": "bad_request", "message": "ids holds 1 to 100 message ids"}}
-> {"chat": "2", "ids": [1], "everyone": true, "@": "r254", "cmd": "msg.delete"}
-< {"@": "r254", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
-> {"chat": "2", "ids": ["0"], "everyone": true, "@": "r255", "cmd": "msg.delete"}
-< {"@": "r255", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
-> {"chat": "2", "ids": ["x"], "everyone": true, "@": "r256", "cmd": "msg.delete"}
-< {"@": "r256", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
+> {"chat": "2", "ids": ["1"], "@": "r253", "cmd": "msg.delete"}
+< {"@": "r253", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "2", "everyone": true, "@": "r254", "cmd": "msg.delete"}
+< {"@": "r254", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "2", "ids": "1", "everyone": true, "@": "r255", "cmd": "msg.delete"}
+< {"@": "r255", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "2", "ids": [], "everyone": true, "@": "r256", "cmd": "msg.delete"}
+< {"@": "r256", "ok": false, "error": {"code": "bad_request", "message": "ids holds 1 to 100 message ids"}}
+> {"chat": "2", "ids": [1], "everyone": true, "@": "r257", "cmd": "msg.delete"}
+< {"@": "r257", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
+> {"chat": "2", "ids": ["0"], "everyone": true, "@": "r258", "cmd": "msg.delete"}
+< {"@": "r258", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
+> {"chat": "2", "ids": ["x"], "everyone": true, "@": "r259", "cmd": "msg.delete"}
+< {"@": "r259", "ok": false, "error": {"code": "bad_request", "message": "ids are strings with message ids"}}
 > <579 bytes>
-< {"@": "r257", "ok": false, "error": {"code": "bad_request", "message": "ids holds 1 to 100 message ids"}}
-> {"chat": "2", "ids": ["1"], "everyone": "yes", "@": "r258", "cmd": "msg.delete"}
-< {"@": "r258", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
-> {"chat": "4", "ids": ["40"], "everyone": true, "@": "r259", "cmd": "msg.delete"}
-< {"@": "r259", "ok": false, "error": {"code": "td", "message": "400 MESSAGE_DELETE_FORBIDDEN"}}
-> {"chat": "5020", "id": "101", "@": "r260", "cmd": "msg.reactions"}
-< {"@": "r260", "ok": true, "result": {"top": ["👍", "❤"], "all": ["👍", "❤", "😂", "🔥"]}}
-> {"chat": "5021", "id": "5", "@": "r261", "cmd": "msg.reactions"}
-< {"@": "r261", "ok": true, "result": {"top": [], "all": []}}
-> {"chat": "5020", "id": "9999", "@": "r262", "cmd": "msg.reactions"}
-< {"@": "r262", "ok": false, "error": {"code": "td", "message": "400 Message not found"}}
-> {"chat": "5020", "id": "x", "@": "r263", "cmd": "msg.reactions"}
-< {"@": "r263", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "5020", "id": "101", "emoji": "\ud83d\udc4d", "@": "r264", "cmd": "msg.react"}
-< {"@": "r264", "ok": true}
-< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
-> {"chat": "5020", "id": "101", "emoji": "\u2764\ufe0f", "@": "r265", "cmd": "msg.react"}
-< {"@": "r265", "ok": true}
-< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
-> {"chat": "5020", "id": "101", "emoji": "\u2764", "remove": true, "@": "r266", "cmd": "msg.react"}
-< {"@": "r266", "ok": true}
-< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
-> {"chat": "5020", "id": "101", "emoji": "\ud83d\udc4d", "remove": false, "@": "r267", "cmd": "msg.react"}
+< {"@": "r260", "ok": false, "error": {"code": "bad_request", "message": "ids holds 1 to 100 message ids"}}
+> {"chat": "2", "ids": ["1"], "everyone": "yes", "@": "r261", "cmd": "msg.delete"}
+< {"@": "r261", "ok": false, "error": {"code": "bad_request", "message": "need ids, an array of message ids, and everyone, true or false"}}
+> {"chat": "4", "ids": ["40"], "everyone": true, "@": "r262", "cmd": "msg.delete"}
+< {"@": "r262", "ok": false, "error": {"code": "td", "message": "400 MESSAGE_DELETE_FORBIDDEN"}}
+> {"chat": "5020", "id": "101", "@": "r263", "cmd": "msg.reactions"}
+< {"@": "r263", "ok": true, "result": {"top": ["👍", "❤"], "all": ["👍", "❤", "😂", "🔥"]}}
+> {"chat": "5021", "id": "5", "@": "r264", "cmd": "msg.reactions"}
+< {"@": "r264", "ok": true, "result": {"top": [], "all": []}}
+> {"chat": "5020", "id": "9999", "@": "r265", "cmd": "msg.reactions"}
+< {"@": "r265", "ok": false, "error": {"code": "td", "message": "400 Message not found"}}
+> {"chat": "5020", "id": "x", "@": "r266", "cmd": "msg.reactions"}
+< {"@": "r266", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "101", "emoji": "\ud83d\udc4d", "@": "r267", "cmd": "msg.react"}
 < {"@": "r267", "ok": true}
 < {"ev": "msgs", "chat": "5020", "ids": ["101"]}
-> {"chat": "2", "id": "2001", "emoji": "\ud83d\udd25", "@": "r268", "cmd": "msg.react"}
+> {"chat": "5020", "id": "101", "emoji": "\u2764\ufe0f", "@": "r268", "cmd": "msg.react"}
 < {"@": "r268", "ok": true}
-> {"chat": "5020", "id": "9999", "emoji": "\ud83d\udc4d", "@": "r269", "cmd": "msg.react"}
-< {"@": "r269", "ok": false, "error": {"code": "td", "message": "400 The reaction isn't available for the message"}}
-> {"chat": "5020", "@": "r270", "cmd": "msg.react"}
-< {"@": "r270", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "5020", "id": "101", "@": "r271", "cmd": "msg.react"}
-< {"@": "r271", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
-> {"chat": "5020", "id": "101", "emoji": "", "@": "r272", "cmd": "msg.react"}
-< {"@": "r272", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
-> {"chat": "5020", "id": "101", "emoji": 5, "@": "r273", "cmd": "msg.react"}
-< {"@": "r273", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
-> {"chat": "5020", "id": "101", "emoji": "\ufe0f", "@": "r274", "cmd": "msg.react"}
-< {"@": "r274", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
-> {"chat": "5020", "id": "101", "emoji": "x", "remove": "yes", "@": "r275", "cmd": "msg.react"}
-< {"@": "r275", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
-> {"chat": "5020", "id": "x", "emoji": "x", "@": "r276", "cmd": "msg.react"}
-< {"@": "r276", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "5010", "id": "50", "@": "r277", "cmd": "msg.thread"}
-< {"@": "r277", "ok": true, "result": {"chat": "5011", "thread": "1100", "name": "Discussion", "count": 9}}
-> {"chat": "5010", "id": "52", "@": "r278", "cmd": "msg.thread"}
-< {"@": "r278", "ok": true, "result": {"chat": "5011", "thread": "1200", "name": "Discussion", "count": 0}}
-> {"chat": "5010", "id": "51", "@": "r279", "cmd": "msg.thread"}
-< {"@": "r279", "ok": false, "error": {"code": "td", "message": "400 Message thread not found"}}
-> {"chat": "2", "id": "2000", "@": "r280", "cmd": "msg.thread"}
-< {"@": "r280", "ok": false, "error": {"code": "td", "message": "400 Message thread not found"}}
-> {"chat": "5010", "id": "x", "@": "r281", "cmd": "msg.thread"}
-< {"@": "r281", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "5020", "id": "107", "options": [1], "@": "r282", "cmd": "poll.vote"}
-< {"@": "r282", "ok": true}
+< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
+> {"chat": "5020", "id": "101", "emoji": "\u2764", "remove": true, "@": "r269", "cmd": "msg.react"}
+< {"@": "r269", "ok": true}
+< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
+> {"chat": "5020", "id": "101", "emoji": "\ud83d\udc4d", "remove": false, "@": "r270", "cmd": "msg.react"}
+< {"@": "r270", "ok": true}
+< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
+> {"chat": "2", "id": "2001", "emoji": "\ud83d\udd25", "@": "r271", "cmd": "msg.react"}
+< {"@": "r271", "ok": true}
+> {"chat": "5020", "id": "101", "emoji": "\ud83d\udc4d", "@": "r272", "cmd": "msg.react"}
+< {"@": "r272", "ok": true}
+> {"chat": "5020", "id": "101", "emoji": "custom", "@": "r273", "cmd": "msg.react"}
+< {"@": "r273", "ok": true}
+< {"ev": "msgs", "chat": "5020", "ids": ["101"]}
+> {"chat": "5020", "id": "102", "emoji": "\ud83d\udc4d", "@": "r274", "cmd": "msg.react"}
+< {"@": "r274", "ok": true}
+< {"ev": "msgs", "chat": "5020", "ids": ["102"]}
+> {"chat": "5020", "id": "101", "@": "r275", "cmd": "msg.reactors"}
+< {"@": "r275", "ok": true, "result": {"total": 5, "people": [{"jid": "12", "kind": "user", "name": "Bob Brown", "emoji": "👍"}, {"jid": "123456789012345", "kind": "user", "name": "", "emoji": "❤", "me": true}], "next": "page2"}}
+> {"chat": "5020", "id": "101", "offset": "page2", "@": "r276", "cmd": "msg.reactors"}
+< {"@": "r276", "ok": true, "result": {"total": 5, "people": [{"jid": "12", "kind": "user", "name": "Bob Brown", "emoji": "❤"}, {"jid": "11", "kind": "user", "name": "Anna", "emoji": ""}, {"jid": "5021", "kind": "chat", "name": "Quiet", "emoji": "🔥"}], "next": ""}}
+> {"chat": "5020", "id": "9999", "@": "r277", "cmd": "msg.reactors"}
+< {"@": "r277", "ok": false, "error": {"code": "td", "message": "400 Message not found"}}
+> {"chat": "5020", "@": "r278", "cmd": "msg.reactors"}
+< {"@": "r278", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "x", "@": "r279", "cmd": "msg.reactors"}
+< {"@": "r279", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "101", "offset": 5, "@": "r280", "cmd": "msg.reactors"}
+< {"@": "r280", "ok": false, "error": {"code": "bad_request", "message": "offset is a string"}}
+> {"chat": "5020", "id": "9999", "emoji": "\ud83d\udc4d", "@": "r281", "cmd": "msg.react"}
+< {"@": "r281", "ok": false, "error": {"code": "td", "message": "400 The reaction isn't available for the message"}}
+> {"chat": "5020", "@": "r282", "cmd": "msg.react"}
+< {"@": "r282", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "101", "@": "r283", "cmd": "msg.react"}
+< {"@": "r283", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
+> {"chat": "5020", "id": "101", "emoji": "", "@": "r284", "cmd": "msg.react"}
+< {"@": "r284", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
+> {"chat": "5020", "id": "101", "emoji": 5, "@": "r285", "cmd": "msg.react"}
+< {"@": "r285", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
+> {"chat": "5020", "id": "101", "emoji": "\ufe0f", "@": "r286", "cmd": "msg.react"}
+< {"@": "r286", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
+> {"chat": "5020", "id": "101", "emoji": "x", "remove": "yes", "@": "r287", "cmd": "msg.react"}
+< {"@": "r287", "ok": false, "error": {"code": "bad_request", "message": "need the field emoji, a string that is not empty; remove is true or false"}}
+> {"chat": "5020", "id": "x", "emoji": "x", "@": "r288", "cmd": "msg.react"}
+< {"@": "r288", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5010", "id": "50", "@": "r289", "cmd": "msg.thread"}
+< {"@": "r289", "ok": true, "result": {"chat": "5011", "thread": "1100", "name": "Discussion", "count": 9}}
+> {"chat": "5010", "id": "52", "@": "r290", "cmd": "msg.thread"}
+< {"@": "r290", "ok": true, "result": {"chat": "5011", "thread": "1200", "name": "Discussion", "count": 0}}
+> {"chat": "5010", "id": "51", "@": "r291", "cmd": "msg.thread"}
+< {"@": "r291", "ok": false, "error": {"code": "td", "message": "400 Message thread not found"}}
+> {"chat": "2", "id": "2000", "@": "r292", "cmd": "msg.thread"}
+< {"@": "r292", "ok": false, "error": {"code": "td", "message": "400 Message thread not found"}}
+> {"chat": "5010", "id": "x", "@": "r293", "cmd": "msg.thread"}
+< {"@": "r293", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "107", "options": [1], "@": "r294", "cmd": "poll.vote"}
+< {"@": "r294", "ok": true}
 < {"ev": "msgs", "chat": "5020", "ids": ["107"]}
-> {"chat": "5020", "id": "107", "options": [0, 2], "@": "r283", "cmd": "poll.vote"}
-< {"@": "r283", "ok": true}
+> {"chat": "5020", "id": "107", "options": [0, 2], "@": "r295", "cmd": "poll.vote"}
+< {"@": "r295", "ok": true}
 < {"ev": "msgs", "chat": "5020", "ids": ["107"]}
-> {"chat": "5020", "id": "107", "options": [], "@": "r284", "cmd": "poll.vote"}
-< {"@": "r284", "ok": true}
+> {"chat": "5020", "id": "107", "options": [], "@": "r296", "cmd": "poll.vote"}
+< {"@": "r296", "ok": true}
 < {"ev": "msgs", "chat": "5020", "ids": ["107"]}
-> {"chat": "5020", "id": "107", "@": "r285", "cmd": "poll.vote"}
-< {"@": "r285", "ok": true}
-> {"chat": "5020", "id": "107", "options": null, "@": "r286", "cmd": "poll.vote"}
-< {"@": "r286", "ok": true}
-> {"chat": "5020", "id": "107", "options": [7], "@": "r287", "cmd": "poll.vote"}
-< {"@": "r287", "ok": false, "error": {"code": "td", "message": "400 OPTION_INVALID"}}
-> {"chat": "5020", "id": "101", "options": [0], "@": "r288", "cmd": "poll.vote"}
-< {"@": "r288", "ok": false, "error": {"code": "td", "message": "400 Message poll not found"}}
-> {"chat": "5020", "@": "r289", "cmd": "poll.vote"}
-< {"@": "r289", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "5020", "id": "107", "options": "1", "@": "r290", "cmd": "poll.vote"}
-< {"@": "r290", "ok": false, "error": {"code": "bad_request", "message": "options is an array of option numbers, or missing to take the vote back"}}
-> {"chat": "5020", "id": "107", "options": ["a"], "@": "r291", "cmd": "poll.vote"}
-< {"@": "r291", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
-> {"chat": "5020", "id": "107", "options": [-1], "@": "r292", "cmd": "poll.vote"}
-< {"@": "r292", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
-> {"chat": "5020", "id": "107", "options": [1001], "@": "r293", "cmd": "poll.vote"}
-< {"@": "r293", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
-> {"chat": "5020", "id": "107", "options": [1.5], "@": "r294", "cmd": "poll.vote"}
-< {"@": "r294", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
-> {"chat": "5020", "id": "x", "options": [1], "@": "r295", "cmd": "poll.vote"}
-< {"@": "r295", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
-> {"chat": "5020", "id": "107", "options": {"a": 1}, "@": "r296", "cmd": "poll.vote"}
-< {"@": "r296", "ok": false, "error": {"code": "bad_request", "message": "options is an array of option numbers, or missing to take the vote back"}}
+> {"chat": "5020", "id": "107", "@": "r297", "cmd": "poll.vote"}
+< {"@": "r297", "ok": true}
+> {"chat": "5020", "id": "107", "options": null, "@": "r298", "cmd": "poll.vote"}
+< {"@": "r298", "ok": true}
+> {"chat": "5020", "id": "107", "options": [7], "@": "r299", "cmd": "poll.vote"}
+< {"@": "r299", "ok": false, "error": {"code": "td", "message": "400 OPTION_INVALID"}}
+> {"chat": "5020", "id": "101", "options": [0], "@": "r300", "cmd": "poll.vote"}
+< {"@": "r300", "ok": false, "error": {"code": "td", "message": "400 Message poll not found"}}
+> {"chat": "5020", "@": "r301", "cmd": "poll.vote"}
+< {"@": "r301", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "107", "options": "1", "@": "r302", "cmd": "poll.vote"}
+< {"@": "r302", "ok": false, "error": {"code": "bad_request", "message": "options is an array of option numbers, or missing to take the vote back"}}
+> {"chat": "5020", "id": "107", "options": ["a"], "@": "r303", "cmd": "poll.vote"}
+< {"@": "r303", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
+> {"chat": "5020", "id": "107", "options": [-1], "@": "r304", "cmd": "poll.vote"}
+< {"@": "r304", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
+> {"chat": "5020", "id": "107", "options": [1001], "@": "r305", "cmd": "poll.vote"}
+< {"@": "r305", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
+> {"chat": "5020", "id": "107", "options": [1.5], "@": "r306", "cmd": "poll.vote"}
+< {"@": "r306", "ok": false, "error": {"code": "bad_request", "message": "options are the numbers of the options, 0 or more"}}
+> {"chat": "5020", "id": "x", "options": [1], "@": "r307", "cmd": "poll.vote"}
+< {"@": "r307", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "107", "options": {"a": 1}, "@": "r308", "cmd": "poll.vote"}
+< {"@": "r308", "ok": false, "error": {"code": "bad_request", "message": "options is an array of option numbers, or missing to take the vote back"}}
 # smsg 120 reply see the other chat
 # smsg 121 replyq a quoted part
 # smsg 122 replyerr what was that
 < {"ev": "msgs", "chat": "5020", "ids": ["120", "121", "122"]}
 < {"ev": "msgs", "chat": "5020", "ids": ["120", "121"]}
-> {"chat": "5020", "id": "102", "@": "r297", "cmd": "media.get"}
+> {"chat": "5020", "id": "102", "@": "r309", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "102", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["102"]}
-< {"@": "r297", "ok": true, "result": {"path": "/files/dl5702"}}
-> {"chat": "5020", "id": "102", "@": "r298", "cmd": "media.get"}
-< {"@": "r298", "ok": true, "result": {"path": "/files/dl5702"}}
-> {"chat": "5020", "id": "103", "@": "r299", "cmd": "media.get"}
+< {"@": "r309", "ok": true, "result": {"path": "/files/dl5702"}}
+> {"chat": "5020", "id": "102", "@": "r310", "cmd": "media.get"}
+< {"@": "r310", "ok": true, "result": {"path": "/files/dl5702"}}
+> {"chat": "5020", "id": "103", "@": "r311", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "103", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["103"]}
-< {"@": "r299", "ok": true, "result": {"path": "/files/dl5711"}}
-> {"chat": "5020", "id": "104", "@": "r300", "cmd": "media.get"}
+< {"@": "r311", "ok": true, "result": {"path": "/files/dl5711"}}
+> {"chat": "5020", "id": "104", "@": "r312", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "104", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["104"]}
-< {"@": "r300", "ok": true, "result": {"path": "/files/dl5720"}}
-> {"chat": "5020", "id": "105", "@": "r301", "cmd": "media.get"}
+< {"@": "r312", "ok": true, "result": {"path": "/files/dl5720"}}
+> {"chat": "5020", "id": "105", "@": "r313", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "105", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["105"]}
-< {"@": "r301", "ok": true, "result": {"path": "/files/dl5730"}}
-> {"chat": "5020", "id": "106", "@": "r302", "cmd": "media.get"}
+< {"@": "r313", "ok": true, "result": {"path": "/files/dl5730"}}
+> {"chat": "5020", "id": "106", "@": "r314", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "106", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["106"]}
-< {"@": "r302", "ok": true, "result": {"path": "/files/dl5740"}}
-> {"chat": "5020", "id": "109", "preview": true, "@": "r303", "cmd": "media.get"}
-< {"@": "r303", "ok": true, "result": {"path": "/files/p5761.jpg"}}
-> {"chat": "5020", "id": "109", "@": "r304", "cmd": "media.get"}
-< {"@": "r304", "ok": true, "result": {"path": "/files/p5762.jpg"}}
-> {"chat": "5020", "id": "101", "preview": false, "@": "r305", "cmd": "media.get"}
-< {"@": "r305", "ok": false, "error": {"code": "not_found", "message": "the message has no file"}}
-> {"chat": "5020", "id": "101", "preview": true, "@": "r306", "cmd": "media.get"}
-< {"@": "r306", "ok": false, "error": {"code": "not_found", "message": "the message has no preview picture"}}
-> {"chat": "5020", "id": "105", "preview": true, "@": "r307", "cmd": "media.get"}
-< {"@": "r307", "ok": false, "error": {"code": "not_found", "message": "the message has no preview picture"}}
-> {"chat": "5020", "id": "104", "preview": true, "@": "r308", "cmd": "media.get"}
-< {"@": "r308", "ok": false, "error": {"code": "not_found", "message": "the message has no preview picture"}}
-> {"chat": "5020", "id": "103", "preview": true, "@": "r309", "cmd": "media.get"}
+< {"@": "r314", "ok": true, "result": {"path": "/files/dl5740"}}
+> {"chat": "5020", "id": "109", "preview": true, "@": "r315", "cmd": "media.get"}
+< {"@": "r315", "ok": true, "result": {"path": "/files/p5761.jpg"}}
+> {"chat": "5020", "id": "109", "@": "r316", "cmd": "media.get"}
+< {"@": "r316", "ok": true, "result": {"path": "/files/p5762.jpg"}}
+> {"chat": "5020", "id": "101", "preview": false, "@": "r317", "cmd": "media.get"}
+< {"@": "r317", "ok": false, "error": {"code": "not_found", "message": "the message has no file"}}
+> {"chat": "5020", "id": "101", "preview": true, "@": "r318", "cmd": "media.get"}
+< {"@": "r318", "ok": false, "error": {"code": "not_found", "message": "the message has no preview picture"}}
+> {"chat": "5020", "id": "105", "preview": true, "@": "r319", "cmd": "media.get"}
+< {"@": "r319", "ok": false, "error": {"code": "not_found", "message": "the message has no preview picture"}}
+> {"chat": "5020", "id": "104", "preview": true, "@": "r320", "cmd": "media.get"}
+< {"@": "r320", "ok": false, "error": {"code": "not_found", "message": "the message has no preview picture"}}
+> {"chat": "5020", "id": "103", "preview": true, "@": "r321", "cmd": "media.get"}
 < {"ev": "msgs", "chat": "5020", "ids": ["103"]}
-< {"@": "r309", "ok": true, "result": {"path": "/files/dl5712"}}
-> {"chat": "5020", "id": "102", "preview": true, "@": "r310", "cmd": "media.get"}
-< {"@": "r310", "ok": true, "result": {"path": "/files/dl5701"}}
-> {"chat": "5020", "id": "424242", "@": "r311", "cmd": "media.get"}
-< {"@": "r311", "ok": false, "error": {"code": "not_found", "message": "no such message"}}
-> {"chat": "5020", "id": "110", "@": "r312", "cmd": "media.get"}
-< {"@": "r312", "ok": false, "error": {"code": "download_failed", "message": "400 Download failed"}}
-> {"chat": "5020", "id": "111", "@": "r313", "cmd": "media.get"}
-< {"@": "r313", "ok": false, "error": {"code": "download_failed", "message": "the download did not finish"}}
-> {"chat": "5020", "id": "105", "save": true, "@": "r314", "cmd": "media.get"}
-< {"@": "r314", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved"}}
-> {"chat": "5020", "id": "102", "save": true, "@": "r315", "cmd": "media.get"}
-< {"@": "r315", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved"}}
-> {"chat": "5020", "id": "108", "@": "r316", "cmd": "media.get"}
+< {"@": "r321", "ok": true, "result": {"path": "/files/dl5712"}}
+> {"chat": "5020", "id": "102", "preview": true, "@": "r322", "cmd": "media.get"}
+< {"@": "r322", "ok": true, "result": {"path": "/files/dl5701"}}
+> {"chat": "5020", "id": "424242", "@": "r323", "cmd": "media.get"}
+< {"@": "r323", "ok": false, "error": {"code": "not_found", "message": "no such message"}}
+> {"chat": "5020", "id": "110", "@": "r324", "cmd": "media.get"}
+< {"@": "r324", "ok": false, "error": {"code": "download_failed", "message": "400 Download failed"}}
+> {"chat": "5020", "id": "111", "@": "r325", "cmd": "media.get"}
+< {"@": "r325", "ok": false, "error": {"code": "download_failed", "message": "the download did not finish"}}
+> {"chat": "5020", "id": "105", "save": true, "@": "r326", "cmd": "media.get"}
+< {"@": "r326", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved"}}
+> {"chat": "5020", "id": "102", "save": true, "@": "r327", "cmd": "media.get"}
+< {"@": "r327", "ok": false, "error": {"code": "not_saved", "message": "this file can't be saved"}}
+> {"chat": "5020", "id": "108", "@": "r328", "cmd": "media.get"}
 < {"ev": "media.progress", "chat": "5020", "id": "108", "done": 1500, "size": 3000}
 < {"ev": "msgs", "chat": "5020", "ids": ["108"]}
-< {"@": "r316", "ok": true, "result": {"path": "/files/dl5752"}}
-> {"chat": "5020", "id": "108", "preview": true, "@": "r317", "cmd": "media.get"}
-< {"@": "r317", "ok": true, "result": {"path": "/files/dl5751"}}
-> {"chat": "5020", "id": "113", "@": "r318", "cmd": "media.get"}
+< {"@": "r328", "ok": true, "result": {"path": "/files/dl5752"}}
+> {"chat": "5020", "id": "108", "preview": true, "@": "r329", "cmd": "media.get"}
+< {"@": "r329", "ok": true, "result": {"path": "/files/dl5751"}}
+> {"chat": "5020", "id": "113", "@": "r330", "cmd": "media.get"}
 < {"ev": "msgs", "chat": "5020", "ids": ["113"]}
-< {"@": "r318", "ok": true, "result": {"path": "/files/dl5730"}}
-> {"chat": "5020", "id": "102", "preview": "yes", "@": "r319", "cmd": "media.get"}
-< {"@": "r319", "ok": false, "error": {"code": "bad_request", "message": "preview is true or false"}}
-> {"chat": "5020", "id": "102", "save": 1, "@": "r320", "cmd": "media.get"}
-< {"@": "r320", "ok": false, "error": {"code": "bad_request", "message": "save is true or false"}}
-> {"chat": "5020", "id": "x", "@": "r321", "cmd": "media.get"}
-< {"@": "r321", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+< {"@": "r330", "ok": true, "result": {"path": "/files/dl5730"}}
+> {"chat": "5020", "id": "102", "preview": "yes", "@": "r331", "cmd": "media.get"}
+< {"@": "r331", "ok": false, "error": {"code": "bad_request", "message": "preview is true or false"}}
+> {"chat": "5020", "id": "102", "save": 1, "@": "r332", "cmd": "media.get"}
+< {"@": "r332", "ok": false, "error": {"code": "bad_request", "message": "save is true or false"}}
+> {"chat": "5020", "id": "x", "@": "r333", "cmd": "media.get"}
+< {"@": "r333", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
 > {"@": "g1", "cmd": "media.get", "chat": "5020", "id": "112"}
-> {"chat": "5020", "id": "112", "@": "r322", "cmd": "media.cancel"}
-< {"@": "r322", "ok": true}
+> {"chat": "5020", "id": "112", "@": "r334", "cmd": "media.cancel"}
+< {"@": "r334", "ok": true}
 # dlrelease
 < {"@": "g1", "ok": false, "error": {"code": "cancelled", "message": "the download was cancelled"}}
-> {"chat": "5020", "id": "102", "@": "r323", "cmd": "media.cancel"}
-< {"@": "r323", "ok": true}
-> {"chat": "5020", "id": "101", "@": "r324", "cmd": "media.cancel"}
-< {"@": "r324", "ok": false, "error": {"code": "not_found", "message": "the message has no file"}}
-> {"chat": "5020", "id": "424242", "@": "r325", "cmd": "media.cancel"}
-< {"@": "r325", "ok": false, "error": {"code": "not_found", "message": "no such message"}}
-> {"chat": "5020", "id": "x", "@": "r326", "cmd": "media.cancel"}
-< {"@": "r326", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
+> {"chat": "5020", "id": "102", "@": "r335", "cmd": "media.cancel"}
+< {"@": "r335", "ok": true}
+> {"chat": "5020", "id": "101", "@": "r336", "cmd": "media.cancel"}
+< {"@": "r336", "ok": false, "error": {"code": "not_found", "message": "the message has no file"}}
+> {"chat": "5020", "id": "424242", "@": "r337", "cmd": "media.cancel"}
+< {"@": "r337", "ok": false, "error": {"code": "not_found", "message": "no such message"}}
+> {"chat": "5020", "id": "x", "@": "r338", "cmd": "media.cancel"}
+< {"@": "r338", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
 # upnew 5020 9900 5901 1000
 # upnew 5020 9901 5902 1000
 # upfile 5901 100 1000 0 200
@@ -812,7 +840,6 @@
 -- td
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
-setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
 setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
@@ -992,6 +1019,8 @@ editMessageText { chat_id = 4 message_id = 4001 reply_markup = null input_messag
 forwardMessages { chat_id = 5020 topic_id = null from_chat_id = 2 message_ids = vector[1] { 2000 } options = null send_copy = false remove_caption = false }
 forwardMessages { chat_id = 5000 topic_id = messageTopicForum { forum_topic_id = 3 } from_chat_id = 2 message_ids = vector[1] { 2000 } options = null send_copy = false remove_caption = false }
 forwardMessages { chat_id = 2 topic_id = null from_chat_id = 2 message_ids = vector[1] { 2000 } options = null send_copy = false remove_caption = false }
+forwardMessages { chat_id = 5020 topic_id = null from_chat_id = 2 message_ids = vector[1] { 2000 } options = null send_copy = true remove_caption = false }
+forwardMessages { chat_id = 5020 topic_id = null from_chat_id = 2 message_ids = vector[1] { 2000 } options = null send_copy = false remove_caption = false }
 forwardMessages { chat_id = 5020 topic_id = null from_chat_id = 2 message_ids = vector[1] { 31337 } options = null send_copy = false remove_caption = false }
 forwardMessages { chat_id = 5020 topic_id = null from_chat_id = 2 message_ids = vector[1] { 31338 } options = null send_copy = false remove_caption = false }
 forwardMessages { chat_id = 5098 topic_id = null from_chat_id = 2 message_ids = vector[1] { 2000 } options = null send_copy = false remove_caption = false }
@@ -1010,6 +1039,15 @@ getMessage { chat_id = 5020 message_id = 101 }
 addMessageReaction { chat_id = 5020 message_id = 101 reaction_type = reactionTypeEmoji { emoji = "👍" } is_big = false update_recent_reactions = true }
 getMessage { chat_id = 5020 message_id = 101 }
 addMessageReaction { chat_id = 2 message_id = 2001 reaction_type = reactionTypeEmoji { emoji = "🔥" } is_big = false update_recent_reactions = true }
+addMessageReaction { chat_id = 5020 message_id = 101 reaction_type = reactionTypeEmoji { emoji = "👍" } is_big = false update_recent_reactions = true }
+getMessage { chat_id = 5020 message_id = 101 }
+addMessageReaction { chat_id = 5020 message_id = 101 reaction_type = reactionTypeEmoji { emoji = "custom" } is_big = false update_recent_reactions = true }
+getMessage { chat_id = 5020 message_id = 101 }
+addMessageReaction { chat_id = 5020 message_id = 102 reaction_type = reactionTypeEmoji { emoji = "👍" } is_big = false update_recent_reactions = true }
+getMessage { chat_id = 5020 message_id = 102 }
+getMessageAddedReactions { chat_id = 5020 message_id = 101 reaction_type = null offset = "" limit = 50 }
+getMessageAddedReactions { chat_id = 5020 message_id = 101 reaction_type = null offset = "page2" limit = 50 }
+getMessageAddedReactions { chat_id = 5020 message_id = 9999 reaction_type = null offset = "" limit = 50 }
 addMessageReaction { chat_id = 5020 message_id = 9999 reaction_type = reactionTypeEmoji { emoji = "👍" } is_big = false update_recent_reactions = true }
 getMessageThread { chat_id = 5010 message_id = 50 }
 getMessageThread { chat_id = 5010 message_id = 52 }
@@ -1102,7 +1140,7 @@ hub: log backend
 'chatlist_complete' | 1
 ## folder_chats (folder, chat, how, pin) 0 rows
 ## folders (id, pos, name, color, shareable, links, contacts, non_contacts, bots, groups, channels, no_muted, no_read, no_archived) 0 rows
-## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 99 rows
+## messages (chat, id, ts, out, state, sender, sender_name, kind, text, quote_id, quote_preview, edited, deleted, duration, waveform, media, media_state, played, thumb, width, height, size, path, extra, starred, sig, topic, tr, tr_lang) 101 rows
 '1' | '10' | 1000 | 0 | 0 | NULL | NULL | 0 | 'hello\nworld\tx' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '2' | '1000' | 1100 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'm1000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
 '2' | '20' | 2000 | 0 | 0 | '12' | 'Bob Brown' | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
@@ -1137,8 +1175,8 @@ hub: log backend
 '5011' | '9022' | 8022 | 1 | 0 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 5000 | '<RUN>/a.jpg' | NULL | 0 | <sig> | 1100 | NULL | NULL
 '5011' | '9212' | 8212 | 1 | 0 | '123456789012345' | NULL | 4 | 'w.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 7000 | '<RUN>/w.pdf' | '{"album":"777005"}' | 0 | <sig> | 1100 | NULL | NULL
 '5011' | '9213' | 8213 | 1 | 0 | '123456789012345' | NULL | 4 | 'w.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 7000 | '<RUN>/w.pdf' | '{"album":"777005"}' | 0 | <sig> | 1100 | NULL | NULL
-'5020' | '101' | 2101 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello sandbox' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"reactions":[{"e":"\ud83d\udc4d","n":2,"me":true}]}' | 0 | <sig> | 0 | NULL | NULL
-'5020' | '102' | 2102 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a photo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 1280 | 960 | 120000 | '/files/dl5702' | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '101' | 2101 | 0 | 0 | '12' | 'Bob Brown' | 0 | 'hello sandbox' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"reactors":true}' | 0 | <sig> | 0 | NULL | NULL
+'5020' | '102' | 2102 | 0 | 0 | '12' | 'Bob Brown' | 1 | 'a photo' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 1280 | 960 | 120000 | '/files/dl5702' | '{"reactions":[{"e":"\ud83d\udc4d","n":2,"me":true}]}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '103' | 2103 | 0 | 0 | '12' | 'Bob Brown' | 2 | 'a video' | NULL | NULL | 0 | 0 | 12 | NULL | NULL | 2 | 0 | NULL | 640 | 480 | 9000 | '/files/dl5711' | '{"preview":"/files/dl5712"}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '104' | 2104 | 0 | 0 | '12' | 'Bob Brown' | 2 | NULL | NULL | NULL | 0 | 0 | 3 | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 700 | '/files/dl5720' | '{"gif":true}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '105' | 2105 | 0 | 0 | '12' | 'Bob Brown' | 4 | 'notes.pdf' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | NULL | NULL | 3000 | '/files/dl5730' | '{"caption":"the notes"}' | 0 | <sig> | 0 | NULL | NULL
@@ -1201,6 +1239,8 @@ hub: log backend
 '5020' | '9208' | 8208 | 1 | 0 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 5000 | '<RUN>/a.jpg' | '{"album":"777003"}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '9209' | 8209 | 1 | 0 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 0 | 0 | 5000 | '<RUN>/a.jpg' | '{"album":"777003"}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '9500' | 8500 | 1 | 0 | '123456789012345' | NULL | 0 | 'forwarded 2/2000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"forwarded":true}' | 0 | <sig> | 0 | NULL | NULL
+'5020' | '9503' | 8503 | 1 | 0 | '123456789012345' | NULL | 0 | 'forwarded 2/2000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | NULL | 0 | <sig> | 0 | NULL | NULL
+'5020' | '9504' | 8504 | 1 | 0 | '123456789012345' | NULL | 0 | 'forwarded 2/2000' | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | NULL | NULL | '{"forwarded":true}' | 0 | <sig> | 0 | NULL | NULL
 '5020' | '9911' | 8100 | 1 | 1 | '123456789012345' | NULL | 1 | NULL | NULL | NULL | 0 | 0 | NULL | NULL | NULL | 2 | 0 | NULL | 800 | 600 | 1000 | '/files/up5902.jpg' | '{"was":"9901"}' | 0 | <sig> | 0 | NULL | NULL
 ## people (user, color, photo, contact) 3 rows
 '11' | 0 | NULL | 0

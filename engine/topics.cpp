@@ -353,7 +353,7 @@ void list_done(const std::shared_ptr<List> &p) {
 }
 
 void list_fetch(const std::shared_ptr<List> &p) {
-  tdlib.send(make_object<td_api::getForumTopics>(p->chat, "", p->date, p->message, p->topic, kListLimit), [p](Obj o) {
+  tdlib.send(make_object<td_api::getForumTopics>(p->chat, "", 0, false, false, p->date, p->message, p->topic, kListLimit), [p](Obj o) {
     if (auto e = as_error(o)) {
       say("td error: %d %s", e->code_, e->message_.c_str());
       list_end(p->chat);

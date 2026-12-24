@@ -40,7 +40,6 @@
 -- td
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
-setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
 setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
@@ -52,18 +51,18 @@ loadChats { chat_list = chatListArchive { } limit = 100 }
 loadChats { chat_list = chatListArchive { } limit = 100 }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
 createPrivateChat { user_id = 5000 force = true }
-getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[1] { 7770001 } }
-getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[3] { 7770002 7770003 7770099 } }
 downloadFile { file_id = 9201 priority = 16 offset = 0 limit = 0 synchronous = true }
 downloadFile { file_id = 9202 priority = 16 offset = 0 limit = 0 synchronous = true }
 createPrivateChat { user_id = 5000 force = true }
-getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
-getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 createPrivateChat { user_id = 5000 force = true }
-getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
-getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 close { }
 -- hub
 hub: log backend
@@ -131,7 +130,6 @@ hub: log backend
 -- td
 getOption { name = "version" }
 setTdlibParameters use_test_dc=0 database_directory=<DATA>/db files_directory=<DATA>/files use_message_database=1 use_file_database=1 use_chat_info_database=1 api_id=1 system_language_code=en device_model=BlackBerry 10 system_version=BlackBerry 10 application_version=dev
-setOption { name = "disable_auto_download" value = optionValueBoolean { value = true } }
 setOption { name = "disable_persistent_network_statistics" value = optionValueBoolean { value = true } }
 setOption { name = "notification_group_count_max" value = optionValueInteger { value = 20 } }
 setOption { name = "notification_group_size_max" value = optionValueInteger { value = 1 } }
@@ -139,18 +137,18 @@ getMe { }
 loadChats { chat_list = chatListMain { } limit = 20 }
 setOption { name = "online" value = optionValueBoolean { value = false } }
 downloadFile { file_id = 101 priority = 1 offset = 0 limit = 0 synchronous = false }
-getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
 getCustomEmojiStickers { custom_emoji_ids = vector[2] { 7770001 7770002 } }
-getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 downloadFile { file_id = 9201 priority = 16 offset = 0 limit = 0 synchronous = true }
 downloadFile { file_id = 9202 priority = 16 offset = 0 limit = 0 synchronous = true }
 getCustomEmojiStickers { custom_emoji_ids = vector[2] { 7770003 7770099 } }
 createPrivateChat { user_id = 5000 force = true }
-getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
-getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 createPrivateChat { user_id = 5000 force = true }
-getForumTopics { chat_id = 5000 query = "" offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
-getForumTopics { chat_id = 5000 query = "" offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 0 offset_message_id = 0 offset_forum_topic_id = 0 limit = 100 }
+getForumTopics { chat_id = 5000 query = "" icon_custom_emoji_id = 0 exclude_open = false exclude_closed = false offset_date = 1700000000 offset_message_id = 3030 offset_forum_topic_id = 3 limit = 100 }
 close { }
 -- hub
 hub: log backend

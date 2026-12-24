@@ -265,7 +265,7 @@ void msg_delete(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
 }
 
 // `chat` is the message's chat, `to` the target and `topic` its forum topic. TDLib answers the new messages (null for
-// one it left out); `{id}` is the first's.
+// one it left out); `{id}` is the first's. `copy` sends it without naming the original sender.
 void msg_forward(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -280,8 +280,14 @@ void msg_forward(std::uint64_t conn, const std::string &id, td::JsonObject &req,
   if (!topic_field(conn, id, req, topic)) {
     return;
   }
+  td::JsonValue want;
+  const int has_copy = optional_field(req, "copy", td::JsonValue::Type::Boolean, want);
+  if (has_copy < 0) {
+    return bad_request(conn, id, "copy is true or false");
+  }
+  const bool copy = has_copy == 1 && want.get_boolean();
   tdlib.send(make_object<td_api::forwardMessages>(to, topic_object(topic), chat, std::vector<std::int64_t>{message},
-                                                  nullptr, false, false),
+                                                  nullptr, copy, false),
              [conn, id](Obj o) {
                if (auto e = as_error(o)) {
                  say("td error: %d %s", e->code_, e->message_.c_str());
@@ -371,6 +377,68 @@ void msg_reactions(std::uint64_t conn, const std::string &id, td::JsonObject &re
                       r("all", td::json_array(all, [](const std::string &s) { return s; }));
                     })));
   });
+}
+
+// Who reacted, 50 a call from `offset` ("" the newest); `next` is the following call's, "" at the end. One person has a
+// row for each of their reactions; `emoji` is "" for a custom emoji or the paid reaction.
+void msg_reactors(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
+  std::int64_t message = 0;
+  if (!message_id(conn, id, req, "id", message)) {
+    return;
+  }
+  td::JsonValue offset;
+  const int has_offset = optional_field(req, "offset", td::JsonValue::Type::String, offset);
+  if (has_offset < 0) {
+    return bad_request(conn, id, "offset is a string");
+  }
+  tdlib.send(make_object<td_api::getMessageAddedReactions>(
+                 chat, message, nullptr, has_offset == 1 ? offset.get_string().str() : std::string(), 50),
+             [conn, id](Obj o) {
+               if (auto e = as_error(o)) {
+                 say("td error: %d %s", e->code_, e->message_.c_str());
+                 return reply_td_error(conn, id, *e);
+               }
+               const auto &found = static_cast<const td_api::addedReactions &>(*o);
+               std::vector<std::int64_t> missing;  // the users whose photo is not here
+               server.reply_ok(conn, id, td::json_encode<std::string>(td::json_object([&](auto &r) {
+                             r("total", found.total_count_);
+                             r("people", td::json_array([&](auto &people) {
+                               for (const auto &re : found.reactions_) {
+                                 if (!re || !re->sender_id_) {
+                                   continue;
+                                 }
+                                 const bool user = re->sender_id_->get_id() == td_api::messageSenderUser::ID;
+                                 const std::int64_t who =
+                                     user ? static_cast<const td_api::messageSenderUser &>(*re->sender_id_).user_id_
+                                          : static_cast<const td_api::messageSenderChat &>(*re->sender_id_).chat_id_;
+                                 const std::string photo = user ? user_photo(who) : std::string();
+                                 if (user && photo.empty()) {
+                                   missing.push_back(who);
+                                 }
+                                 people(td::json_object([&](auto &one) {
+                                   one("jid", std::to_string(who));
+                                   one("kind", std::string(user ? "user" : "chat"));
+                                   one("name", user ? user_name(who, true) : chat_title(who));  // "" when unknown
+                                   if (!photo.empty()) {
+                                     one("photo", photo);
+                                   }
+                                   const bool emoji =
+                                       re->type_ && re->type_->get_id() == td_api::reactionTypeEmoji::ID;
+                                   one("emoji", emoji ? static_cast<const td_api::reactionTypeEmoji &>(*re->type_).emoji_
+                                                      : std::string());
+                                   if (re->is_outgoing_) {
+                                     one("me", td::JsonBool(true));
+                                   }
+                                 }));
+                               }
+                             }));
+                             r("next", found.next_offset_);
+                           })));
+               // After the reply: each photo that comes arrives as a `photo` event (user_photo_ask asks a user once).
+               for (std::int64_t user : missing) {
+                 user_photo_ask(user);
+               }
+             });
 }
 
 // msg.thread: a channel post's comments live in its discussion group; the answer names that group and the thread's root
@@ -504,7 +572,8 @@ void draft_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
 
 bool requests_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req) {
   static const char *const ours[] = {"chat.pins", "chat.find", "chat.close", "chat.read", "chat.typing", "chat.set",
-                                     "draft.get", "msg.delete", "msg.forward", "msg.react", "msg.reactions", "msg.thread",
+                                     "draft.get", "msg.delete", "msg.forward", "msg.react", "msg.reactions", "msg.reactors",
+                                     "msg.thread",
                                      "poll.vote", "chat.mention", "chat.reaction"};
   if (std::find(std::begin(ours), std::end(ours), cmd) == std::end(ours)) {
     return false;
@@ -593,6 +662,8 @@ bool requests_handle(std::uint64_t conn, const std::string &id, const std::strin
     msg_react(conn, id, req, chat);
   } else if (cmd == "msg.reactions") {
     msg_reactions(conn, id, req, chat);
+  } else if (cmd == "msg.reactors") {
+    msg_reactors(conn, id, req, chat);
   } else if (cmd == "msg.thread") {
     msg_thread(conn, id, req, chat);
   } else if (cmd == "poll.vote") {

@@ -145,8 +145,8 @@ P<T::ReplyMarkup> markup(const std::string &name) {
     rows[3].push_back(ib("Off", mk<T::inlineKeyboardButtonTypeDisabled>()));
     rows[4].push_back(ib("Here", sw("cats", mk<T::targetChatCurrent>())));
     rows[4].push_back(ib("Pick", sw("dogs", mk<T::targetChatChosen>(mk<T::targetChatTypes>(true, false, true, false)))));
-    rows[4].push_back(ib("There", sw("x", link(mk<T::internalLinkTypePublicChat>("supergrp", "", false)))));
-    rows[4].push_back(ib("Odd", sw("y", link(mk<T::internalLinkTypePublicChat>("nobody_here", "", false)))));
+    rows[4].push_back(ib("There", sw("x", link(mk<T::internalLinkTypePublicChat>("supergrp", "", false, "")))));
+    rows[4].push_back(ib("Odd", sw("y", link(mk<T::internalLinkTypePublicChat>("nobody_here", "", false, "")))));
     rows[4].push_back(ib("Inv", sw("z", link(mk<T::internalLinkTypeChatInvite>("https://t.me/+abc")))));
     rows[5].push_back(ib("Open", mk<T::inlineKeyboardButtonTypeCallback>("url"), mk<T::buttonStyleLink>()));
     rows[5].push_back(ib("Fail", mk<T::inlineKeyboardButtonTypeCallback>("err")));

@@ -92,5 +92,5 @@ For the C code, Configure with `linux-generic32`.
 
 ## Who links it
 
-`build/prefix/lib/libcrypto.a` and `libssl.a` go into TDLight (`build-deps.sh`, the cross pass), the
+`build/prefix/lib/libcrypto.a` and `libssl.a` go into TDLib (`build-deps.sh`, the cross pass), the
 engine (`engine/build.sh`) and the calls library (`scripts/build-calls.sh`).

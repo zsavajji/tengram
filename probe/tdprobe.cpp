@@ -1,7 +1,7 @@
-// tdprobe: measures TDLib (TDLight fork) on a BB10 phone. Single-threaded loop on
+// tdprobe: measures TDLib on a BB10 phone. Single-threaded loop on
 // ClientManager::receive; RSS is measured from outside (pidin), CPU time is read here.
 // See README.md. Usage: tdprobe <data-dir> [--once] [--no-history] [--background]
-//                        [--no-files] [--qr] [--first-page] [--interval <s>] [--batch <s>]
+//                        [--qr] [--first-page] [--interval <s>] [--batch <s>]
 // --batch <s> (implies --background): after the load the network is set to None, then every <s>
 // seconds one sync is run (WiFi, wait for connectionStateReady + 3 s quiet, None) and timed.
 
@@ -45,7 +45,7 @@ td::ClientManager::ClientId cid = 0;
 std::string data_dir;
 int api_id = 0;
 std::string api_hash;
-bool once = false, no_history = false, background = false, no_files = false, qr = false, first_page = false;
+bool once = false, no_history = false, background = false, qr = false, first_page = false;
 int interval = 300;  // seconds between status lines; 0 = only on SIGUSR1
 int batch = 0;       // seconds between syncs; 0 = off
 
@@ -130,8 +130,8 @@ void set_bool_option(const char *name, bool value) {
   send(td_api::make_object<td_api::setOption>(name, td_api::make_object<td_api::optionValueBoolean>(value)));
 }
 
-// One status line, one update-count line, then (with_mem) the memory statistics as they arrive.
-void dump(bool with_mem) {
+// One status line, one update-count line.
+void dump() {
   long long cpu = cpu_ms();
   say("status: up=%llds updates=%zu chats=%zu cpu=%lldms (+%lldms)", ms_since(t0) / 1000, total_updates, chat_count,
       cpu, cpu >= 0 && last_cpu >= 0 ? cpu - last_cpu : -1);
@@ -143,25 +143,6 @@ void dump(bool with_mem) {
   }
   say("%s", since.empty() ? "upd: none" : line.c_str());
   since.clear();
-  if (!with_mem) {
-    return;
-  }
-
-  send(td_api::make_object<td_api::getMemoryStatistics>(true), [](Obj o) {
-    if (auto e = as_error(o)) {
-      say("mem: error %d %s", e->code_, e->message_.c_str());
-    } else {
-      const std::string &s = static_cast<td_api::memoryStatistics &>(*o).statistics_;
-      for (std::size_t b = 0; b <= s.size();) {
-        std::size_t e = std::min(s.find('\n', b), s.size());
-        say("mem: %.*s", static_cast<int>(e - b), s.c_str() + b);
-        b = e + 1;
-      }
-    }
-    if (once) {
-      finish(0);
-    }
-  });
 }
 
 // --batch: the network is None between syncs. A sync is WiFi on, wait for connectionStateReady, then
@@ -244,7 +225,8 @@ void load_done() {
   idle = true;
   next_status = Clock::now() + std::chrono::seconds(interval);
   if (once) {
-    return dump(true);
+    dump();
+    return finish(0);
   }
   if (batch) {
     set_network(false);
@@ -326,9 +308,6 @@ void load_chats() {
 }
 
 void on_ready() {
-  if (no_files) {
-    set_bool_option("disable_auto_download", true);  // TDLight, local only (not setAutoDownloadSettings)
-  }
   set_bool_option("online", true);  // foreground behaviour; --background flips it after the load
   load_start = Clock::now();
   load_chats();
@@ -503,8 +482,6 @@ int main(int argc, char **argv) {
       first_page = true;
     } else if (a == "--qr") {
       qr = true;
-    } else if (a == "--no-files") {
-      no_files = true;
     } else if (a == "--interval" && i + 1 < argc && (interval = std::atoi(argv[++i])) >= 0) {
     } else if (a == "--batch" && i + 1 < argc && (batch = std::atoi(argv[++i])) > 0) {
       background = true;
@@ -517,7 +494,7 @@ int main(int argc, char **argv) {
   }
   if (data_dir.empty()) {
     std::fprintf(stderr,
-                 "usage: %s <data-dir> [--once] [--no-history] [--background] [--no-files] [--qr] [--first-page] [--interval <s>] "
+                 "usage: %s <data-dir> [--once] [--no-history] [--background] [--qr] [--first-page] [--interval <s>] "
                  "[--batch <s>]\n",
                  argv[0]);
     return 2;
@@ -570,10 +547,8 @@ int main(int argc, char **argv) {
     if (timer) {
       next_status = Clock::now() + std::chrono::seconds(interval);
     }
-    // SIGUSR1 always asks for memory; the timed status line does not in batch mode, to leave the sync alone.
-    bool want_mem = dump_flag.exchange(false);
-    if (want_mem || timer) {
-      dump(want_mem || !batch);
+    if (dump_flag.exchange(false) || timer) {
+      dump();
     }
   }
   // Closed: databases are flushed. _Exit leaves the detached sigwait thread nothing to race with.

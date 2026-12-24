@@ -82,8 +82,8 @@ Page {
                     title: qsTr("Open source libraries")
                 }
                 LinkRow {
-                    text: "TDLib (TDLight) · Boost Software License 1.0"
-                    url: "https://github.com/tdlight-team/tdlight"
+                    text: "TDLib · Boost Software License 1.0"
+                    url: "https://github.com/tdlib/td"
                 }
                 LinkRow {
                     text: "OpenSSL 3.5.7 · Apache License 2.0"
