@@ -304,7 +304,7 @@ void ChatRow::show(const QVariantMap &chat)
     m_initials->setVisible(!pictured);
     m_initials->setText(str("initials"));
 
-    m_name->setText(str("name"));
+    m_name->setText(drawable(str("name")));
     const bool secret = m_chat.value("secret").toInt() > 0;
     // The mark before the name: a secret chat's lock, or a robot's head for a bot's chat (never both: a secret chat is a person's).
     const bool bot = !secret && flag("bot");
@@ -346,7 +346,7 @@ void ChatRow::show(const QVariantMap &chat)
     m_bang->setVisible(out && state == 4);
 
     m_preview->textStyle()->setColor(quiet);
-    const QString line = Card::noKeycaps(str("preview"));
+    const QString line = drawable(str("preview"));
     // #24A1DE is the app's fixed primary.
     // ponytail: the first ": " is taken as the sender's; a service line holding ": " would colour its start. An engine sender field fixes it.
     const int colon = m_chat.value("kind").toInt() == 1 ? line.indexOf(": ") : -1;
@@ -354,7 +354,7 @@ void ChatRow::show(const QVariantMap &chat)
     if (!draft.isEmpty()) {
         m_preview->setTextFormat(TextFormat::Html);
         m_preview->setText("<span style=\"color:#E53935\">" + Markup::escaped(tr("Draft:")) + "</span> "
-                           + Markup::escaped(Card::noKeycaps(draft)));
+                           + Markup::escaped(drawable(draft)));
     } else if (colon > 0) {
         m_preview->setTextFormat(TextFormat::Html);
         m_preview->setText("<span style=\"color:#24A1DE\">" + Markup::escaped(line.left(colon + 1)) + "</span> "

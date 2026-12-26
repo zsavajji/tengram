@@ -3303,6 +3303,22 @@
         <source>Group invite</source>
         <translation>Invitation au groupe</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Photo expirée</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Vidéo expirée</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Message vidéo expiré</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Message vocal expiré</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5855,6 +5871,17 @@ Ce correctif désactive ces messages. À chaque démarrage du téléphone, il ch
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Rechercher un emoji</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Aucun emoji trouvé</translation>
     </message>
 </context>
 </TS>

@@ -228,7 +228,8 @@ private:
         // Round mode's shared tail (markRuns, tailOf): joined when the older neighbour is in the same run, showTail on the run's newest.
         bool joined;
         bool showTail;
-        Entry() : msg(-1), showName(true), showTile(false), joined(false), showTail(true) {}
+        bool service; // drawn by a ServiceCard: refresh gives a row that became one (an opened view-once photo) a new card
+        Entry() : msg(-1), showName(true), showTile(false), joined(false), showTail(true), service(false) {}
     };
     struct Sender
     {

@@ -127,8 +127,10 @@ int message_kind(std::int64_t chat, std::int64_t id);
 const td_api::formattedText *shown_text(const td_api::MessageContent &c);
 // A photo's largest size, a video, a voice note...; nullptr when none.
 const td_api::file *message_file(const td_api::message &m);
+// A view-once photo, video or video note: its row has no picture and no path, and media.get opens it, the one time.
+bool opens_once(const td_api::message &m);
 // The photo size whose shorter side is at least 400 px (else the largest), or a video, animation or video note
-// thumbnail; nullptr when none.
+// thumbnail; nullptr when none, and for a view-once message.
 const td_api::file *message_preview_file(const td_api::message &m);
 // Queues the row for the next flush. local: msg.send's `local`, stored as extra.local so the UI renames exactly.
 void messages_queue(const td_api::message &m, const std::string &local = std::string());
@@ -149,6 +151,7 @@ bool send_handle(std::uint64_t conn, const std::string &id, const std::string &c
 // chat.open, chat.history, chat.newer (history.cpp).
 bool history_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // media.get, media.cancel (media.cpp).
+void media_clear_opened();  // deletes the self-destructing files media.get handed out (cache/once)
 bool media_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 // The `media.progress` event, at most every 200 ms; an upload's last one (done = size) is never held back.
 void media_progress(const td_api::file &f);

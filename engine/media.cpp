@@ -2,6 +2,10 @@
 
 #include "engine.h"
 
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
 #include <algorithm>
 #include <chrono>
 #include <iterator>
@@ -37,6 +41,31 @@ void reply_saved(std::uint64_t conn, const std::string &id, const td_api::messag
   queue_reply(conn, id, path_json(to));
 }
 
+std::string opened_dir() {
+  return data_dir + "/cache/once";
+}
+
+// A self-destructing file: TDLib deletes it when the message's content is opened (a view-once one's at once), so the viewer gets a
+// copy of its own, which the UI deletes on closing. Opened only once the copy is there: a view that can't be shown isn't spent.
+void reply_opened(std::uint64_t conn, const std::string &id, std::int64_t chat, std::int64_t message, const std::string &path) {
+  media_clear_opened();  // one a killed UI left behind
+  mkdir((data_dir + "/cache").c_str(), 0700);
+  mkdir(opened_dir().c_str(), 0700);
+  const std::size_t dot = path.rfind('.'), slash = path.rfind('/');
+  const bool dotted = dot != std::string::npos && (slash == std::string::npos || dot > slash);
+  const std::string to = opened_dir() + "/" + std::to_string(message) + (dotted ? path.substr(dot) : "");
+  if (!copy_file(path, to)) {
+    return download_failed(conn, id, "could not copy a self-destructing file");
+  }
+  tdlib.send(make_object<td_api::openMessageContent>(chat, message), [=](Obj o) {
+    if (auto e = as_error(o)) {
+      unlink(to.c_str());
+      return download_failed(conn, id, std::to_string(e->code_) + " " + e->message_);
+    }
+    queue_reply(conn, id, path_json(to));
+  });
+}
+
 void media_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, std::int64_t chat) {
   std::int64_t message = 0;
   if (!message_id(conn, id, req, "id", message)) {
@@ -60,9 +89,10 @@ void media_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
       return server.reply_error(conn, id, "not_found", "no such message");
     }
     auto &m = static_cast<td_api::message &>(*o);
-    // Tapping their self-destructing photo or video opens it: TDLib starts the countdown only then. A preview isn't.
-    if (!preview && m.self_destruct_type_ && !m.is_outgoing_) {
-      tdlib.send(make_object<td_api::openMessageContent>(chat, message));
+    // A self-destructing one is opened by this (reply_opened), a preview isn't, and it is never saved: refused before it opens.
+    const bool opens = !preview && m.self_destruct_type_;
+    if (opens && save) {
+      return server.reply_error(conn, id, "not_saved", "this file can't be saved");
     }
     if (preview && m.content_ &&
         (m.content_->get_id() == td_api::messageLocation::ID || m.content_->get_id() == td_api::messageVenue::ID ||
@@ -76,6 +106,9 @@ void media_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
     }
     if (file->local_ && file->local_->is_downloading_completed_) {
       messages_queue(m);  // its row may still say the file is on the server (or have no extra.preview)
+      if (opens) {
+        return reply_opened(conn, id, chat, message, file->local_->path_);
+      }
       if (save) {
         return reply_saved(conn, id, m, file->local_->path_);
       }
@@ -108,12 +141,17 @@ void media_get(std::uint64_t conn, const std::string &id, td::JsonObject &req, s
         if (!as_error(o3)) {
           auto &m = static_cast<td_api::message &>(*o3);
           messages_queue(m);  // now with media_state 2 and the path, or extra.preview
+          if (opens) {
+            return reply_opened(conn, id, chat, message, path);
+          }
           if (!preview) {
             gallery_save(m, path);
           }
           if (save) {
             return reply_saved(conn, id, m, path);
           }
+        } else if (opens) {
+          return server.reply_error(conn, id, "not_found", "no such message");
         } else if (save) {
           return server.reply_error(conn, id, "not_saved", "this file can't be saved");
         }
@@ -144,6 +182,19 @@ void media_cancel(std::uint64_t conn, const std::string &id, td::JsonObject &req
 }
 
 }  // namespace
+
+void media_clear_opened() {
+  DIR *d = opendir(opened_dir().c_str());
+  if (!d) {
+    return;
+  }
+  while (const dirent *f = readdir(d)) {
+    if (f->d_name[0] != '.') {
+      unlink((opened_dir() + "/" + f->d_name).c_str());
+    }
+  }
+  closedir(d);
+}
 
 void media_progress(const td_api::file &f) {
   const auto now = std::chrono::steady_clock::now();

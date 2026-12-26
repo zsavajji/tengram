@@ -239,7 +239,10 @@ private:
     // A bot's inline keyboard, under the card in m_box (the card and its foot): 0 until a message first has one.
     bb::cascades::Container *m_box;
     KeyboardBubble *m_keyboard;
-    bb::cascades::Container *m_timeBox;
+    bb::cascades::Container *m_timeBox; // a dock: the chip's pill (Round mode, over a picture; made at the first) under m_timeRow
+    bb::cascades::Container *m_timeRow; // the timer, time, ticks and bang, with the chip's paddings
+    bb::cascades::ImageView *m_timePill;
+    int m_timeChip; // 0 none, 1 square, 2 a pill
     bb::cascades::ImageView *m_timer; // a self-destructing message's clock, before the time; 0 until a card first has a timer (makeTimer)
     bb::cascades::Label *m_time;
     bb::cascades::ImageView *m_ticks;

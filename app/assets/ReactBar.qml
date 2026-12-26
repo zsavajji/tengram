@@ -67,6 +67,10 @@ Container {
         close()
         say(qsTr("Reaction not sent"))
     }
+    // The full picker's search field has the keys (ChatPage.typeKey).
+    function searchTyping() {
+        return picking && !!pickerSlot.control && pickerSlot.control.typing
+    }
     function close() {
         msg = null
         picking = false
@@ -108,6 +112,9 @@ Container {
     }
     onPickingChanged: {
         if (!picking) {
+            if (pickerSlot.control) {
+                pickerSlot.control.endSearch()
+            }
             return
         }
         // ponytail: a second picker instance beside the composer's, made when ＋ is used; share the page's if memory or first-open time shows on the Q10.

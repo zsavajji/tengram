@@ -1,18 +1,25 @@
 #ifndef CARDSTYLE_H
 #define CARDSTYLE_H
 
+#include "core/drawable.h"
+
 #include <bb/cascades/Color>
 #include <bb/cascades/Control>
 #include <bb/cascades/FontSize>
+#include <bb/cascades/HorizontalAlignment>
+#include <bb/cascades/ImageView>
+#include <bb/cascades/ImageViewLoadEffect>
 #include <bb/cascades/Label>
 #include <bb/cascades/LayoutOrientation>
 #include <bb/cascades/ListView>
+#include <bb/cascades/ScalingMethod>
 #include <bb/cascades/StackLayout>
 #include <bb/cascades/StackLayoutProperties>
 #include <bb/cascades/TextFormat>
 #include <bb/cascades/TextStyle>
 #include <bb/cascades/TextStyleDefinition>
 #include <bb/cascades/UIConfig>
+#include <bb/cascades/VerticalAlignment>
 #include <bb/device/DisplayInfo>
 #include <QCoreApplication>
 #include <QMetaObject>
@@ -62,13 +69,6 @@ inline void style(bb::cascades::Label *label, bb::cascades::ListView *list, int 
     s->setFontSize(bb::cascades::FontSize::PercentageValue);
     s->setFontSizeValue(percent);
     label->setTextFormat(bb::cascades::TextFormat::Plain);
-}
-
-// Strips U+20E3: the renderer draws a keycap's digit and frame from different fonts and loses the digit. Display only.
-inline QString noKeycaps(QString text)
-{
-    text.remove(QChar(0x20E3));
-    return text;
 }
 
 // QML functions take and return a QVariant; up to three arguments.
@@ -128,6 +128,20 @@ inline float width(bb::cascades::UIConfig *) { return 0.8f * screen(); }
 inline float side(bb::cascades::UIConfig *ui, float scale, bool round)
 {
     return ui->du((round ? 2 : 1.5) * scale) + ui->px(2);
+}
+
+// The rounded box of a small chip on a picture (its time, a video's length), first in its DockLayout under the text. The chip is lower
+// than pill.amd's own corners but on the Passport.
+inline bb::cascades::ImageView *pill(const char *tint)
+{
+    bb::cascades::ImageView *view = new bb::cascades::ImageView();
+    view->setHorizontalAlignment(bb::cascades::HorizontalAlignment::Fill);
+    view->setVerticalAlignment(bb::cascades::VerticalAlignment::Fill);
+    view->setScalingMethod(bb::cascades::ScalingMethod::Fill);
+    view->setLoadEffect(bb::cascades::ImageViewLoadEffect::None);
+    view->setImageSource(url(screen() >= 1440 ? "asset:///images/pill.amd" : "asset:///images/pill_s.amd"));
+    view->setFilterColor(color(QString::fromLatin1(tint)));
+    return view;
 }
 
 }

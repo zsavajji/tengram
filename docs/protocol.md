@@ -65,7 +65,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `chat.readAll` | none (no `chat`); optional `folder` (a folder's id: only that folder's chats) | — | |
 | `chat.pinOrder` | `ids` (the main list's pinned chats, as strings, in their new order, top first; at least one; no `chat`); optional `folder` (a folder's id: that folder's pinned chats instead) | — | |
 | `msg.send` | `chat`, `text`, `quote` (a message id, optional), `mentions` ([{`jid`, `name`}], optional), `topic` or `thread` (optional), `local` (the UI's name for the row it shows already, `[a-z0-9-]`, at most 32; optional) | `{id}` | |
-| `media.send` | `chat`, `path` (absolute path of a file), `quote` (a message id), `caption`, `width`, `height` (whole numbers), `thumb` (ignored), `topic`, `thread`, `file` (true: a document whatever the extension, e.g. a JPEG as it is); all but `chat` and `path` optional | `{id}` | |
+| `media.send` | `chat`, `path` (absolute path of a file), `quote` (a message id), `caption`, `width`, `height` (whole numbers), `thumb` (ignored), `topic`, `thread`, `file` (true: a document whatever the extension, e.g. a JPEG as it is), `once` (true: view-once, a photo or video only); all but `chat` and `path` optional | `{id}` | |
 | `media.album` | `chat`, `items` (2 to 10 objects `{path, width, height, file}`, each as `media.send`'s of those names; `path` required), `caption` (on the first item, or a file album's last), `quote` (a message id), `topic`, `thread`; all but `chat` and `items` optional | `{ids}`, the rows' temporary ids in order | |
 | `msg.delete` | `chat`, `ids` [message ids], `everyone` (bool) | — | |
 | `msg.edit` | `chat`, `id`, `text` (non-empty: the new text, or the new caption of a photo or video) | — | `not_found` |
@@ -318,7 +318,9 @@ such a file, or a field of the wrong kind, is `bad_request` and nothing is sent.
 the kind: `.jpg` and `.jpeg` a photo; `.mp4`, `.3gp` and `.mov` a video (streamable, its duration 0: the request has
 none); `.mp3`, `.m4a`, `.aac`, `.amr`, `.ogg` and `.wav` an audio file; anything else a document, PNG, GIF and PDF
 included. Every kind carries `caption` (a document's and an audio file's since 2026-12-02). `thumb`, a base64 JPEG that HyperBerry needed, is accepted and ignored: TDLib makes its
-own thumbnails. What TDLib refuses (a photo whose `width` and `height` add up to more than 10000, say) is the `td`
+own thumbnails. `once: true` sends a photo or video that the other side can open one time; with any other file (or `file: true`) it is
+`bad_request`, so nothing meant to go away is sent to stay. TDLib takes it only in a private chat (not a secret one), else the `td` error.
+What TDLib refuses (a photo whose `width` and `height` add up to more than 10000, say) is the `td`
 error.
 
 **`media.album`:** 2 to 10 files sent as one album: `items` are objects with the fields of `media.send` of the same
@@ -862,7 +864,10 @@ disappears, rounded up) once its countdown runs. TDLib deletes the message when 
 In a secret chat the countdown of a message starts when the chat is read (`chat.read`; TDLib sends no update for it, so
 `expiresAt` appears when the row is next written, by a `chat.open` page say), except for a photo, video, round video or voice note
 with a timer of up to 60 seconds: that starts when its content is opened (TDLib's `openMessageContent`), and the row is written
-again then. `voice.play` opens a voice note, and `media.get` (not a preview) opens a photo or a video of theirs. Another service
+again then. `voice.play` opens a voice note, and `media.get` (not a preview) opens a photo or a video. For any self-destructing
+message `media.get` answers with a copy of its own in the data folder's `cache/once`, made before the content is opened (TDLib deletes its file
+then); the UI deletes it when the viewer closes, and the engine empties the folder at its start and before the next copy. With
+`save` it is `not_saved`, and nothing is opened. Another service
 message of a secret chat: "Anna took a screenshot!". The automatic download and the gallery copy skip every self-destructing
 message, and the gallery copy skips a secret chat's media altogether.
 
@@ -1469,8 +1474,11 @@ sender's name (a user, a hidden user's name, a chat or a channel; absent when un
 video, `spoiler: true` (Telegram covers it until tapped).
 
 A message that self-destructs (a secret chat's, whatever its kind) carries `ttl`, the seconds of the timer it was sent with (a whole
-number; a message that disappears after one view has none), and `expiresAt` once its countdown runs: unix seconds, when
+number; a message that disappears after one view has none, but `once: true`), and `expiresAt` once its countdown runs: unix seconds, when
 it disappears (rounded up). TDLib deletes the message when the time is up (see *Secret chats*).
+
+A view-once photo, video or video note (`once: true`) has nothing of the picture in its row: no `thumb`, no `path`, no `preview` (a `media.get` with
+`preview` is `not_found`), and `media_state` 1 even when the file is here. Its one `media.get` opens it, and the row becomes a notice (kind 13).
 
 A location's `extra` can carry `preview`, the absolute path of the map picture of its point, once `media.get` with `preview` has fetched it (see *Locations*). `edited` is 0 for a live location: Telegram edits it at every move.
 
@@ -1541,5 +1549,6 @@ the clock (a mute that ran out), so a row can come or go with no event; a `chats
 **`engine_state`** `(key, value)`, two keys for the UI: `folders_main`, the place of All chats among the folders (0: first), and
 `folders_tags`, 1 when the chat rows show their folders' tags. Absent until the first `updateChatFolders`.
 
-A notice's `text` is `call`, `video_call`, `missed_call` or `missed_video_call`.
+A notice's `text` is `call`, `video_call`, `missed_call` or `missed_video_call`; or `expired_photo`, `expired_video`,
+`expired_video_message` or `expired_voice`, what is left of a self-destructed message that was opened or ran out of time.
 `deleted`, `media` and `starred` are unused (0 or NULL).

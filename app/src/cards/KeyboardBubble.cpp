@@ -105,7 +105,7 @@ void KeyboardBubble::rebuild()
             k.text->setHorizontalAlignment(HorizontalAlignment::Center);
             k.text->setTopMargin(0);
             k.text->setBottomMargin(0);
-            k.text->setText(Card::noKeycaps(b.value(0).toString()));
+            k.text->setText(drawable(b.value(0).toString()));
             words->add(k.text);
             k.box->add(words);
 

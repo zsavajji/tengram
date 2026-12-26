@@ -212,7 +212,7 @@ void MessageCard::makeBang()
     m_bang->textStyle()->setBase(SystemDefaults::TextStyles::subtitleText());
     m_bang->textStyle()->setFontWeight(FontWeight::Bold);
     m_bang->textStyle()->setColor(Card::color("#FF3333"));
-    m_timeBox->add(m_bang);
+    m_timeRow->add(m_bang);
 }
 
 void MessageCard::makeChip()

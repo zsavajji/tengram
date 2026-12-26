@@ -1,6 +1,8 @@
 #ifndef MARKUP_H
 #define MARKUP_H
 
+#include "core/drawable.h"
+
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -113,11 +115,11 @@ inline bool marks(const QVariantList &e, const QString &covered, bool rich, bool
     return true;
 }
 
-// text[from, to) as it goes out: escaped, and for rich text without U+20E3 (a keycap's frame, which the Label's plain text drops).
+// text[from, to) as it goes out: escaped, and for rich text as the Label can draw it (core/drawable.h).
 inline QString piece(const QString &text, int from, int to, bool rich)
 {
     const QString s = text.mid(from, to - from);
-    return rich ? escaped(s).remove(QChar(0x20E3)) : s;
+    return rich ? escaped(drawable(s)) : s;
 }
 
 // Rich: "" when none of the entities shows (the Label then takes the plain text).

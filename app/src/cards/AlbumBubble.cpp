@@ -244,7 +244,7 @@ void AlbumBubble::showFiles()
         Card::style(caption, m_list, body);
         caption->textStyle()->setColor(m_ui->palette()->textOnPlain());
         caption->setTextFormat(html.isEmpty() ? TextFormat::Plain : TextFormat::Html);
-        caption->setText(html.isEmpty() ? Card::noKeycaps(text) : html);
+        caption->setText(html.isEmpty() ? drawable(text) : html);
         caption->content()->setFlags(TextContentFlag::ActiveText);
     }
 }

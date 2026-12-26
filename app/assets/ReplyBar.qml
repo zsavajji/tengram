@@ -32,7 +32,7 @@ TapArea {
         }
         Label {
             bottomMargin: 0
-            text: editing ? qsTr("Edit message") : qsTr("Replying to %1").arg(name)
+            text: editing ? qsTr("Edit message") : qsTr("Replying to %1").arg(emojis.drawable(name))
             textFormat: TextFormat.Plain
             textStyle.base: nav.emojiStyle
             textStyle.fontSize: FontSize.PercentageValue
@@ -45,7 +45,7 @@ TapArea {
             bottomMargin: 0
             multiline: false
             // Without U+20E3, a keycap's frame, as the message card's body.
-            text: quote.replace(/⃣/g, "")
+            text: emojis.drawable(quote)
             textFormat: TextFormat.Plain
             textStyle.base: nav.emojiStyle
             textStyle.fontSize: FontSize.PercentageValue

@@ -8,6 +8,9 @@ Container {
     // The picture is a PNG made a JPEG: the bar offers to send the PNG as a file instead.
     property bool canFile
     property bool asFile: false
+    // It can go as view-once; once is the "1" button, on.
+    property bool canOnce
+    property bool once: false
     // The file is a picture the system's editor can open: the bar offers Edit, and the page restages the result.
     property bool canEdit
     signal edit()
@@ -76,7 +79,7 @@ Container {
             textStyle.color: ui.palette.secondaryTextOnPlain
         }
     }
-    // The three buttons are reached by the trackpad: FocusPolicy.Key, so a touch leaves the focus (and the caption's keyboard) in the composer; the focused one is darker, Enter taps.
+    // The buttons are reached by the trackpad: FocusPolicy.Key, so a touch leaves the focus (and the caption's keyboard) in the composer; the focused one is darker, Enter taps.
     TapArea {
         id: editBtn
         visible: canEdit
@@ -114,7 +117,12 @@ Container {
         opacity: bar.asFile && fileBtn.focused ? 0.7 : 1
         background: settings.round ? Color.Transparent : bar.asFile ? ui.palette.primary : Color.create(fileBtn.focused ? "#80808080" : "#33808080")
         layout: DockLayout {}
-        onClicked: bar.asFile = !bar.asFile
+        onClicked: {
+            bar.asFile = !bar.asFile
+            if (bar.asFile) {
+                bar.once = false
+            }
+        }
         RoundFill {
             pill: true
             filterColor: bar.asFile ? ui.palette.primary : Color.create(fileBtn.focused ? "#80808080" : "#33808080")
@@ -130,6 +138,42 @@ Container {
                 textStyle.fontSize: FontSize.PercentageValue
                 textStyle.fontSizeValue: nav.smallSize
                 textStyle.color: bar.asFile ? Color.White : ui.palette.textOnPlain
+            }
+        }
+    }
+    // View once: a photo or video in a person's chat. Never together with As file, which can't be.
+    TapArea {
+        id: onceBtn
+        visible: canOnce
+        verticalAlignment: VerticalAlignment.Center
+        leftMargin: ui.du(1)
+        focusPolicy: FocusPolicy.Key
+        opacity: bar.once && onceBtn.focused ? 0.7 : 1
+        background: settings.round ? Color.Transparent : bar.once ? ui.palette.primary : Color.create(onceBtn.focused ? "#80808080" : "#33808080")
+        layout: DockLayout {}
+        onClicked: {
+            bar.once = !bar.once
+            if (bar.once) {
+                bar.asFile = false
+            }
+        }
+        RoundFill {
+            pill: true
+            filterColor: bar.once ? ui.palette.primary : Color.create(onceBtn.focused ? "#80808080" : "#33808080")
+        }
+        Container {
+            // Uneven: a "1" has more room on its right than on its left, and sat 2.5 px off the middle.
+            leftPadding: ui.du(2.3)
+            rightPadding: ui.du(1.7)
+            topPadding: ui.du(1)
+            bottomPadding: ui.du(1)
+            Label {
+                text: "1"
+                textFormat: TextFormat.Plain
+                textStyle.fontWeight: FontWeight.Bold
+                textStyle.fontSize: FontSize.PercentageValue
+                textStyle.fontSizeValue: nav.smallSize
+                textStyle.color: bar.once ? Color.White : ui.palette.textOnPlain
             }
         }
     }

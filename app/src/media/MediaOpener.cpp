@@ -269,6 +269,12 @@ QString MediaOpener::saveToPictures(const QString &path)
     return QString();
 }
 
+void MediaOpener::forget(const QString &path)
+{
+    if (path.contains("/cache/once/") && !QFile::remove(path))
+        qWarning() << "media: could not delete a self-destructing file";
+}
+
 // Written under a name of its own and renamed into place: a reader never gets half a file. "" on failure.
 static QAtomicInt s_parts(0);
 

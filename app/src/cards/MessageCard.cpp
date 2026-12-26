@@ -156,7 +156,12 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     m_col->add(m_words);
 
     m_timeBox = new Container();
-    m_timeBox->setLayout(Card::across());
+    m_timeBox->setLayout(new DockLayout());
+    m_timeRow = new Container();
+    m_timeRow->setLayout(Card::across());
+    m_timeBox->add(m_timeRow);
+    m_timePill = 0;
+    m_timeChip = 0;
 
     m_time = new Label();
     m_time->setVerticalAlignment(VerticalAlignment::Center);
@@ -167,8 +172,8 @@ MessageCard::MessageCard(ListView *list, bool rich, bool picture)
     m_ticks->setVerticalAlignment(VerticalAlignment::Center);
     m_ticks->setScalingMethod(ScalingMethod::AspectFit);
     m_ticks->setLeftMargin(m_ui->du(1));
-    m_timeBox->add(m_time);
-    m_timeBox->add(m_ticks);
+    m_timeRow->add(m_time);
+    m_timeRow->add(m_ticks);
 
     m_card->add(m_col);
 
@@ -390,7 +395,7 @@ void MessageCard::fillColumn()
             const QString tint = str("senderColor");
             const QString via = deleted ? QString() : str("via");
             m_sender->setVisible(hasName);
-            m_sender->setText(sender);
+            m_sender->setText(drawable(sender));
             m_sender->textStyle()->setColor(Card::color(tint.isEmpty() ? QString("#FFFFFF") : tint));
             m_via->setVisible(!via.isEmpty());
             m_via->setLeftMargin(hasName ? m_ui->du(1) : 0);
@@ -408,7 +413,7 @@ void MessageCard::fillColumn()
         m_fwd->setVisible(fwd > 0);
         if (fwd > 0) {
             const QString from = str("forwardedFrom");
-            m_fwdText->setText(!from.isEmpty() ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded from %1")).arg(from) : fwd >= 5 ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded many times")) : Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded")));
+            m_fwdText->setText(!from.isEmpty() ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded from %1")).arg(drawable(from)) : fwd >= 5 ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded many times")) : Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Forwarded")));
             m_fwdIcon->setImageSource(Card::url(fwd >= 5 ? "asset:///images/forward_many.png" : "asset:///images/forward.png"));
         }
     }
@@ -432,9 +437,9 @@ void MessageCard::fillColumn()
             }
             const bool story = flag("quoteStory");
             m_quoteName->setVisible(story || !name.isEmpty());
-            m_quoteName->setText(story ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Story")) : name);
+            m_quoteName->setText(story ? Card::tr(kContext, QT_TRANSLATE_NOOP("MessageItem", "Story")) : drawable(name));
             m_quoteName->textStyle()->setColor(tint.isEmpty() || story ? m_ui->palette()->primary() : Card::color(tint));
-            m_quoteText->setText(Card::noKeycaps(quote));
+            m_quoteText->setText(drawable(quote));
             const bool thumb = story && flag("hasQuoteThumb");
             m_quoteThumb->setVisible(thumb);
             if (thumb)
@@ -466,7 +471,7 @@ void MessageCard::fillColumn()
     QString room = text.section('\n', -1).isRightToLeft() ? QString(html.isEmpty() ? "\n" : "<br/>") : QString(" ");
     room += QString(qCeil((timeWidth() + m_ui->du(0.5)) / m_ui->du(3.1 * m_scale * grow)), QChar(0x2800));
     m_text->setTextFormat(html.isEmpty() ? TextFormat::Plain : TextFormat::Html);
-    m_text->setText((html.isEmpty() ? Card::noKeycaps(text) : html) + room);
+    m_text->setText((html.isEmpty() ? drawable(text) : html) + room);
     m_text->content()->setFlags(deleted ? TextContentFlag::Default : TextContentFlag::ActiveText);
     m_text->textStyle()->setFontStyle(deleted ? FontStyle::Italic : FontStyle::Default);
     m_text->textStyle()->setColor(deleted ? m_ui->palette()->secondaryTextOnPlain()

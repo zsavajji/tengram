@@ -3303,6 +3303,22 @@
         <source>Group invite</source>
         <translation>Gruppeneinladung</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Abgelaufenes Foto</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Abgelaufenes Video</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Abgelaufene Videonachricht</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Abgelaufene Sprachnachricht</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5855,6 +5871,17 @@ Dieser Patch schaltet die Meldungen ab. Bei jedem Start des Telefons ändert er 
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Format</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Emoji suchen</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Kein Emoji gefunden</translation>
     </message>
 </context>
 </TS>

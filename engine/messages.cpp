@@ -666,6 +666,23 @@ void content(Row &r, const td_api::message &m) {
       }
       break;
     }
+    // What TDLib leaves of a self-destructed message: opened (here or on another device) or out of time.
+    case td_api::messageExpiredPhoto::ID:
+      r.v[kKind] = 13;
+      r.v[kText] = std::string("expired_photo");
+      break;
+    case td_api::messageExpiredVideo::ID:
+      r.v[kKind] = 13;
+      r.v[kText] = std::string("expired_video");
+      break;
+    case td_api::messageExpiredVideoNote::ID:
+      r.v[kKind] = 13;
+      r.v[kText] = std::string("expired_video_message");
+      break;
+    case td_api::messageExpiredVoiceNote::ID:
+      r.v[kKind] = 13;
+      r.v[kText] = std::string("expired_voice");
+      break;
     default: {
       bool service = false;
       const std::string body = message_body(m, service);
@@ -678,6 +695,13 @@ void content(Row &r, const td_api::message &m) {
   }
   const td_api::file *full = message_file(m);
   set_file(r, full);
+  // extra.once: nothing of the picture is in the row, not even the tiny thumbnail; the file is on the server until its one media.get.
+  if (opens_once(m)) {
+    r.v[kThumb] = Val();
+    r.v[kPath] = Val();
+    r.v[kMediaState] = 1;
+    append_extra(r, "\"once\":true");
+  }
   // extra.preview of a location: the map location_map fetched for this point; a moved live location has none until
   // the UI asks for the new point's.
   if (has_point) {
@@ -1264,10 +1288,15 @@ const td_api::file *message_file(const td_api::message &m) {
   }
 }
 
+bool opens_once(const td_api::message &m) {
+  return m.self_destruct_type_ && m.self_destruct_type_->get_id() == td_api::messageSelfDestructTypeImmediately::ID &&
+         m.content_ && m.content_->get_id() != td_api::messageVoiceNote::ID;
+}
+
 // The file a bubble shows before the message's own file is opened (`extra.preview`, `media.get` with `preview`): a
-// photo's display size, a video's, animation's or video note's JPEG thumbnail; else nullptr.
+// photo's display size, a video's, animation's or video note's JPEG thumbnail; else nullptr, as for a view-once message.
 const td_api::file *message_preview_file(const td_api::message &m) {
-  if (!m.content_) {
+  if (!m.content_ || opens_once(m)) {
     return nullptr;
   }
   const td_api::MessageContent &c = *m.content_;

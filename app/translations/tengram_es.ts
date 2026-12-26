@@ -3303,6 +3303,22 @@
         <source>Group invite</source>
         <translation>Invitación al grupo</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Foto caducada</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Vídeo caducado</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Mensaje de vídeo caducado</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Mensaje de voz caducado</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5855,6 +5871,17 @@ Este parche desactiva esos mensajes. Cada vez que arranca el teléfono, cambia e
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Formato</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Buscar emoji</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>No se encontró ningún emoji</translation>
     </message>
 </context>
 </TS>

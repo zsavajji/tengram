@@ -5,6 +5,7 @@
 #include "fake_a.h"
 
 #include <condition_variable>
+#include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <mutex>
@@ -32,6 +33,7 @@ struct Spec {
 std::map<int64_t, Spec> sandbox;                                  // the sandbox's messages by id
 std::map<int64_t, std::map<std::string, std::pair<int, bool>>> reactions;  // message -> emoji -> count, ours
 std::map<int64_t, std::set<int>> chosen;                          // poll message -> our options
+std::map<int, std::string> real;                                  // file -> its path, a file the drive made (destruct, once)
 std::set<std::int32_t> uploading;                                 // files `upnew` made, until `upfile` completes them
 Ctx held_download;                                                // the download of file 5797, answered by `dlrelease`
 bool download_held = false;
@@ -48,18 +50,22 @@ void add_size(photo &p, const char *type, int w, int h, int id, int64_t size, bo
 
 object_ptr<MessageContent> sandbox_content(const Spec &s) {
   const std::string &k = s.kind;
-  if (k == "photo" || k == "photodl" || k == "destruct") {
+  if (k == "expired") return make_object<messageExpiredPhoto>();
+  if (k == "photo" || k == "photodl" || k == "destruct" || k == "once") {  // destruct and once: the text is the photo's path
+    const bool timed = k == "destruct" || k == "once";
     auto c = make_object<messagePhoto>();
-    c->caption_ = fake::text(s.text);
+    c->caption_ = fake::text(timed ? "" : s.text);
     c->photo_ = make_object<photo>();
     if (k == "photodl") {
       add_size(*c->photo_, "x", 500, 420, 5761, 40000, true, "/files/p5761.jpg");
       add_size(*c->photo_, "y", 1280, 960, 5762, 120000, true, "/files/p5762.jpg");
     } else {
-      const int base = k == "destruct" ? 5750 : 5700;
+      if (k == "once") c->photo_->minithumbnail_ = make_object<minithumbnail>(40, 30, "tiny");
+      const int base = k == "destruct" ? 5750 : k == "once" ? 5770 : 5700;
+      if (timed) real[base + 2] = s.text;
       add_size(*c->photo_, "s", 90, 60, base, 900);
       add_size(*c->photo_, "x", 500, 420, base + 1, 40000);
-      add_size(*c->photo_, "y", 1280, 960, base + 2, 120000);
+      add_size(*c->photo_, "y", 1280, 960, base + 2, 120000, false, timed ? s.text : "");
     }
     return c;
   }
@@ -131,6 +137,7 @@ object_ptr<message> sandbox_message(int64_t id) {
   m->can_be_saved_ = true;
   m->content_ = sandbox_content(s);
   if (s.kind == "destruct") m->self_destruct_type_ = make_object<messageSelfDestructTypeTimer>(10);
+  if (s.kind == "once") m->self_destruct_type_ = make_object<messageSelfDestructTypeImmediately>();
   if (s.kind == "poll") {
     auto &poll_content = static_cast<messagePoll &>(*m->content_);
     for (int i : chosen[id]) poll_content.poll_->options_[i]->is_chosen_ = true;
@@ -358,6 +365,11 @@ void answer_send(const sendMessage &p, Ctx &ctx) {
       r->message_id_ = static_cast<const inputMessageReplyToMessage &>(*p.reply_to_).message_id_;
       m->reply_to_ = std::move(r);
     }
+    const InputMessageContent &in = *p.input_message_content_;
+    if ((in.get_id() == inputMessagePhoto::ID && static_cast<const inputMessagePhoto &>(in).self_destruct_type_) ||
+        (in.get_id() == inputMessageVideo::ID && static_cast<const inputMessageVideo &>(in).self_destruct_type_)) {
+      m->self_destruct_type_ = make_object<messageSelfDestructTypeImmediately>();
+    }
     return m;
   };
   ctx.update(make_object<updateNewMessage>(make()));
@@ -499,7 +511,7 @@ void answer_download(const downloadFile &p, Ctx &ctx) {
   }
   ctx.update(make_object<updateFile>(make_object<file>(id, 3000, 3000, make_object<localFile>("", true, false, true, false, 0, 0, 1500), nullptr)));
   fake::mark_downloaded(id);
-  ctx.reply(fake::file(id, 3000, true));
+  ctx.reply(fake::file(id, 3000, true, real.count(id) ? real[id] : ""));
 }
 
 bool request(td_api::Function &f, Ctx &ctx) {
@@ -574,6 +586,11 @@ bool request(td_api::Function &f, Ctx &ctx) {
       answer_poll(static_cast<setPollAnswer &>(f), ctx);
       return true;
     case openMessageContent::ID:
+      if (auto s = sandbox.find(static_cast<openMessageContent &>(f).message_id_); s != sandbox.end() && s->second.kind == "once") {
+        std::remove(s->second.text.c_str());  // as TDLib: the file goes, the message stays as an expired one
+        s->second.kind = "expired";
+        ctx.update(make_object<updateMessageContent>(kSandbox, s->first, make_object<messageExpiredPhoto>()));
+      }
       ctx.ok();
       ctx.update(make_object<updateMessageContentOpened>(static_cast<openMessageContent &>(f).chat_id_, static_cast<openMessageContent &>(f).message_id_));
       return true;

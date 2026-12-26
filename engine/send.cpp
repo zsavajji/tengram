@@ -228,9 +228,13 @@ std::string extension(const std::string &path) {
 constexpr std::int64_t kMaxFile = std::int64_t{2000} << 20;
 
 // The content for the file at `path`: its kind from the extension, a document whatever it is when `document` (a
-// picture uncompressed). `text` is the caption, "" for none. The request's `thumb` is unused: TDLib makes thumbnails.
+// picture uncompressed). `text` is the caption, "" for none; `once` makes a photo or video view-once. The request's `thumb` is unused: TDLib makes thumbnails.
 td_api::object_ptr<td_api::InputMessageContent> file_content(const std::string &path, bool document, std::int32_t width,
-                                                             std::int32_t height, const std::string &text) {
+                                                             std::int32_t height, const std::string &text,
+                                                             bool once = false) {
+  auto destruct = [&]() -> td_api::object_ptr<td_api::MessageSelfDestructType> {
+    return once ? make_object<td_api::messageSelfDestructTypeImmediately>() : nullptr;
+  };
   auto caption = [&]() -> td_api::object_ptr<td_api::formattedText> {
     return text.empty() ? nullptr : typed_text(text);  // null is TDLib's empty caption
   };
@@ -245,13 +249,13 @@ td_api::object_ptr<td_api::InputMessageContent> file_content(const std::string &
   if (ext == ".jpg" || ext == ".jpeg") {
     return make_object<td_api::inputMessagePhoto>(
         make_object<td_api::inputPhoto>(file(), nullptr, nullptr, std::vector<std::int32_t>(), width, height),
-        caption(), false, nullptr, false);
+        caption(), false, destruct(), false);
   }
   if (ext == ".mp4" || ext == ".3gp" || ext == ".mov") {
     return make_object<td_api::inputMessageVideo>(
         make_object<td_api::inputVideo>(file(), nullptr, nullptr, 0, std::vector<std::int32_t>(),
                                         video_seconds(path), width, height, true),
-        caption(), false, nullptr, false);
+        caption(), false, destruct(), false);
   }
   if (std::find(std::begin(audio), std::end(audio), ext) != std::end(audio)) {
     return make_object<td_api::inputMessageAudio>(make_object<td_api::inputAudio>(file(), nullptr, 0, "", ""),
@@ -295,8 +299,15 @@ void media_send(std::uint64_t conn, const std::string &id, td::JsonObject &req, 
     return bad_request(conn, id, "file is true or false");
   }
   const bool document = has_file == 1 && as_file.get_boolean();  // a picture as it is, not as a compressed photo
+  td::JsonValue view_once;
+  const int has_once = optional_field(req, "once", td::JsonValue::Type::Boolean, view_once);
+  const bool once = has_once == 1 && view_once.get_boolean();
+  // Refused rather than sent to stay: anything else can't be view-once.
+  if (has_once < 0 || (once && !picture_content(path.ok(), document))) {
+    return bad_request(conn, id, "once is true or false, and true only for a photo or a video");
+  }
   send_content(conn, id, chat, topic, thread, std::move(reply),
-               file_content(path.ok(), document, width, height, has_caption == 1 ? v.get_string().str() : ""));
+               file_content(path.ok(), document, width, height, has_caption == 1 ? v.get_string().str() : "", once));
 }
 
 // media.album: 2 to 10 files (`items`, each as media.send's) as one album; TDLib refuses bad mixes. The caption rides

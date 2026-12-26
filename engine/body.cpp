@@ -171,6 +171,14 @@ std::string message_body(const td_api::message &m, bool &is_service) {
       return or_default(caption(static_cast<const td_api::messageAnimation &>(c).caption_), "GIF");
     case td_api::messageVideoNote::ID:
       return "Video message";
+    case td_api::messageExpiredPhoto::ID:
+      return "Expired photo";
+    case td_api::messageExpiredVideo::ID:
+      return "Expired video";
+    case td_api::messageExpiredVideoNote::ID:
+      return "Expired video message";
+    case td_api::messageExpiredVoiceNote::ID:
+      return "Expired voice message";
     case td_api::messageVoiceNote::ID: {
       auto &v = static_cast<const td_api::messageVoiceNote &>(c);
       const int secs = v.voice_note_ ? v.voice_note_->duration_ : 0;

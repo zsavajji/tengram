@@ -3303,6 +3303,22 @@
         <source>Group invite</source>
         <translation>ग्रुप आमंत्रण</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>फ़ोटो की समय-सीमा समाप्त</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>वीडियो की समय-सीमा समाप्त</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>वीडियो मैसेज की समय-सीमा समाप्त</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>वॉइस मैसेज की समय-सीमा समाप्त</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5855,6 +5871,17 @@ This patch switches those messages off. Each time the phone starts, it changes t
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>फ़ॉर्मैट</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>इमोजी खोजें</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>कोई इमोजी नहीं मिला</translation>
     </message>
 </context>
 </TS>

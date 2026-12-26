@@ -165,7 +165,7 @@ void MessageCard::fillBlocks(const QVariantList &parts)
                     SLOT(onLink(bb::cascades::ActiveTextTriggeredEvent *)));
             const QString html = part.value("html").toString();
             label->setTextFormat(html.isEmpty() ? TextFormat::Plain : TextFormat::Html);
-            label->setText(html.isEmpty() ? Card::noKeycaps(text) : html);
+            label->setText(html.isEmpty() ? drawable(text) : html);
             label->content()->setFlags(TextContentFlag::ActiveText);
             m_blocks->add(label);
             continue;

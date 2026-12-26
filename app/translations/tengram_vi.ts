@@ -3294,6 +3294,22 @@
         <source>Group invite</source>
         <translation>Lời mời vào nhóm</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Ảnh đã hết hạn</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Video đã hết hạn</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Tin nhắn video đã hết hạn</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Tin nhắn thoại đã hết hạn</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5844,6 +5860,17 @@ Bản vá này tắt các thông báo đó. Mỗi lần điện thoại khởi �
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Định dạng</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Tìm emoji</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Không tìm thấy emoji</translation>
     </message>
 </context>
 </TS>

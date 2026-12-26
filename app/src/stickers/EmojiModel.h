@@ -25,6 +25,12 @@ public:
     Q_INVOKABLE void refresh();
     // {title, image} per group, Recent first.
     Q_INVOKABLE QVariantList groups();
+    // The emoji a typed name or shortcode finds (EmojiSearch.h), {emoji, image, code}: code its shortcode, without colons.
+    Q_INVOKABLE QVariantList search(const QString &typed, int limit);
+    // "heart" (of ":heart:") -> the emoji, "" for none.
+    Q_INVOKABLE QString byCode(const QString &code);
+    // core/drawable.h, for a QML Label.
+    Q_INVOKABLE QString drawable(const QString &text);
 
 private:
     QStringList m_titles;

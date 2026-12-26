@@ -3312,6 +3312,22 @@
         <source>Group invite</source>
         <translation>Zaproszenie do grupy</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Zdjęcie wygasło</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Film wygasł</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Wiadomość wideo wygasła</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Wiadomość głosowa wygasła</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5866,6 +5882,17 @@ Ta poprawka wyłącza te komunikaty. Przy każdym uruchomieniu telefonu zmienia 
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Formatowanie</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Szukaj emoji</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Nie znaleziono emoji</translation>
     </message>
 </context>
 </TS>

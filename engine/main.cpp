@@ -317,6 +317,7 @@ int main(int argc, char **argv) {
   if (!load_db_key(data_dir, fresh_key) || !db.open(data_dir, fresh_key) || !server.start(data_dir)) {
     return 1;
   }
+  media_clear_opened();
   mode_init();
   notifier_init();
 

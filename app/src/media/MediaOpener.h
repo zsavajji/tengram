@@ -48,6 +48,8 @@ public:
     Q_INVOKABLE void importContact(const QString &vcard);
     // The copy's path under shared/photos/Tengram/; "" on failure.
     Q_INVOKABLE QString saveToPictures(const QString &path);
+    // Deletes the copy media.get gave of a self-destructing file (cache/once), when its viewer closes; any other path is left alone.
+    Q_INVOKABLE void forget(const QString &path);
     // A file picked to send, made ready on a worker; prepared(ticket, item) follows once, unless dropPrepared(ticket) came first.
     // item: path (a .png as a JPEG the engine can send: flattened on black, long side at most 2048 px, in cache/convert/ at quality
     // 90; else the file itself), png (the PNG it was made from, "" none), info {name, sizeText, picture (photo or video), image (a

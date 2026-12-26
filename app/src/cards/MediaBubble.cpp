@@ -129,8 +129,11 @@ MediaBubble::MediaBubble(ListView *list, bool wide)
     m_lengthBox->setLeftPadding(m_ui->du(1));
     m_lengthBox->setRightPadding(m_ui->du(1));
     m_lengthBox->setBottomPadding(m_ui->du(1));
+    m_lengthChip = new Container();
+    m_lengthChip->setLayout(new DockLayout());
+    m_lengthPill = Card::pill("#80000000");
+    m_lengthChip->add(m_lengthPill);
     Container *lengthChip = new Container();
-    lengthChip->setBackground(Card::color("#80000000"));
     lengthChip->setLeftPadding(m_ui->du(1));
     lengthChip->setRightPadding(m_ui->du(1));
     lengthChip->setTopPadding(m_ui->du(0.5));
@@ -141,7 +144,8 @@ MediaBubble::MediaBubble(ListView *list, bool wide)
     m_length->textStyle()->setFontSize(FontSize::PercentageValue);
     m_length->textStyle()->setColor(Color::White);
     lengthChip->add(m_length);
-    m_lengthBox->add(lengthChip);
+    m_lengthChip->add(lengthChip);
+    m_lengthBox->add(m_lengthChip);
 
     // A spoiler: the picture under this is blurred (MediaData) until a tap.
     m_cover = cover();
@@ -320,12 +324,15 @@ void MediaBubble::show(const QVariantMap &msg)
     m_photo->setVisible(m_picture);
     if (m_picture) {
         // A tall photo is cut at 50 du (AspectFill crops it); in the picture card it is square. A location's map is half as tall as wide.
-        m_photo->setPreferredHeight(location ? (m_wide ? m_wide : m_ui->du(40)) / 2
+        // A view-once photo or video: Telegram's flame over grey, half a picture's height (scripts/gen-once.py).
+        const bool once = flag("once");
+        m_photo->setPreferredHeight(once ? (m_wide ? m_wide : m_ui->du(40)) / 2
+                                    : location ? (m_wide ? m_wide : m_ui->du(40)) / 2
                                     : m_wide ? m_wide
                                              : qMin(m_ui->du(50), m_ui->du(40) * float(m_msg.value("ratio").toDouble())));
-        m_thumb->setVisible(hasThumb);
-        m_thumb->setImage(m_msg.value("thumb").value<Image>());
-        m_none->setVisible(!hasThumb);
+        m_thumb->setVisible(hasThumb || once);
+        m_thumb->setImage(once ? Image(Card::url("asset:///images/once.png")) : m_msg.value("thumb").value<Image>());
+        m_none->setVisible(!hasThumb && !once);
         m_noneText->setText(video ? Card::tr(kContext, QT_TRANSLATE_NOOP("MediaBubble", "Video"))
                             : location ? Card::tr(kContext, QT_TRANSLATE_NOOP("MediaBubble", "Location"))
                                        : Card::tr(kContext, QT_TRANSLATE_NOOP("MediaBubble", "Photo")));
@@ -336,7 +343,7 @@ void MediaBubble::show(const QVariantMap &msg)
             m_pinLive = pinLive;
             m_pin->setImageSource(Card::url(pinLive ? "asset:///images/map_pin_live.png" : "asset:///images/map_pin.png"));
         }
-        m_play->setVisible(video && !spoiler);
+        m_play->setVisible(video && !spoiler && !once);
         m_cover->setVisible(spoiler);
     }
 
@@ -412,7 +419,7 @@ void MediaBubble::refresh()
     const bool filling = progress > 0;
     const QString words = !up.isEmpty() ? up.value("text").toString()
                           : loading ? m_list->property("mediaProgressText").toString() : QString();
-    const bool video = str("media") == "video" && !flag("spoiler");
+    const bool video = str("media") == "video" && !flag("spoiler") && !flag("once");
     const bool file = !m_picture && !m_sticker;
     m_photoSpin->setRunning(loading && m_picture && !filling);
     m_photoRing->setVisible(loading && m_picture && filling);
@@ -421,6 +428,14 @@ void MediaBubble::refresh()
     m_play->setVisible(video && !loading);
     const QString length = words.isEmpty() ? str("durationText") : words;
     m_lengthBox->setVisible(video && !length.isEmpty());
+    if (video) {
+        const bool round = Card::isRound(m_list);
+        m_lengthPill->setVisible(round);
+        if (round)
+            m_lengthChip->resetBackground();
+        else
+            m_lengthChip->setBackground(Card::color("#80000000"));
+    }
     m_length->setText(length);
     m_fileSpin->setRunning(loading && file && !filling);
     m_fileSpin->setVisible(!(loading && file && filling));

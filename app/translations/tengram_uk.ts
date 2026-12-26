@@ -3312,6 +3312,22 @@
         <source>Group invite</source>
         <translation>Запрошення до групи</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Термін дії фото минув</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Термін дії відео минув</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Термін дії відеоповідомлення минув</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Термін дії голосового повідомлення минув</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5866,6 +5882,17 @@ This patch switches those messages off. Each time the phone starts, it changes t
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Формат</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Пошук емодзі</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Емодзі не знайдено</translation>
     </message>
 </context>
 </TS>

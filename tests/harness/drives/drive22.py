@@ -69,7 +69,7 @@ try:
     e.cmd("newmsg 2 2004 99 1 0 text mine")
     e.cmd("newmsg 4 4001 99 1 0 text ours in chat 4")
     for i, (kind, text) in enumerate([("text", "hello sandbox"), ("photo", "a photo"), ("video", "a video"), ("anim", ""), ("doc", "the notes"),
-                                      ("audio", ""), ("poll", ""), ("destruct", ""), ("photodl", "downloaded")], 101):
+                                      ("audio", ""), ("poll", ""), ("destruct", put("timed.jpg", b"timed")), ("photodl", "downloaded")], 101):
         e.cmd("smsg %d %s %s" % (i, kind, text))
     e.cmd("smsg 110 docfail")
     e.cmd("smsg 111 docshort")
@@ -245,6 +245,17 @@ try:
     r, _ = go(e, "media.send", chat="5020", path=jpg, quote="101", caption="")
     r, _ = go(e, "media.send", chat="5011", path=jpg, thread="1100", width=0, height=0)
     r, _ = go(e, "media.send", chat="5000", path=jpg, topic=2)
+    # view-once: a photo or a video, whose row shows nothing of it; anything else is refused, not sent to stay
+    for path in (jpg, put("once.mp4", b"12345")):
+        r, _ = go(e, "media.send", chat="5020", path=path, once=True)
+        got = row(e, 5020, r["result"]["id"], "media_state, path, thumb, extra")
+        assert got == [["1", "NULL", "NULL", '{"once":true}']], got
+    assert len(td(e, "messageSelfDestructTypeImmediately")) == 2
+    r, _ = go(e, "media.send", chat="5020", path=jpg, once=False)
+    assert row(e, 5020, r["result"]["id"], "extra") == [["NULL"]]
+    for f in ({"path": put("d.pdf", b"%PDF-1.4")}, {"path": jpg, "file": True}, {"path": jpg, "once": "yes"}):
+        bad(e, "media.send", chat="5020", **dict({"once": True}, **f))
+    assert len(td(e, "messageSelfDestructTypeImmediately")) == 2
     # videos: the length comes from the file's mvhd box, wherever the box is
     ftyp = box(b"ftyp", b"isom0000")
     videos = {"v0.mp4": ftyp + box(b"moov", mvhd(0, 1000, 83400)) + box(b"mdat", b"m" * 20),
@@ -268,7 +279,7 @@ try:
     os.chmod(locked, 0)
     r, _ = go(e, "media.send", chat="5020", path=locked)
     secs = [int(l.split("duration = ")[1].split()[0]) for l in td(e, "inputVideo")]
-    assert secs == [83, 60, 5, 0, 0, 0, 0, 3] + [0] * 8, secs
+    assert secs == [0, 83, 60, 5, 0, 0, 0, 0, 3] + [0] * 8, secs  # the first is once.mp4
     big = os.path.join(HERE, "big.bin")
     with open(big, "wb") as f:
         f.truncate(2001 << 20)  # a sparse file of 2001 MiB: more than Telegram takes
@@ -441,10 +452,34 @@ try:
     assert r["error"]["code"] == "not_saved", r
     r, _ = media(id="102", save=True)
     assert r["error"]["code"] == "not_saved", r
-    r, _ = media(id="108")  # a self-destructing picture of theirs: opening it starts its countdown
+    once = os.path.join(DATA, "cache", "once")
+    r, _ = media(id="108", save=True)  # a self-destructing picture is never saved, and asking doesn't open it
+    assert r["error"]["code"] == "not_saved" and not td(e, "openMessageContent"), r
+    r, _ = media(id="108")  # opening it starts its countdown; the viewer gets a copy
     assert OK(r) and len(td(e, "openMessageContent")) == 1, r
+    assert os.path.realpath(r["result"]["path"]) == os.path.realpath(os.path.join(once, "108.jpg")), r
     r, _ = media(id="108", preview=True)
     assert len(td(e, "openMessageContent")) == 1
+    # a view-once picture: nothing of it in the row, no preview, no save, one view
+    e.cmd("smsg 115 once " + put("once.jpg", b"only once"))
+    e.events(0.4)
+    ONCE = "kind, media_state, path, thumb, extra"
+    assert row(e, 5020, 115, ONCE) == [["1", "1", "NULL", "NULL", '{"once":true}']], row(e, 5020, 115, ONCE)
+    r, _ = media(id="115", preview=True)
+    assert r["error"]["code"] == "not_found", r
+    r, _ = media(id="115", save=True)
+    assert r["error"]["code"] == "not_saved", r
+    assert len(td(e, "openMessageContent")) == 1 and row(e, 5020, 115, "path") == [["NULL"]]
+    r, _ = media(id="115")
+    assert OK(r) and open(r["result"]["path"], "rb").read() == b"only once" and os.listdir(once) == ["115.jpg"], r
+    assert len(td(e, "openMessageContent")) == 2 and row(e, 5020, 115, "kind, text, path, extra") == [["13", "expired_photo", "NULL", "NULL"]]
+    r, _ = media(id="115")
+    assert r["error"]["code"] == "not_found", r
+    # one whose file can't be copied isn't opened: the view is not spent
+    e.cmd("smsg 116 once " + os.path.join(HERE, "nowhere.jpg"))
+    e.events(0.4)
+    r, _ = media(id="116")
+    assert r["error"]["code"] == "download_failed" and len(td(e, "openMessageContent")) == 2, r
     r, _ = media(id="113")
     for f in ({"preview": "yes"}, {"save": 1}):
         bad(e, "media.get", chat="5020", id="102", **f)

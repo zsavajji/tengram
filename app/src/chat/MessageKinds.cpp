@@ -42,6 +42,14 @@ static QString notice(const QString &code, int secs, bool out, const QString &se
                : !sender.isEmpty() ? QCoreApplication::translate("MessageKinds", "%1 unpinned a message").arg(sender)
                                    : QCoreApplication::translate("MessageKinds", "A message was unpinned");
     }
+    if (code == "expired_photo")
+        return QCoreApplication::translate("MessageKinds", "Expired photo");
+    if (code == "expired_video")
+        return QCoreApplication::translate("MessageKinds", "Expired video");
+    if (code == "expired_video_message")
+        return QCoreApplication::translate("MessageKinds", "Expired video message");
+    if (code == "expired_voice")
+        return QCoreApplication::translate("MessageKinds", "Expired voice message");
     if (code == "view_once")
         return QCoreApplication::translate("MessageKinds", "View once message. Open it on your phone.");
     if (code == "on_phone")
@@ -79,6 +87,7 @@ bool MessageKinds::fill(int kind, const QString &chat, const QString &text,
     data["forwarded"] = extra.value("forwarded").toInt(); // the score: 5 and up is "Forwarded many times"
     data["forwardedFrom"] = extra.value("fwdName").toString();
     data["reactors"] = extra.value("reactors").toBool(); // the menu's View reactions
+    data["once"] = extra.value("once").toBool(); // opens once: the row has no picture, MediaBubble draws a flame in its place
     data["spoiler"] = extra.value("spoiler").toBool() && (kind == 1 || kind == 2); // MessageRows takes it off once tapped
     data["invite"] = kind == 14 && !out ? chat : QString(); // the chat of an invite card we can join, for its button
     data["poll"] = kind == 11; // always set, so QML never reads undefined

@@ -3303,6 +3303,22 @@
         <source>Group invite</source>
         <translation>Invito al gruppo</translation>
     </message>
+    <message>
+        <source>Expired photo</source>
+        <translation>Foto scaduta</translation>
+    </message>
+    <message>
+        <source>Expired video</source>
+        <translation>Video scaduto</translation>
+    </message>
+    <message>
+        <source>Expired video message</source>
+        <translation>Videomessaggio scaduto</translation>
+    </message>
+    <message>
+        <source>Expired voice message</source>
+        <translation>Messaggio vocale scaduto</translation>
+    </message>
 </context>
 <context>
     <name>MessageModel</name>
@@ -5855,6 +5871,17 @@ Questa patch disattiva quei messaggi. A ogni avvio del telefono cambia quella so
         <location filename="../src/chat/TextMenu.cpp" line="36"/>
         <source>Format</source>
         <translation>Formato</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Search emoji</source>
+        <translation>Cerca emoji</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Nessuna emoji trovata</translation>
     </message>
 </context>
 </TS>

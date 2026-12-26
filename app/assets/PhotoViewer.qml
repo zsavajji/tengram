@@ -3,21 +3,30 @@ import bb.system 1.2
 import tengram 1.0
 
 // A received photo full screen on black; pinch zooms from 1 to 4 times and a dragged finger pans. path is the file's
-// absolute path, set right after createObject().
+// absolute path, set right after createObject(). A self-destructing photo's is a copy in cache/once: no Save or Share, deleted on closing.
 // ponytail: the whole photo is decoded at once; a tiled viewer if a large one runs short of memory.
 Page {
     id: page
     property string path
+    onPathChanged: {
+        if (path.indexOf("/cache/once/") < 0) {
+            page.addAction(saveAction)
+            page.addAction(share)
+        }
+    }
+    // The pane calls it before the page goes.
+    function leaving() {
+        saver.forget(page.path)
+    }
     attachedObjects: [
         MediaOpener {
             id: saver
         },
         SystemToast {
             id: savedToast
-        }
-    ]
-    actions: [
+        },
         ActionItem {
+            id: saveAction
             title: qsTr("Save")
             imageSource: "asset:///images/save_action.png"
             ActionBar.placement: ActionBarPlacement.OnBar

@@ -1,5 +1,7 @@
 #include "stickers/EmojiModel.h"
 
+#include "core/drawable.h"
+#include "stickers/EmojiSearch.h"
 #include "stickers/emojiTable.h"
 
 #include <QDir>
@@ -16,7 +18,7 @@ static QString settingsFile()
 
 static QString image(const QString &emoji)
 {
-    const QVector<uint> cps = emoji.toUcs4();
+    const QVector<uint> cps = ::drawable(emoji).toUcs4(); // a flag's PNG has its private code point's name
     return "asset:///emoji/" + QString::number(cps.value(0), 16) + ".png";
 }
 
@@ -91,4 +93,30 @@ QVariantList EmojiModel::groups()
         list << row;
     }
     return list;
+}
+
+QVariantList EmojiModel::search(const QString &typed, int limit)
+{
+    QVariantList list;
+    const std::vector<int> found = EmojiSearch::find(typed.toUtf8().constData(), limit);
+    for (std::vector<int>::size_type i = 0; i < found.size(); ++i) {
+        const EmojiName &e = kEmojiNames[found[i]];
+        const QString emoji = QString::fromUtf8(e.emoji);
+        QVariantMap row;
+        row["emoji"] = emoji;
+        row["image"] = image(emoji);
+        row["code"] = QString::fromLatin1(e.codes).section(' ', 0, 0);
+        list << row;
+    }
+    return list;
+}
+
+QString EmojiModel::byCode(const QString &code)
+{
+    return QString::fromUtf8(EmojiSearch::byCode(code.toUtf8().constData()));
+}
+
+QString EmojiModel::drawable(const QString &text)
+{
+    return ::drawable(text);
 }

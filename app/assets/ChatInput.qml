@@ -59,6 +59,9 @@ Container {
     property string pendingText: ""
     property string pendingQuote: ""
     property bool pendingAsFile: false
+    property bool pendingOnce: false
+    // Telegram takes view-once photos and videos only in a person's chat: not a secret one, a bot's or Saved Messages.
+    property bool onceChat: !!chat && chat.kind == 0 && !chat.secret && secret == 0 && !(chatCtl && chatCtl.bot.bot) && String(chat.jid) != String(engine.link.me)
     onChatChanged: sendWhenReady = false
     onTopicChanged: sendWhenReady = false
     onThreadChanged: sendWhenReady = false
@@ -89,6 +92,7 @@ Container {
                 info: input.stagedInfo
                 canFile: input.stagedPng != "" || input.stagedJpeg
                 canEdit: input.stagedPng != "" || /\.(jpe?g|png|gif|bmp|mp4|3gp|mov)$/i.test(input.staged)
+                canOnce: input.onceChat && /\.(jpe?g|png|mp4|3gp|mov)$/i.test(input.staged)
                 onEdit: input.opener.editPicture(input.stagedPng != "" ? input.stagedPng : input.staged)
                 onCancelled: input.unstage()
             }
@@ -104,12 +108,22 @@ Container {
     ]
     onPickingChanged: {
         if (!picking) {
+            if (pickerSlot.control) {
+                pickerSlot.control.endSearch()
+            }
             return
         }
         if (!pickerSlot.delegateActive) {
             pickerSlot.delegateActive = true
         }
         emojis.refresh()
+    }
+    function focusField() {
+        composer.requestFocus()
+    }
+    // The panel's search field has the keys (ChatPage.typeKey).
+    function searchTyping() {
+        return picking && !!pickerSlot.control && pickerSlot.control.typing
     }
     // Keeps the field focused so the Q10 keyboard still types into it.
     function picked(emoji) {
@@ -151,6 +165,7 @@ Container {
             pendingText = composer.text
             pendingQuote = chatCtl.quoteId()
             pendingAsFile = stagedBar().asFile
+            pendingOnce = stagedBar().once
             return
         }
         var editing = chatCtl.editing
@@ -203,6 +218,9 @@ Container {
         var asFile = input.stagedBar().asFile && (stagedPng != "" || stagedJpeg)
         var args = fileArgs(staged, stagedPng, asFile, stagedPhoto)
         args.chat = chat.jid
+        if (input.stagedBar().once) {
+            args.once = true
+        }
         if (topic) {
             args.topic = topic
         }
@@ -218,8 +236,9 @@ Container {
         return engine.request("media.send", args)
     }
     // items are {path, png, info}. Class 0 photo/video, 1 audio, 2 document: with group, each class goes as albums of at most 10,
-    // classes in order of first appearance; without it, one message each. The first request carries topic, quote and caption.
-    function sendFiles(items, group, asFile, caption) {
+    // classes in order of first appearance; without it, one message each. once: every photo and video goes view-once, one message
+    // each (an album can't be). The first request carries topic, quote and caption.
+    function sendFiles(items, group, asFile, caption, once) {
         if (items.length == 0) {
             return
         }
@@ -229,13 +248,17 @@ Container {
         for (var i = 0; i < items.length; i++) {
             var audio = /\.(mp3|m4a|aac|amr|ogg|wav)$/i.test(items[i].path)
             var kind = !asFile && items[i].info.picture ? 0 : !asFile && audio ? 1 : 2
-            sends.push({"kind": kind, "item": i, "args": fileArgs(items[i].path, items[i].png, asFile, items[i].photo)})
+            var args = fileArgs(items[i].path, items[i].png, asFile, items[i].photo)
+            if (once && kind == 0) {
+                args.once = true
+            }
+            sends.push({"kind": kind, "item": i, "args": args})
             if (order.indexOf(kind) < 0) {
                 order.push(kind)
             }
         }
         var chunks = []
-        if (!group) {
+        if (!group || once) {
             for (var j = 0; j < sends.length; j++) {
                 chunks.push([sends[j]])
             }
@@ -311,7 +334,9 @@ Container {
         if (filesPage && nav.top == filesPage) {
             filesPage.edited(path)
         } else {
+            var once = stagedBar().once // the edited photo stays view-once
             stage(path)
+            stagedBar().once = once
         }
     }
     function openFiles(paths) {
@@ -321,6 +346,7 @@ Container {
             var files = filesDef.createObject()
             files.media = opener
             files.caption = composer.text
+            files.canOnce = onceChat
             files.paths = paths
             files.send.connect(input.sendFiles)
             filesPage = files
@@ -363,6 +389,7 @@ Container {
         staged = path
         stagedInfo = {"name": path.substring(path.lastIndexOf("/") + 1)}
         input.stagedBar().asFile = false
+        input.stagedBar().once = false
         stageTicket = opener.prepare(path, false)
         composer.requestFocus()
     }
@@ -384,7 +411,8 @@ Container {
         stagedPhoto = item.photo
         if (sendWhenReady) {
             sendWhenReady = false
-            if (pendingText == composer.text && pendingQuote == chatCtl.quoteId() && pendingAsFile == input.stagedBar().asFile) {
+            if (pendingText == composer.text && pendingQuote == chatCtl.quoteId() && pendingAsFile == input.stagedBar().asFile
+                    && pendingOnce == input.stagedBar().once) {
                 send()
             }
         }
@@ -434,6 +462,10 @@ Container {
         bots: input.chatCtl ? input.chatCtl.recentBots : []
         field: input.composer
     }
+    EmojiBar {
+        id: emojiBar
+        field: input.composer
+    }
     ReplyBar {
         name: input.chatCtl ? input.chatCtl.replyName : ""
         quote: input.chatCtl ? input.chatCtl.replyText : ""
@@ -464,6 +496,7 @@ Container {
             if (control) {
                 control.picked.connect(input.picked)
                 control.stickers.connect(input.openStickers)
+                control.searchClosed.connect(input.focusField)
             }
         }
     }
@@ -508,6 +541,7 @@ Container {
         onChanging: {
             input.typed = /\S/.test(text)
             mentionBar.find(text)
+            emojiBar.find(text)
             commandBar.find(input.chatCtl.editing ? "" : text)
             input.chatCtl.inlineText(mentionBar.leads(text) ? "" : text)
             input.chatCtl.composing(text)

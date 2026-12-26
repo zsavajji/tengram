@@ -12,13 +12,42 @@ from PIL import Image
 
 CELL = 81  # the picker's cell image, px
 
+# A country's flag is two code points that only GSUB makes one glyph: each gets a private code point, which app/src/core/drawable.h
+# puts in the text drawn. FLAGS + 26 * first letter + second; England, Scotland and Wales (tag sequences) after them.
+FLAGS = 0xF0000
+NATIONS = ["gbeng", "gbsct", "gbwls"]
+
 PPEM = 32  # the size Cascades draws emoji in body text
+
+
+def flag_glyphs(font):
+    cmap = font.getBestCmap()
+    letters = {cmap[0x1F1E6 + i]: i for i in range(26)}
+    tags = {cmap[0xE0000 + ord(c)]: c for c in "abcdefghijklmnopqrstuvwxyz"}
+    flags = {}
+    for lookup in font["GSUB"].table.LookupList.Lookup:
+        for table in lookup.SubTable:
+            table = getattr(table, "ExtSubTable", table)
+            for first, ligatures in getattr(table, "ligatures", {}).items():
+                for lig in ligatures:
+                    if first in letters and len(lig.Component) == 1 and lig.Component[0] in letters:
+                        flags[FLAGS + 26 * letters[first] + letters[lig.Component[0]]] = lig.LigGlyph
+                    elif first == cmap[0x1F3F4]:
+                        nation = "".join(tags.get(c, "") for c in lig.Component)
+                        if nation in NATIONS:
+                            flags[FLAGS + 676 + NATIONS.index(nation)] = lig.LigGlyph
+    assert len(flags) >= 259 + 3, len(flags)
+    return flags
 
 
 def main(src, dst, pngs):
     # Cascades applies none of the font's GSUB (the original is slow and large to draw): only the glyphs the cmap
     # reaches stay, and the cmap below U+0100 (digits, #, *, space, (c), (R)) goes so text takes them from Slate Pro.
     font = TTFont(src)
+    flags = flag_glyphs(font)
+    for table in font["cmap"].tables:
+        if table.format == 12:
+            table.cmap.update(flags)
     options = subset.Options()
     options.layout_features = []
     options.drop_tables += ["GSUB", "GPOS", "GDEF"]

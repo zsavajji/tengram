@@ -380,7 +380,7 @@ Page {
     // with a keycap of 0xE000 or more; control characters and Ctrl shortcuts aren't text.
     function typeKey(event) {
         // The search field and composer are inside the page, so their keys come here too (the composer typed letters twice).
-        if ((searchObj && searchObj.typing) || composer.focused || input.readOnly) {
+        if ((searchObj && searchObj.typing) || input.searchTyping() || (reactObj && reactObj.searchTyping()) || composer.focused || input.readOnly) {
             return
         }
         var c = event.unicode

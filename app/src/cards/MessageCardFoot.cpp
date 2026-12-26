@@ -79,7 +79,7 @@ void MessageCard::makeTimer()
     m_timer->setImageSource(Card::url("asset:///images/clock.png"));
     m_timer->setPreferredSize(m_ui->du(2.2 * m_scale), m_ui->du(2.2 * m_scale));
     m_timer->setVisible(false);
-    m_timeBox->insert(0, m_timer);
+    m_timeRow->insert(0, m_timer);
 }
 
 void MessageCard::fillFoot()
@@ -113,7 +113,21 @@ void MessageCard::fillFoot()
     const float top = chip ? m_ui->du(0.5) : place == 0 ? m_ui->px((small ? 11 : 16) * m_scale) : 0;
     if (top != m_timeTop) {
         m_timeTop = top;
-        m_timeBox->setTopPadding(top);
+        m_timeRow->setTopPadding(top);
+    }
+    const int look = !chip ? 0 : m_round ? 2 : 1;
+    if (look != m_timeChip) {
+        m_timeChip = look;
+        if (look == 2 && !m_timePill) {
+            m_timePill = Card::pill("#80000000");
+            m_timeBox->insert(0, m_timePill);
+        }
+        if (m_timePill)
+            m_timePill->setVisible(look == 2);
+        if (look == 1)
+            m_timeBox->setBackground(Card::color("#80000000"));
+        else
+            m_timeBox->resetBackground();
     }
     const Color quiet = chip ? Color::White
                       : out ? Card::color(Card::outMeta(m_list)) : m_ui->palette()->secondaryTextOnPlain();
@@ -230,13 +244,9 @@ void MessageCard::placeTime(int place)
     m_timeBox->setHorizontalAlignment(place == 1 ? HorizontalAlignment::Right : HorizontalAlignment::Left);
     m_timeBox->setVerticalAlignment(place == 1 ? VerticalAlignment::Bottom : VerticalAlignment::Top);
     m_timeBox->setLeftMargin(place == 0 ? m_ui->du(1) : 0);
-    m_timeBox->setLeftPadding(chip);
-    m_timeBox->setRightPadding(chip);
-    m_timeBox->setBottomPadding(onPicture ? m_ui->du(0.5) : 0);
-    if (onPicture)
-        m_timeBox->setBackground(Card::color("#80000000"));
-    else
-        m_timeBox->resetBackground();
+    m_timeRow->setLeftPadding(chip);
+    m_timeRow->setRightPadding(chip);
+    m_timeRow->setBottomPadding(onPicture ? m_ui->du(0.5) : 0);
 }
 
 // A new message at the bottom: the page names its row in slideId and the card showing it reports each height it is laid out at

@@ -328,7 +328,7 @@ Page {
                         multiline: true
                         textStyle.textAlign: TextAlign.Center
                         // Saved in the address book while open: the chat keeps the row it opened with.
-                        text: page.chat ? (chats.revision >= 0 && chats.chat(page.chat.jid).name) || page.chat.name : ""
+                        text: page.chat ? emojis.drawable((chats.revision >= 0 && chats.chat(page.chat.jid).name) || page.chat.name) : ""
                         textFormat: TextFormat.Plain
                         textStyle.base: nav.emojiStyle
                         textStyle.fontSize: FontSize.PercentageValue

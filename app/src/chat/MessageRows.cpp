@@ -86,8 +86,8 @@ MessageModel::Msg MessageModel::read(const QVariantList &q)
     m.data["stickerFailed"] = kind == 5
         && (mediaState == 0 || m_stickerFailed.contains(m.id) || (mediaState == 2 && Sticker::pictureFailed(path)));
     // A photo not downloaded and a video show Telegram's tiny blurred thumbnail: ask once for a display-size one (extra.preview), not
-    // for our own message still sending.
-    if (((kind == 1 && mediaState != 2) || kind == 2) && !deleted
+    // for our own message still sending, nor for a view-once one (it has none).
+    if (!m.data["once"].toBool() && ((kind == 1 && mediaState != 2) || kind == 2) && !deleted
         && previewPath.isEmpty() && !(out && q.value(4).toInt() == 0)) {
         const QString request = Sticker::fetch(m_engine, m_chat, m.id, m_asked, true);
         if (gone && !request.isEmpty())
@@ -184,11 +184,12 @@ MessageModel::Msg MessageModel::read(const QVariantList &q)
     m.data["revocable"] = out && !deleted && state >= 1 && state <= 3
                           && m_now - m.ts < 60 * 3600;
     // Edit: our own sent text or caption, inside 15 minutes (the server allows 20).
-    m.data["editable"] = !m_secret && out && !deleted && (kind == 0 || ((kind == 1 || kind == 2) && !text.isEmpty())) && state >= 1 && state <= 3
+    const bool destructs = m.data["once"].toBool() || extra.contains("ttl"); // Telegram neither edits nor forwards one
+    m.data["editable"] = !m_secret && !destructs && out && !deleted && (kind == 0 || ((kind == 1 || kind == 2) && !text.isEmpty())) && state >= 1 && state <= 3
                          && m_now - m.ts < 15 * 60;
     // Forward: what the engine can send again; a media row of ours still uploading isn't one that failed.
     const bool media = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5 || kind == 8;
-    m.data["forwardable"] = !m_secret && !deleted && (kind == 0 || media) && !(out && media && (state == 0 || state == 4));
+    m.data["forwardable"] = !m_secret && !deleted && !destructs && (kind == 0 || media) && !(out && media && (state == 0 || state == 4));
     m.data["secret"] = m_secret;
     // A bot's inline keyboard ([[[text, kind(, style)]]], KeyboardBubble) and the inline bot it came through (a username, "" none).
     m.data["kb"] = deleted ? QVariantList() : extra.value("kb").toList();
@@ -243,7 +244,7 @@ MessageModel::Msg MessageModel::read(const QVariantList &q)
     m.data["tailText"] = tail;
     m.data["veiled"] = !revealed && Markup::has(ents, "sp");
     m.data["ent"] = ents;
-    m.data["albumId"] = extra.value("album").toString();
+    m.data["albumId"] = m.data["once"].toBool() ? QString() : extra.value("album").toString();
     // quote_preview is the quoted row's text; one with none (photo, sticker, voice note) says what it is, as a pin does (Pins::summary).
     QString quote = q.value(9).toString();
     if (quote.isEmpty() && !q.value(32).isNull())

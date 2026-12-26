@@ -376,7 +376,9 @@ void MessageModel::refresh(const QStringList &old, const QSet<QString> &updated)
 {
     QHash<QString, QString> sigs; // the albums as they were: m_entries is still the old list
     QHash<QString, int> drawn;
+    QHash<QString, bool> service;
     foreach (const Entry &e, m_entries) {
+        service.insert(e.key, e.service);
         if (!e.sig.isEmpty())
             sigs.insert(e.key, e.sig);
         drawn.insert(e.key, runBits(e.showName, e.showTile, e.joined, e.showTail));
@@ -389,7 +391,12 @@ void MessageModel::refresh(const QStringList &old, const QSet<QString> &updated)
             emit itemsChanged(DataModelChangeType::Init);
         return;
     }
-    const QSet<QString> there = QSet<QString>::fromList(now);
+    QSet<QString> there = QSet<QString>::fromList(now);
+    // Its card can't be filled as the other class: the row goes and comes back in its place.
+    foreach (const Entry &e, m_entries) {
+        if (service.contains(e.key) && service.value(e.key) != e.service)
+            there.remove(e.key);
+    }
     QStringList kept;
     foreach (const QString &k, old) {
         if (there.contains(k))
@@ -501,6 +508,7 @@ void MessageModel::rebuild()
         Entry e;
         e.key = m_all[shown[k]].id;
         e.msg = shown[k];
+        e.service = m_all[shown[k]].service;
         int n = 1;
         if (run < int(runs.size()) && runs[run].start == k) {
             n = runs[run++].count;

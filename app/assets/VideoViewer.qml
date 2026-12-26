@@ -4,10 +4,11 @@ import tengram 1.0
 
 // A received video full screen on black (MediaPlayer into a ForeignWindowControl). Our bar (timeline, play/pause, time) sits above the stock Back bar;
 // both go after 3 s of playing. A GIF loops and has only the stock bar. path, ratio (height over width) and gif are set after createObject();
-// start() plays once pushed.
+// start() plays once pushed. A self-destructing video's path is a copy in cache/once: no other app gets it, and it is deleted on closing.
 Page {
     id: page
     property string path
+    property bool once: path.indexOf("/cache/once/") >= 0
     property real ratio: 0.75
     property bool gif: false
     // Length in ms read from the file, for a player that reports none.
@@ -57,6 +58,13 @@ Page {
         page.check(player.play())
         idle.start()
     }
+    // The pane calls it before the page goes.
+    function leaving() {
+        if (page.once) {
+            player.stop()
+            opener.forget(page.path)
+        }
+    }
     function check(e) {
         if (e != 0) {
             page.fail("error " + e)
@@ -71,7 +79,7 @@ Page {
     }
     function fail(why) {
         console.log("chat video: " + why)
-        if (!page.handedOver) {
+        if (!page.handedOver && !page.once) {
             page.handedOver = true
             opener.openFile(page.path)
         }
@@ -353,7 +361,7 @@ Page {
                     }
                     TapArea {
                         id: openBtn
-                        visible: page.fragmented
+                        visible: page.fragmented && !page.once
                         verticalAlignment: VerticalAlignment.Center
                         rightMargin: ui.du(1)
                         focusPolicy: FocusPolicy.Key

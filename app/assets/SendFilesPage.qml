@@ -1,7 +1,7 @@
 import bb.cascades 1.4
 
 // Several files picked to send: a carousel (one large at a time, the next peeking) with a cross that drops each and a tap that opens the system's editor,
-// then the Album and As files toggles and the caption. No title bar: it didn't fit with one.
+// then the Album, As files and view-once ("1") toggles and the caption. No title bar: it didn't fit with one.
 // The page only collects: send() goes to ChatPage.sendFiles, which sends and pops it. paths: the files picked, each made ready on a
 // worker (media.prepare, with its preview) and shown as it comes, in the order picked; an unreadable one leaves. items (send) are
 // {path, png, info, photo} as prepare() gives them (png: the PNG a JPEG was made from, "" for none). caption the composer's text,
@@ -18,8 +18,9 @@ Page {
     property bool sendWhenReady: false
     property bool pendingGroup: false
     property bool pendingAsFile: false
+    property bool pendingOnce: false
     property string pendingCaption: ""
-    signal send(variant items, bool group, bool asFile, string caption)
+    signal send(variant items, bool group, bool asFile, string caption, bool once)
     // kind: 0 a picture (with its preview), 1 a video, 2 anything else. info keeps no image: the model holds plain maps.
     // Until it is ready, by its name: a .png may turn out unreadable.
     function waiting(path) {
@@ -58,7 +59,7 @@ Page {
             }
             if (sendWhenReady && ready()) {
                 sendWhenReady = false
-                if (pendingGroup == group && pendingAsFile == asFile && pendingCaption == captionField.text.trim()) {
+                if (pendingGroup == group && pendingAsFile == asFile && pendingOnce == once && pendingCaption == captionField.text.trim()) {
                     trySend()
                 }
             }
@@ -78,10 +79,11 @@ Page {
             sendWhenReady = true
             pendingGroup = group
             pendingAsFile = asFile
+            pendingOnce = once
             pendingCaption = captionField.text.trim()
             return
         }
-        page.send(page.all(), page.group, page.asFile, captionField.text.trim())
+        page.send(page.all(), page.group, page.asFile, captionField.text.trim(), page.once)
     }
     function forget(index) {
         var item = files.value(index)
@@ -131,6 +133,9 @@ Page {
     }
     property bool group: true
     property bool asFile: false
+    // View once, where the chat takes it: the photos and videos go one by one, neither as an album nor as files.
+    property bool canOnce: false
+    property bool once: false
     Container {
         background: Color.create(nav.pageColor)
         attachedObjects: LayoutUpdateHandler {
@@ -329,7 +334,12 @@ Page {
                 opacity: page.group && albumChip.focused ? 0.7 : 1
                 background: settings.round ? Color.Transparent : page.chipColor(page.group, albumChip.focused)
                 layout: DockLayout {}
-                onClicked: page.group = !page.group
+                onClicked: {
+                    page.group = !page.group
+                    if (page.group) {
+                        page.once = false
+                    }
+                }
                 RoundFill {
                     pill: true
                     filterColor: page.chipColor(page.group, albumChip.focused)
@@ -350,11 +360,17 @@ Page {
             }
             TapArea {
                 id: filesChip
+                rightMargin: ui.du(1)
                 focusPolicy: FocusPolicy.Key
                 opacity: page.asFile && filesChip.focused ? 0.7 : 1
                 background: settings.round ? Color.Transparent : page.chipColor(page.asFile, filesChip.focused)
                 layout: DockLayout {}
-                onClicked: page.asFile = !page.asFile
+                onClicked: {
+                    page.asFile = !page.asFile
+                    if (page.asFile) {
+                        page.once = false
+                    }
+                }
                 RoundFill {
                     pill: true
                     filterColor: page.chipColor(page.asFile, filesChip.focused)
@@ -368,6 +384,40 @@ Page {
                         text: (page.asFile ? "✓ " : "") + qsTr("As files")
                         textFormat: TextFormat.Plain
                         textStyle.color: page.asFile ? Color.White : ui.palette.textOnPlain
+                        textStyle.fontSize: FontSize.PercentageValue
+                        textStyle.fontSizeValue: nav.bodySize
+                    }
+                }
+            }
+            TapArea {
+                id: onceChip
+                visible: page.canOnce
+                focusPolicy: FocusPolicy.Key
+                opacity: page.once && onceChip.focused ? 0.7 : 1
+                background: settings.round ? Color.Transparent : page.chipColor(page.once, onceChip.focused)
+                layout: DockLayout {}
+                onClicked: {
+                    page.once = !page.once
+                    page.group = !page.once
+                    if (page.once) {
+                        page.asFile = false
+                    }
+                }
+                RoundFill {
+                    pill: true
+                    filterColor: page.chipColor(page.once, onceChip.focused)
+                }
+                Container {
+                    // Uneven: a "1" has more room on its right than on its left, and sat 2.5 px off the middle.
+                    leftPadding: ui.du(2.3)
+                    rightPadding: ui.du(1.7)
+                    topPadding: ui.du(1)
+                    bottomPadding: ui.du(1)
+                    Label {
+                        text: (page.once ? "✓ " : "") + "1"
+                        textFormat: TextFormat.Plain
+                        textStyle.fontWeight: FontWeight.Bold
+                        textStyle.color: page.once ? Color.White : ui.palette.textOnPlain
                         textStyle.fontSize: FontSize.PercentageValue
                         textStyle.fontSizeValue: nav.bodySize
                     }

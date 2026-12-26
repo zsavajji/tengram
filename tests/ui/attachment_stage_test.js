@@ -24,7 +24,7 @@ function chatInput() {
     const c = {
         calls: [], requests: [], fail: -1,
         staged: '', stagedPng: '', stagedInfo: {}, stagedPhoto: {}, stageTicket: 0,
-        sendWhenReady: false, pendingText: '', pendingQuote: '', pendingAsFile: false,
+        sendWhenReady: false, pendingText: '', pendingQuote: '', pendingAsFile: false, pendingOnce: false,
         topic: 0, thread: '', picking: false, filesPage: null,
         composer: {text: '', requestFocus() {}},
         mentionBar: {take() { return []; }},
@@ -47,7 +47,7 @@ function chatInput() {
             send(text) { c.calls.push(['text', text]); return true; },
             messages: {toLiveEnd() {}},
         },
-        bar: {asFile: false},
+        bar: {asFile: false, once: false},
         stagedBar() { return c.bar; },
         offline() { c.calls.push(['offline']); },
     };
@@ -55,7 +55,7 @@ function chatInput() {
     // QML's computed property, by hand.
     Object.defineProperty(c, 'stagedJpeg', {get() { return c.stagedPng === '' && /\.jpe?g$/i.test(c.staged); }});
     vm.createContext(c);
-    for (const name of ['send', 'fileArgs', 'sendStaged', 'sendFiles', 'stage', 'prepared', 'unstage'])
+    for (const name of ['send', 'fileArgs', 'sendStaged', 'sendFiles', 'stage', 'prepared', 'unstage', 'edited'])
         vm.runInContext(fn(input, name), c);
     return c;
 }
@@ -97,7 +97,7 @@ const sends = c => c.requests.filter(r => r[0] === 'media.send' || r[0] === 'med
     assert.equal(sends(c)[0][1].path, '/a.png');
 }
 // Caption, reply or file mode changed after an early Send: nothing goes, the file stays staged.
-for (const change of ['text', 'quote', 'file']) {
+for (const change of ['text', 'quote', 'file', 'once']) {
     const c = chatInput();
     c.stage('/a.jpg');
     c.composer.text = 'caption';
@@ -105,6 +105,7 @@ for (const change of ['text', 'quote', 'file']) {
     if (change === 'text') c.composer.text = 'new';
     if (change === 'quote') c.chatCtl.quote = 'other';
     if (change === 'file') c.bar.asFile = true;
+    if (change === 'once') c.bar.once = true;
     c.prepared(1, ready('/a.jpg'));
     assert.equal(sends(c).length, 0, change);
     assert.equal(c.staged, '/a.jpg');
@@ -133,6 +134,22 @@ for (const change of ['text', 'quote', 'file']) {
     assert.equal(sends(c).length, 0); // the Send was for the other file
     c.send();
     assert.equal(sends(c)[0][1].path, '/b.jpg');
+}
+// View once: the photo goes with it, stays with it through the editor, and the next file doesn't have it.
+{
+    const c = chatInput();
+    c.stage('/a.jpg');
+    c.prepared(1, ready('/a.jpg'));
+    c.bar.once = true;
+    c.edited('/a-edited.jpg');
+    c.prepared(2, ready('/a-edited.jpg'));
+    c.send();
+    assert.equal(sends(c)[0][1].path, '/a-edited.jpg');
+    assert.equal(sends(c)[0][1].once, true);
+    c.stage('/b.jpg');
+    c.prepared(3, ready('/b.jpg'));
+    c.send();
+    assert(!('once' in sends(c)[1][1]));
 }
 // An unreadable file goes.
 {
@@ -174,6 +191,15 @@ assert(/onThreadChanged:\s*sendWhenReady = false/.test(input));
     assert.equal(c.requests[1][1].path, '/s.mp3');
 }
 
+// Several, view once: one message each whatever `group` says, and a file that can't be view-once goes as it is.
+{
+    const c = chatInput();
+    const items = [ready('/1.jpg'), {path: '/s.mp3', png: '', info: {picture: false}, photo: {}}, ready('/2.jpg')];
+    c.sendFiles(items, true, false, '', true);
+    assert.deepEqual(c.requests.map(r => [r[0], r[1].path, !!r[1].once]),
+                     [['media.send', '/1.jpg', true], ['media.send', '/s.mp3', false], ['media.send', '/2.jpg', true]]);
+}
+
 // SendFilesPage: files show in the order picked whatever order they are ready in; an early Send goes once, when the last is ready.
 function filesPage() {
     const list = [];
@@ -187,7 +213,7 @@ function filesPage() {
         nav: {top: null, pop() { p.popped = true; }},
         captionField: {text: ' cap '},
         group: true, asFile: false, editing: -1,
-        sendWhenReady: false, pendingGroup: false, pendingAsFile: false, pendingCaption: '',
+        sendWhenReady: false, pendingGroup: false, pendingAsFile: false, pendingOnce: false, once: false, pendingCaption: '',
         send(items, group, asFile, caption) { p.sentWith.push([items.map(x => x.path), group, asFile, caption]); },
     };
     p.page = p;
