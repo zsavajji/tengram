@@ -1,8 +1,9 @@
 import bb.cascades 1.4
 import tengram 1.0
 
-// Shortcodes above the composer, as MentionBar lists members: ":" and two letters at the end of the text list the emoji that name
-// finds (emojis.search); a tap writes the emoji in its place. A whole ":heart:" turns into its emoji by itself.
+// Shortcodes above the composer: ":" and two letters at the end of the text show the emoji that name finds, in English or the phone's
+// language (emojis.search), in a row that scrolls sideways; a tap, or Enter for the first (takeFirst), writes the emoji in the
+// name's place. A whole ":heart:" turns into its emoji by itself (the English shortcodes only: other names aren't one emoji's).
 // field: the composer's TextArea.
 // ponytail: only at the end of the text, as MentionBar.
 Container {
@@ -26,12 +27,13 @@ Container {
             onTimeout: bar.finish()
         }
     ]
-    // Not after a letter or a digit ("10:30", "a:b"), nor after another ":".
+    // Not after a letter or a digit ("10:30", "a:b"), nor after another ":". A name has letters of any alphabet: what it can't have is
+    // told instead, ASCII's punctuation but "_", "+" and "-", and it doesn't start with "-" (a smiley).
     function find(text) {
         if (/(^|[^A-Za-z0-9_:]):[A-Za-z0-9_+\-]+:$/.test(text)) {
             swap.start()
         }
-        var m = /(^|[^A-Za-z0-9_:]):([A-Za-z0-9_+\-]{2,})$/.exec(text)
+        var m = /(^|[^A-Za-z0-9_:]):([^\s!-\/:-@\[-^`\x7b-~][^\s!-*,.\/:-@\[-^`\x7b-~]+|\+[0-9]+)$/.exec(text)
         var name = m ? m[2].toLowerCase() : ""
         if (name == shown) {
             return
@@ -56,10 +58,18 @@ Container {
         }
     }
     function pick(emoji) {
-        var m = /:[A-Za-z0-9_+\-]*$/.exec(field.text)
+        var m = /:[^\s:]*$/.exec(field.text)
         if (m) {
             put(m[0].length, emoji)
         }
+    }
+    // Enter, while the row shows: true when it took the key.
+    function takeFirst() {
+        if (count == 0) {
+            return false
+        }
+        pick(matches.value(0).emoji)
+        return true
     }
     // The text's last n characters become the emoji.
     function put(n, emoji) {
@@ -69,49 +79,49 @@ Container {
         field.requestFocus()
         field.editor.cursorPosition = field.text.length
     }
+    // A row of cells the size of the reaction bar's; the first is lit: Enter takes it.
     ListView {
-        property int bodySize: nav.bodySize
         property string pressColor: nav.pressColor
-        preferredHeight: Math.min(bar.count, 4) * (ui.du(9.4) + ui.px(2))
+        property bool round: settings.round
+        preferredHeight: ui.du(9)
+        maxHeight: ui.du(9)
+        scrollIndicatorMode: ScrollIndicatorMode.None
         dataModel: matches
+        layout: StackListLayout {
+            orientation: LayoutOrientation.LeftToRight
+        }
         onTriggered: bar.pick(matches.data(indexPath).emoji)
         listItemComponents: ListItemComponent {
             type: ""
             Container {
-                id: row
-                horizontalAlignment: HorizontalAlignment.Fill
-                background: row.ListItem.active ? Color.create(row.ListItem.view.pressColor) : Color.Transparent
+                id: cell
+                property bool first: cell.ListItem.indexPath[0] == 0
+                property bool lit: cell.first || cell.ListItem.active
+                property variant tint: cell.first ? ui.palette.primary : Color.create(cell.ListItem.view.pressColor)
+                preferredWidth: ui.du(9)
+                preferredHeight: ui.du(9)
+                topPadding: ui.du(0.5)
+                bottomPadding: ui.du(0.5)
+                leftPadding: ui.du(0.5)
+                rightPadding: ui.du(0.5)
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    minHeight: ui.du(9.4)
-                    leftPadding: ui.du(1.5)
-                    rightPadding: ui.du(1.5)
-                    layout: StackLayout {
-                        orientation: LayoutOrientation.LeftToRight
+                    preferredHeight: ui.du(8)
+                    background: cell.lit && !cell.ListItem.view.round ? cell.tint : Color.Transparent
+                    layout: DockLayout {}
+                    RoundFill {
+                        pill: true
+                        visible: cell.lit && cell.ListItem.view.round
+                        filterColor: cell.tint
                     }
                     ImageView {
+                        horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
-                        preferredWidth: ui.du(6)
-                        preferredHeight: ui.du(6)
+                        preferredWidth: ui.du(6.5)
+                        preferredHeight: ui.du(6.5)
                         imageSource: ListItemData.image
                         loadEffect: ImageViewLoadEffect.None
                     }
-                    Label {
-                        verticalAlignment: VerticalAlignment.Center
-                        leftMargin: ui.du(1.5)
-                        layoutProperties: StackLayoutProperties {
-                            spaceQuota: 1
-                        }
-                        text: ":" + ListItemData.code + ":"
-                        textFormat: TextFormat.Plain
-                        textStyle.fontSize: FontSize.PercentageValue
-                        textStyle.fontSizeValue: row.ListItem.view.bodySize
-                    }
-                }
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    preferredHeight: ui.px(2)
-                    background: ui.palette.plain
                 }
             }
         }

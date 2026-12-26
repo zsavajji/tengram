@@ -1,6 +1,8 @@
 #ifndef EMOJIMODEL_H
 #define EMOJIMODEL_H
 
+#include "stickers/EmojiSearch.h"
+
 #include <bb/cascades/DataModel>
 #include <QList>
 #include <QStringList>
@@ -25,7 +27,7 @@ public:
     Q_INVOKABLE void refresh();
     // {title, image} per group, Recent first.
     Q_INVOKABLE QVariantList groups();
-    // The emoji a typed name or shortcode finds (EmojiSearch.h), {emoji, image, code}: code its shortcode, without colons.
+    // The emoji a typed name or shortcode finds, in English or the phone's language (EmojiSearch.h): {emoji, image}.
     Q_INVOKABLE QVariantList search(const QString &typed, int limit);
     // "heart" (of ":heart:") -> the emoji, "" for none.
     Q_INVOKABLE QString byCode(const QString &code);
@@ -37,6 +39,8 @@ private:
     QStringList m_icons;
     QList<QStringList> m_emoji; // [0] is Recent as of the last refresh()
     QStringList m_recent;
+    std::vector<EmojiSearch::Local> m_local; // read at the first search; empty in English
+    bool m_localRead;
 };
 
 #endif

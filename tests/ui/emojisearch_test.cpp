@@ -3,6 +3,7 @@
 #include "stickers/EmojiSearch.h"
 #include "stickers/emojiTable.h"
 
+#include <QFile>
 #include <QSet>
 #include <QStringList>
 #include <assert.h>
@@ -18,6 +19,33 @@ static QStringList find(const char *typed, int limit = 300)
 }
 
 static QString u(const char *s) { return QString::fromUtf8(s); }
+
+// assets/emoji-names, as EmojiModel reads it.
+static std::vector<EmojiSearch::Local> names(const char *language)
+{
+    std::vector<EmojiSearch::Local> out;
+    QFile file(QString("/src/app/assets/emoji-names/%1.txt").arg(language));
+    assert(file.open(QIODevice::ReadOnly));
+    foreach (const QByteArray &line, file.readAll().split('\n')) {
+        // Folding what is folded changes nothing: Qt's and the script's agree.
+        assert(EmojiSearch::fold(QString::fromUtf8(line).replace('\t', ' ')) == QString::fromUtf8(line).replace('\t', ' ').simplified());
+        EmojiSearch::Local one;
+        one.name = line.split('\t').value(0).constData();
+        one.words = line.split('\t').value(1).constData();
+        out.push_back(one);
+    }
+    assert(out.size() == sizeof kEmojiNames / sizeof *kEmojiNames + 1); // and the empty one after the last line's end
+    return out;
+}
+
+static QStringList findIn(const char *language, const char *typed)
+{
+    QStringList out;
+    const std::vector<int> found = EmojiSearch::find(EmojiSearch::fold(u(typed)).toUtf8().constData(), 300, names(language));
+    for (unsigned i = 0; i < found.size(); ++i)
+        out << u(kEmojiNames[found[i]].emoji);
+    return out;
+}
 
 static QString flag(int n)
 {
@@ -50,6 +78,15 @@ int main()
     // Flags, by country, by letters, and all of them.
     assert(find("italy").first() == u("🇮🇹") && find("it").first() == u("🇮🇹") && find("england").first() == u("🏴󠁧󠁢󠁥󠁮󠁧󠁿"));
     assert(find("flag").size() >= 262);
+
+    // The phone's language beside English.
+    assert(findIn("it", "cuore").mid(0, 8).contains(u("❤️")) && findIn("it", "cuore rosso").first() == u("❤️"));
+    assert(findIn("it", "heart").first() == u("❤️") && findIn("it", "italia").first() == u("🇮🇹"));
+    assert(findIn("it", "gioia").contains(u("😂")) && findIn("it", "CITTÀ") == findIn("it", "citta") && !findIn("it", "citta").isEmpty());
+    assert(findIn("fr", "cœur").contains(u("❤️")) && findIn("fr", "coeur") == findIn("fr", "Cœur"));
+    assert(findIn("de", "herz").contains(u("❤️")) && findIn("es", "corazón").contains(u("❤️")));
+    assert(findIn("ru", "сердце").contains(u("❤️")) && findIn("uk", "серце").contains(u("❤️")) && findIn("pl", "serce").contains(u("❤️")));
+    assert(findIn("hi", "दिल").contains(u("❤️")) && findIn("id", "hati").contains(u("❤️")) && findIn("vi", "trái tim").contains(u("❤️")));
 
     assert(u(EmojiSearch::byCode("heart")) == u("❤️") && u(EmojiSearch::byCode("Joy")) == u("😂"));
     assert(u(EmojiSearch::byCode("thumbsup")) == u("👍"));

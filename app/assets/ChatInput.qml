@@ -536,7 +536,8 @@ Container {
         onSend: input.mic ? input.recorder().start() : input.recording ? input.recorder().finish() : inlineResults.sendPreview() || input.send()
         // Off, Enter is a new line: the key still submits, so the field keeps its focus.
         // A previewed GIF goes on Enter whatever the setting: the text is the bot's query, not a message.
-        onSubmitted: inlineResults.sendPreview() || (settings.enterSends ? input.send() : input.composer.editor.insertPlainText("\n"))
+        // The emoji row's first goes in on Enter too, as its light says.
+        onSubmitted: emojiBar.takeFirst() || inlineResults.sendPreview() || (settings.enterSends ? input.send() : input.composer.editor.insertPlainText("\n"))
         // The field's text notifies only when committed, so mic follows this.
         onChanging: {
             input.typed = /\S/.test(text)
