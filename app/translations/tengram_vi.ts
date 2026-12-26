@@ -1969,6 +1969,14 @@
         <source>Install the camera patch</source>
         <translation>Cài bản vá máy ảnh</translation>
     </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Danh bạ</translation>
+    </message>
+    <message>
+        <source>Show Tengram in Contacts</source>
+        <translation>Hiện Tengram trong Danh bạ</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3046,6 +3054,10 @@
     <message>
         <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
         <translation>Đã cài. Bản vá máy ảnh đang bật và tự bật lại mỗi khi điện thoại khởi động.</translation>
+    </message>
+    <message>
+        <source>Installed. Tengram is now on your contacts&apos; pages in Contacts.</source>
+        <translation>Đã cài đặt. Tengram hiện đã có trên trang liên hệ của bạn trong Danh bạ.</translation>
     </message>
 </context>
 <context>
@@ -5818,6 +5830,26 @@ Bản vá này tắt các thông báo đó. Mỗi lần điện thoại khởi �
         <source>Installing…</source>
         <translation>Đang cài…</translation>
     </message>
+    <message>
+        <source>Tengram in your Contacts</source>
+        <translation>Tengram trong Danh bạ của bạn</translation>
+    </message>
+    <message>
+        <source>Call or message someone with Tengram straight from your phone&apos;s Contacts: Tengram voice call, video call and chat appear on their page, under the number. With Sync contacts on, someone who isn&apos;t on Telegram doesn&apos;t get them.
+
+This patch adds them. It changes one page of the Contacts app, keeps the original, and puts the change back if it is missing when the phone starts. Contacts closes once. Other apps can show their own rows there too. Only the patch runs as root.</source>
+        <translation>Gọi hoặc nhắn tin cho ai đó bằng Tengram ngay từ Danh bạ của điện thoại: cuộc gọi thoại, cuộc gọi video và trò chuyện Tengram xuất hiện trên trang của họ, dưới số điện thoại. Khi bật Đồng bộ liên hệ, người không dùng Telegram sẽ không có các mục này.
+
+Bản vá này thêm chúng vào. Nó thay đổi một trang của ứng dụng Danh bạ, giữ lại bản gốc và đặt lại thay đổi nếu bị thiếu khi điện thoại khởi động. Danh bạ sẽ đóng một lần. Các ứng dụng khác cũng có thể hiện các dòng của riêng mình ở đó. Chỉ bản vá chạy với quyền root.</translation>
+    </message>
+    <message>
+        <source>Nobody can be found on Telegram by this number.</source>
+        <translation>Không tìm thấy ai trên Telegram bằng số này.</translation>
+    </message>
+    <message>
+        <source>Telegram didn&apos;t answer. Try again in a moment.</source>
+        <translation>Telegram không trả lời. Hãy thử lại sau giây lát.</translation>
+    </message>
 </context>
 <context>
     <name>TextMenu</name>
@@ -5871,6 +5903,17 @@ Bản vá này tắt các thông báo đó. Mỗi lần điện thoại khởi �
     <message>
         <source>No emoji found</source>
         <translation>Không tìm thấy emoji</translation>
+    </message>
+</context>
+<context>
+    <name>RowWaitPage</name>
+    <message>
+        <source>Calling…</source>
+        <translation>Đang gọi…</translation>
+    </message>
+    <message>
+        <source>Opening the chat…</source>
+        <translation>Đang mở cuộc trò chuyện…</translation>
     </message>
 </context>
 </TS>

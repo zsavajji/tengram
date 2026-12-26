@@ -34,6 +34,8 @@ public:
     // Join group on an invite card: asks at once, by the name the card shows.
     Q_INVOKABLE void openCard(const QString &chat, const QString &id, const QString &name);
     Q_INVOKABLE void accept();
+    // Who a number of the phone's Contacts is on Telegram (contact.lookup): numberFound follows, or the request's failure.
+    Q_INVOKABLE void findNumber(const QString &phone);
 
 signals:
     // kind: "group" or "channel"; count 0 when unknown.
@@ -45,6 +47,7 @@ signals:
     void botStart(const QString &jid, const QString &name, const QString &start, bool now);
     // A shared folder's link: {link, folder, name, missing, added}.
     void folderOffered(const QVariantMap &addlist);
+    void numberFound(const QString &phone, const QString &jid, const QString &name);
     // A Telegram link tapped in the Hub card (setHandOff): HubChat.qml sends it to the app.
     void handedOff(const QString &url);
 
@@ -58,6 +61,8 @@ private:
     QPointer<EngineLink> m_engine;
     QString m_asking; // the link.open request awaited
     QString m_url; // its link, for the browser when the engine says it's not ours
+    QString m_finding; // the contact.lookup request awaited, and its number
+    QString m_phone;
     QString m_accepting; // the invite.accept or group.join request awaited
     bb::system::InvokeManager *m_invoker; // made at the first browser open
     QString m_cmd; // what accept() sends: set when offered

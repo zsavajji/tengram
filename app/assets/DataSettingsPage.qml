@@ -438,6 +438,24 @@ Page {
                     }
                 }
                 Header {
+                    visible: memPatch.rowsOffered
+                    title: qsTr("Contacts")
+                }
+                Container {
+                    visible: memPatch.rowsOffered
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topPadding: ui.du(1.5)
+                    bottomPadding: ui.du(2)
+                    leftPadding: ui.du(2)
+                    rightPadding: ui.du(2)
+                    Button {
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        enabled: !memPatch.busy
+                        text: qsTr("Show Tengram in Contacts")
+                        onClicked: nav.askRows()
+                    }
+                }
+                Header {
                     title: qsTr("App cache")
                 }
                 Container {

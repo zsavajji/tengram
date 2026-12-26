@@ -49,6 +49,8 @@ class Settings : public QObject
     Q_PROPERTY(int videoQuality READ videoQuality WRITE setVideoQuality NOTIFY videoQualityChanged)
     // 0 Loop, 1 Play once (a tap replays), 2 Off (still).
     Q_PROPERTY(int stickerPlay READ stickerPlay WRITE setStickerPlay NOTIFY stickerPlayChanged)
+    // The same for our rows in the phone's Contacts, offered the first time New chat is opened.
+    Q_PROPERTY(bool rowsPatchAsked READ rowsPatchAsked WRITE setRowsPatchAsked NOTIFY rowsPatchAskedChanged)
     // 0 Small (x0.7), 1 Normal (30 du), 2 Big (x1.2).
     Q_PROPERTY(int stickerSize READ stickerSize WRITE setStickerSize NOTIFY stickerSizeChanged)
     // Normal has the chat rows' bigger pictures and padding; Compact the smaller rows.
@@ -98,6 +100,8 @@ public:
     bool darkGrey() const;
     int callHints() const;
     bool syncContacts() const;
+    bool rowsPatchAsked() const;
+    void setRowsPatchAsked(bool on);
     QString googleKey() const;
     void setTheme(int theme);
     void setEnterSends(bool on);
@@ -180,6 +184,7 @@ signals:
     void googleKeyChanged();
 
 private slots:
+    void rowsPatchAskedChanged();
     void bootTimerReplied();
 
 private:

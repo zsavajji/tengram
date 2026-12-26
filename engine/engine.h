@@ -299,6 +299,16 @@ void manage_refuse(std::uint64_t conn, const std::string &id, const char *code, 
 
 bool account_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
 
+// contact.lookup, contacts.rows, and our rows on a contact's page in the phone's Contacts (contact_rows.cpp).
+bool rows_handle(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+// The digits of a number saved with + or 00, without the 00; "" for one saved without its country code.
+std::string international_digits(const std::string &saved);
+void rows_show();           // tells Contacts which rows are ours; nothing without the addon
+void rows_hiding(bool on);  // whether "Sync contacts" is on: only then do we know who is not on Telegram. Off drops the list
+// The numbers (digits, international) an import found nobody for: they get no rows, unless TDLib knows the number by now.
+void rows_absent(const std::vector<std::string> &numbers);
+void rows_reset();  // the logout: no rows, no list
+
 // Blocking; writes `to`.part and renames it when whole; mode 0644.
 bool copy_file(const std::string &from, const std::string &to);
 

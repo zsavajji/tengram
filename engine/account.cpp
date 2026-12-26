@@ -557,6 +557,7 @@ void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &re
     return bad_request(conn, id, "need the field entries, an array of objects with number and name");
   }
   std::vector<td_api::object_ptr<td_api::importedContact>> contacts;
+  std::vector<std::string> coded;  // each entry's number when it was saved with its country code, else ""
   for (td::JsonValue &item : list.get_array()) {
     if (item.type() != td::JsonValue::Type::Object) {
       return bad_request(conn, id, "entries are objects with number and name");
@@ -566,8 +567,9 @@ void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &re
     if (number.is_error() || name.is_error()) {
       return bad_request(conn, id, "entries are objects with number and name, both strings");
     }
-    std::string digits;  // international format, anything that is not a digit ignored
-    for (char ch : number.ok()) {
+    coded.push_back(international_digits(number.ok()));
+    std::string digits = coded.back();  // international format, anything that is not a digit ignored
+    for (char ch : digits.empty() ? number.ok() : std::string()) {
       if (ch >= '0' && ch <= '9') {
         digits += ch;
       }
@@ -580,11 +582,20 @@ void contacts_book(std::uint64_t conn, const std::string &id, td::JsonObject &re
     contacts.push_back(make_object<td_api::importedContact>(
         digits, full.substr(0, space), space == std::string::npos ? "" : trim(full.substr(space + 1)), nullptr));
   }
-  tdlib.send(make_object<td_api::changeImportedContacts>(std::move(contacts)), [conn, id](Obj o) {
+  rows_hiding(true);
+  rows_show();  // here too: the addon may have been installed just now
+  tdlib.send(make_object<td_api::changeImportedContacts>(std::move(contacts)), [conn, id, coded = std::move(coded)](Obj o) {
     if (auto e = as_error(o)) {
       return td_failed(conn, id, *e);
     }
     const auto &users = static_cast<const td_api::importedContacts &>(*o).user_ids_;
+    std::vector<std::string> absent;  // of a number saved without its country code Telegram's "nobody" proves nothing
+    for (std::size_t i = 0; i < users.size() && i < coded.size(); ++i) {
+      if (users[i] == 0 && !coded[i].empty()) {
+        absent.push_back(coded[i]);
+      }
+    }
+    rows_absent(absent);
     const auto imported =
         static_cast<std::int32_t>(std::count_if(users.begin(), users.end(), [](std::int64_t u) { return u != 0; }));
     server.reply_ok(conn, id,

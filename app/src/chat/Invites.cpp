@@ -68,6 +68,16 @@ void Invites::accept()
         m_accepting = m_engine->request(m_cmd, m_args);
 }
 
+void Invites::findNumber(const QString &phone)
+{
+    if (!m_engine)
+        return;
+    QVariantMap args;
+    args["phone"] = phone;
+    m_phone = phone;
+    m_finding = m_engine->request("contact.lookup", args);
+}
+
 void Invites::onReplied(const QString &id, const QString &, const QVariant &result)
 {
     const QVariantMap map = result.toMap();
@@ -109,6 +119,9 @@ void Invites::onReplied(const QString &id, const QString &, const QVariant &resu
         }
         emit offered(map.value("kind").toString(), map.value("name").toString(),
                      map.value("count").toInt());
+    } else if (id == m_finding) {
+        m_finding.clear();
+        emit numberFound(m_phone, map.value("jid").toString(), map.value("name").toString());
     } else if (id == m_accepting) {
         m_accepting.clear();
         emit joined(map.value("jid").toString(), QString());

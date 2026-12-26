@@ -24,6 +24,8 @@ signals:
     void sharedFiles(const QStringList &paths);
     // A Telegram link tapped in the Hub card.
     void link(const QString &url);
+    // A row of ours on a contact's page in the phone's Contacts: the number as it is saved, and "audio" or "video" to call, else "".
+    void contact(const QString &phone, const QString &call);
 
 private slots:
     void invoked(const bb::system::InvokeRequest &request);

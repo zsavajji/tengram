@@ -30,6 +30,8 @@
         <asset path="../build/headless-mem.zip">headless-mem.zip</asset>
         <!-- The camera patch (../camlog-patch): switches off the camera service's encrypted debug log, for lighter video calls. -->
         <asset path="../build/camera-log.zip">camera-log.zip</asset>
+        <!-- The rows in Contacts (../contacts-patch): other apps carry the same zip, and whichever comes first installs it. -->
+        <asset path="../build/contact-rows.zip">contact-rows.zip</asset>
     </configuration>
 
     <!-- The launcher forks /bin/cascades (Cascades and Qt already loaded) and calls libtengram.so's main(); a plain
@@ -132,6 +134,17 @@
         <filter>
             <action>bb.action.SHARE</action>
             <mime-type>text/plain</mime-type>
+            <property var="uris" value="data://local"/>
+        </filter>
+    </invoke-target>
+    <!-- Our rows on a contact's page in the phone's Contacts (../contacts-patch, engine/contact_rows.cpp); the data is
+         src/core/ContactRow.h's. SHARE for all of them: from Contacts' page an action of our own finds no target. -->
+    <invoke-target id="com.zsavajji.tengram.contact">
+        <invoke-target-type>application</invoke-target-type>
+        <entry-point-id>Tengram</entry-point-id>
+        <filter>
+            <action>bb.action.SHARE</action>
+            <mime-type>text/vcard</mime-type>
             <property var="uris" value="data://local"/>
         </filter>
     </invoke-target>

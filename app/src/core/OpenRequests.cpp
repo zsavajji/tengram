@@ -1,5 +1,7 @@
 #include "core/OpenRequests.h"
 
+#include "core/ContactRow.h"
+
 #include <bb/data/JsonDataAccess>
 #include <QDebug>
 #include <QRegExp>
@@ -19,6 +21,13 @@ OpenRequests::OpenRequests(InvokeManager *manager, QObject *parent)
 
 void OpenRequests::invoked(const InvokeRequest &request)
 {
+    if (request.target() == "com.zsavajji.tengram.contact") {
+        const ContactRow row(QString::fromUtf8(request.data()));
+        qDebug() << "contact row:" << (row.phone.isEmpty() ? "not one of ours" : row.call.isEmpty() ? "chat" : "call");
+        if (!row.phone.isEmpty())
+            emit contact(row.phone, row.call);
+        return;
+    }
     if (request.action() == "bb.action.SHARE") {
         qDebug() << "shared:" << request.mimeType() << request.uri() << request.data().left(200);
         // The system's multi-file share: mime filelist/..., data a JSON array of objects with a uri.

@@ -129,7 +129,8 @@ repo's root (gitignored) with those two lines. It also needs
 [authman-rlimit](https://github.com/zsavajji/authman-rlimit) cloned beside this repo as `../rlimit-patch`: the app
 bundles its `headless-mem` addon, which raises BB10's 30 MB memory cap for background services to 128 MB, and
 offers to install it. It needs `camlog-patch` beside it too, whose `camera-log` addon switches off the camera service's
-encrypted debug log, for lighter video calls.
+encrypted debug log, for lighter video calls, and `contacts-patch`, whose `contact-rows` addon puts Tengram's rows on a
+contact's page in the phone's Contacts.
 
 The build fetches the pieces that aren't committed (Google's emoji font, qrcodegen, libwebp, the OpenMAX headers,
 the SQLCipher driver), builds rlottie and compiles the translations. The resulting `.bar` is unsigned: install it

@@ -210,6 +210,8 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     invites.setHandOff(asHubCard);
     // Offered by main.qml when the engine runs under 30 MB.
     MemoryPatch memPatch(&app);
+    if (book)
+        QObject::connect(&memPatch, SIGNAL(finished(bool)), book, SLOT(send()));
     TextMenu textMenu(&app);
     textMenu.hook();
 

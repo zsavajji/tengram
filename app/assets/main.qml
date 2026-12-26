@@ -1,5 +1,6 @@
 import bb.cascades 1.4
 import bb.system 1.2
+import tengram 1.0
 import "errors.js" as Errors
 
 // The app's root: the pane `nav` every page reaches by id (ChatPane.qml has what chat pages ask of it). Shows the chat list when
@@ -192,8 +193,43 @@ ChatPane {
                 }
             }
         },
+        // The contact-rows addon, offered in Settings > Data and storage and once when New chat is first opened.
+        SystemDialog {
+            id: rowsDialog
+            title: qsTr("Tengram in your Contacts")
+            body: qsTr("Call or message someone with Tengram straight from your phone's Contacts: Tengram voice call, video call and chat appear on their page, under the number. With Sync contacts on, someone who isn't on Telegram doesn't get them.\n\nThis patch adds them. It changes one page of the Contacts app, keeps the original, and puts the change back if it is missing when the phone starts. Contacts closes once. Other apps can show their own rows there too. Only the patch runs as root.")
+            confirmButton.label: qsTr("Install")
+            cancelButton.label: qsTr("Not now")
+            onFinished: {
+                if (value == SystemUiResult.ConfirmButtonSelection) {
+                    memToast.body = qsTr("Installing…")
+                    memToast.show()
+                    nav.patchRows = true
+                    memPatch.installRows()
+                }
+            }
+        },
         SystemToast {
             id: memToast
+        },
+        Timer {
+            id: rowWait
+            interval: 40000
+            singleShot: true
+            onTimeout: nav.rowTimedOut()
+        },
+        Timer {
+            id: rowSlow
+            interval: 500
+            singleShot: true
+            onTimeout: nav.showRowWait()
+        },
+        ComponentDefinition {
+            id: rowWaitDef
+            source: "RowWaitPage.qml"
+        },
+        SystemToast {
+            id: rowFailed
         },
         SystemToast {
             id: hubToast
@@ -225,7 +261,10 @@ ChatPane {
         openRequests.shared.connect(nav.shareRequested)
         openRequests.sharedFiles.connect(nav.sharedFilesRequested)
         openRequests.link.connect(nav.linkRequested)
+        openRequests.contact.connect(nav.contactRequested)
         engine.connectedChanged.connect(nav.askLink)
+        engine.connectedChanged.connect(nav.askRow)
+        invites.numberFound.connect(nav.numberFound)
         invites.offered.connect(nav.askToJoin)
         invites.joined.connect(nav.openRequested)
         invites.person.connect(nav.showPerson)
@@ -293,7 +332,23 @@ ChatPane {
         }
     }
 
+    property bool patchRows: false // the root run under way is the contact rows'
+    function askRows() {
+        if (memPatch.rootAvailable) {
+            rowsDialog.show()
+        } else {
+            memToast.body = memPatch.headline
+            memToast.show()
+        }
+    }
+
     function memFinished(ok) {
+        if (patchRows) {
+            patchRows = false
+            memToast.body = memPatch.headline
+            memToast.show()
+            return
+        }
         if (patchCamera) {
             patchCamera = false
             memToast.body = memPatch.headline
@@ -320,6 +375,10 @@ ChatPane {
                               : code == "request_sent" ? qsTr("Request sent: an admin of the group has to let you in.")
                               : qsTr("Couldn't open this invite. Try again in a moment.")
             inviteFailed.show()
+        } else if (failedCmd == "contact.lookup" && rowPhone != "") {
+            endRow()
+            rowFailed.body = engine.failure.code == "not_on_telegram" ? qsTr("Nobody can be found on Telegram by this number.") : Errors.errorText(engine.failure)
+            rowFailed.show()
         }
     }
 
@@ -404,6 +463,81 @@ ChatPane {
         }
     }
 
+    // A row of ours tapped in the phone's Contacts: the number, "" for none, and "audio" or "video" to call. The tap may be what
+    // starts the app, so it waits for the engine, and then for Telegram's answer (0.1 s; 18 s seen right after a boot), with a page that
+    // says so (RowWaitPage). Back or 40 s drop it: nobody expects a call to ring by itself later.
+    property string rowPhone
+    property string rowCall
+    property bool rowAsked: false
+    property variant rowPage
+    function contactRequested(phone, call) {
+        endRow()
+        rowPhone = phone
+        rowCall = call
+        rowAsked = false
+        rowWait.start()
+        rowSlow.start()
+        askRow()
+    }
+    function showRowWait() {
+        if (rowPhone != "") {
+            rowPage = rowWaitDef.createObject()
+            rowPage.call = rowCall != ""
+            push(rowPage)
+        }
+    }
+    // Back on the page. One that endRow popped is nobody's by now, and must not take a newer tap with it.
+    function rowLeft(page) {
+        if (rowPage && page == rowPage) {
+            rowPage = null
+            endRow()
+        }
+    }
+    // The tap is dealt with, or given up.
+    function endRow() {
+        rowWait.stop()
+        rowSlow.stop()
+        rowPhone = ""
+        if (rowPage && top == rowPage) {
+            pop()
+        }
+        rowPage = null
+    }
+    function askRow() {
+        if (rowPhone != "" && !rowAsked && linked && engine.connected && count() > 0) {
+            rowAsked = true
+            invites.findNumber(rowPhone)
+        }
+    }
+    function rowTimedOut() {
+        if (rowPhone == "") {
+            return
+        }
+        endRow()
+        if (linked) { // else the welcome page says what is missing
+            rowFailed.body = qsTr("Telegram didn't answer. Try again in a moment.")
+            rowFailed.show()
+        }
+    }
+    function numberFound(phone, jid, name) {
+        if (rowPhone == "" || phone != rowPhone) {
+            return
+        }
+        var call = rowCall
+        rowPage = null // openRow takes the page away, with no slide back to the list first
+        endRow()
+        var row = chats.chat(jid)
+        if (!row.jid) {
+            row = {"kind": 0, "jid": jid, "name": name, "initials": name.charAt(0).toUpperCase() || "#", "color": "#087099"}
+        }
+        openRow(row)
+        if (call == "video") {
+            videoCall(jid)
+        } else if (call == "audio") {
+            engine.request("call.start", {"chat": jid})
+        }
+    }
+
     function shareRequested(path, text) {
         pendingShare = {"path": path, "text": text}
         openPending()
@@ -418,6 +552,7 @@ ChatPane {
     function openPending() {
         if (!linked || count() == 0)
             return
+        askRow()
         if (pendingShare.path || pendingShare.paths || pendingShare.text) {
             var picker = nav.sharePicker()
             picker.share = pendingShare

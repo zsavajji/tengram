@@ -256,6 +256,7 @@ void on_ready() {
     cur.state = State::Ready;
     changed();
     mode_ready();
+    rows_show();
   });
 }
 
@@ -271,6 +272,7 @@ void on_closed() {
       live_reset();
       data_reset();
       location_reset();
+      rows_reset();
     }
     done = true;
     return;
@@ -285,6 +287,7 @@ void on_closed() {
   live_reset();
   data_reset();
   location_reset();
+  rows_reset();
   mode_reset();
   logging_out = false;
   cur = Link{};

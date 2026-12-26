@@ -136,8 +136,14 @@ void ContactBook::onRead(const QVariantList &entries)
 // Also on every connect, for an engine that restarted or lost book.json.
 void ContactBook::send()
 {
-    // Never a default: the user turns the upload on.
-    if (!m_settings->syncContacts() || !m_engine->connected() || m_entries.isEmpty())
+    if (!m_engine->connected())
+        return;
+    // Never a default: the user turns the upload on. Off, nobody is known not to be on Telegram: our rows in Contacts are for all.
+    if (!m_settings->syncContacts()) {
+        m_engine->requestQuiet("contacts.rows", QVariantMap());
+        return;
+    }
+    if (m_entries.isEmpty())
         return;
     QVariantMap args;
     args["entries"] = m_entries;

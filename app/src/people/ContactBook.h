@@ -40,7 +40,8 @@ private:
 
 // The phone's address book, sent to the engine (contacts.book) so a person saved on the Q10 shows under that name; only the
 // UI has the permission. It goes only to our engine over loopback, kept in memory. Sent only while Settings > Privacy and
-// security > Sync contacts is on, on read, on every connect, on change, and when switched on.
+// security > Sync contacts is on, on read, on every connect, on change, when switched on, and after a root addon's install, which
+// may be the one for our rows in Contacts. While it is off the engine is told so instead (contacts.rows).
 class ContactBook : public QObject
 {
     Q_OBJECT

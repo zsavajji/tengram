@@ -108,6 +108,8 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `channel.discuss` | `chat` (a channel) | `{jid, name}`: its discussion group, "" for both when none | `bad_chat` |
 | `group.info` | `chat` (a basic group, or a supergroup that is not a channel) | `{subject, description, participants: [{jid, name, admin, me, user, photo}], count, picture, membersAdd}`; `user` (the first active username) is absent when there is none, `photo` when not downloaded yet | `bad_chat` |
 | `contacts.list` | — | `[{jid, name, photo}]`, an array: the account's contacts by name; `photo` is absent when not downloaded yet | |
+| `contact.lookup` | `phone` (a number as it is saved in the phone's Contacts) | `{jid, name}`, the person's chat | `not_on_telegram` |
+| `contacts.rows` | — | `ok`; nobody is known not to be on Telegram | |
 | `senders.get` | `chat` (a basic group, or a supergroup that is not a channel), `users` [user ids, 1 to 100] | `{"<user id>": {color, tag, photo}, …}`, `photo` is absent when not downloaded yet; a user the engine does not know is left out | `bad_chat` |
 | `chat.clear` | `chat` | — | `cant_clear` |
 | `chat.delete` | `chat` | — | |
@@ -548,7 +550,8 @@ TDLib refusal that is not listed below is the `td` error.
   **`contacts.book`:** the phone's address book to Telegram (`changeImportedContacts`, which also drops the contacts that are gone from the
   book). `entries` is a list of `{number, name}`, both strings: the digits of `number` are sent (international format, anything else
   ignored, as `link.phone`) and `name` is split at its first space into first and last name, as `profile.set` does. A `number` with no
-  digit, an empty `name` or an entry that is not an object is `bad_request`, and nothing is sent. An empty list is valid. The reply `{imported}` counts the numbers that belong to a Telegram user. **The UI
+  digit, an empty `name` or an entry that is not an object is `bad_request`, and nothing is sent. An empty list is valid. The reply `{imported}` counts the numbers that belong to a Telegram user. A number saved with `+` or `00` goes without them; if it is then nobody's, and TDLib doesn't know it as a contact's by now, it is
+  written to the list of numbers without Tengram's rows in the phone's Contacts (`contacts.rows`). **The UI
   sends it only when the user turned "Sync contacts" on:** uploading the address book to Telegram is a setting, never a default. TDLib allows one change at a time (its `td` error
   otherwise).
 
@@ -578,6 +581,16 @@ members. Each has `jid` (the user id), `name` (the full name as the engine knows
 more than the list holds. A participant's `photo` is the path of their small profile photo, and is absent when it is
 not downloaded yet: the engine then asks TDLib for it in the background (for at most 50 members a request), after
 the reply, and each one that comes arrives as a `photo` event.
+
+**`contact.lookup`:** who a number is (`searchUserByPhoneNumber`, which asks Telegram). One saved with `+` or `00` is asked as it is.
+Of any other, one that starts with 0 is national (tried without the 0, then with it), 11 digits or more is international and a shorter one
+national; a national one gets the calling code of the account's own number. `not_on_telegram`: nobody, or somebody who can't be found by
+number. Any other error is `td`, and stops the search. TDLib holds the question while there is no network: the UI gives up after 40 s.
+
+**`contacts.rows`:** Tengram's rows on a contact's page in the phone's Contacts, through the root addon contact-rows (`../contacts-patch`). The
+engine writes the PPS object that names them at every login and at both commands here, if the addon is there, and deletes it at the logout.
+The UI sends `contacts.rows` when "Sync contacts" is off, on every connect: the list of numbers without the rows goes. With it on the UI
+sends `contacts.book`, which writes that list.
 
 **`contacts.list`:** the account's Telegram contacts: the result is a JSON array, not an object. `jid` is the user id,
 `name` the full name, and they are sorted by `name` ignoring case (only for the ASCII letters: a name in another

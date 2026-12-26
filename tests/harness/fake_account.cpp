@@ -402,6 +402,29 @@ bool request(T::Function &f, Ctx &ctx) {
       ctx.reply(mk<T::count>(imported));
       return true;
     }
+    case T::searchUserByPhoneNumber::ID: {  // +39 999 111: nobody at the import (a 999), a contact by now
+      if (failed(ctx, "searchUserByPhoneNumber")) return true;
+      auto &p = static_cast<T::searchUserByPhoneNumber &>(f);
+      if (p.phone_number_ == "39999111" || (p.phone_number_ == "393331234567" && !p.only_local_) || p.phone_number_ == "39061234567") {
+        auto u = mk<T::user>();
+        u->id_ = 1;
+        ctx.reply(std::move(u));
+      } else {
+        ctx.error(404, "Not Found");
+      }
+      return true;
+    }
+    case T::getPhoneNumberInfo::ID: {
+      if (failed(ctx, "getPhoneNumberInfo")) return true;
+      auto &p = static_cast<T::getPhoneNumberInfo &>(f);
+      auto info = mk<T::phoneNumberInfo>();
+      if (p.phone_number_prefix_.rfind("39", 0) == 0) {
+        info->country_ = mk<T::countryInfo>();
+        info->country_calling_code_ = "39";
+      }
+      ctx.reply(std::move(info));
+      return true;
+    }
     case T::changeImportedContacts::ID: {
       if (failed(ctx, "changeImportedContacts")) return true;
       auto &p = static_cast<T::changeImportedContacts &>(f);

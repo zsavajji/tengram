@@ -1974,6 +1974,14 @@
         <source>Install the camera patch</source>
         <translation>कैमरा पैच इंस्टॉल करें</translation>
     </message>
+    <message>
+        <source>Contacts</source>
+        <translation>संपर्क</translation>
+    </message>
+    <message>
+        <source>Show Tengram in Contacts</source>
+        <translation>संपर्क में Tengram दिखाएँ</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3054,6 +3062,10 @@
     <message>
         <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
         <translation>इंस्टॉल हो गया। कैमरा पैच चालू है और फ़ोन के हर बार चालू होने पर फिर चालू हो जाता है।</translation>
+    </message>
+    <message>
+        <source>Installed. Tengram is now on your contacts&apos; pages in Contacts.</source>
+        <translation>इंस्टॉल हो गया। Tengram अब संपर्क ऐप में आपके संपर्कों के पेज पर है।</translation>
     </message>
 </context>
 <context>
@@ -5829,6 +5841,26 @@ This patch switches those messages off. Each time the phone starts, it changes t
         <source>Installing…</source>
         <translation>इंस्टॉल हो रहा है…</translation>
     </message>
+    <message>
+        <source>Tengram in your Contacts</source>
+        <translation>आपके संपर्कों में Tengram</translation>
+    </message>
+    <message>
+        <source>Call or message someone with Tengram straight from your phone&apos;s Contacts: Tengram voice call, video call and chat appear on their page, under the number. With Sync contacts on, someone who isn&apos;t on Telegram doesn&apos;t get them.
+
+This patch adds them. It changes one page of the Contacts app, keeps the original, and puts the change back if it is missing when the phone starts. Contacts closes once. Other apps can show their own rows there too. Only the patch runs as root.</source>
+        <translation>फ़ोन के संपर्क ऐप से ही किसी को Tengram से कॉल या मैसेज करें: Tengram वॉइस कॉल, वीडियो कॉल और चैट उनके पेज पर, नंबर के नीचे दिखते हैं। “संपर्क सिंक करें” चालू होने पर, जो Telegram पर नहीं है, उसके पेज पर ये नहीं दिखते।
+
+यह पैच इन्हें जोड़ता है। यह संपर्क ऐप का एक पेज बदलता है, मूल पेज सुरक्षित रखता है और फ़ोन चालू होने पर बदलाव न मिले तो उसे वापस लगाता है। संपर्क ऐप एक बार बंद होगा। दूसरे ऐप भी वहाँ अपनी पंक्तियाँ दिखा सकते हैं। केवल पैच root के रूप में चलता है।</translation>
+    </message>
+    <message>
+        <source>Nobody can be found on Telegram by this number.</source>
+        <translation>इस नंबर से Telegram पर कोई नहीं मिला।</translation>
+    </message>
+    <message>
+        <source>Telegram didn&apos;t answer. Try again in a moment.</source>
+        <translation>Telegram से जवाब नहीं मिला। थोड़ी देर में फिर कोशिश करें।</translation>
+    </message>
 </context>
 <context>
     <name>TextMenu</name>
@@ -5882,6 +5914,17 @@ This patch switches those messages off. Each time the phone starts, it changes t
     <message>
         <source>No emoji found</source>
         <translation>कोई इमोजी नहीं मिला</translation>
+    </message>
+</context>
+<context>
+    <name>RowWaitPage</name>
+    <message>
+        <source>Calling…</source>
+        <translation>कॉल कर रहे हैं…</translation>
+    </message>
+    <message>
+        <source>Opening the chat…</source>
+        <translation>चैट खुल रही है…</translation>
     </message>
 </context>
 </TS>

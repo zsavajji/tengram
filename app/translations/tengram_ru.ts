@@ -1979,6 +1979,14 @@
         <source>Install the camera patch</source>
         <translation>Установить патч камеры</translation>
     </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Контакты</translation>
+    </message>
+    <message>
+        <source>Show Tengram in Contacts</source>
+        <translation>Показать Tengram в Контактах</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3062,6 +3070,10 @@
     <message>
         <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
         <translation>Установлено. Патч камеры работает и включается при каждом запуске телефона.</translation>
+    </message>
+    <message>
+        <source>Installed. Tengram is now on your contacts&apos; pages in Contacts.</source>
+        <translation>Установлено. Tengram теперь есть на страницах ваших контактов в приложении «Контакты».</translation>
     </message>
 </context>
 <context>
@@ -5840,6 +5852,26 @@ This patch switches those messages off. Each time the phone starts, it changes t
         <source>Installing…</source>
         <translation>Установка…</translation>
     </message>
+    <message>
+        <source>Tengram in your Contacts</source>
+        <translation>Tengram в ваших Контактах</translation>
+    </message>
+    <message>
+        <source>Call or message someone with Tengram straight from your phone&apos;s Contacts: Tengram voice call, video call and chat appear on their page, under the number. With Sync contacts on, someone who isn&apos;t on Telegram doesn&apos;t get them.
+
+This patch adds them. It changes one page of the Contacts app, keeps the original, and puts the change back if it is missing when the phone starts. Contacts closes once. Other apps can show their own rows there too. Only the patch runs as root.</source>
+        <translation>Звоните и пишите через Tengram прямо из Контактов телефона: голосовой звонок, видеозвонок и чат Tengram появятся на странице контакта, под номером. Если включено «Синхронизировать контакты», у тех, кого нет в Telegram, их не будет.
+
+Этот патч добавляет их. Он меняет одну страницу приложения «Контакты», сохраняет исходную и возвращает изменение, если при запуске телефона его нет. «Контакты» один раз закроются. Другие приложения тоже могут показывать там свои строки. С правами root работает только патч.</translation>
+    </message>
+    <message>
+        <source>Nobody can be found on Telegram by this number.</source>
+        <translation>По этому номеру в Telegram никого не найти.</translation>
+    </message>
+    <message>
+        <source>Telegram didn&apos;t answer. Try again in a moment.</source>
+        <translation>Telegram не ответил. Попробуйте ещё раз чуть позже.</translation>
+    </message>
 </context>
 <context>
     <name>TextMenu</name>
@@ -5893,6 +5925,17 @@ This patch switches those messages off. Each time the phone starts, it changes t
     <message>
         <source>No emoji found</source>
         <translation>Эмодзи не найдены</translation>
+    </message>
+</context>
+<context>
+    <name>RowWaitPage</name>
+    <message>
+        <source>Calling…</source>
+        <translation>Вызов…</translation>
+    </message>
+    <message>
+        <source>Opening the chat…</source>
+        <translation>Открытие чата…</translation>
     </message>
 </context>
 </TS>

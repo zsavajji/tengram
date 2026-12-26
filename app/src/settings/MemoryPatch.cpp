@@ -13,10 +13,11 @@
 static const char *kResultFile = "/accounts/1000/shared/documents/tengram-memory-patch.txt";
 static const char *kMemoryStart = "/var/addons/headless-mem/init/start.sh";
 static const char *kCameraStart = "/var/addons/camera-log/init/start.sh";
+static const char *kRowsStart = "/var/addons/contact-rows/init/start.sh";
 static const char *kMarker = "Installation completed successfully.";
 
 MemoryPatch::MemoryPatch(QObject *parent)
-    : QObject(parent), m_camera(false), m_busy(false)
+    : QObject(parent), m_addon(Memory), m_busy(false)
 {
     look();
     // AutoRoot v4 ships __root; older setups have only u_root.
@@ -44,6 +45,11 @@ void MemoryPatch::look()
     m_cameraOffered = known && !QFile::exists(kCameraStart);
 }
 
+bool MemoryPatch::rowsOffered() const
+{
+    return !QFile::exists(kRowsStart);
+}
+
 void MemoryPatch::fail(const QString &headline)
 {
     m_headline = headline;
@@ -51,10 +57,11 @@ void MemoryPatch::fail(const QString &headline)
     emit finished(false);
 }
 
-void MemoryPatch::install() { installAddon(false); }
-void MemoryPatch::installCamera() { installAddon(true); }
+void MemoryPatch::install() { installAddon(Memory); }
+void MemoryPatch::installCamera() { installAddon(Camera); }
+void MemoryPatch::installRows() { installAddon(Rows); }
 
-void MemoryPatch::installAddon(bool camera)
+void MemoryPatch::installAddon(Addon addon)
 {
     if (m_busy)
         return;
@@ -62,20 +69,20 @@ void MemoryPatch::installAddon(bool camera)
         fail(m_headline);
         return;
     }
-    const QString name = camera ? "camera-log.zip" : "headless-mem.zip";
+    const QString name = addon == Camera ? "camera-log.zip" : addon == Rows ? "contact-rows.zip" : "headless-mem.zip";
     const QString zip = QDir::currentPath() + "/app/native/" + name;
     if (!QFile::exists(zip)) {
         fail(tr("The addon %1 is missing from this app.").arg(name));
         return;
     }
-    m_camera = camera;
+    m_addon = addon;
     /* The installer starts the addon's start.sh in the background and returns before the patch is on: the run ends when a new line
-       of the addon's ([HMEM], [CAMLOG]) is in installer.log, or after 20 s. The engine is not ended here: the navigator keeps an app's
+       of the addon's ([HMEM], [CAMLOG], [CONTACTROWS]) is in installer.log, or after 20 s. The engine is not ended here: the navigator keeps an app's
        capabilities until every process of the app has ended, this UI included. closeAll() ends both. */
     runRoot(QString("L=/var/log/installer.log; n0=$(grep -c %1 $L 2>/dev/null); "
             "/var/rootdata/installer \"$TG_ZIP\" </dev/null; "
             "i=0; while [ $i -lt 20 ] && [ \"$(grep -c %1 $L 2>/dev/null)\" = \"${n0:-0}\" ]; do sleep 1; i=$((i+1)); done; "
-            "grep %1 $L 2>/dev/null; true").arg(camera ? "CAMLOG" : "HMEM"),
+            "grep %1 $L 2>/dev/null; true").arg(addon == Camera ? "CAMLOG" : addon == Rows ? "CONTACTROWS" : "HMEM"),
             zip);
 }
 
@@ -162,7 +169,9 @@ void MemoryPatch::processFinished(int exitCode, QProcess::ExitStatus status)
 
     if (text.trimmed().isEmpty())
         m_headline = tr("The root helper gave no output. Is root enabled in AutoRoot (/var/rootdata/use.root)?");
-    else if (ok && m_camera)
+    else if (ok && m_addon == Rows)
+        m_headline = tr("Installed. Tengram is now on your contacts' pages in Contacts.");
+    else if (ok && m_addon == Camera)
         m_headline = tr("Installed. The camera patch is on, and comes back on each time the phone starts.");
     else if (ok)
         m_headline = tr("Installed. Tengram has to close once to use the new memory limit: open it again afterwards.");

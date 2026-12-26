@@ -1974,6 +1974,14 @@
         <source>Install the camera patch</source>
         <translation>Instalar el parche de cámara</translation>
     </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Contactos</translation>
+    </message>
+    <message>
+        <source>Show Tengram in Contacts</source>
+        <translation>Mostrar Tengram en Contactos</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3054,6 +3062,10 @@
     <message>
         <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
         <translation>Instalado. El parche de cámara está activo y se reactiva cada vez que arranca el teléfono.</translation>
+    </message>
+    <message>
+        <source>Installed. Tengram is now on your contacts&apos; pages in Contacts.</source>
+        <translation>Instalado. Tengram ya está en las páginas de tus contactos, en Contactos.</translation>
     </message>
 </context>
 <context>
@@ -5829,6 +5841,26 @@ Este parche desactiva esos mensajes. Cada vez que arranca el teléfono, cambia e
         <source>Installing…</source>
         <translation>Instalando…</translation>
     </message>
+    <message>
+        <source>Tengram in your Contacts</source>
+        <translation>Tengram en tus Contactos</translation>
+    </message>
+    <message>
+        <source>Call or message someone with Tengram straight from your phone&apos;s Contacts: Tengram voice call, video call and chat appear on their page, under the number. With Sync contacts on, someone who isn&apos;t on Telegram doesn&apos;t get them.
+
+This patch adds them. It changes one page of the Contacts app, keeps the original, and puts the change back if it is missing when the phone starts. Contacts closes once. Other apps can show their own rows there too. Only the patch runs as root.</source>
+        <translation>Llama o escribe a alguien con Tengram directamente desde los Contactos del teléfono: la llamada, la videollamada y el chat de Tengram aparecen en su página, bajo el número. Con Sincronizar contactos activado, quien no está en Telegram no los tiene.
+
+Este parche los añade. Cambia una página de la aplicación Contactos, conserva la original y repone el cambio si falta al arrancar el teléfono. Contactos se cierra una vez. Otras aplicaciones también pueden mostrar ahí sus propias filas. Solo el parche se ejecuta como root.</translation>
+    </message>
+    <message>
+        <source>Nobody can be found on Telegram by this number.</source>
+        <translation>No se encuentra a nadie en Telegram con este número.</translation>
+    </message>
+    <message>
+        <source>Telegram didn&apos;t answer. Try again in a moment.</source>
+        <translation>Telegram no ha respondido. Inténtalo de nuevo en un momento.</translation>
+    </message>
 </context>
 <context>
     <name>TextMenu</name>
@@ -5882,6 +5914,17 @@ Este parche desactiva esos mensajes. Cada vez que arranca el teléfono, cambia e
     <message>
         <source>No emoji found</source>
         <translation>No se encontró ningún emoji</translation>
+    </message>
+</context>
+<context>
+    <name>RowWaitPage</name>
+    <message>
+        <source>Calling…</source>
+        <translation>Llamando…</translation>
+    </message>
+    <message>
+        <source>Opening the chat…</source>
+        <translation>Abriendo el chat…</translation>
     </message>
 </context>
 </TS>

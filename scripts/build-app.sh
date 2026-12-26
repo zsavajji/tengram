@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds the unsigned build/tengram.bar: engine, UI, the root addons (../rlimit-patch, ../camlog-patch) and the
-# tg-install-patcher helper.
+# Builds the unsigned build/tengram.bar: engine, UI, the root addons (../rlimit-patch, ../camlog-patch,
+# ../contacts-patch) and the tg-install-patcher helper.
 # Each package takes the next id from build/buildid.txt: the installer keeps the old app when Package-Version is the same.
 # TG_API_ID and TG_API_HASH come from the environment, else from .tg-keys at the repo's root.
 set -eu
@@ -18,7 +18,7 @@ fi
 "$ROOT/engine/build.sh" >/dev/null
 "$ROOT/scripts/build-ui.sh" >/dev/null
 # The docker mount below covers only this project, so the root addons' zips have to be real copies.
-for addon in rlimit-patch/build/headless-mem.zip camlog-patch/build/camera-log.zip; do
+for addon in rlimit-patch/build/headless-mem.zip camlog-patch/build/camera-log.zip contacts-patch/build/contact-rows.zip; do
 	patch=$ROOT/../${addon%%/*}
 	if [ ! -x "$patch/build.sh" ]; then
 		echo "build-app.sh: ../${addon%%/*} is missing: the package bundles its ${addon##*/}" >&2

@@ -1974,6 +1974,14 @@
         <source>Install the camera patch</source>
         <translation>Installa la patch per la fotocamera</translation>
     </message>
+    <message>
+        <source>Contacts</source>
+        <translation>Contatti</translation>
+    </message>
+    <message>
+        <source>Show Tengram in Contacts</source>
+        <translation>Mostra Tengram in Contatti</translation>
+    </message>
 </context>
 <context>
     <name>DevicesPage</name>
@@ -3054,6 +3062,10 @@
     <message>
         <source>Installed. The camera patch is on, and comes back on each time the phone starts.</source>
         <translation>Installata. La patch per la fotocamera è attiva e si riattiva a ogni avvio del telefono.</translation>
+    </message>
+    <message>
+        <source>Installed. Tengram is now on your contacts&apos; pages in Contacts.</source>
+        <translation>Installata. Tengram è ora nelle pagine dei tuoi contatti, in Contatti.</translation>
     </message>
 </context>
 <context>
@@ -5829,6 +5841,26 @@ Questa patch disattiva quei messaggi. A ogni avvio del telefono cambia quella so
         <source>Installing…</source>
         <translation>Installazione…</translation>
     </message>
+    <message>
+        <source>Tengram in your Contacts</source>
+        <translation>Tengram nei tuoi Contatti</translation>
+    </message>
+    <message>
+        <source>Call or message someone with Tengram straight from your phone&apos;s Contacts: Tengram voice call, video call and chat appear on their page, under the number. With Sync contacts on, someone who isn&apos;t on Telegram doesn&apos;t get them.
+
+This patch adds them. It changes one page of the Contacts app, keeps the original, and puts the change back if it is missing when the phone starts. Contacts closes once. Other apps can show their own rows there too. Only the patch runs as root.</source>
+        <translation>Chiama o scrivi a qualcuno con Tengram direttamente dai Contatti del telefono: chiamata vocale, videochiamata e chat di Tengram appaiono nella sua pagina, sotto il numero. Con Sincronizza i contatti attivo, chi non è su Telegram non le ha.
+
+Questa patch le aggiunge. Modifica una pagina dell&apos;app Contatti, conserva l&apos;originale e ripristina la modifica se manca all&apos;avvio del telefono. Contatti si chiude una volta. Anche altre app possono mostrarvi le proprie righe. Solo la patch viene eseguita come root.</translation>
+    </message>
+    <message>
+        <source>Nobody can be found on Telegram by this number.</source>
+        <translation>Con questo numero non si trova nessuno su Telegram.</translation>
+    </message>
+    <message>
+        <source>Telegram didn&apos;t answer. Try again in a moment.</source>
+        <translation>Telegram non ha risposto. Riprova tra poco.</translation>
+    </message>
 </context>
 <context>
     <name>TextMenu</name>
@@ -5882,6 +5914,17 @@ Questa patch disattiva quei messaggi. A ogni avvio del telefono cambia quella so
     <message>
         <source>No emoji found</source>
         <translation>Nessuna emoji trovata</translation>
+    </message>
+</context>
+<context>
+    <name>RowWaitPage</name>
+    <message>
+        <source>Calling…</source>
+        <translation>Chiamata in corso…</translation>
+    </message>
+    <message>
+        <source>Opening the chat…</source>
+        <translation>Apertura della chat…</translation>
     </message>
 </context>
 </TS>

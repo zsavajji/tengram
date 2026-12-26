@@ -32,10 +32,13 @@ int main(int argc, char **argv)
     assert(!patch.busy() && patch.headline() == text);
     patch.installCamera();
     assert(changed == 2 && finished == 2 && !ok);
+    assert(patch.rowsOffered());                      // no /var/addons/contact-rows here
+    patch.installRows();
+    assert(changed == 3 && finished == 3 && !ok);
 
     // closeAll without root does nothing: no signal, no process.
     patch.closeAll();
-    assert(changed == 2 && finished == 2 && !patch.busy());
+    assert(changed == 3 && finished == 3 && !patch.busy());
     puts("memorypatch_test: ok");
     return 0;
 }

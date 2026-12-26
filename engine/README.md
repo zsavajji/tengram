@@ -17,6 +17,7 @@ for the UI and answers the UI over a loopback socket. The contract is `docs/prot
 | `manage.cpp` | `contact.block`, `group.*`, `poll.create`, `secret.start`, `chat.ttl`, `chat.pinOrder`, `chat.readAll` |
 | `shared.cpp` | `shared.*`: a chat's shared media by tab, and the tabs' counts |
 | `search.cpp`, `invites.cpp`, `export.cpp` | `search.*`; `invite.*`, `link.open`, `group.join`; `chat.export` |
+| `contact_rows.cpp` | our rows on a contact's page in the phone's Contacts (../contacts-patch): the PPS object, the numbers without them, `contact.lookup`, `contacts.rows` |
 | `topics.cpp`, `topics_icons.cpp` | the `topics` table (forum topics): `topics.list`, and the rows kept current; the pictures of the topics' custom emoji icons |
 | `folders.cpp`, `folders_requests.cpp`, `folders_shared.cpp` | chat folders: the `folders` and `folder_chats` tables kept current from `updateChatFolders`; `folder.*`; the shared folders' requests |
 | `voice.cpp`, `opus_ogg.cpp` | `voice.*`: the recording's requests; the WAV / OGG Opus codec (no TDLib in it) |
