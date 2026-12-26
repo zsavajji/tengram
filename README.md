@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.2.2-2AABEE">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.3.0-2AABEE">
   <img alt="Platform" src="https://img.shields.io/badge/platform-BlackBerry%2010.3.3-222222">
   <img alt="UI" src="https://img.shields.io/badge/UI-Cascades%20%2F%20Qt%204.8-41CD52">
   <img alt="Engine" src="https://img.shields.io/badge/engine-C%2B%2B20%20%2F%20TDLib-00599C">
@@ -43,7 +43,7 @@ stickers are all there, and a background engine keeps them current after you clo
 - Bots: buttons under messages, the bot's own keyboard, the `/` command list, Start, and inline bots (`@gif cats`)
   in any chat. Web apps, payments and games are not shown
 - Search inside a chat, and export a chat's history
-- Every emoji in colour (Google's Noto Color Emoji) with its own picker
+- Every emoji in colour (Google's Noto Color Emoji), country flags included, with its own picker: search it in your language, or type `:heart:`
 - Stickers, animated ones too, with recent, favourite and installed sets
 - Translation: long-press a message to translate it, or pick a language for a chat and read its incoming
   messages translated in place, in any of Telegram's 109 languages. Telegram does the work, or Google with your
@@ -51,6 +51,7 @@ stickers are all there, and a background engine keeps them current after you clo
 
 **Media**
 - Photos, albums, videos, documents and audio, in the app's own viewers
+- View-once photos and videos: open them, and send your own
 - A download ring with its progress, and Download to save a file to the phone
 - Send several photos and videos at once, as an album or as files, edited first in the phone's picture editor
 - Voice notes: waveform playback, at your ear with the proximity sensor, and recording from the composer
@@ -60,7 +61,7 @@ stickers are all there, and a background engine keeps them current after you clo
 **Calls**
 - 1:1 voice and video calls, with Telegram's own call library
 - Video on the phone's hardware H.264 encoder and decoder
-- Rings with the phone's ringtone and brings Tengram to the front
+- Rings with one of the phone's tones or a file of yours, and brings Tengram to the front
 - A call log
 
 **Groups and channels**
@@ -77,6 +78,7 @@ stickers are all there, and a background engine keeps them current after you clo
 **BlackBerry 10 integration**
 - A Hub account, with one item per chat and one per call
 - A tap on a chat in the Hub opens it inside the Hub, with the whole chat: no switch to the app
+- Tengram voice call, video call and chat on a contact's page in the phone's Contacts, with an optional patch
 - Messages keep arriving after you close the app
 - Active Frame counting unread private chats, groups and channels
 - Light and dark themes, a black or grey dark background, round or square look, text size, "Enter sends"
@@ -128,8 +130,10 @@ scripts/build-app.sh     # build/tengram.bar: engine + UI, unsigned, the next bu
 repo's root (gitignored) with those two lines. It also needs
 [authman-rlimit](https://github.com/zsavajji/authman-rlimit) cloned beside this repo as `../rlimit-patch`: the app
 bundles its `headless-mem` addon, which raises BB10's 30 MB memory cap for background services to 128 MB, and
-offers to install it. It needs `camlog-patch` beside it too, whose `camera-log` addon switches off the camera service's
-encrypted debug log, for lighter video calls, and `contacts-patch`, whose `contact-rows` addon puts Tengram's rows on a
+offers to install it. It needs
+[camlog-patch](https://github.com/zsavajji/camlog-patch) beside it too, whose `camera-log` addon switches off the camera service's
+encrypted debug log, for lighter video calls, and
+[contact-rows](https://github.com/zsavajji/contact-rows), cloned as `../contacts-patch`, whose addon puts Tengram's rows on a
 contact's page in the phone's Contacts.
 
 The build fetches the pieces that aren't committed (Google's emoji font, qrcodegen, libwebp, the OpenMAX headers,

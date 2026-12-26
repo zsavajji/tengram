@@ -227,6 +227,10 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 **State.** Both are in **1.2.2.272**, installed on the Classic at the user's word; the user, 2026-12-26: "works fine". 1.2.2.271 had the rows alone,
 without the wait page. Two commits on `master`, rows first; nothing pushed.
 
+**The release, 1.3.0** (the user, 2026-12-26: "bump to 1.3.0, prepare release"): the version, the README and the notes, `docs/changelog/1.3.0.md`
+(local, the user edits them), are ready; they cover the four commits since 1.2.2. On the user's word: push master, then `scripts/release.sh`,
+which builds, tags and publishes on GitHub and in the BAR Installer catalog.
+
 **The call ringtone** (HyperBerry's 5283b96, asked by the user): Settings > Notifications > Call ringtone (`RingtonePage.qml`, prefs `ringtone`), and
 the Hub item goes in once the tone plays, 1 s at most, without an alert while the app is on screen (`ring.cpp`, drive31; `ui.state` has `card`).
 An app can't read the phone's own ringtone (an ACL; HyperBerry's service isn't in its groups either, so its "Phone's ringtone" is the stock
