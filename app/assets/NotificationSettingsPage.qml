@@ -6,6 +6,10 @@ Page {
     titleBar: PageBar {
         title: qsTr("Notifications")
     }
+    attachedObjects: ComponentDefinition {
+        id: ringtoneDef
+        source: "RingtonePage.qml"
+    }
     Container {
         background: Color.create(nav.pageColor)
         horizontalAlignment: HorizontalAlignment.Fill
@@ -43,6 +47,34 @@ Page {
                         verticalAlignment: VerticalAlignment.Center
                         checked: settings.notifyPreview
                         onCheckedChanged: settings.notifyPreview = checked
+                    }
+                }
+                Container {
+                    topMargin: ui.du(3)
+                    layout: StackLayout {
+                        orientation: LayoutOrientation.LeftToRight
+                    }
+                    Container {
+                        layoutProperties: StackLayoutProperties {
+                            spaceQuota: 1
+                        }
+                        verticalAlignment: VerticalAlignment.Center
+                        Label {
+                            text: qsTr("Call ringtone")
+                            bottomMargin: 0
+                        }
+                        Label {
+                            text: settings.ringtone == "" ? qsTr("Standard ringtone") : settings.ringtoneName(settings.ringtone)
+                            topMargin: 0
+                            textStyle.base: SystemDefaults.TextStyles.SubtitleText
+                            textStyle.color: ui.palette.secondaryTextOnPlain
+                        }
+                    }
+                    Button {
+                        verticalAlignment: VerticalAlignment.Center
+                        preferredWidth: ui.du(20)
+                        text: qsTr("Change")
+                        onClicked: nav.push(ringtoneDef.createObject())
                     }
                 }
                 // What the Hub's own Delete on a Tengram item does (prefs hubDeleteChat).

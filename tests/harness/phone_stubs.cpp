@@ -12,6 +12,7 @@
 #include <condition_variable>
 #include <cstdlib>
 #include <deque>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -52,11 +53,39 @@ void hubuds_remove(std::int64_t chat, bool call, std::int64_t msg) {
   ftrace("hubuds_remove %s", hub_item_id(chat, call, msg).c_str());
 }
 
-// No call ever rings or starts; call.* requests are not ours (unknown_cmd). FAKE_CALL_LIVE makes a call live
+// No call starts; one only rings: the fake's `ring <user>` and `ringoff <user>` (updateCall) reach ring.cpp, as calls.cpp's
+// set_state does it. call.* requests are not ours (unknown_cmd). FAKE_CALL_LIVE makes a call live
 // (the network must stay on); the link hellos the server asks about are traced and refused, the call's wiring is not here.
-void calls_start(int) {}
-void calls_drain() {}
-void calls_update(td_api::Object &) {}
+namespace {
+std::mutex post_mu;
+std::deque<std::function<void()>> posted;
+int post_fd = -1;
+}  // namespace
+void calls_post(std::function<void()> f) {
+  std::lock_guard<std::mutex> l(post_mu);
+  posted.push_back(std::move(f));
+  (void)!write(post_fd, "c", 1);
+}
+void calls_start(int wake) {
+  post_fd = wake;
+}
+void calls_drain() {
+  std::deque<std::function<void()>> jobs;
+  {
+    std::lock_guard<std::mutex> l(post_mu);
+    jobs.swap(posted);
+  }
+  for (auto &f : jobs) f();
+}
+void calls_update(td_api::Object &u) {
+  if (u.get_id() != td_api::updateCall::ID) return;
+  const auto &c = *static_cast<td_api::updateCall &>(u).call_;
+  if (c.state_->get_id() == td_api::callStatePending::ID) {
+    ring_start(c.user_id_, c.is_video_);
+  } else {
+    ring_stop(c.user_id_);
+  }
+}
 bool calls_handle(std::uint64_t, const std::string &, const std::string &, td::JsonObject &) {
   return false;
 }
@@ -191,7 +220,8 @@ const char *geolocation_event_get_error_message(bps_event_t *e) {
   return e->message.c_str();
 }
 
-// mm-renderer: plays a tone that never ends
+// mm-renderer: plays a tone that never ends. A path with "gone" in it is no file, one with "slow" takes 2 s to start.
+static std::string mmr_url;
 strm_dict_t *strm_dict_new(void) {
   static int d;
   return reinterpret_cast<strm_dict_t *>(&d);
@@ -215,13 +245,15 @@ int mmr_output_attach(mmr_context_t *, const char *, const char *) {
 int mmr_output_parameters(mmr_context_t *, unsigned, strm_dict_t *) {
   return 0;
 }
-int mmr_input_attach(mmr_context_t *, const char *, const char *) {
-  return 0;
+int mmr_input_attach(mmr_context_t *, const char *url, const char *) {
+  mmr_url = url;
+  return mmr_url.find("gone") == std::string::npos ? 0 : -1;
 }
 int mmr_input_parameters(mmr_context_t *, strm_dict_t *) {
   return 0;
 }
 int mmr_play(mmr_context_t *) {
+  usleep(mmr_url.find("slow") == std::string::npos ? 100000 : 2000000);
   return 0;
 }
 int mmr_stop(mmr_context_t *) {

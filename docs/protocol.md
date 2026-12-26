@@ -48,7 +48,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `link.emailCode` | `code` | — (then `code`, `register` or `ready`) | `bad_state`, `bad_code` |
 | `link.register` | `first`, optional `last`; accepts Telegram's terms (state `register`) | — (then `ready`) | `bad_state`, `bad_name` |
 | `link.logout` | — | — | — |
-| `ui.state` | `fullscreen` (bool), `openChat` (key or "") | — | — |
+| `ui.state` | `fullscreen` (bool), `openChat` (key or ""); optional `card` (bool, default false: this is the Hub card) | — | — |
 | `chat.open` | `chat`, `limit` (1 to 200, default 50); optional `topic` (a forum topic's id) or `thread` (a comment thread's root id, a string; see *Comments*) | `{oldest, newest, count, more}` | |
 | `chat.history` | `chat`, `before` (a message id), `limit` (1 to 100, default 50); optional `topic` or `thread` | `{oldest, newest, count, more}` | |
 | `chat.newer` | `chat`, `after` (a message id), `limit` (1 to 100, default 50); optional `topic` or `thread` | `{oldest, newest, count, more}` | |
@@ -146,7 +146,7 @@ Error codes every command can give: `bad_request` (a field is missing or of the 
 | `storage.clear` | — | `{freed}`, the bytes of downloaded media deleted | |
 | `network.get` | — | `{since, mobile: {sent, received}, wifi: {sent, received}, other: {sent, received}}`: bytes since `since` (unix seconds) | |
 | `network.reset` | — | — | |
-| `prefs.set` | `mode` (`auto`, `instant` or `batched`), `batchSecs` (60 to 3600), `nightBatched` (bool), `nightFrom`, `nightTo` (0 to 1439, minutes of the local day), `notifyPreview` (bool), `hubDeleteChat` (bool), `language` (string), `googleKey` ("" for none, or 1 to 256 printable ASCII characters with no space: see *Translation*), `cacheMB` (64 to 512), `autoNet` (`none`, `wifi` or `all`), `autoPhotos` (bool), `autoVideoMB`, `autoFileMB` (0 to 2000), `galleryPrivate`, `galleryGroups`, `galleryChannels` (bool), `keepMB` (0, or 256 to 20000); each optional, at least one | — | |
+| `prefs.set` | `mode` (`auto`, `instant` or `batched`), `batchSecs` (60 to 3600), `nightBatched` (bool), `nightFrom`, `nightTo` (0 to 1439, minutes of the local day), `notifyPreview` (bool), `hubDeleteChat` (bool), `ringtone` (an absolute path, "" for the stock tone), `language` (string), `googleKey` ("" for none, or 1 to 256 printable ASCII characters with no space: see *Translation*), `cacheMB` (64 to 512), `autoNet` (`none`, `wifi` or `all`), `autoPhotos` (bool), `autoVideoMB`, `autoFileMB` (0 to 2000), `galleryPrivate`, `galleryGroups`, `galleryChannels` (bool), `keepMB` (0, or 256 to 20000); each optional, at least one | — | |
 | `call.start` | `chat` (a person: a private or a secret chat); `video` (bool, default false: place a video call) | `{id}`, the call's id (a string); the call itself is told by `call` events | `unlinked`, `busy`, `bad_chat`, `bad_request` (`video` is not a bool) |
 | `call.answer` | `id` (the id of a ringing call, a string); `video` (bool, optional: with our video; absent, a video call is answered with it and a voice call without) | — | `not_found`, `bad_request` (`video` is not a bool) |
 | `call.reject` | `id` (the id of a ringing call, a string) | — | `not_found` |
@@ -794,7 +794,7 @@ a JSON number, a whole number from 1; anything else is `bad_request`. Without it
 data folder. `mode` and `batchSecs` are the delivery mode's settings (below), `nightBatched`,
 `nightFrom` and `nightTo` its night schedule (below: the hours are minutes since local midnight,
 `nightTo` before `nightFrom` meaning over midnight), `notifyPreview`
-whether a notification shows the message's text. `language` and `cacheMB` are HyperBerry's (the UI
+whether a notification shows the message's text, `ringtone` the file a call rings with. `language` and `cacheMB` are HyperBerry's (the UI
 sends them on every connect): the engine keeps them and does nothing with them yet (previews are
 worded in English). `autoNet`, `autoPhotos`, `autoVideoMB`, `autoFileMB`, `galleryPrivate`,
 `galleryGroups`, `galleryChannels` and `keepMB` are *Data and storage* (below). `mediaOnMobile`, which
@@ -1253,8 +1253,10 @@ absent) and `call.video {id, on}` turns it on or off at any time. Our video goes
 units over the link; when it is off the engine drops them. `videoTheirs` says whether the other person's video is on: their
 picture comes to the UI over the link, and the event is sent again when `videoTheirs` or `videoOurs` changes.
 
-An incoming call rings until it stops ringing, whatever stops it (answered, declined, ended, missed): the phone's
-ringtone, unless the phone's notification mode is silent, and an alerting Hub item, "Incoming voice call" or "Incoming video call". A connection
+An incoming call rings until it stops ringing, whatever stops it (answered, declined, ended, missed): the tone of `prefs.set`'s
+`ringtone`, or the stock one when there is none or it doesn't play, unless the phone's notification mode is silent; then a Hub item, "Incoming voice
+call" or "Incoming video call". The item alerts, with a sound of its own, so it goes in once the ringtone plays, after 1 s at the latest; it
+doesn't alert while the app is on screen (`ui.state` with `fullscreen` and no `card`), where the call screen shows. A connection
 that says `hello` while a call is live gets its `call` event at once, after the `hello` reply.
 
 `state`:

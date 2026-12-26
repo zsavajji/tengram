@@ -506,6 +506,18 @@ bool command(const std::string &cmd, std::istringstream &in, Ctx &ctx) {
     x.message = msg.empty() ? msg : msg.substr(1);
     std::lock_guard<std::mutex> l(mu);
     fails[key] = x;
+  } else if (cmd == "ring" || cmd == "ringoff") {  // an incoming call from a user, and its end
+    int64_t user = 0;
+    in >> user;
+    auto c = mk<T::call>();
+    c->id_ = 1;
+    c->user_id_ = user;
+    if (cmd == "ring") {
+      c->state_ = mk<T::callStatePending>(true, true);
+    } else {
+      c->state_ = mk<T::callStateDiscarded>();
+    }
+    ctx.update(mk<T::updateCall>(std::move(c)));
   } else if (cmd == "aheal") {
     std::lock_guard<std::mutex> l(mu);
     fails.clear();

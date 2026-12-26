@@ -3602,6 +3602,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Startet Tengram innerhalb von 6 Minuten nach einem Neustart oder nach einem Stopp neu, auch bei geschlossener App.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Klingelton für Anrufe</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Standardklingelton</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändern</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4783,8 +4795,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Vorschau, Zustellung im Hintergrund, Autostart</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Vorschau, Klingelton, Zustellung im Hintergrund, Autostart</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5914,6 +5926,33 @@ Dieser Patch fügt sie hinzu. Er ändert eine Seite der App Kontakte, behält da
     <message>
         <source>No emoji found</source>
         <translation>Kein Emoji gefunden</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Klingelton für Anrufe</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Datei auswählen</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Standardklingelton</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Eigene Klingeltöne</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Klassisch</translation>
     </message>
 </context>
 <context>

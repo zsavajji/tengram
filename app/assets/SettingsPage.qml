@@ -63,7 +63,7 @@ Page {
         }
         items.push({
             title: qsTr("Notifications"),
-            description: qsTr("Preview, background delivery, start at boot"),
+            description: qsTr("Preview, call ringtone, background delivery, start at boot"),
             target: "notifications"
         })
         items.push({ title: qsTr("Data and storage"), description: qsTr("Mobile data, cache"), target: "data" })

@@ -3602,6 +3602,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Vuelve a poner en marcha Tengram en un plazo de 6 minutos tras un reinicio, o si se detiene, con la app cerrada.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Tono de llamada</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Tono estándar</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Cambiar</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4783,8 +4795,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Vista previa, entrega en segundo plano, inicio al encender</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Vista previa, tono de llamada, entrega en segundo plano, inicio al encender</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5914,6 +5926,33 @@ Este parche los añade. Cambia una página de la aplicación Contactos, conserva
     <message>
         <source>No emoji found</source>
         <translation>No se encontró ningún emoji</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Tono de llamada</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Elegir un archivo</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Tono estándar</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Tus tonos</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Clásicos</translation>
     </message>
 </context>
 <context>

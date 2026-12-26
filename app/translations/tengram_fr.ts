@@ -3602,6 +3602,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Relance Tengram dans les 6 minutes suivant un redémarrage, ou s&apos;il s&apos;arrête, application fermée.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Sonnerie d&apos;appel</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Sonnerie standard</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Modifier</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4783,8 +4795,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Aperçu, réception en arrière-plan, lancement au démarrage</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Aperçu, sonnerie d&apos;appel, réception en arrière-plan, lancement au démarrage</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5914,6 +5926,33 @@ Ce correctif les ajoute. Il modifie une page de l&apos;application Contacts, con
     <message>
         <source>No emoji found</source>
         <translation>Aucun emoji trouvé</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Sonnerie d&apos;appel</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Choisir un fichier</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Sonnerie standard</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Vos sonneries</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Classiques</translation>
     </message>
 </context>
 <context>

@@ -441,9 +441,9 @@
 > {"chat": "1", "@": "r212", "cmd": "poll.vote"}
 < {"@": "r212", "ok": false, "error": {"code": "bad_request", "message": "need the field id, a string with a message id"}}
 > {"@": "r213", "cmd": "prefs.set"}
-< {"@": "r213", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r213", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, ringtone \"\" or an absolute path of at most 1024 bytes, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"chat": "1", "@": "r214", "cmd": "prefs.set"}
-< {"@": "r214", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
+< {"@": "r214", "ok": false, "error": {"code": "bad_request", "message": "mode is auto, instant or batched, batchSecs a whole number from 60 to 3600, nightBatched true or false, nightFrom and nightTo whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, ringtone \"\" or an absolute path of at most 1024 bytes, language a string of at most 16 bytes, googleKey \"\" or 1 to 256 printable ASCII characters with no space, cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; at least one"}}
 > {"@": "r215", "cmd": "privacy.get"}
 < {"@": "r215", "ok": true, "result": {"rules": {"phone": "contacts", "phoneFind": "everybody", "status": "nobody", "photo": "everybody", "forwards": "nobody", "calls": "nobody", "birthday": "contacts", "gifts": "nobody", "bio": "everybody", "music": "everybody", "invites": "contacts"}, "exceptions": {"calls": true, "invites": true, "music": true, "phone": true, "photo": true, "status": true}, "password": {"set": true, "hint": "pet", "recovery": true, "pendingEmail": "s***@example.com", "resetDate": 1900000000}, "autoDelete": 86400, "blocked": 75, "ttlDays": 180, "topChats": true, "imported": 0}}
 > {"chat": "1", "@": "r216", "cmd": "privacy.get"}
@@ -547,9 +547,9 @@
 > {"chat": "1", "@": "r264", "cmd": "topics.list"}
 < {"@": "r264", "ok": false, "error": {"code": "bad_chat", "message": "no such forum"}}
 > {"@": "r265", "cmd": "ui.state"}
-< {"@": "r265", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
+< {"@": "r265", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, openChat, a string if given, and card, true or false if given"}}
 > {"chat": "1", "@": "r266", "cmd": "ui.state"}
-< {"@": "r266", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, and openChat, a string if given"}}
+< {"@": "r266", "ok": false, "error": {"code": "bad_request", "message": "need fullscreen, true or false, openChat, a string if given, and card, true or false if given"}}
 > {"@": "r267", "cmd": "voice.cancel"}
 < {"@": "r267", "ok": false, "error": {"code": "bad_request", "message": "need the field path, a string"}}
 > {"chat": "1", "@": "r268", "cmd": "voice.cancel"}

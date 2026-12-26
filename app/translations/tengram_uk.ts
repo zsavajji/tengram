@@ -3612,6 +3612,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Повертає Tengram до роботи протягом 6 хвилин після перезавантаження або зупинки, навіть коли застосунок закрито.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Мелодія дзвінка</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Стандартна мелодія</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Змінити</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4794,8 +4806,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Попередній перегляд, фонова доставка, запуск під час ввімкнення</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Попередній перегляд, мелодія дзвінка, фонова доставка, запуск під час ввімкнення</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5925,6 +5937,33 @@ This patch adds them. It changes one page of the Contacts app, keeps the origina
     <message>
         <source>No emoji found</source>
         <translation>Емодзі не знайдено</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Мелодія дзвінка</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Вибрати файл</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Стандартна мелодія</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Ваші мелодії</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Класичні</translation>
     </message>
 </context>
 <context>

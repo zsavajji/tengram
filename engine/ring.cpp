@@ -1,5 +1,5 @@
-// What an incoming call does until it stops ringing: the phone's ringtone (through mm-renderer, on a thread of its own)
-// and the Hub's call item (notifier_call).
+// What an incoming call does until it stops ringing: a ringtone (through mm-renderer, on a thread of its own), then the Hub's
+// call item (notifier_call). In this order: the item's alert has a sound of its own, heard before the ringtone otherwise.
 
 #include "engine.h"
 
@@ -20,12 +20,23 @@ using std::chrono::milliseconds;
 using std::chrono::seconds;
 using std::chrono::steady_clock;
 
-// The user's own ringtone is in /pps/services/notify/settings, which an app can't read (an ACL), so a call rings with
-// the stock tone; the notify service's status says whether the phone's mode lets it ring.
+// The phone's own ringtone is in /pps/services/notify/settings, which an app can't read (an ACL), so a call rings with the
+// tone chosen in our settings (prefs ringtone), else the stock one; the notify service's status says whether the phone's mode lets it ring.
 const char *const kStatus = "/pps/services/notify/status";
 const char *const kTone = "/usr/share/sounds/notification_phone_ringer.wav";
 // The tone ends after this whatever happens.
 constexpr seconds kMax(60);
+// The Hub item waits this long for the tone to start, no longer: it is how a call is answered from another app.
+constexpr seconds kItemWait(1);
+
+// The main thread's: a call whose item isn't in the Hub yet.
+struct Waiting {
+  bool on = false;
+  std::int64_t chat = 0;
+  bool video = false;
+  steady_clock::time_point until;
+} waiting;
+unsigned ring_count = 0;  // the main thread's: tells a late word of an earlier tone from this one's
 
 std::mutex mu;
 std::condition_variable cv;
@@ -128,19 +139,47 @@ bool ringing_after(steady_clock::duration t) {
   return !cv.wait_for(lock, t, [] { return stopping; });
 }
 
-// The player thread: the tone until ring_stop, or until kMax.
-void play() {
-  if (!ring_allowed()) {
-    say("ringtone: off, the phone's notification mode has no sound");
-    return;
+// The main thread's. With the app on screen its call screen shows, and the item alerts nobody.
+void put_item() {
+  if (waiting.on) {
+    waiting.on = false;
+    notifier_call(waiting.chat, true, waiting.video, !mode_app_shown());
   }
-  Ring r;
-  if (const int step = open_ring(r, std::string("file://") + kTone); step != 0) {
+}
+
+// Plays the first tone that starts: the chosen one, which may be gone, then the stock one.
+bool open_tone(Ring &r, const std::string &chosen) {
+  for (const std::string &tone : {chosen, std::string(kTone)}) {
+    if (tone.empty()) {
+      continue;
+    }
+    const int step = open_ring(r, "file://" + tone);
+    if (step == 0) {
+      say("ringtone %s", tone.c_str());
+      return true;
+    }
     close_ring(r);
-    say("ringtone: mm-renderer failed at step %d", step);
+    say("ringtone %s: mm-renderer failed at step %d", tone.c_str(), step);
+  }
+  return false;
+}
+
+// The player thread: the tone until ring_stop, or until kMax. The Hub item goes in once it plays, or won't.
+void play(unsigned count, const std::string &chosen) {
+  Ring r;
+  const bool allowed = ring_allowed();
+  const bool plays = allowed && open_tone(r, chosen);
+  calls_post([count] {
+    if (count == ring_count) {
+      put_item();
+    }
+  });
+  if (!allowed) {
+    say("ringtone: off, the phone's notification mode has no sound");
+  }
+  if (!plays) {
     return;
   }
-  say("ringtone %s", kTone);
   const auto end = steady_clock::now() + kMax;
   auto last = steady_clock::time_point();
   int quick = 0;
@@ -178,15 +217,26 @@ void stop_tone() {
 
 void ring_start(std::int64_t chat, bool video) {
   stop_tone();
-  notifier_call(chat, true, video);
   {
     std::lock_guard<std::mutex> lock(mu);
     stopping = false;
   }
-  player = std::thread(play);
+  waiting = {true, chat, video, steady_clock::now() + kItemWait};
+  player = std::thread(play, ++ring_count, mode_ringtone());
 }
 
 void ring_stop(std::int64_t chat) {
+  waiting.on = false;
+  ++ring_count;
   stop_tone();
-  notifier_call(chat, false, false);
+  notifier_call(chat, false, false, false);
+}
+
+bool ring_deadline(steady_clock::time_point &due) {
+  due = waiting.until;
+  return waiting.on;
+}
+
+void ring_tick() {
+  put_item();
 }

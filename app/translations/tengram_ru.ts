@@ -3612,6 +3612,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Возвращает Tengram в работу в течение 6 минут после перезагрузки или остановки, даже если приложение закрыто.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Мелодия звонка</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Стандартная мелодия</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Изменить</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4794,8 +4806,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Предпросмотр, фоновая доставка, запуск при включении</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Предпросмотр, мелодия звонка, фоновая доставка, запуск при включении</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5925,6 +5937,33 @@ This patch adds them. It changes one page of the Contacts app, keeps the origina
     <message>
         <source>No emoji found</source>
         <translation>Эмодзи не найдены</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Мелодия звонка</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Выбрать файл</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Стандартная мелодия</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Ваши мелодии</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Классические</translation>
     </message>
 </context>
 <context>

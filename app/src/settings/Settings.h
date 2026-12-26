@@ -5,6 +5,7 @@
 #include <QImage>
 #include <QObject>
 #include <QSettings>
+#include <QVariantList>
 #include <QVariantMap>
 
 class EngineLink;
@@ -16,6 +17,8 @@ class Settings : public QObject
     Q_PROPERTY(int theme READ theme WRITE setTheme NOTIFY themeChanged)
     Q_PROPERTY(bool enterSends READ enterSends WRITE setEnterSends NOTIFY enterSendsChanged)
     Q_PROPERTY(bool notifyPreview READ notifyPreview WRITE setNotifyPreview NOTIFY notifyPreviewChanged)
+    // Calls' ringtone, a file's path; "" is the stock one: the phone's own setting is not an app's to read.
+    Q_PROPERTY(QString ringtone READ ringtone WRITE setRingtone NOTIFY ringtoneChanged)
     Q_PROPERTY(bool hubDeleteChat READ hubDeleteChat WRITE setHubDeleteChat NOTIFY hubDeleteChatChanged)
     Q_PROPERTY(bool startAtBoot READ startAtBoot WRITE setStartAtBoot NOTIFY startAtBootChanged)
     // Each is the engine's prefs.set field of the same name, sent as it changes and at every connect. autoNet is "none",
@@ -46,11 +49,11 @@ class Settings : public QObject
     // engine.
     // The camera patch was offered ahead of the first video call: only Settings offers it from then on.
     Q_PROPERTY(bool cameraPatchAsked READ cameraPatchAsked WRITE setCameraPatchAsked NOTIFY cameraPatchAskedChanged)
+    // The same for our rows in the phone's Contacts, offered the first time New chat is opened.
+    Q_PROPERTY(bool rowsPatchAsked READ rowsPatchAsked WRITE setRowsPatchAsked NOTIFY rowsPatchAskedChanged)
     Q_PROPERTY(int videoQuality READ videoQuality WRITE setVideoQuality NOTIFY videoQualityChanged)
     // 0 Loop, 1 Play once (a tap replays), 2 Off (still).
     Q_PROPERTY(int stickerPlay READ stickerPlay WRITE setStickerPlay NOTIFY stickerPlayChanged)
-    // The same for our rows in the phone's Contacts, offered the first time New chat is opened.
-    Q_PROPERTY(bool rowsPatchAsked READ rowsPatchAsked WRITE setRowsPatchAsked NOTIFY rowsPatchAskedChanged)
     // 0 Small (x0.7), 1 Normal (30 du), 2 Big (x1.2).
     Q_PROPERTY(int stickerSize READ stickerSize WRITE setStickerSize NOTIFY stickerSizeChanged)
     // Normal has the chat rows' bigger pictures and padding; Compact the smaller rows.
@@ -72,6 +75,12 @@ public:
     bool enterSends() const;
     bool notifyPreview() const;
     bool hubDeleteChat() const;
+    QString ringtone() const;
+    void setRingtone(const QString &path);
+    // [{title, path}]: the system's tones of a folder of notification-tones ("phone", "classic_other"), or for "own" the
+    // user's: what is in shared/ringtones and shared/BlackBerry/ringtones, and a file chosen elsewhere.
+    Q_INVOKABLE QVariantList ringtones(const QString &group) const;
+    Q_INVOKABLE QString ringtoneName(const QString &path) const;
     bool startAtBoot() const;
     QString autoNet() const;
     bool autoPhotos() const;
@@ -91,6 +100,8 @@ public:
     int textSize() const;
     int videoQuality() const;
     bool cameraPatchAsked() const;
+    bool rowsPatchAsked() const;
+    void setRowsPatchAsked(bool on);
     void setCameraPatchAsked(bool on);
     int stickerPlay() const;
     int stickerSize() const;
@@ -100,8 +111,6 @@ public:
     bool darkGrey() const;
     int callHints() const;
     bool syncContacts() const;
-    bool rowsPatchAsked() const;
-    void setRowsPatchAsked(bool on);
     QString googleKey() const;
     void setTheme(int theme);
     void setEnterSends(bool on);
@@ -155,6 +164,7 @@ signals:
     void enterSendsChanged();
     void notifyPreviewChanged();
     void hubDeleteChatChanged();
+    void ringtoneChanged();
     void startAtBootChanged();
     void autoNetChanged();
     void autoPhotosChanged();
@@ -174,6 +184,7 @@ signals:
     void textSizeChanged();
     void videoQualityChanged(int quality);
     void cameraPatchAskedChanged();
+    void rowsPatchAskedChanged();
     void stickerPlayChanged();
     void stickerSizeChanged();
     void compactChanged();
@@ -184,7 +195,6 @@ signals:
     void googleKeyChanged();
 
 private slots:
-    void rowsPatchAskedChanged();
     void bootTimerReplied();
 
 private:

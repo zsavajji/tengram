@@ -76,7 +76,7 @@ try:
     r, evs = e.req("prefs.set", mode="batched", batchSecs=2); assert r["ok"], r
     assert os.path.exists(DATA + "/prefs.json") and not os.path.exists(DATA + "/prefs.json.tmp")
     assert oct(os.stat(DATA + "/prefs.json").st_mode & 0o777) == "0o600"
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "batched", "batchSecs": 2, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "batched", "batchSecs": 2, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "ringtone": "", "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     i = wait_for(e, "mode: offline, next sync in 2 s")
     assert find(e, "FAKE setNetworkType none") >= 0
     evs += e.events(0.2)
@@ -204,7 +204,7 @@ try:
     e.stop()
 
     # prefs.json survives a restart; a missing or bad file means the defaults
-    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 2, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
+    assert json.load(open(DATA + "/prefs.json")) == {"mode": "auto", "batchSecs": 2, "nightBatched": False, "nightFrom": 1380, "nightTo": 420, "notifyPreview": True, "hubDeleteChat": False, "ringtone": "", "language": "", "googleKey": "", "cacheMB": 64, "autoNet": "wifi", "autoPhotos": True, "autoVideoMB": 15, "autoFileMB": 3, "galleryPrivate": False, "galleryGroups": False, "galleryChannels": False, "keepMB": 2048}
     open(DATA + "/prefs.json", "w").write('{"mode":"batched","batchSecs":7}')
     e = Eng("11", DATA, ready=True)
     wait_for(e, "prefs: mode batched, every 7 s", 2)

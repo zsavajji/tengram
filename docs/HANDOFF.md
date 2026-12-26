@@ -1,6 +1,6 @@
 # Tengram: handoff, 2026-11-17 (evening)
 
-**The latest state is the first block of §7 (2026-12-24).** The dated sections below are history.
+**The latest state is the first block of §7 (2026-12-26).** The dated sections below are history.
 
 For whoever picks this up next. It says what exists, what is proven on the phone and what only compiles,
 how to build, install and test, what the user has decided, and where to resume. Details live in:
@@ -222,7 +222,39 @@ ChatRow, MediaBubble) obsolete and lrelease drops them. They were restored by ha
 
 ## 7. Where to resume, in order
 
-### Now (2026-12-24): HyperBerry 1.2.0's call patches, Message info and the camera patch are ported; merged into master, ready for the 1.2.2 release
+### Now (2026-12-26): Tengram's rows in the phone's Contacts, and the call ringtone; committed, not pushed
+
+**State.** Both are in **1.2.2.272**, installed on the Classic at the user's word; the user, 2026-12-26: "works fine". 1.2.2.271 had the rows alone,
+without the wait page. Two commits on `master`, rows first; nothing pushed.
+
+**The call ringtone** (HyperBerry's 5283b96, asked by the user): Settings > Notifications > Call ringtone (`RingtonePage.qml`, prefs `ringtone`), and
+the Hub item goes in once the tone plays, 1 s at most, without an alert while the app is on screen (`ring.cpp`, drive31; `ui.state` has `card`).
+An app can't read the phone's own ringtone (an ACL; HyperBerry's service isn't in its groups either, so its "Phone's ringtone" is the stock
+tone): the default here is called "Standard ringtone".
+
+**Checked:** the harness (35 drives; drive30 and drive31 are new), the UI's host tests, Qt 4.8's QML parse, the changed sources through the phone's
+compilers.
+
+**Seen on the Classic with 1.2.2.271:** the rows show, and Tengram chat opens the chat; two minutes after a reboot, with the engine not up yet, the
+lookup took 18 s and nothing said so. A lookup with the engine running takes 0.1 s, also for a number without its country code. So after
+that build: RowWaitPage, 40 s in place of 15, and "contact.lookup: found after … ms" in the engine's log.
+
+**The rows in Contacts.**
+**What.** "Tengram voice call", "Tengram video call" and "Tengram chat" under a number in stock Contacts, through the root addon contact-rows
+(`../contacts-patch`, its README is the format). HyperBerry's rows are on the Classic and checked there by the user (1.2.0.541).
+- Engine, `engine/contact_rows.cpp`: the PPS object at every login (gone at the logout), `contact.lookup`, `contacts.rows`; see protocol.md.
+- The list of numbers without rows exists only while "Sync contacts" is on: it comes from the import's own answer, so nothing more goes
+  to Telegram. A number saved without its country code always keeps its rows. Numbers saved with `00` now go to Telegram without it.
+- UI: the target `com.zsavajji.tengram.contact`, `core/ContactRow.h` (only our own two lines are taken, never a contact file), and main.qml's
+  `contactRequested`: a tap is dropped after 40 s or by Back on RowWaitPage, as TDLib keeps a question until there is network and the call would ring by itself.
+- The addon is in the package and offered if missing, as HyperBerry's 08abadd: once at the first New chat, then in Data and storage.
+
+**Not taken from HyperBerry:** its entry in Contacts' Share menu for a contact file.
+
+**To test:** a tap on each row, with the app closed and open; a number saved without its country code; somebody not on Telegram, with Sync
+contacts on (no rows) and off (a toast); no network. `ui.log` has "contact row:", the engine's log "contact rows:".
+
+### Before (2026-12-24): HyperBerry 1.2.0's call patches, Message info and the camera patch are ported; merged into master, ready for the 1.2.2 release
 
 **State.** Two commits, 1.2.1.259 (next block) and this port, on `ui-performance` and fast-forwarded into `master`; nothing pushed
 or tagged. Built as **1.2.2.261** (the user: "build this as 1.2.2") and installed on the Classic at the user's word on 2026-12-24, over 1.2.1.260. That phone has

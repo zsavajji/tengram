@@ -894,6 +894,10 @@ void calls_list(std::uint64_t conn, const std::string &id, const std::string &of
 
 }  // namespace
 
+void calls_post(std::function<void()> f) {
+  post(std::move(f));
+}
+
 void calls_start(int wake) {
   wake_fd = wake;
   // Called from the threads of tgcalls and WebRTC: say is safe from any thread.

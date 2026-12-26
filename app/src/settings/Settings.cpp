@@ -165,6 +165,64 @@ void Settings::setHubDeleteChat(bool on)
     emit hubDeleteChatChanged();
 }
 
+QString Settings::ringtone() const { return m_file.value("ringtone").toString(); }
+
+void Settings::setRingtone(const QString &path)
+{
+    if (path == ringtone())
+        return;
+    store("ringtone", path);
+    // The hello sends it on connect.
+    if (m_engine->connected()) {
+        QVariantMap prefs;
+        prefs["ringtone"] = path;
+        m_engine->request("prefs.set", prefs);
+    }
+    emit ringtoneChanged();
+}
+
+// "evolving_destiny.m4a" is "Evolving destiny"; the user's own files keep their name.
+QString Settings::ringtoneName(const QString &path) const
+{
+    QString name = QFileInfo(path).completeBaseName();
+    if (path.startsWith("/usr/share/")) {
+        name.replace('_', ' ');
+        name = name.left(1).toUpper() + name.mid(1);
+    }
+    return name;
+}
+
+QVariantList Settings::ringtones(const QString &group) const
+{
+    QStringList paths;
+    if (group == "own") {
+        const QStringList kinds = QStringList() << "*.mp3" << "*.m4a" << "*.aac" << "*.wav" << "*.ogg" << "*.amr" << "*.flac" << "*.wma";
+        foreach (const QString &dir, QStringList() << "ringtones" << "BlackBerry/ringtones") {
+            foreach (const QFileInfo &file, QDir("/accounts/1000/shared/" + dir).entryInfoList(kinds, QDir::Files))
+                paths << file.absoluteFilePath();
+        }
+        if (ringtone().startsWith("/accounts/") && !paths.contains(ringtone()))
+            paths << ringtone();
+    } else {
+        // Named here, not listed: an app can't see into the folder (mm-renderer, which plays them, can).
+        const char *names = group == "phone"
+            ? "bbpro1 bbpro2 bbpro3 bbpro4 bonjour classicphone clean evolving_destiny fresh lively open radiant spirit"
+            : "2loud asianmorning assemblyline bachfuguedminor calypso chivalry confirm coolrunnins cricket down2business electricall "
+              "entertainer epiphany etvoila eurotrance furelise gong interlude levitate lightchime magic melodious nimblebeat orchess "
+              "pianola quickbell smoothlatin soapbreak soar starchime tranquility";
+        foreach (const QString &name, QString(names).split(' '))
+            paths << "/usr/share/sounds/notification-tones/" + group + "/" + name + ".m4a";
+    }
+    QVariantList tones;
+    foreach (const QString &path, paths) {
+        QVariantMap tone;
+        tone["title"] = ringtoneName(path);
+        tone["path"] = path;
+        tones << tone;
+    }
+    return tones;
+}
+
 void Settings::setStartAtBoot(bool on)
 {
     if (on == startAtBoot())
@@ -366,6 +424,14 @@ void Settings::setCameraPatchAsked(bool on)
     emit cameraPatchAskedChanged();
 }
 
+void Settings::setRowsPatchAsked(bool on)
+{
+    if (on == rowsPatchAsked())
+        return;
+    store("rowsPatchAsked", on);
+    emit rowsPatchAskedChanged();
+}
+
 void Settings::setVideoQuality(int quality)
 {
     quality = qBound(0, quality, 3);
@@ -424,14 +490,6 @@ void Settings::setCallHints(int count)
     count = qMax(0, count);
     if (count == callHints())
         return;
-void Settings::setRowsPatchAsked(bool on)
-{
-    if (on == rowsPatchAsked())
-        return;
-    store("rowsPatchAsked", on);
-    emit rowsPatchAskedChanged();
-}
-
     store("callHints", count);
     emit callHintsChanged();
 }

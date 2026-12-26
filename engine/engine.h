@@ -336,6 +336,8 @@ std::string save_copy(const td_api::message &m, const std::string &path);
 
 void mode_init();                                                    // read prefs.json
 bool mode_request(std::uint64_t conn, const std::string &id, const std::string &cmd, td::JsonObject &req);
+bool mode_app_shown();               // the app itself, not the Hub card, is on screen: a call opens its call screen
+const std::string &mode_ringtone();  // the chosen ringtone's path, "" for the stock one
 void mode_conn_closed(std::uint64_t conn);  // an authenticated connection went away: its fullscreen with it
 void mode_conn_changed();                   // the UI may have come to the front or left it
 void mode_ready();                          // the link became ready
@@ -368,13 +370,14 @@ void notifier_prior_read(std::int64_t cutoff_ms);      // the Hub's Mark Prior R
 bool notifier_deadline(std::chrono::steady_clock::time_point &due);  // while chats wait to be read: the next one
 void notifier_tick();                                  // that time has come: reads one
 void notifier_call_action(const std::string &action, std::int64_t chat, std::int64_t msg);  // the same, on a finished call's item
-void notifier_call(std::int64_t chat, bool ringing, bool video);  // puts the incoming call item in the Hub, or takes it out
+void notifier_call(std::int64_t chat, bool ringing, bool video, bool alert);  // puts the incoming call item in the Hub, or takes it out
 
 // --service only: navigator and network status events from a thread of its own.
 void bb10_start(int wake_fd);  // the thread writes to wake_fd when it has something: main calls bb10_drain()
 void bb10_drain();
 
 // One call at a time.
+void calls_post(std::function<void()> f);  // from any thread: runs f on the main thread
 void calls_start(int wake_fd);              // registers the tgcalls versions; keeps the wake fd for its threads
 void calls_drain();                         // main thread: runs what tgcalls' threads posted
 void calls_update(td_api::Object &update);  // updateCall, updateNewCallSignalingData; anything else is ignored
@@ -403,6 +406,8 @@ void location_map(std::uint64_t conn, const std::string &id, const td_api::messa
 // Main thread only; the tone plays on a thread of its own.
 void ring_start(std::int64_t chat, bool video);  // a tone already playing is stopped first
 void ring_stop(std::int64_t chat);   // the tone ends, the item goes. Safe if nothing rings
+bool ring_deadline(std::chrono::steady_clock::time_point &due);  // false: no item waits for its tone
+void ring_tick();
 
 // TDLib counts a chat's opens; each connection holds at most one (the app and the Hub card are two), so one UI's close
 // never closes the chat under the other, and a UI that asks twice still gives one.

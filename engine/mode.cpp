@@ -40,6 +40,7 @@ struct Prefs {
   int night_from = 23 * 60, night_to = 7 * 60;  // minutes of the local day; to before from: over midnight
   bool notify_preview = true;  // Hub items show the message text
   bool hub_delete_chat = false;  // the Hub's Delete also deletes the conversation, not only the item
+  std::string ringtone;  // a file's path, "" for the stock tone
   std::string language;
   std::string google_key;  // never logged
   int cache_mb = 64;  // kept and saved, unused: the media cap is data.keep_mb
@@ -49,6 +50,7 @@ struct Prefs {
 struct Ui {
   bool fullscreen = false;
   std::string open_chat;  // the chat the UI has open, "" for none
+  bool card = false;      // the Hub card, which has no call screen
 };
 std::map<std::uint64_t, Ui> ui;  // by connection: the authenticated ones that sent ui.state
 bool front_seen = false;         // the UI was in front at the last look
@@ -229,6 +231,7 @@ void save_prefs() {
     o("nightTo", prefs.night_to);
     o("notifyPreview", td::JsonBool(prefs.notify_preview));
     o("hubDeleteChat", td::JsonBool(prefs.hub_delete_chat));
+    o("ringtone", prefs.ringtone);
     o("language", prefs.language);
     o("googleKey", prefs.google_key);
     o("cacheMB", prefs.cache_mb);
@@ -270,6 +273,11 @@ bool whole_in(const td::JsonValue &v, int lo, int hi, int &out) {
 bool valid_language(const td::JsonValue &v, std::string &out) {
   out = v.get_string().str();
   return out.size() <= 16;
+}
+
+bool valid_ringtone(const td::JsonValue &v, std::string &out) {
+  out = v.get_string().str();
+  return out.empty() || (out[0] == '/' && out.size() <= 1024);
 }
 
 // "" (none) or up to 256 bytes of printable ASCII, no space.
@@ -324,14 +332,17 @@ int data_prefs_read(td::JsonObject &obj, DataPrefs &d) {
 }
 
 void ui_state(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
-  td::JsonValue fullscreen, open_chat;
+  td::JsonValue fullscreen, open_chat, card;
   const int has_open = optional_field(req, "openChat", td::JsonValue::Type::String, open_chat);
-  if (optional_field(req, "fullscreen", td::JsonValue::Type::Boolean, fullscreen) != 1 || has_open < 0) {
-    server.reply_error(conn, id, "bad_request", "need fullscreen, true or false, and openChat, a string if given");
+  const int has_card = optional_field(req, "card", td::JsonValue::Type::Boolean, card);
+  if (optional_field(req, "fullscreen", td::JsonValue::Type::Boolean, fullscreen) != 1 || has_open < 0 || has_card < 0) {
+    server.reply_error(conn, id, "bad_request",
+                       "need fullscreen, true or false, openChat, a string if given, and card, true or false if given");
     return;
   }
   Ui &u = ui[conn];
   u.fullscreen = fullscreen.get_boolean();
+  u.card = has_card == 1 && card.get_boolean();
   if (has_open == 1) {
     u.open_chat = open_chat.get_string().str();
   }
@@ -351,11 +362,12 @@ std::string night_text() {
 }
 
 void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
-  td::JsonValue mode, secs, preview, hub_delete, language, cache, google, night, from, to;
+  td::JsonValue mode, secs, preview, hub_delete, ringtone, language, cache, google, night, from, to;
   const int has_mode = optional_field(req, "mode", td::JsonValue::Type::String, mode);
   const int has_secs = optional_field(req, "batchSecs", td::JsonValue::Type::Number, secs);
   const int has_preview = optional_field(req, "notifyPreview", td::JsonValue::Type::Boolean, preview);
   const int has_hub_delete = optional_field(req, "hubDeleteChat", td::JsonValue::Type::Boolean, hub_delete);
+  const int has_ringtone = optional_field(req, "ringtone", td::JsonValue::Type::String, ringtone);
   const int has_language = optional_field(req, "language", td::JsonValue::Type::String, language);
   const int has_cache = optional_field(req, "cacheMB", td::JsonValue::Type::Number, cache);
   const int has_google = optional_field(req, "googleKey", td::JsonValue::Type::String, google);
@@ -365,14 +377,16 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   DataPrefs data = prefs.data;
   const int has_data = data_prefs_read(req, data);
   int batch = 0, cache_mb = 0, night_from = 0, night_to = 0;
-  std::string lang, key;
-  if (has_mode < 0 || has_secs < 0 || has_preview < 0 || has_hub_delete < 0 || has_language < 0 || has_cache < 0 ||
+  std::string lang, key, tone;
+  if (has_mode < 0 || has_secs < 0 || has_preview < 0 || has_hub_delete < 0 || has_ringtone < 0 ||
+      has_language < 0 || has_cache < 0 ||
       has_google < 0 || has_night < 0 || has_from < 0 || has_to < 0 || has_data < 0 ||
-      has_mode + has_secs + has_preview + has_hub_delete + has_language + has_cache + has_google + has_data +
+      has_mode + has_secs + has_preview + has_hub_delete + has_ringtone + has_language + has_cache + has_google + has_data +
           has_night + has_from + has_to == 0 ||
       (has_mode == 1 && !valid_mode(mode.get_string().str())) ||
       (has_secs == 1 && !whole_in(secs, kBatchMin, kBatchMax, batch)) ||
       (has_from == 1 && !whole_in(from, 0, 1439, night_from)) || (has_to == 1 && !whole_in(to, 0, 1439, night_to)) ||
+      (has_ringtone == 1 && !valid_ringtone(ringtone, tone)) ||
       (has_language == 1 && !valid_language(language, lang)) ||
       (has_google == 1 && !valid_google_key(google, key)) ||
       (has_cache == 1 && !whole_in(cache, 64, 512, cache_mb))) {
@@ -381,7 +395,7 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
                            " to " + std::to_string(kBatchMax) + ", nightBatched true or false, nightFrom and nightTo " +
                            "whole numbers from 0 to 1439 (minutes of the day), notifyPreview, hubDeleteChat, " +
                            "autoPhotos, galleryPrivate, galleryGroups and galleryChannels true or false, " +
-                           "language a string of at most 16 bytes, " +
+                           "ringtone \"\" or an absolute path of at most 1024 bytes, language a string of at most 16 bytes, " +
                            "googleKey \"\" or 1 to 256 printable ASCII characters with no space, " +
                            "cacheMB a whole number from 64 to 512, autoNet none, wifi or all, autoVideoMB and " +
                            "autoFileMB whole numbers from 0 to 2000, keepMB 0 or a whole number from 256 to 20000; " +
@@ -412,6 +426,9 @@ void prefs_set(std::uint64_t conn, const std::string &id, td::JsonObject &req) {
   if (has_hub_delete == 1) {
     prefs.hub_delete_chat = hub_delete.get_boolean();
   }
+  if (has_ringtone == 1) {
+    prefs.ringtone = tone;
+  }
   if (has_language == 1) {
     prefs.language = lang;
   }
@@ -441,10 +458,10 @@ void mode_init() {
   if (parsed.is_error() || parsed.ok_ref().type() != td::JsonValue::Type::Object) {
     return;  // missing or unreadable: the defaults
   }
-  td::JsonValue mode, secs, preview, hub_delete, language, cache, google, night, from, to;
+  td::JsonValue mode, secs, preview, hub_delete, ringtone, language, cache, google, night, from, to;
   auto &obj = parsed.ok_ref().get_object();
   int batch = 0, cache_mb = 0, night_from = 0, night_to = 0;
-  std::string lang, key;
+  std::string lang, key, tone;
   if (optional_field(obj, "mode", td::JsonValue::Type::String, mode) == 1 && valid_mode(mode.get_string().str())) {
     prefs.mode = mode.get_string().str();
   }
@@ -466,6 +483,9 @@ void mode_init() {
   }
   if (optional_field(obj, "hubDeleteChat", td::JsonValue::Type::Boolean, hub_delete) == 1) {
     prefs.hub_delete_chat = hub_delete.get_boolean();
+  }
+  if (optional_field(obj, "ringtone", td::JsonValue::Type::String, ringtone) == 1 && valid_ringtone(ringtone, tone)) {
+    prefs.ringtone = tone;
   }
   if (optional_field(obj, "language", td::JsonValue::Type::String, language) == 1 && valid_language(language, lang)) {
     prefs.language = lang;
@@ -529,6 +549,19 @@ bool mode_auto_download_ok() {
 
 bool mode_screen_on() {
   return screen_on;
+}
+
+bool mode_app_shown() {
+  for (const auto &entry : ui) {
+    if (entry.second.fullscreen && !entry.second.card) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const std::string &mode_ringtone() {
+  return prefs.ringtone;
 }
 
 bool mode_ui_shows(std::int64_t chat) {

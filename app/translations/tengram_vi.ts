@@ -3592,6 +3592,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Đưa Tengram hoạt động trở lại trong vòng 6 phút sau khi khởi động lại máy, hoặc nếu nó dừng, kể cả khi ứng dụng đã đóng.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Nhạc chuông cuộc gọi</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Nhạc chuông tiêu chuẩn</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Thay đổi</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4772,8 +4784,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Xem trước, nhận ở chế độ nền, khởi động cùng máy</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Xem trước, nhạc chuông, nhận ở chế độ nền, khởi động cùng máy</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5903,6 +5915,33 @@ Bản vá này thêm chúng vào. Nó thay đổi một trang của ứng dụng
     <message>
         <source>No emoji found</source>
         <translation>Không tìm thấy emoji</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Nhạc chuông cuộc gọi</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Chọn tệp</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Nhạc chuông tiêu chuẩn</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Nhạc chuông của bạn</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Cổ điển</translation>
     </message>
 </context>
 <context>

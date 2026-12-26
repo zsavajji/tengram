@@ -194,6 +194,7 @@ void EngineLink::sendUiState()
     QVariantMap args;
     args["fullscreen"] = m_fullscreen;
     args["openChat"] = m_fullscreen ? m_openChat : QString();
+    args["card"] = m_hubCard;
     request("ui.state", args);
 }
 
@@ -337,6 +338,7 @@ bool EngineLink::handleLine(const QByteArray &line)
                     QSettings file(QDir::homePath() + "/settings.ini", QSettings::IniFormat);
                     prefs["notifyPreview"] = file.value("notifyPreview", true).toBool();
                     prefs["hubDeleteChat"] = file.value("hubDeleteChat", false).toBool();
+                    prefs["ringtone"] = file.value("ringtone").toString();
                     prefs.unite(Prefs::data(file));
                     prefs["language"] = m_language;
                     prefs["googleKey"] = file.value("googleKey").toString();

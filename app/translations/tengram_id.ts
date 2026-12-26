@@ -3592,6 +3592,18 @@
         <source>Brings Tengram back within 6 minutes of a reboot, or if it stops, with the app closed.</source>
         <translation>Menjalankan kembali Tengram dalam 6 menit setelah ponsel di-reboot, atau jika berhenti, saat aplikasi ditutup.</translation>
     </message>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Nada dering panggilan</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Nada dering standar</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ubah</translation>
+    </message>
 </context>
 <context>
     <name>PasswordPage</name>
@@ -4772,8 +4784,8 @@
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="42"/>
-        <source>Preview, background delivery, start at boot</source>
-        <translation>Pratinjau, pengiriman di latar belakang, mulai saat boot</translation>
+        <source>Preview, call ringtone, background delivery, start at boot</source>
+        <translation>Pratinjau, nada dering, pengiriman di latar belakang, mulai saat boot</translation>
     </message>
     <message>
         <location filename="../assets/SettingsPage.qml" line="45"/>
@@ -5903,6 +5915,33 @@ Patch ini menambahkannya. Patch mengubah satu halaman aplikasi Kontak, menyimpan
     <message>
         <source>No emoji found</source>
         <translation>Emoji tidak ditemukan</translation>
+    </message>
+</context>
+<context>
+    <name>RingtonePage</name>
+    <message>
+        <source>Call ringtone</source>
+        <translation>Nada dering panggilan</translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation>Pilih file</translation>
+    </message>
+    <message>
+        <source>Standard ringtone</source>
+        <translation>Nada dering standar</translation>
+    </message>
+    <message>
+        <source>Your ringtones</source>
+        <translation>Nada dering Anda</translation>
+    </message>
+    <message>
+        <source>BlackBerry</source>
+        <translation>BlackBerry</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Klasik</translation>
     </message>
 </context>
 <context>
